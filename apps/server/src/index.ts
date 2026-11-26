@@ -7,6 +7,7 @@ import { ThinkMessengerStateAgent } from "@cloudflare/think/messengers";
 import { router } from "./http/router";
 import { handleIncomingEmail } from "./integrations/email/handler";
 
+export { BrowserHost } from "./agents/browser/host";
 export { Assistant } from "./agents/think/assistant";
 // One conversation, a facet of Assistant (no binding or migration needed).
 export { Chat } from "./agents/think/chat";

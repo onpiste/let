@@ -1,4 +1,9 @@
-import { AUTH_ROUTES, type DevHealth, DEV_LOG_ROUTES } from "@cot/shared";
+import {
+  AUTH_ROUTES,
+  type DevHealth,
+  DEV_LOG_ROUTES,
+  EXTENSION_ROUTE
+} from "@cot/shared";
 
 import { config, parseFlags } from "../devlog/config";
 
@@ -60,6 +65,14 @@ const CHECKS: Check[] = [
       : `redirected to "${to}"`;
   }),
   expectStatus(AUTH_ROUTES.logout, 405),
+  // The extension's ticket needs a session, and its socket needs an upgrade.
+  expectStatus(AUTH_ROUTES.extensionTicket, 401, { method: "POST" }),
+  expectStatus(`${EXTENSION_ROUTE}/summarize`, 401, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}"
+  }),
+  expectStatus(EXTENSION_ROUTE, 426),
   // The assistant is never reachable without a session.
   expectStatus("/chat", 401),
   // Dev logs: the status is public, ingest is not.

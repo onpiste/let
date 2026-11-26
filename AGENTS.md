@@ -46,6 +46,7 @@ Bun workspaces monorepo. Deployables live in `apps/`, reusable code in
 apps/
   server/     @cot/server  Cloudflare Worker: HTTP router, auth, Durable Object agents, tools
   web/        @cot/web     React SPA; its Vite build also bundles the server Worker and deploys both
+  extension/  @cot/extension Chrome MV3 extension: reads the user's browser for Cot over /extension
   desktop/    @cot/desktop Electron tray app: local MCP bridge (calendar, files, CLIs) reached through Cloudflare Tunnel
   mobile/     (Swift)      Native SwiftUI iOS app; talks to the Worker over HTTP/WebSocket, not a Bun workspace
 packages/
@@ -56,9 +57,8 @@ docs/
   adr/                     Architecture decision records
 ```
 
-Future clients go in `apps/` as new workspaces (e.g. `apps/extension`).
-See [docs/architecture.md](docs/architecture.md#adding-a-client) before adding
-one.
+Future clients go in `apps/` as new workspaces. See
+[docs/architecture.md](docs/architecture.md#adding-a-client) before adding one.
 
 ## Commands
 

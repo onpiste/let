@@ -20,6 +20,10 @@
         "@opentelemetry/api"
       ]
     },
+    "apps/extension": {
+      // options.html loads this script; nothing imports it.
+      "ignore": ["public/options.js"]
+    },
     "apps/web": {
       // The browser loads the service worker by URL (navigator.serviceWorker
       // .register("/sw.js")), so nothing imports it.

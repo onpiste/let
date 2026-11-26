@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Cot Browser",
+  "version": "0.0.1",
+  "description": "Let Cot read and use the browser you are already signed into.",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms",
+    "identity",
+    "scripting",
+    "sidePanel"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Cot Browser"
+  }
+}

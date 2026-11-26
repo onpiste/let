@@ -22,6 +22,7 @@ import {
   scheduledTaskOf
 } from "./scheduled-turn";
 import { assistantTools, localTools, NEEDS_APPROVAL } from "./tools";
+import { browserTools } from "./tools/browser";
 import { mcpTools } from "./tools/mcp";
 
 /**
@@ -116,6 +117,12 @@ export class Chat extends Think<Env> implements ChatRpc {
     }
     const services = this.toolServices;
     const tools = {
+      ...(setup.browser
+        ? browserTools(
+            this.env.BROWSER_HOST.getByName(this.ownerName),
+            setup.browserCapabilities
+          )
+        : {}),
       ...assistantTools(services, setup),
       ...mcpTools(services, setup.mcp)
     };

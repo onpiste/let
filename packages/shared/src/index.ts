@@ -3,6 +3,7 @@ export * from "./apps";
 export * from "./chats";
 export * from "./connectors";
 export * from "./email";
+export * from "./extension";
 export * from "./knowledge";
 export * from "./log-groups";
 export * from "./logs";

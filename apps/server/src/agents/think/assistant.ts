@@ -7,6 +7,7 @@ import {
   toPublicSettings,
   type AssistantRpc,
   type EmailPolicy,
+  type PageSummaryRequest,
   type PushDevice,
   type SettingsPatch,
   type Skill,
@@ -27,6 +28,7 @@ import { notifyOwner, reminderNotice, researchNotice } from "./notices";
 import { ResearchJobs } from "./research-jobs";
 import { deleteSkill, saveSkill } from "./skill-save";
 import { AssistantStore } from "./store";
+import { pageSummary } from "./summarize";
 import { Tasks } from "./tasks";
 
 /**
@@ -114,8 +116,6 @@ export class Assistant extends Think<Env> implements AssistantRpc {
     }));
   }
 
-  // ── Chats (callables) ───────────────────────────────────────────────
-
   // Holds the one-time migration, so it is a field, not a getter.
   private readonly chats = new ChatDirectory(this, () => this.history);
 
@@ -169,7 +169,6 @@ export class Assistant extends Think<Env> implements AssistantRpc {
 
   /** What a chat uses of this assistant, over DO RPC (not a callable). */
   chatServices(chatId: string) {
-    this.store.ensureTables();
     return new ChatServices(chatId, {
       env: this.env,
       agent: this,
@@ -188,8 +187,6 @@ export class Assistant extends Think<Env> implements AssistantRpc {
   async postToChat(chatId: string | null, message: UIMessage) {
     await this.chats.post(chatId, message);
   }
-
-  // ── Scheduled tasks (callables) ─────────────────────────────────────
 
   @callable()
   async listTasks() {
@@ -211,7 +208,9 @@ export class Assistant extends Think<Env> implements AssistantRpc {
     return new Tasks(this).remove(id);
   }
 
-  // ── Settings (callables) ────────────────────────────────────────────
+  async summarizePage(page: PageSummaryRequest) {
+    return await pageSummary(this.env, this.store.getSettings(), page);
+  }
 
   @callable()
   async getSettings() {
@@ -222,8 +221,6 @@ export class Assistant extends Think<Env> implements AssistantRpc {
   async updateSettings(patch: SettingsPatch) {
     return toPublicSettings(this.store.updateSettings(patch));
   }
-
-  // ── Skills (callables) ──────────────────────────────────────────────
 
   @callable()
   async listSkills() {
@@ -295,8 +292,6 @@ export class Assistant extends Think<Env> implements AssistantRpc {
     return this.telegram.receive(secret, body);
   }
 
-  // ── Push notifications (callables) ──────────────────────────────────
-
   @callable()
   async registerPushDevice(device: PushDevice) {
     return this.push.apns.register(device);
@@ -311,8 +306,6 @@ export class Assistant extends Think<Env> implements AssistantRpc {
   async registerWebPush(subscription: WebPushSubscription) {
     return this.push.web.register(subscription);
   }
-
-  // ── Email (callables + Worker RPC) ──────────────────────────────────
 
   @callable()
   async getEmailStatus() {
@@ -378,7 +371,6 @@ export class Assistant extends Think<Env> implements AssistantRpc {
 
   /** The owner's email and name, recorded by the Worker on every web connection. */
   async setOwner(email: string, name: string) {
-    this.store.ensureTables();
     this.store.setOwner(email, name);
     // The inbox tools and the prompt's email section only exist once the
     // address is allocated, so don't wait for the settings page to do it.
@@ -401,12 +393,10 @@ export class Assistant extends Think<Env> implements AssistantRpc {
    * can't even be queued, the owner still gets the bare reminder.
    */
   async executeTask(description: string) {
-    try {
-      await this.chats.runTask(description);
-    } catch (error) {
+    await this.chats.runTask(description).catch(async (error) => {
       log.error("tasks", "Running a scheduled task failed", error);
       await this.notify(reminderNotice(description, null));
-    }
+    });
   }
 
   @callable()

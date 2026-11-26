@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Cot Browser",
+  "version": "0.0.1",
+  "description": "Let Cot read and use the browser you are already signed into.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cot@example.com",
+      "strict_min_version": "115.0"
+    }
+  },
+  "permissions": ["tabs", "storage", "alarms", "identity", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "sidebar_action": {
+    "default_panel": "sidepanel.html",
+    "default_title": "Cot Browser"
+  },
+  "action": {
+    "default_title": "Cot Browser"
+  }
+}

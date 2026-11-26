@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cot Browser</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Cot Browser</h1>
+      <p class="lede">
+        Let Cot read the page you are on, using the same account as the Cot app.
+        Sign in once; the extension reconnects on its own.
+      </p>
+
+      <label for="origin">Cot origin</label>
+      <input
+        id="origin"
+        type="url"
+        spellcheck="false"
+        placeholder="https://your-cot.example"
+      />
+      <p class="hint">
+        Use the origin of your Cot deployment, e.g. http://localhost:8787 during
+        development.
+      </p>
+
+      <div class="actions">
+        <button id="signin" class="primary" type="button">
+          Sign in with Cot
+        </button>
+        <button id="signout" type="button">Sign out</button>
+      </div>
+
+      <p id="status" class="status">Not connected.</p>
+
+      <section>
+        <h2>Bookmarks</h2>
+        <p class="hint">Saved prompts and snippets, kept in this browser.</p>
+        <form id="bookmark-form">
+          <input id="bookmark-title" maxlength="120" placeholder="Title" />
+          <textarea
+            id="bookmark-content"
+            maxlength="4000"
+            rows="3"
+            placeholder="Prompt or text"
+          ></textarea>
+          <button type="submit">Save bookmark</button>
+        </form>
+        <ul id="bookmark-list"></ul>
+      </section>
+
+      <section>
+        <h2>What it can do now</h2>
+        <ul>
+          <li>List your open tabs.</li>
+          <li>Read the active page's text.</li>
+          <li>Extract a table from the active page.</li>
+        </ul>
+      </section>
+    </main>
+    <script src="options.js" defer></script>
+  </body>
+</html>

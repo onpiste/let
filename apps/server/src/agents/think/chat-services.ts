@@ -2,7 +2,13 @@ import type { MCPClientManager } from "agents/mcp/client";
 import type { UIMessage } from "ai";
 import { RpcTarget } from "cloudflare:workers";
 
-import type { EmailDraft, Settings, Skill, TaskSchedule } from "@cot/shared";
+import type {
+  BrowserCapabilities,
+  EmailDraft,
+  Settings,
+  Skill,
+  TaskSchedule
+} from "@cot/shared";
 
 import type { EmailFeature } from "../../integrations/email/feature";
 import { searchWeb } from "../../tools/web-search";
@@ -26,6 +32,10 @@ export type TurnSetup = {
   skills: Skill[];
   webSearch: boolean;
   email: boolean;
+  /** The user's browser extension is connected for this turn. */
+  browser: boolean;
+  /** What the connected driver can do; tools are offered accordingly. */
+  browserCapabilities: BrowserCapabilities;
   mcp: McpToolInfo[];
 };
 
@@ -78,6 +88,9 @@ export class ChatServices extends RpcTarget implements AssistantServices {
     history.setRunning(this.chatId, true);
     const skills = store.listSkills();
     const webSearch = research.key() !== null;
+    const browser = await env.BROWSER_HOST.getByName(
+      this.host.agent.name
+    ).status();
     await mcp.waitForConnections({ timeout: MCP_WAIT_MS });
     return {
       settings,
@@ -93,6 +106,8 @@ export class ChatServices extends RpcTarget implements AssistantServices {
       skills,
       webSearch,
       email: this.host.email.address() !== null,
+      browser: browser.connected,
+      browserCapabilities: browser.capabilities,
       mcp: mcp.listTools().map((tool) => ({
         serverId: tool.serverId,
         name: tool.name,

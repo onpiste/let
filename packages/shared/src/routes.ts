@@ -10,7 +10,9 @@ export const AUTH_ROUTES = {
   logout: "/auth/logout",
   me: "/auth/me",
   /** Native apps exchange a sign-in code for a bearer token here. */
-  token: "/auth/token"
+  token: "/auth/token",
+  /** A signed-in extension exchanges its bearer for a one-time socket ticket. */
+  extensionTicket: "/auth/extension-ticket"
 } as const;
 
 /**

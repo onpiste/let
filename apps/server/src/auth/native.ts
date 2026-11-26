@@ -21,6 +21,7 @@ import {
 
 import { jsonResponse } from "../http/responses";
 import { buildCookie, getCookie } from "./cookies";
+import { extensionCors } from "./extension-cors";
 import { createSession, isAllowed, sessionCookie } from "./session";
 import { sha256Base64Url, sign, verify } from "./signing";
 
@@ -37,7 +38,24 @@ type NativeCode = { user: User; challenge: string; exp: number };
 // host and path are fixed. The PKCE verifier still protects the code.
 const LOOPBACK_REDIRECT = /^http:\/\/127\.0\.0\.1:[0-9]{2,5}\/callback$/;
 
+// Chrome's extension redirect is derived from the extension id. The PKCE
+// verifier protects the code; pin the exact id with a manifest key in prod.
+const CHROME_EXTENSION_REDIRECT = /^https:\/\/[a-p]{32}\.chromiumapp\.org\/$/;
+
+// Firefox derives the subdomain from the add-on id and uses a different
+// domain. The PKCE verifier protects the code here too.
+const FIREFOX_EXTENSION_REDIRECT =
+  /^https:\/\/[a-z0-9-]+\.extensions\.allizom\.org\/$/;
+
 function allowedRedirect(redirectUri: string, env: Env) {
+  // The browser extension is independent of NATIVE_REDIRECT_URI: its callback
+  // is derived from the extension id and protected by PKCE.
+  if (
+    CHROME_EXTENSION_REDIRECT.test(redirectUri) ||
+    FIREFOX_EXTENSION_REDIRECT.test(redirectUri)
+  ) {
+    return true;
+  }
   const configured = env.NATIVE_REDIRECT_URI.trim();
   // An empty NATIVE_REDIRECT_URI turns native sign-in off for desktop too.
   if (configured === "") return false;
@@ -112,35 +130,50 @@ export async function nativeRedirect(login: NativeLogin, user: User, env: Env) {
 
 /** POST /auth/token: code + PKCE verifier → bearer token. */
 export async function handleToken(request: Request, env: Env) {
+  const cors = extensionCors(request);
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: cors });
+  }
   if (request.method !== "POST") {
-    return new Response("Method not allowed", { status: 405 });
+    return new Response("Method not allowed", {
+      status: 405,
+      headers: cors
+    });
   }
   let body: Partial<NativeTokenRequest>;
   try {
     // Trust boundary: the shape is checked field by field below.
     body = (await request.json()) as Partial<NativeTokenRequest>;
   } catch {
-    return jsonResponse({ error: "Expected a JSON body" }, { status: 400 });
+    return jsonResponse(
+      { error: "Expected a JSON body" },
+      { status: 400, headers: cors }
+    );
   }
   if (typeof body.code !== "string" || typeof body.codeVerifier !== "string") {
     return jsonResponse(
       { error: "code and codeVerifier are required" },
-      { status: 400 }
+      { status: 400, headers: cors }
     );
   }
 
   const code = await verify<NativeCode>(body.code, env, CODE_PURPOSE);
   if (!code || code.challenge !== (await sha256Base64Url(body.codeVerifier))) {
-    return jsonResponse({ error: "Invalid or expired code" }, { status: 400 });
+    return jsonResponse(
+      { error: "Invalid or expired code" },
+      { status: 400, headers: cors }
+    );
   }
   if (!isAllowed(code.user.email, env)) {
-    return jsonResponse({ error: "Not allowed" }, { status: 403 });
+    return jsonResponse(
+      { error: "Not allowed" },
+      { status: 403, headers: cors }
+    );
   }
 
   const session = await createSession(code.user, env);
-  const headers = new Headers({
-    "Set-Cookie": sessionCookie(request, session.value)
-  });
+  const headers = new Headers(cors);
+  headers.set("Set-Cookie", sessionCookie(request, session.value));
   const response: NativeTokenResponse = {
     token: session.value,
     expiresAt: session.exp,
