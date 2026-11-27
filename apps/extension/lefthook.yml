@@ -1,0 +1,7 @@
+# Lefthook configuration for Onpiste project
+# https://lefthook.dev/configuration/
+
+pre-commit:
+  jobs:
+    - name: lint-and-format
+      run: bash sh-lint-and-format.sh

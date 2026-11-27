@@ -1,0 +1,176 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/05-web-scraping-data-extraction#article",
+      "name": "Web Scraping Without Code: AI Data Extraction in 2026",
+      "headline": "Web Scraping Without Code: AI Data Extraction in 2026",
+      "description": "Discover how AI-powered web scraping tools eliminate coding barriers. Extract data from any website using natural language commands—no HTML, CSS, or programming knowledge required.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/scraper.jpg",
+        "caption": "AI-powered web scraping and data extraction interface showing automated browser scraping without code using natural language commands"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://x.com/use_onpiste"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://github.com/onpiste.png"
+        }
+      },
+      "datePublished": "2025-12-05",
+      "dateModified": "2026-01-10",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/05-web-scraping-data-extraction"
+      },
+      "keywords": [
+        "web scraping",
+        "data extraction",
+        "browser automation scraping",
+        "AI web scraping",
+        "no-code data extraction",
+        "automated web scraping"
+      ],
+      "articleSection": "Browser Automation",
+      "wordCount": 2300,
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Web Scraping"
+        },
+        {
+          "@type": "Thing",
+          "name": "Data Extraction"
+        },
+        {
+          "@type": "Thing",
+          "name": "Artificial Intelligence"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://onpiste.work/blogs/05-web-scraping-data-extraction#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is AI scraping different from tools like Octoparse or ParseHub?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Traditional visual scrapers still require you to manually identify and map page elements. AI scraping understands your natural language description and figures out the mapping automatically—adapting when structures change."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can AI scraping handle JavaScript-heavy websites?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Because AI scraping operates through a real browser, it sees pages after JavaScript has rendered—the same view a human gets. Traditional HTTP-based scrapers often miss JavaScript-loaded content."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What file formats can I export data to?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most AI scraping tools support CSV and JSON exports. Some also offer direct integration with Google Sheets, Airtable, or databases."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I handle scraping multiple pages or pagination?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Simply include this in your request: 'Extract all products, including subsequent pages' or 'Continue extraction until there are no more results.' The AI handles the navigation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is web scraping legal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Generally, scraping publicly available data for personal use is legal. However, respect website terms of service, avoid scraping personal data without consent, and don't use scraping for malicious purposes. When in doubt, consult a legal professional."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use different AI models for web scraping?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, flexible tools allow you to choose your preferred LLM provider for optimal performance and cost."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://onpiste.work/blogs/05-web-scraping-data-extraction#howto",
+      "name": "How to Get Started with AI Web Scraping",
+      "description": "Step-by-step guide to extracting data from websites using AI-powered scraping tools",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Pick a public website",
+          "text": "Choose a public website with structured data (product listings, job boards, news headlines)"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Navigate to a page",
+          "text": "Go to a page with multiple similar items"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Describe what to extract",
+          "text": "Tell the AI what data you want: 'Extract the headline, author, and publication date for each article'"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Review results",
+          "text": "Check the extracted data and refine your request as needed"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Export to CSV",
+          "text": "Download your data for further analysis"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://onpiste.work/blogs/05-web-scraping-data-extraction#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://onpiste.work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://onpiste.work/blogs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Web Scraping Without Code",
+          "item": "https://onpiste.work/blogs/05-web-scraping-data-extraction"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@onpiste/logger",
+  "version": "1.1.6",
+  "description": "Lightweight logger with remote logging support",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "logs"
+  ],
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "dev": "tsx watch src/server.ts",
+    "log-server:start": "tsx src/server.ts > /dev/null 2>&1 &",
+    "log-server:stop": "pkill -f 'tsx.*server.ts' || true",
+    "trace": "tsx src/trace-search.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

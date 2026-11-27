@@ -1,0 +1,315 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/03-multi-agent-system#article",
+      "name": "Multi-Agent AI System: How Specialized AI Agents Work Together for Browser Automation",
+      "headline": "Multi-Agent AI System: How Specialized AI Agents Work Together for Browser Automation",
+      "description": "Learn how multi-agent AI systems use specialized agents (Planner, Navigator) working together to automate complex web tasks. Complete architectural guide with real-world examples.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/multiple-tab.jpg",
+        "width": 1200,
+        "height": 630,
+        "caption": "Multi-agent AI system architecture showing Planner and Navigator agents collaborating for browser automation tasks"
+      },
+      "datePublished": "2025-12-03T00:00:00Z",
+      "dateModified": "2026-01-10T00:00:00Z",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://onpiste.work",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://github.com/onpiste.png"
+        }
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "url": "https://onpiste.work",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png",
+          "width": 512,
+          "height": 512
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/03-multi-agent-system"
+      },
+      "keywords": [
+        "multi-agent system",
+        "browser automation agents",
+        "AI orchestration",
+        "AI agent collaboration",
+        "intelligent automation",
+        "agent coordination",
+        "autonomous web agents"
+      ],
+      "articleSection": "AI and Automation",
+      "wordCount": 4200,
+      "timeRequired": "PT15M",
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Multi-Agent Systems",
+          "description": "Distributed AI systems where multiple specialized agents collaborate to solve complex problems"
+        },
+        {
+          "@type": "Thing",
+          "name": "Browser Automation",
+          "description": "Automated control of web browsers to perform tasks without human intervention"
+        },
+        {
+          "@type": "Thing",
+          "name": "AI Orchestration",
+          "description": "Coordination and management of multiple AI agents working together toward a common goal"
+        }
+      ],
+      "mentions": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "Onpiste",
+          "applicationCategory": "BrowserApplication",
+          "operatingSystem": "Chrome",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Claude",
+          "applicationCategory": "AI Assistant"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "GPT-4",
+          "applicationCategory": "AI Assistant"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Gemini",
+          "applicationCategory": "AI Assistant"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://onpiste.work/blogs#blog"
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://onpiste.work/blogs/03-multi-agent-system#techarticle",
+      "headline": "Multi-Agent AI System Architecture for Browser Automation",
+      "description": "Technical deep dive into multi-agent AI architecture, agent coordination patterns, and production implementation strategies.",
+      "dependencies": "Chrome 138+, AI Provider API Keys (OpenAI, Anthropic, Google, or Ollama)",
+      "proficiencyLevel": "Intermediate",
+      "about": {
+        "@type": "Thing",
+        "name": "Multi-Agent AI Architecture",
+        "description": "Software architecture pattern for coordinating multiple specialized AI agents"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://onpiste.work/blogs/03-multi-agent-system#howto",
+      "name": "How to Implement Multi-Agent Browser Automation",
+      "description": "Step-by-step guide to implementing multi-agent AI systems for browser automation with specialized agent roles.",
+      "totalTime": "PT30M",
+      "estimatedCost": {
+        "@type": "MonetaryAmount",
+        "currency": "USD",
+        "value": "0.055"
+      },
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "Chrome Browser 138+"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "AI Provider API Keys"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "Onpiste Chrome Extension"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "Planner Agent (Claude Sonnet 4 or GPT-4o)"
+        },
+        {
+          "@type": "HowToTool",
+          "name": "Navigator Agent (Gemini Flash or Claude Haiku)"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Select LLM Providers",
+          "text": "Choose appropriate AI providers for each agent role. Use premium models (Claude Sonnet 4, GPT-4o) for Planner and efficient models (Gemini Flash, Claude Haiku) for Navigator."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Configure Agent Parameters",
+          "text": "Set agent-specific parameters including temperature, top-k, planning interval (default: 3 steps), max steps (default: 100), and max failures (default: 3)."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Implement Task Decomposition",
+          "text": "Break complex requests into atomic steps that can be distributed between Planner (strategic decisions) and Navigator (execution)."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Set Up Error Handling",
+          "text": "Configure retry logic, graceful degradation, and validation checks integrated into Navigator and Planner agents."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Test and Optimize",
+          "text": "Run test workflows, monitor agent coordination, track costs, and optimize model assignment based on performance metrics."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://onpiste.work/blogs/03-multi-agent-system#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is multi-agent slower than single-agent automation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sometimes marginally, due to coordination overhead. However, for complex tasks, multi-agent is often faster because agents can work in parallel and recover from errors more efficiently. The Planner runs every 3 Navigator steps by default, adding minimal latency while significantly improving success rates."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I see what each agent is doing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, good multi-agent tools provide real-time visibility into each agent's actions and decisions. This transparency helps you understand and trust the automation. Modern implementations emit real-time events for UI updates showing agent progress."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I know which AI models to assign to each agent?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Start with balanced models for all agents, then optimize. If planning seems slow or poor-quality, upgrade the Planner model. If navigation feels sluggish, try a faster Navigator model. Most users find Claude Sonnet 4 or GPT-4o for planning and Gemini Flash or Claude Haiku for navigation provides the best balance."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if the agents disagree?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In well-designed systems, agents have clear roles that prevent conflicts. The Planner makes strategic decisions, and other agents execute—there's no disagreement because there's clear hierarchy. The Executor orchestrates agent coordination and manages state transitions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is multi-agent overkill for simple tasks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For very simple tasks, yes. 'Go to google.com' doesn't need strategic planning. But most real-world automation involves enough complexity that multi-agent coordination provides meaningful benefits. Tasks requiring 3+ steps typically benefit from agent specialization."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do multi-agent systems handle API rate limits?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Different agents can use different API providers, distributing load. The Planner runs less frequently (every 3 Navigator steps), reducing high-cost API calls while the Navigator can use faster, cheaper models without hitting rate limits."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I customize the agent coordination interval?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, production implementations allow configuring planningInterval (steps between Planner invocations), maxSteps (maximum execution steps), and maxFailures (consecutive failures before abort) to optimize for your specific use cases."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://onpiste.work/blogs/03-multi-agent-system#code",
+      "name": "Multi-Agent Executor Implementation",
+      "description": "TypeScript implementation of multi-agent coordination system with Planner and Navigator agents",
+      "programmingLanguage": "TypeScript",
+      "codeRepository": "https://github.com/onpiste/nanobrowser",
+      "codeSampleType": "full solution",
+      "targetProduct": {
+        "@type": "SoftwareApplication",
+        "name": "Onpiste Browser Automation"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://onpiste.work/blogs/03-multi-agent-system",
+      "url": "https://onpiste.work/blogs/03-multi-agent-system",
+      "name": "Multi-Agent AI System: How Specialized AI Agents Work Together for Browser Automation",
+      "inLanguage": "en-US",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://onpiste.work/#website"
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://onpiste.work"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://onpiste.work/blogs"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Multi-Agent AI System",
+            "item": "https://onpiste.work/blogs/03-multi-agent-system"
+          }
+        ]
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          "#the-single-agent-problem",
+          "#enter-the-multi-agent-architecture",
+          "#why-specialization-beats-generalization"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://onpiste.work/#website",
+      "url": "https://onpiste.work",
+      "name": "Onpiste - AI-Powered Browser Automation",
+      "description": "Multi-agent AI browser automation with privacy-first architecture and flexible LLM provider support",
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste"
+      }
+    }
+  ]
+}

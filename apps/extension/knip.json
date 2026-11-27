@@ -1,0 +1,149 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignore": [
+    "dist/**",
+    "build/**",
+    "node_modules/**",
+    ".turbo/**",
+    "dist-zip/**",
+    "packages/i18n/lib/**",
+    "packages/xlab/**",
+    "**/*.d.ts",
+    "**/*.map",
+    "**/*.min.js",
+    "**/*.bundle.js",
+    "**/vite-env.d.ts",
+    "**/manifest.js",
+    "**/manifest.json",
+    "**/public/**",
+    "**/assets/**",
+    "**/icons/**",
+    "**/*.css",
+    "**/*.scss",
+    "**/*.sass",
+    "**/*.less",
+    "**/*.html",
+    "**/*.svg",
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.jpeg",
+    "**/*.gif",
+    "**/*.ico",
+    "**/*.woff",
+    "**/*.woff2",
+    "**/*.ttf",
+    "**/*.eot",
+    "**/drizzle.config.ts",
+    "**/.wrangler/**",
+    "chrome-extension/utils/refresh.js"
+  ],
+  "workspaces": {
+    "chrome-extension": {
+      "entry": [
+        "src/background/index.ts",
+        "src/background/agent/**/*.ts",
+        "src/background/browser/**/*.ts",
+        "src/background/mcp/**/*.ts",
+        "src/background/services/**/*.ts",
+        "src/background/task/**/*.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "public/**/*.{ts,tsx,js,jsx}",
+        "utils/**/*.{ts,tsx,js,jsx}"
+      ],
+      "ignoreDependencies": [
+        "@onpiste/hmr",
+        "@onpiste/tsconfig",
+        "@onpiste/vite-config",
+        "deepmerge"
+      ]
+    },
+    "pages/side-panel": {
+      "entry": ["src/**/*.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx,js,jsx}"],
+      "ignoreDependencies": [
+        "@onpiste/tailwindcss-config",
+        "@onpiste/tsconfig",
+        "@onpiste/vite-config",
+        "webextension-polyfill"
+      ]
+    },
+    "pages/options": {
+      "entry": ["src/**/*.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx,js,jsx}"],
+      "ignoreDependencies": [
+        "@onpiste/tailwindcss-config",
+        "@onpiste/tsconfig",
+        "@onpiste/vite-config"
+      ]
+    },
+    "packages/i18n": {
+      "entry": ["index.ts", "lib/**/*.ts"],
+      "project": ["index.ts", "lib/**/*.{ts,tsx,js,jsx}", "locales/**/*.json"],
+      "ignoreDependencies": ["typescript"]
+    },
+    "packages/shared": {
+      "entry": ["index.ts", "lib/**/*.{ts,tsx}"],
+      "project": ["index.ts", "lib/**/*.{ts,tsx,js,jsx}"]
+    },
+    "packages/storage": {
+      "entry": ["lib/index.ts"],
+      "project": ["lib/**/*.{ts,tsx,js,jsx}"]
+    },
+    "packages/ui": {
+      "entry": ["src/components/**/*.{ts,tsx}", "src/lib/**/*.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx,js,jsx}"]
+    },
+    "packages/schema-utils": {
+      "entry": ["index.ts", "lib/**/*.ts"],
+      "project": ["index.ts", "lib/**/*.{ts,tsx,js,jsx}"]
+    },
+    "packages/dev-utils": {
+      "entry": ["index.ts", "lib/**/*.ts"],
+      "project": ["index.ts", "lib/**/*.{ts,tsx,js,jsx}"]
+    },
+    "packages/hmr": {
+      "entry": ["index.ts", "lib/**/*.ts"],
+      "project": ["index.ts", "lib/**/*.{ts,tsx,js,jsx}"],
+      "ignoreDependencies": ["esm", "ts-node"]
+    },
+    "packages/zipper": {
+      "entry": ["index.ts", "lib/**/*.ts"],
+      "project": ["index.ts", "lib/**/*.{ts,tsx,js,jsx}"]
+    },
+    "packages/mcp": {
+      "entry": ["src/**/*.ts"],
+      "project": ["src/**/*.{ts,tsx,js,jsx}"]
+    },
+    "web": {
+      "entry": ["src/app/**/*.{js,jsx,ts,tsx}"],
+      "project": ["**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}"],
+      "next": {
+        "entry": [
+          "next.config.{js,ts,cjs,mjs}",
+          "{instrumentation,middleware,proxy}.{js,ts}",
+          "app/global-error.{js,jsx,ts,tsx}",
+          "app/**/{error,layout,loading,not-found,page,template,default}.{js,jsx,ts,tsx}",
+          "app/**/route.{js,jsx,ts,tsx}",
+          "app/{manifest,sitemap,robots}.{js,ts}",
+          "app/**/{icon,apple-icon}.{js,jsx,ts,tsx}",
+          "app/**/{opengraph,twitter}-image.{js,jsx,ts,tsx}",
+          "pages/**/*.{js,jsx,ts,tsx}",
+          "src/{instrumentation,middleware,proxy}.{js,ts}",
+          "src/app/global-error.{js,jsx,ts,tsx}",
+          "src/app/**/{error,layout,loading,not-found,page,template,default}.{js,jsx,ts,tsx}",
+          "src/app/**/route.{js,jsx,ts,tsx}",
+          "src/app/{manifest,sitemap,robots}.{js,ts}",
+          "src/app/**/{icon,apple-icon}.{js,jsx,ts,tsx}",
+          "src/app/**/{opengraph,twitter}-image.{js,jsx,ts,tsx}",
+          "src/pages/**/*.{js,jsx,ts,tsx}"
+        ]
+      }
+    },
+    "e2e": {
+      "entry": ["tests/**/*.test.js"],
+      "project": ["**/*.{js,cjs,mjs}"]
+    }
+  }
+}

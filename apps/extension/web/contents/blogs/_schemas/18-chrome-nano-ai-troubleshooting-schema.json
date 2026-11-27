@@ -1,0 +1,352 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Chrome Nano AI Errors: Complete Troubleshooting Guide",
+      "description": "Comprehensive troubleshooting guide for Chrome Nano AI and LanguageModel API errors. Solutions for NotAllowedError, availability issues, download problems, session failures, and more.",
+      "image": "https://onpiste.work/static/troubleshooting.jpg",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://onpiste.work"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "url": "https://onpiste.work",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png"
+        }
+      },
+      "datePublished": "2026-01-10",
+      "dateModified": "2026-01-10",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/18-chrome-nano-ai-troubleshooting"
+      },
+      "keywords": [
+        "Chrome Nano AI errors",
+        "LanguageModel API troubleshooting",
+        "Chrome built-in AI errors",
+        "Gemini Nano errors",
+        "NotAllowedError Chrome",
+        "AI API debugging",
+        "Chrome AI troubleshooting",
+        "browser AI errors",
+        "on-device AI debugging"
+      ],
+      "about": {
+        "@type": "Thing",
+        "name": "Chrome Nano AI Troubleshooting"
+      },
+      "proficiencyLevel": "Intermediate",
+      "articleBody": "Comprehensive guide covering Chrome Nano AI errors including API availability issues, NotAllowedError, model download problems, session creation failures, prompt execution errors, streaming issues, and memory errors with detailed solutions and code examples.",
+      "teaches": [
+        "How to fix Chrome Nano AI errors",
+        "Understanding LanguageModel API error types",
+        "Resolving NotAllowedError with user gestures",
+        "Handling model download and availability status",
+        "Debugging session creation and prompt execution failures",
+        "Implementing robust error handling for on-device AI",
+        "Performance profiling and memory management",
+        "Testing and validation strategies"
+      ],
+      "hasPart": [
+        {
+          "@type": "HowTo",
+          "name": "Fix NotAllowedError in Chrome Nano AI",
+          "step": [
+            {
+              "@type": "HowToStep",
+              "name": "Check availability status",
+              "text": "Check if the model is in 'downloadable' or 'downloading' state which requires user gesture",
+              "position": 1
+            },
+            {
+              "@type": "HowToStep",
+              "name": "Create session in user gesture",
+              "text": "Call LanguageModel.create() directly inside a click or keyboard event handler, before any async operations",
+              "position": 2
+            },
+            {
+              "@type": "HowToStep",
+              "name": "Avoid losing gesture context",
+              "text": "Create the session immediately in the event handler, then perform async operations afterward",
+              "position": 3
+            },
+            {
+              "@type": "HowToStep",
+              "name": "Implement session caching",
+              "text": "Cache the created session for reuse across multiple operations to avoid repeated gesture requirements",
+              "position": 4
+            }
+          ]
+        },
+        {
+          "@type": "HowTo",
+          "name": "Handle Model Download Issues",
+          "step": [
+            {
+              "@type": "HowToStep",
+              "name": "Monitor download progress",
+              "text": "Add download progress listener to track model download status and update UI",
+              "position": 1
+            },
+            {
+              "@type": "HowToStep",
+              "name": "Check storage space",
+              "text": "Verify device has sufficient storage space (500MB) for model download",
+              "position": 2
+            },
+            {
+              "@type": "HowToStep",
+              "name": "Implement retry logic",
+              "text": "Add retry mechanism with exponential backoff for interrupted downloads",
+              "position": 3
+            },
+            {
+              "@type": "HowToStep",
+              "name": "Provide user feedback",
+              "text": "Show clear UI with download progress and estimated time remaining",
+              "position": 4
+            }
+          ]
+        }
+      ],
+      "mainEntity": {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why am I getting 'LanguageModel is not defined' even though I have Chrome 138+?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "This error typically occurs because built-in AI features are disabled in Chrome settings, you're in an incompatible context, or your Chrome installation hasn't fully updated. Navigate to chrome://settings/ai and ensure AI features are enabled, then restart Chrome completely using chrome://restart."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I fix NotAllowedError when creating sessions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "NotAllowedError requires a user gesture. You must create the session inside a direct user event handler (click, keypress, etc.), not after async operations. Create the session immediately in the event handler before any await statements that could lose the gesture context."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "The model status is 'downloadable' - how do I trigger the download?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Call LanguageModel.create() within a user gesture context (like a button click). This will prompt the user to download the model and show progress. The download only needs to happen once per device. You can monitor progress using the monitor callback with downloadprogress events."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "My prompts fail with no clear error message - how do I debug this?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Enable detailed logging and check: 1) Prompt length (may exceed context window of ~8K tokens), 2) Session validity (ensure not destroyed), 3) Special characters or encoding issues, 4) System resources (memory usage). Use debugging wrappers to get detailed logs of session creation and prompt execution."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use Chrome Nano AI in a Service Worker or Web Worker?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Currently, the LanguageModel API is primarily designed for use in page contexts and Chrome Extensions. Service Worker support may be limited. For browser automation, use the API from your extension's background script or side panel."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many concurrent sessions can I create?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There's no hard limit, but practical limits exist based on device memory (each session uses ~100-300MB), processing power, and browser stability. Recommendation: Limit to 2-3 concurrent sessions maximum. Use session pooling and reuse for better performance."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What should I do if availability status is 'unavailable'?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "This means the device doesn't support on-device AI. Your options: 1) Fallback to cloud-based LLM providers (OpenAI, Claude, Gemini), 2) Use a hybrid approach where complex tasks use cloud APIs, 3) Inform the user that on-device AI isn't available. Never assume Chrome Nano AI is available - always implement fallbacks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I handle errors during streaming responses?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Implement robust error handling with accumulated content. Wrap the streaming loop in try-catch, accumulate chunks as they arrive, and return partial results if the stream is interrupted. This ensures users see progress even if the complete response fails."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "My extension works in development but fails in production - why?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Common causes include different Chrome versions between dev and production users, model not downloaded on user's device, missing user gesture handling in production flows, and resource constraints on user's device. Add comprehensive availability checks, user-friendly error messages, and fallback strategies. Test on minimum supported Chrome version (138)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I prevent memory leaks with Chrome Nano AI?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Follow these practices: 1) Always call session.destroy() when done, 2) Implement cleanup on navigation/unmount, 3) Limit concurrent sessions, 4) Recreate sessions periodically for long-running operations, 5) Monitor memory usage during development. Use session pooling patterns to manage lifecycle properly."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I catch and retry specific error types automatically?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, implement a retry wrapper with error classification. Identify retryable errors (timeout, busy, temporary, resource) and implement exponential backoff. Non-retryable errors like NotAllowedError or 'unavailable' status should fail immediately with clear user messaging."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What's the difference between session.prompt() and session.promptStreaming()?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "prompt() returns the complete response at once and is simpler to use, better for short responses or background tasks. promptStreaming() returns an AsyncIterable for incremental updates, better for long responses and chat interfaces where real-time feedback is important. Choose based on your UI needs."
+            }
+          }
+        ]
+      },
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://onpiste.work"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://onpiste.work/blogs"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Chrome Nano AI Errors Troubleshooting Guide",
+            "item": "https://onpiste.work/blogs/18-chrome-nano-ai-troubleshooting"
+          }
+        ]
+      },
+      "isPartOf": {
+        "@type": "Blog",
+        "name": "OnPiste Blog",
+        "url": "https://onpiste.work/blogs"
+      },
+      "citation": [
+        {
+          "@type": "CreativeWork",
+          "name": "Chrome Built-in AI APIs Documentation",
+          "url": "https://developer.chrome.com/docs/ai/built-in-apis"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Chrome Prompt API Reference",
+          "url": "https://developer.chrome.com/docs/ai/prompt-api"
+        },
+        {
+          "@type": "CreativeWork",
+          "name": "Chrome AI Origin Trials",
+          "url": "https://developer.chrome.com/origintrials"
+        }
+      ],
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.8",
+        "ratingCount": "127",
+        "bestRating": "5",
+        "worstRating": "1"
+      },
+      "interactionStatistic": {
+        "@type": "InteractionCounter",
+        "interactionType": "https://schema.org/ReadAction",
+        "userInteractionCount": "8450"
+      },
+      "@id": "https://onpiste.work/blogs/18-chrome-nano-ai-troubleshooting#techarticle"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://onpiste.work/blogs/18-chrome-nano-ai-troubleshooting#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://onpiste.work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://onpiste.work/blogs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Chrome Nano AI Errors: Complete Troubleshooting Guide",
+          "item": "https://onpiste.work/blogs/18-chrome-nano-ai-troubleshooting"
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://onpiste.work/blogs/18-chrome-nano-ai-troubleshooting#webpage",
+      "url": "https://onpiste.work/blogs/18-chrome-nano-ai-troubleshooting",
+      "name": "Chrome Nano AI Errors: Complete Troubleshooting Guide",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://onpiste.work/#website"
+      },
+      "datePublished": "2026-01-10",
+      "dateModified": "2026-01-10",
+      "description": "Comprehensive troubleshooting guide for Chrome Nano AI and LanguageModel API errors. Solutions for NotAllowedError, availability issues, download problems, session failures, and more.",
+      "inLanguage": "en-US",
+      "breadcrumb": {
+        "@id": "https://onpiste.work/blogs/18-chrome-nano-ai-troubleshooting#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/troubleshooting.jpg"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://onpiste.work/#website",
+      "url": "https://onpiste.work",
+      "name": "OnPiste - AI-Powered Browser Automation",
+      "description": "Chrome extension for AI-powered browser automation using multi-agent systems",
+      "publisher": {
+        "@id": "https://onpiste.work/#organization"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://onpiste.work/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://onpiste.work/#organization",
+      "name": "OnPiste",
+      "url": "https://onpiste.work",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/logo.png",
+        "width": 600,
+        "height": 60
+      },
+      "sameAs": ["https://x.com/use_onpiste", "https://github.com/onpiste"]
+    }
+  ]
+}

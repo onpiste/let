@@ -1,0 +1,29 @@
+{
+  "name": "@onpiste/options",
+  "version": "1.1.6",
+  "description": "chrome extension - options",
+  "private": true,
+  "sideEffects": true,
+  "files": [
+    "dist/**"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "dev": "cross-env __DEV__=true vite build --mode development",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@onpiste/i18n": "workspace:*",
+    "@onpiste/shared": "workspace:*",
+    "@onpiste/storage": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "lucide-react": "0.555.0",
+    "sonner": "^2.0.1"
+  },
+  "devDependencies": {
+    "@onpiste/tsconfig": "workspace:*",
+    "@onpiste/vite-config": "workspace:*",
+    "@tailwindcss/postcss": "^4.1.11",
+    "cross-env": "^7.0.3"
+  }
+}

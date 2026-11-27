@@ -1,0 +1,53 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/41-ai-reddit-ghostwriter-scaling#article",
+      "name": "Scaling AI Reddit Automation: Enterprise-Grade Systems for Massive Growth",
+      "headline": "Scaling AI Reddit Automation: Enterprise-Grade Systems for Massive Growth",
+      "description": "Complete guide to scaling AI Reddit automation from single account to enterprise-grade systems. Multi-account management, geographic scaling, and performance optimization.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/ai-reddit-enterprise-scaling.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-02-18T00:00:00.000Z",
+      "dateModified": "2026-02-18T00:00:00.000Z",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://onpiste.work"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Onpiste",
+        "url": "https://onpiste.work",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png",
+          "width": 600,
+          "height": 60
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/41-ai-reddit-ghostwriter-scaling"
+      },
+      "keywords": [
+        "scale Reddit automation",
+        "enterprise Reddit marketing",
+        "multi-account Reddit automation",
+        "Reddit automation architecture",
+        "large-scale social media automation",
+        "Reddit marketing infrastructure",
+        "AI automation scaling",
+        "enterprise social automation",
+        "Reddit automation optimization",
+        "social media scaling strategies"
+      ],
+      "isAccessibleForFree": true
+    }
+  ]
+}

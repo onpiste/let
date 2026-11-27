@@ -1,0 +1,173 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "AI Auto Summary: Turn Any Webpage Into Instant TL;DR",
+      "description": "Discover how AI-powered page summarization extracts key points from any webpage in seconds, transforming long articles into actionable TL;DR summaries instantly.",
+      "image": "https://onpiste.work/static/ai-auto-summary.jpg",
+      "datePublished": "2025-12-13T00:00:00Z",
+      "dateModified": "2025-12-13T00:00:00Z",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://x.com/use_onpiste"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png"
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/12-auto-summary-page-summary"
+      },
+      "keywords": [
+        "auto summary",
+        "page summarization",
+        "ai summarizer",
+        "instant tldr",
+        "content extraction",
+        "webpage summary"
+      ],
+      "articleSection": "AI Features",
+      "wordCount": 2600,
+      "timeRequired": "PT9M",
+      "about": {
+        "@type": "Thing",
+        "name": "AI Summarization",
+        "description": "Automated webpage summarization and content extraction using artificial intelligence"
+      },
+      "mentions": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "Onpiste",
+          "applicationCategory": "BrowserExtension",
+          "operatingSystem": "Chrome"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "name": "OnPiste AI Automation Blog",
+        "url": "https://onpiste.work/blogs"
+      },
+      "educationalLevel": "Beginner",
+      "teaches": "AI-powered webpage summarization and content extraction",
+      "howTo": {
+        "@type": "HowTo",
+        "name": "How to Summarize Webpages with AI",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Install browser extension",
+            "text": "Install a browser extension with AI summarization features"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Navigate to webpage",
+            "text": "Open any webpage you want to understand quickly"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Click summarize button",
+            "text": "Click the summarize button or use keyboard shortcut"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Review summary",
+            "text": "Read the AI-generated summary to quickly understand content"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Extract key information",
+            "text": "Copy key facts and insights for your notes or research"
+          }
+        ]
+      },
+      "potentialAction": {
+        "@type": "ReadAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei"
+        }
+      },
+      "@id": "https://onpiste.work/blogs/12-auto-summary-page-summary#article"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://onpiste.work/blogs/12-auto-summary-page-summary#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://onpiste.work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://onpiste.work/blogs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AI Auto Summary: Turn Any Webpage Into Instant TL;DR",
+          "item": "https://onpiste.work/blogs/12-auto-summary-page-summary"
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://onpiste.work/blogs/12-auto-summary-page-summary#webpage",
+      "url": "https://onpiste.work/blogs/12-auto-summary-page-summary",
+      "name": "AI Auto Summary: Turn Any Webpage Into Instant TL;DR",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://onpiste.work/#website"
+      },
+      "datePublished": "2025-12-13T00:00:00Z",
+      "dateModified": "2025-12-13T00:00:00Z",
+      "description": "Discover how AI-powered page summarization extracts key points from any webpage in seconds, transforming long articles into actionable TL;DR summaries instantly.",
+      "inLanguage": "en-US",
+      "breadcrumb": {
+        "@id": "https://onpiste.work/blogs/12-auto-summary-page-summary#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/ai-auto-summary.jpg"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://onpiste.work/#website",
+      "url": "https://onpiste.work",
+      "name": "OnPiste - AI-Powered Browser Automation",
+      "description": "Chrome extension for AI-powered browser automation using multi-agent systems",
+      "publisher": {
+        "@id": "https://onpiste.work/#organization"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://onpiste.work/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://onpiste.work/#organization",
+      "name": "OnPiste",
+      "url": "https://onpiste.work",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/logo.png",
+        "width": 600,
+        "height": 60
+      },
+      "sameAs": ["https://x.com/use_onpiste", "https://github.com/onpiste"]
+    }
+  ]
+}

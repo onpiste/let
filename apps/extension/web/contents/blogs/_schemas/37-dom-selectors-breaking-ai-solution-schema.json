@@ -1,0 +1,47 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/37-dom-selectors-breaking-ai-solution#article",
+      "name": "Why DOM Selectors Keep Breaking Your Automation (And How AI Solves It)",
+      "headline": "Why DOM Selectors Keep Breaking Your Automation (And How AI Solves It)",
+      "description": "Discover why traditional CSS selectors and XPath queries make automation brittle, and how AI agents use intent-based navigation to create self-healing automation that survives website changes.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/nano-ai.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-01-19T00:00:00Z",
+      "dateModified": "2026-01-19T00:00:00Z",
+      "author": { "@type": "Organization", "name": "OnPiste Team", "url": "https://onpiste.work" },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Onpiste",
+        "url": "https://onpiste.work",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png",
+          "width": 600,
+          "height": 60
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/37-dom-selectors-breaking-ai-solution"
+      },
+      "keywords": [
+        "dom selector automation",
+        "self-healing tests",
+        "ai element detection",
+        "robust automation",
+        "selenium alternatives",
+        "intelligent selectors",
+        "test maintenance",
+        "browser automation"
+      ],
+      "isAccessibleForFree": true
+    }
+  ]
+}

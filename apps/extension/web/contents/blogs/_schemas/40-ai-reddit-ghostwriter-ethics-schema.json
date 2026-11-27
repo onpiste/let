@@ -1,0 +1,53 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/40-ai-reddit-ghostwriter-ethics#article",
+      "name": "Reddit AI Automation Ethics: Building Trust While Scaling Engagement",
+      "headline": "Reddit AI Automation Ethics: Building Trust While Scaling Engagement",
+      "description": "Learn ethical AI Reddit automation practices that build community trust. Complete guide to responsible Reddit marketing, transparency, and sustainable automation strategies.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/ai-reddit-ethics-trust.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-02-17T00:00:00.000Z",
+      "dateModified": "2026-02-17T00:00:00.000Z",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://onpiste.work"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Onpiste",
+        "url": "https://onpiste.work",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png",
+          "width": 600,
+          "height": 60
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/40-ai-reddit-ghostwriter-ethics"
+      },
+      "keywords": [
+        "ethical AI automation",
+        "responsible Reddit marketing",
+        "AI social media ethics",
+        "community-first automation",
+        "transparent AI engagement",
+        "Reddit marketing ethics",
+        "AI content ethics",
+        "social media compliance",
+        "responsible automation",
+        "community trust building"
+      ],
+      "isAccessibleForFree": true
+    }
+  ]
+}

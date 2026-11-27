@@ -1,0 +1,1541 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "即时高效自动化网页工作流。Onpiste的多智能体AI系统高效处理复杂任务 - 只需输入你的需求。"
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Onpiste: AI网页代理与自动化"
+  },
+  "errors_unknown": {
+    "message": "发生未知错误"
+  },
+  "errors_conn_serviceWorker": {
+    "message": "无法连接到服务工作者"
+  },
+  "errors_cmd_unknown": {
+    "message": "不支持的命令：$COMMAND$。\n\n可用命令：@state, @nohighlight, @replay <historySessionId>",
+    "placeholders": {
+      "command": {
+        "content": "$1",
+        "example": "@unknown"
+      }
+    }
+  },
+  "youtube_transcript_extracting": {
+    "message": "正在提取 YouTube 字幕..."
+  },
+  "youtube_transcript_notFound": {
+    "message": "该视频没有可用的字幕。视频可能未启用字幕功能。"
+  },
+  "youtube_transcript_error": {
+    "message": "提取字幕失败: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "视频未找到"
+      }
+    }
+  },
+  "nav_newChat_a11y": {
+    "message": "新对话"
+  },
+  "nav_loadHistory_a11y": {
+    "message": "加载历史"
+  },
+  "nav_settings_a11y": {
+    "message": "设置"
+  },
+  "nav_back": {
+    "message": "← 返回"
+  },
+  "nav_back_a11y": {
+    "message": "返回聊天"
+  },
+  "welcome_title": {
+    "message": "欢迎使用Onpiste！"
+  },
+  "welcome_instruction": {
+    "message": "要开始使用，请在设置页面配置您的API密钥。"
+  },
+  "welcome_openSettings": {
+    "message": "打开设置"
+  },
+  "welcome_quickStart": {
+    "message": "快速开始指南"
+  },
+  "welcome_joinCommunity": {
+    "message": "加入我们的社区"
+  },
+  "welcome_loginButton": {
+    "message": "登录"
+  },
+  "status_checkingConfig": {
+    "message": "检查配置中..."
+  },
+  "chat_buttons_stop": {
+    "message": "停止"
+  },
+  "chat_buttons_replay": {
+    "message": "重放"
+  },
+  "chat_buttons_send": {
+    "message": "发送"
+  },
+  "chat_context_currentPage": {
+    "message": "当前页面："
+  },
+  "chat_context_selectedTab": {
+    "message": "使用上下文：$TAB_TITLE$",
+    "placeholders": {
+      "tab_title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "chat_context_currentTab": {
+    "message": "当前标签页"
+  },
+  "chat_tabs_placeholder": {
+    "message": "输入 @ 来提及标签页"
+  },
+  "chat_input_placeholder": {
+    "message": "我能为您做些什么？"
+  },
+  "chat_input_form": {
+    "message": "聊天输入表单"
+  },
+  "chat_input_editor": {
+    "message": "消息输入"
+  },
+  "chat_history_title": {
+    "message": "聊天历史"
+  },
+  "chat_history_empty": {
+    "message": "没有可用的聊天历史"
+  },
+  "chat_history_bookmark": {
+    "message": "收藏会话"
+  },
+  "chat_history_delete": {
+    "message": "删除会话"
+  },
+  "chat_history_cleanAll": {
+    "message": "清空全部"
+  },
+  "chat_history_cleanAll_confirm": {
+    "message": "确定要删除所有聊天历史吗？此操作无法撤销。"
+  },
+  "chat_history_cleanAll_confirmTitle": {
+    "message": "删除所有聊天历史"
+  },
+  "chat_history_cleanAll_success": {
+    "message": "所有聊天历史已成功删除。"
+  },
+  "chat_bookmarks_header": {
+    "message": "快速开始"
+  },
+  "chat_bookmarks_saveEdit": {
+    "message": "保存更改"
+  },
+  "chat_bookmarks_cancelEdit": {
+    "message": "取消更改"
+  },
+  "chat_bookmarks_edit": {
+    "message": "编辑收藏标题"
+  },
+  "chat_bookmarks_delete": {
+    "message": "删除收藏"
+  },
+  "chat_replay_starting": {
+    "message": "开始重放任务：\n\n\"$TASK$\"",
+    "placeholders": {
+      "task": {
+        "content": "$1",
+        "example": "导航到example.com"
+      }
+    }
+  },
+  "chat_replay_failed": {
+    "message": "重放失败：$ERROR_MESSAGE$",
+    "placeholders": {
+      "error_message": {
+        "content": "$1",
+        "example": "连接超时"
+      }
+    }
+  },
+  "chat_replay_invalidArgs": {
+    "message": "参数无效。请使用格式：@replay <historySessionId>"
+  },
+  "chat_replay_disabled": {
+    "message": "重放在常规设置中被禁用。请在扩展设置中启用\"重放历史任务\"以使用此功能。"
+  },
+  "chat_replay_noHistory": {
+    "message": "未找到会话\"$SESSION_ID$...\"的操作历史。此会话可能不包含可重放的操作。\n\n它本身是一个重放会话（重放会话无法再次重放），或者它是在重放功能可用之前创建的。",
+    "placeholders": {
+      "session_id": {
+        "content": "$1",
+        "example": "abc123def456789"
+      }
+    }
+  },
+  "chat_stt_processing": {
+    "message": "处理语音中..."
+  },
+  "chat_stt_recording_stop": {
+    "message": "停止录音"
+  },
+  "chat_stt_input_start": {
+    "message": "开始语音输入"
+  },
+  "chat_stt_processingFailed": {
+    "message": "语音录音处理失败"
+  },
+  "chat_stt_model_notFound": {
+    "message": "未配置语音转文本模型或不是Gemini模型。请在设置中配置Gemini模型。"
+  },
+  "chat_stt_recognitionFailed": {
+    "message": "语音识别失败"
+  },
+  "chat_stt_microphone_permissionDenied": {
+    "message": "麦克风访问被拒绝。请在Chrome设置中启用麦克风权限。"
+  },
+  "chat_stt_microphone_accessFailed": {
+    "message": "无法访问麦克风。"
+  },
+  "chat_stt_microphone_grantPermission": {
+    "message": "请授予麦克风权限。"
+  },
+  "chat_stt_microphone_notFound": {
+    "message": "未找到麦克风。"
+  },
+  "permissions_microphone_title": {
+    "message": "启用语音输入"
+  },
+  "permissions_microphone_description": {
+    "message": "Onpiste需要麦克风访问权限来将您的语音转换为文本。"
+  },
+  "permissions_microphone_grantButton": {
+    "message": "授予麦克风权限"
+  },
+  "permissions_microphone_requesting": {
+    "message": "请求麦克风权限中..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ 麦克风权限已授予！您现在可以使用语音输入。"
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "权限已授予"
+  },
+  "permissions_microphone_denied": {
+    "message": "权限被拒绝。"
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "当提示麦克风访问时，请点击\"允许\"。"
+  },
+  "permissions_microphone_notFound": {
+    "message": "未找到麦克风。请检查您的音频设备。"
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ 麦克风权限已授予！"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "权限已授予"
+  },
+  "options_nav_header": {
+    "message": "设置"
+  },
+  "options_tabs_general": {
+    "message": "常规"
+  },
+  "options_tabs_models": {
+    "message": "模型"
+  },
+  "options_tabs_firewall": {
+    "message": "防火墙"
+  },
+  "options_tabs_notion": {
+    "message": "Notion"
+  },
+  "options_tabs_integrations": {
+    "message": "集成服务"
+  },
+  "options_tabs_snippets": {
+    "message": "代码片段"
+  },
+  "options_tabs_help": {
+    "message": "帮助"
+  },
+  "integrations_header": {
+    "message": "集成服务"
+  },
+  "integrations_description": {
+    "message": "连接和配置第三方服务以扩展功能"
+  },
+  "integrations_notion_description": {
+    "message": "将对话和数据同步到 Notion 页面"
+  },
+  "integrations_more_coming": {
+    "message": "更多集成服务即将推出..."
+  },
+  "notion_settings_parent_page": {
+    "message": "父页面 ID"
+  },
+  "notion_settings_parent_page_desc": {
+    "message": "新页面将在此 Notion 页面下创建。留空将在工作区根目录创建。"
+  },
+  "notion_settings_parent_page_placeholder": {
+    "message": "例如：a1b2c3d4e5f6..."
+  },
+  "options_general_header": {
+    "message": "常规"
+  },
+  "options_general_maxSteps": {
+    "message": "每任务最大步数"
+  },
+  "options_general_maxSteps_desc": {
+    "message": "每个任务的步数限制"
+  },
+  "options_general_maxActions": {
+    "message": "每步最大操作数"
+  },
+  "options_general_maxActions_desc": {
+    "message": "每步的操作限制"
+  },
+  "options_general_maxFailures": {
+    "message": "失败容忍度"
+  },
+  "options_general_maxFailures_desc": {
+    "message": "停止前允许的连续失败次数"
+  },
+  "options_general_enableVision": {
+    "message": "启用视觉"
+  },
+  "options_general_enableVision_desc": {
+    "message": "使用LLM的视觉能力（消耗更多token以获得更好结果）"
+  },
+  "options_general_displayHighlights": {
+    "message": "显示高亮"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "在交互元素上显示视觉高亮（如按钮、链接等）"
+  },
+  "options_general_planningInterval": {
+    "message": "重新规划频率"
+  },
+  "options_general_planningInterval_desc": {
+    "message": "每[数字]步重新考虑和更新计划"
+  },
+  "options_general_minWaitPageLoad": {
+    "message": "页面加载等待时间"
+  },
+  "options_general_minWaitPageLoad_desc": {
+    "message": "页面加载后的最小等待时间（250-5000ms）"
+  },
+  "options_general_replayHistoricalTasks": {
+    "message": "重放历史任务（实验性）"
+  },
+  "options_general_replayHistoricalTasks_desc": {
+    "message": "启用代理步骤历史的存储和重放（实验性，可能有问题）"
+  },
+  "options_general_defaultOutputLanguage": {
+    "message": "默认输出语言"
+  },
+  "options_general_defaultOutputLanguage_desc": {
+    "message": "选择AI响应和摘要的默认语言"
+  },
+  "options_general_homePageUrl": {
+    "message": "Default Start Page"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "Page to open when no suitable tab is available"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_uiLanguage": {
+    "message": "界面语言"
+  },
+  "options_general_uiLanguage_desc": {
+    "message": "选择扩展界面的显示语言"
+  },
+  "options_general_enableBuiltInAI": {
+    "message": "启用内置AI"
+  },
+  "options_general_enableBuiltInAI_desc": {
+    "message": "在询问模式和自定义指令中使用Chrome的内置Nano AI，而不是配置的LLM提供商"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "默认摘要提示词"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "当没有特定域名提示词匹配时将使用此提示词"
+  },
+  "options_general_customSummaryPrompt_placeholder": {
+    "message": "输入您的默认摘要提示词..."
+  },
+  "options_general_domainPrompts_title": {
+    "message": "特定域名摘要提示词"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "为特定域名配置自定义摘要提示词。这些将覆盖默认提示词。"
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "输入域名（例如：github.com）"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "为此域名输入自定义摘要提示词..."
+  },
+  "options_general_domainPrompts_add": {
+    "message": "添加域名提示词"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "更新"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "移除"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "未配置特定域名提示词"
+  },
+  "options_models_providers_header": {
+    "message": "LLM提供商"
+  },
+  "options_models_providers_optional": {
+    "message": "可选"
+  },
+  "options_models_providers_optional_desc": {
+    "message": "当已认证时，您可以使用默认提供商，无需配置自定义提供商。"
+  },
+  "options_models_providers_notConfigured": {
+    "message": "尚未配置提供商。添加提供商以开始使用。"
+  },
+  "options_models_providers_btnCancel": {
+    "message": "取消"
+  },
+  "options_models_providers_btnSave": {
+    "message": "保存"
+  },
+  "options_models_providers_btnDelete": {
+    "message": "删除"
+  },
+  "options_models_providers_setupInstructions": {
+    "message": "输入您的API密钥并点击保存以设置。"
+  },
+  "options_models_providers_custom_name": {
+    "message": "名称"
+  },
+  "options_models_providers_custom_name_desc": {
+    "message": "提供商名称（保存时不允许空格）"
+  },
+  "options_models_providers_custom_name_placeholder": {
+    "message": "提供商名称"
+  },
+  "options_models_providers_apiKey": {
+    "message": "API密钥"
+  },
+  "options_models_providers_apiKey_placeholder_optional": {
+    "message": "API密钥（可选）"
+  },
+  "options_models_providers_apiKey_placeholder_required": {
+    "message": "API密钥（必需）"
+  },
+  "options_models_providers_apiKey_placeholder_ollama": {
+    "message": "API密钥（Ollama留空）"
+  },
+  "options_models_providers_apiKey_hide": {
+    "message": "隐藏API密钥"
+  },
+  "options_models_providers_apiKey_show": {
+    "message": "显示API密钥"
+  },
+  "options_models_selection_header": {
+    "message": "模型选择"
+  },
+  "options_models_speechToText_header": {
+    "message": "语音转文本模型"
+  },
+  "options_models_agents_navigator": {
+    "message": "导航网站并执行操作"
+  },
+  "options_models_agents_planner": {
+    "message": "制定和完善完成任务策略"
+  },
+  "options_models_labels_model": {
+    "message": "模型"
+  },
+  "options_models_labels_temperature": {
+    "message": "温度"
+  },
+  "options_models_labels_topP": {
+    "message": "Top P（核采样）"
+  },
+  "options_models_labels_reasoning": {
+    "message": "推理"
+  },
+  "options_models_stt_desc": {
+    "message": "配置使用麦克风功能时将语音转换为文本的Gemini模型。"
+  },
+  "options_models_chooseModel": {
+    "message": "选择模型"
+  },
+  "options_models_addNewProvider": {
+    "message": "添加新提供商"
+  },
+  "options_models_providers_openaiCompatible": {
+    "message": "OpenAI兼容API提供商"
+  },
+  "options_models_providers_baseUrl": {
+    "message": "基础URL"
+  },
+  "options_models_providers_endpoint": {
+    "message": "端点"
+  },
+  "options_models_providers_deployment": {
+    "message": "部署"
+  },
+  "options_models_providers_apiVersion": {
+    "message": "API版本"
+  },
+  "options_models_providers_models": {
+    "message": "模型"
+  },
+  "options_models_providers_placeholders_baseUrl_custom": {
+    "message": "必需的OpenAI兼容API端点"
+  },
+  "options_models_providers_placeholders_baseUrl_azure": {
+    "message": "https://YOUR_RESOURCE_NAME.openai.azure.com/"
+  },
+  "options_models_providers_placeholders_baseUrl_openrouter": {
+    "message": "OpenRouter基础URL（可选，默认为https://openrouter.ai/api/v1）"
+  },
+  "options_models_providers_placeholders_baseUrl_llama": {
+    "message": "Llama API基础URL（默认为https://api.llama.com/v1）"
+  },
+  "options_models_providers_placeholders_baseUrl_ollama": {
+    "message": "Ollama基础URL"
+  },
+  "options_models_providers_placeholders_azureDeployment": {
+    "message": "输入Azure模型名称（如gpt-4o, gpt-4o-mini）"
+  },
+  "options_models_providers_placeholders_azureApiVersion": {
+    "message": "例如：2024-02-15-preview"
+  },
+  "options_models_providers_deployment_desc": {
+    "message": "输入模型名称并按Enter或Space设置。部署名称应匹配OpenAI模型名称（如gpt-4o）以获得最佳兼容性。"
+  },
+  "options_models_providers_models_instructions": {
+    "message": "输入并按Enter或Space添加。"
+  },
+  "options_models_providers_models_openrouter_empty": {
+    "message": "未选择模型。如需要，请手动添加模型名称。"
+  },
+  "options_models_providers_ollama_reminder": {
+    "message": "Ollama服务器的环境变量必须设置。"
+  },
+  "options_models_providers_ollama_learnMore": {
+    "message": "了解更多"
+  },
+  "options_models_providers_errors_spacesNotAllowed": {
+    "message": "提供商名称中不允许空格。请使用下划线或其他字符。"
+  },
+  "options_models_providers_errors_baseUrlRequired": {
+    "message": "$PROVIDER$需要基础URL。请输入。",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Custom OpenAI"
+      }
+    }
+  },
+  "options_firewall_header": {
+    "message": "防火墙"
+  },
+  "options_firewall_enableToggle": {
+    "message": "启用防火墙"
+  },
+  "options_firewall_toggleFirewall_a11y": {
+    "message": "切换防火墙"
+  },
+  "options_firewall_allowList_header": {
+    "message": "允许列表"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "允许列表中没有域名。空允许列表意味着所有非拒绝域名都被允许。"
+  },
+  "options_firewall_denyList_header": {
+    "message": "拒绝列表"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "拒绝列表中没有域名"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "输入域名或URL（如example.com, localhost, 127.0.0.1）"
+  },
+  "options_firewall_btnAdd": {
+    "message": "添加"
+  },
+  "options_firewall_btnRemove": {
+    "message": "删除"
+  },
+  "options_firewall_howItWorks_header": {
+    "message": "防火墙工作原理"
+  },
+  "options_firewall_howItWorks": {
+    "message": "防火墙包含拒绝列表和允许列表。\n如果两个列表都为空，所有URL都被允许\n拒绝列表优先 - 如果URL匹配任何拒绝列表条目，它被阻止\n当允许列表为空时，所有非拒绝URL都被允许\n当允许列表不为空时，只有匹配的URL被允许\n尚不支持通配符\n允许列表优先于拒绝列表"
+  },
+  "bg_errors_noTabId": {
+    "message": "未提供标签页ID"
+  },
+  "bg_errors_noTaskId": {
+    "message": "未提供任务ID"
+  },
+  "bg_errors_noRunningTask": {
+    "message": "没有运行中的任务"
+  },
+  "bg_cmd_newTask_noTask": {
+    "message": "未提供任务"
+  },
+  "bg_cmd_followUpTask_noTask": {
+    "message": "未提供后续任务"
+  },
+  "bg_cmd_followUpTask_cleaned": {
+    "message": "执行器已清理，无法添加后续任务"
+  },
+  "bg_cmd_resumeTask_noTask": {
+    "message": "没有要恢复的任务"
+  },
+  "bg_cmd_state_printed": {
+    "message": "状态已打印到控制台"
+  },
+  "bg_cmd_state_failed": {
+    "message": "获取状态失败"
+  },
+  "bg_cmd_nohighlight_ok": {
+    "message": "高亮已移除"
+  },
+  "bg_cmd_stt_noAudioData": {
+    "message": "未提供音频数据"
+  },
+  "bg_cmd_stt_failed": {
+    "message": "语音识别失败"
+  },
+  "bg_cmd_replay_noHistory": {
+    "message": "未提供历史会话ID"
+  },
+  "bg_cmd_replay_failed": {
+    "message": "重放失败"
+  },
+  "bg_setup_noApiKeys": {
+    "message": "请先在设置中配置API密钥"
+  },
+  "bg_setup_noProvider": {
+    "message": "设置中未找到提供商$PROVIDER$",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "openai"
+      }
+    }
+  },
+  "bg_setup_noNavigatorModel": {
+    "message": "请先在设置中为导航器选择模型"
+  },
+  "exec_errors_maxStepsReached": {
+    "message": "达到最大步数"
+  },
+  "exec_errors_maxFailuresReached": {
+    "message": "达到最大失败次数"
+  },
+  "exec_task_cancel": {
+    "message": "任务已取消"
+  },
+  "exec_task_pause": {
+    "message": "任务已暂停"
+  },
+  "exec_task_fail": {
+    "message": "任务失败：\n\n$ERROR_MESSAGE$",
+    "placeholders": {
+      "error_message": {
+        "content": "$1",
+        "example": "连接超时"
+      }
+    }
+  },
+  "exec_replay_cancel": {
+    "message": "重放已取消"
+  },
+  "exec_replay_ok": {
+    "message": "重放完成"
+  },
+  "exec_replay_fail": {
+    "message": "重放失败：\n\n$ERROR_MESSAGE$",
+    "placeholders": {
+      "error_message": {
+        "content": "$1",
+        "example": "网络错误"
+      }
+    }
+  },
+  "exec_replay_historyNotFound": {
+    "message": "未找到历史"
+  },
+  "exec_replay_historyEmpty": {
+    "message": "历史为空"
+  },
+  "exec_replay_navigating": {
+    "message": "正在导航到起始URL: $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "exec_replay_contextLoaded": {
+    "message": "已加载历史执行上下文"
+  },
+  "exec_replay_starting": {
+    "message": "正在使用历史指导重新执行任务"
+  },
+  "act_searchGoogle_start": {
+    "message": "在Google中搜索\"$QUERY$\"",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "今日天气"
+      }
+    }
+  },
+  "act_searchGoogle_ok": {
+    "message": "已在Google中搜索\"$QUERY$\"",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "今日天气"
+      }
+    }
+  },
+  "act_goToUrl_start": {
+    "message": "导航到$URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_goToUrl_ok": {
+    "message": "已导航到$URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_goBack_start": {
+    "message": "返回上一页"
+  },
+  "act_goBack_ok": {
+    "message": "已返回上一页"
+  },
+  "act_wait_start": {
+    "message": "等待$SECONDS$秒",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "act_wait_ok": {
+    "message": "$SECONDS$秒已过去",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "act_click_start": {
+    "message": "点击索引为$INDEX$的元素",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_elementNotExist": {
+    "message": "索引为$INDEX$的元素不存在 - 请重试或使用替代操作",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_elementNoLongerAvailable": {
+    "message": "索引为$INDEX$的元素不再可用 - 很可能页面已更改",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_click_fileUploader": {
+    "message": "索引$INDEX$ - 有一个打开文件上传对话框的元素。要上传文件，请使用特定函数上传文件",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_click_ok": {
+    "message": "已点击索引为$INDEX$的按钮：$TEXT$",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      },
+      "text": {
+        "content": "$2",
+        "example": "提交按钮"
+      }
+    }
+  },
+  "act_click_newTabOpened": {
+    "message": "新标签页已打开 - 切换到它"
+  },
+  "act_inputText_start": {
+    "message": "向索引$INDEX$输入文本",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_inputText_ok": {
+    "message": "已向索引$INDEX$输入$TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Hello World"
+      },
+      "index": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "act_switchTab_start": {
+    "message": "切换到标签页$TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_switchTab_ok": {
+    "message": "已切换到标签页$TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_openTab_start": {
+    "message": "在新标签页中打开$URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_openTab_ok": {
+    "message": "已在新标签页中打开$URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_closeTab_start": {
+    "message": "关闭标签页$TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_closeTab_ok": {
+    "message": "已关闭标签页$TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_cache_start": {
+    "message": "缓存发现：$CONTENT$",
+    "placeholders": {
+      "content": {
+        "content": "$1",
+        "example": "用户偏好已保存"
+      }
+    }
+  },
+  "act_cache_ok": {
+    "message": "已缓存发现：$CONTENT$",
+    "placeholders": {
+      "content": {
+        "content": "$1",
+        "example": "用户偏好已保存"
+      }
+    }
+  },
+  "act_cache_ok_ref": {
+    "message": "已缓存发现：$ID$",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "cache_1"
+      }
+    }
+  },
+  "act_scrollToPercent_start": {
+    "message": "滚动到百分比：$PERCENT$",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "act_scrollToPercent_ok": {
+    "message": "已滚动到百分比：$PERCENT$",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "act_scrollToTop_start": {
+    "message": "滚动到顶部"
+  },
+  "act_scrollToTop_ok": {
+    "message": "已滚动到顶部"
+  },
+  "act_scrollToBottom_start": {
+    "message": "滚动到底部"
+  },
+  "act_scrollToBottom_ok": {
+    "message": "已滚动到底部"
+  },
+  "act_previousPage_start": {
+    "message": "滚动到上一页"
+  },
+  "act_previousPage_ok": {
+    "message": "已滚动到上一页"
+  },
+  "act_nextPage_start": {
+    "message": "滚动到下一页"
+  },
+  "act_nextPage_ok": {
+    "message": "已滚动到下一页"
+  },
+  "act_errors_alreadyAtTop": {
+    "message": "索引为$INDEX$的元素已在顶部，无法滚动到上一页",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_pageAlreadyAtTop": {
+    "message": "页面已在顶部，无法滚动到上一页"
+  },
+  "act_errors_alreadyAtBottom": {
+    "message": "索引为$INDEX$的元素已在底部，无法滚动到下一页",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_pageAlreadyAtBottom": {
+    "message": "页面已在底部，无法滚动到下一页"
+  },
+  "act_scrollToText_start": {
+    "message": "滚动到文本：$TEXT$，出现次数$OCCURRENCE$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "联系我们"
+      },
+      "occurrence": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "act_scrollToText_ok": {
+    "message": "已滚动到文本：$TEXT$，出现次数$OCCURRENCE$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "联系我们"
+      },
+      "occurrence": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "act_scrollToText_notFound": {
+    "message": "文本'$TEXT$'（出现次数$OCCURRENCE$）未找到或不可见",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "联系我们"
+      },
+      "occurrence": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "act_scrollToText_failed": {
+    "message": "滚动到文本失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "元素未找到"
+      }
+    }
+  },
+  "act_sendKeys_start": {
+    "message": "发送按键：$KEYS$",
+    "placeholders": {
+      "keys": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_sendKeys_ok": {
+    "message": "已发送按键：$KEYS$",
+    "placeholders": {
+      "keys": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_getDropdownOptions_start": {
+    "message": "从索引为$INDEX$的下拉菜单获取选项",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_getDropdownOptions_useExactText": {
+    "message": "在select_dropdown_option中使用确切的文本字符串"
+  },
+  "act_getDropdownOptions_ok": {
+    "message": "从下拉菜单获取了$COUNT$个选项",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_getDropdownOptions_noOptions": {
+    "message": "下拉菜单中未找到选项"
+  },
+  "act_getDropdownOptions_failed": {
+    "message": "获取下拉菜单选项失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "元素未找到"
+      }
+    }
+  },
+  "act_selectDropdownOption_start": {
+    "message": "从索引为$INDEX$的下拉菜单选择选项\"$TEXT$\"",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "选项1"
+      },
+      "index": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "act_selectDropdownOption_ok": {
+    "message": "已从索引为$INDEX$的下拉菜单选择选项\"$TEXT$\"",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "选项1"
+      },
+      "index": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "act_selectDropdownOption_notSelect": {
+    "message": "无法选择选项：索引为$INDEX$的元素是$TAG_NAME$，不是SELECT",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      },
+      "tag_name": {
+        "content": "$2",
+        "example": "DIV"
+      }
+    }
+  },
+  "act_selectDropdownOption_failed": {
+    "message": "选择选项失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "选项未找到"
+      }
+    }
+  },
+  "act_goForward_start": {
+    "message": "前进"
+  },
+  "act_goForward_ok": {
+    "message": "已前进"
+  },
+  "act_refreshPage_start": {
+    "message": "刷新页面"
+  },
+  "act_refreshPage_ok": {
+    "message": "页面已刷新"
+  },
+  "act_pressKey_start": {
+    "message": "按下按键$KEY$",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_pressKey_ok": {
+    "message": "已按下按键$KEY$",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_scrollBy_start": {
+    "message": "滚动$Y$像素",
+    "placeholders": {
+      "y": {
+        "content": "$1",
+        "example": "100"
+      }
+    }
+  },
+  "act_scrollBy_ok": {
+    "message": "已滚动$Y$像素",
+    "placeholders": {
+      "y": {
+        "content": "$1",
+        "example": "100"
+      }
+    }
+  },
+  "act_getTabs_start": {
+    "message": "获取标签页信息"
+  },
+  "act_getTabs_ok": {
+    "message": "找到$COUNT$个标签页",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_getUrl_start": {
+    "message": "获取当前URL"
+  },
+  "act_getUrl_ok": {
+    "message": "当前URL：$URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_getTitle_start": {
+    "message": "获取页面标题"
+  },
+  "act_getTitle_ok": {
+    "message": "页面标题：$TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "示例页面"
+      }
+    }
+  },
+  "act_screenshot_start": {
+    "message": "截图中"
+  },
+  "act_screenshot_ok": {
+    "message": "截图已完成"
+  },
+  "feedback_copy_success": {
+    "message": "已复制到剪贴板"
+  },
+  "feedback_copy_fail": {
+    "message": "复制失败"
+  },
+  "feedback_copy_title": {
+    "message": "复制"
+  },
+  "feedback_thumbsUp_title": {
+    "message": "好回答"
+  },
+  "feedback_thumbsDown_title": {
+    "message": "差回答"
+  },
+  "feedback_thumbsDown_success": {
+    "message": "感谢您的反馈"
+  },
+  "feedback_thumbsDown_fail": {
+    "message": "提交反馈失败"
+  },
+  "feedback_button_title": {
+    "message": "发送反馈"
+  },
+  "feedback_dialog_title": {
+    "message": "分享您的反馈"
+  },
+  "feedback_dialog_placeholder": {
+    "message": "告诉我们您的想法或报告问题..."
+  },
+  "feedback_dialog_submit": {
+    "message": "提交"
+  },
+  "feedback_dialog_cancel": {
+    "message": "取消"
+  },
+  "feedback_dialog_success": {
+    "message": "感谢您的反馈！"
+  },
+  "feedback_dialog_fail": {
+    "message": "提交反馈失败"
+  },
+  "notion_sync_button": {
+    "message": "同步到 Notion"
+  },
+  "notion_sync_success": {
+    "message": "成功同步到 Notion"
+  },
+  "notion_sync_error": {
+    "message": "同步到 Notion 失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "无效令牌"
+      }
+    }
+  },
+  "notion_sync_notConfigured": {
+    "message": "Notion 集成未配置。请在设置中进行配置。"
+  },
+  "notion_settings_header": {
+    "message": "Notion 集成"
+  },
+  "notion_settings_desc": {
+    "message": "将您的聊天消息和爬取数据同步到 Notion 数据库"
+  },
+  "notion_settings_enable": {
+    "message": "启用 Notion 同步"
+  },
+  "notion_settings_enable_desc": {
+    "message": "允许将消息同步到您的 Notion 工作区"
+  },
+  "notion_settings_token": {
+    "message": "集成令牌"
+  },
+  "notion_settings_token_desc": {
+    "message": "您的 Notion 集成令牌（在 notion.so/my-integrations 创建）"
+  },
+  "notion_settings_token_placeholder": {
+    "message": "secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "notion_settings_database": {
+    "message": "数据库 ID"
+  },
+  "notion_settings_database_desc": {
+    "message": "消息将同步到的 Notion 数据库 ID"
+  },
+  "notion_settings_database_placeholder": {
+    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "notion_settings_test": {
+    "message": "测试连接"
+  },
+  "notion_settings_testing": {
+    "message": "测试中..."
+  },
+  "notion_settings_test_success": {
+    "message": "连接成功！"
+  },
+  "notion_settings_test_error": {
+    "message": "连接失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "无效令牌"
+      }
+    }
+  },
+  "notion_settings_instructions_title": {
+    "message": "快速设置（2 步）"
+  },
+  "notion_settings_instructions_step1": {
+    "message": "1. 在 notion.so/my-integrations 创建集成"
+  },
+  "notion_settings_instructions_step2": {
+    "message": "2. 复制集成令牌并粘贴到上方"
+  },
+  "notion_settings_auto_setup_title": {
+    "message": "✨ 自动创建数据库"
+  },
+  "notion_settings_auto_setup_desc": {
+    "message": "无需手动创建数据库！首次同步数据时，系统将自动在您的 Notion 工作区中创建数据库，并配置好所有必需的属性。"
+  },
+  "notion_settings_optional_title": {
+    "message": "💡 可选：父页面"
+  },
+  "notion_settings_optional_desc": {
+    "message": "如果您想将数据库组织在特定页面下，可以提供父页面 ID。否则，数据库将在您的工作区根目录中创建。"
+  },
+  "notion_command_syncing": {
+    "message": "正在将对话同步到 Notion..."
+  },
+  "notion_command_success": {
+    "message": "成功同步 $COUNT$ 条消息到 Notion",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "notion_command_partial": {
+    "message": "已同步 $SUCCESS$ 条消息，$FAILED$ 条失败",
+    "placeholders": {
+      "success": {
+        "content": "$1",
+        "example": "3"
+      },
+      "failed": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "notion_command_error": {
+    "message": "同步到 Notion 失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "未配置"
+      }
+    }
+  },
+  "scraper_notion_save": {
+    "message": "保存到 Notion"
+  },
+  "scraper_notion_syncing": {
+    "message": "正在同步到 Notion..."
+  },
+  "scraper_notion_success": {
+    "message": "成功保存到 Notion"
+  },
+  "scraper_notion_error": {
+    "message": "保存到 Notion 失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "无效令牌"
+      }
+    }
+  },
+  "scraper_notion_notConfigured": {
+    "message": "Notion 集成未配置"
+  },
+  "chat_commands_noMatch": {
+    "message": "未找到匹配的命令"
+  },
+  "chat_commands_suggestions": {
+    "message": "命令建议"
+  },
+  "chat_tabs_noResults": {
+    "message": "未找到标签页"
+  },
+  "chat_tabs_select": {
+    "message": "选择标签页"
+  },
+  "metrics_executionTime": {
+    "message": "执行时间"
+  },
+  "metrics_inputTokens": {
+    "message": "输入"
+  },
+  "metrics_outputTokens": {
+    "message": "输出"
+  },
+  "metrics_tokens": {
+    "message": "已使用代币"
+  },
+  "options_customCommands_actions": {
+    "message": "操作"
+  },
+  "options_customCommands_add": {
+    "message": "添加代码片段"
+  },
+  "options_customCommands_addNew": {
+    "message": "添加新代码片段"
+  },
+  "options_customCommands_cancel": {
+    "message": "取消"
+  },
+  "options_customCommands_command": {
+    "message": "代码片段"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "例如：/summary"
+  },
+  "options_customCommands_delete": {
+    "message": "删除"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "确定要删除此代码片段吗？"
+  },
+  "options_customCommands_mode": {
+    "message": "模式"
+  },
+  "options_customCommands_mode_agent": {
+    "message": "智能体"
+  },
+  "options_customCommands_mode_ask": {
+    "message": "问答"
+  },
+  "options_customCommands_mode_scraper": {
+    "message": "抓取"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "代码片段是必填项"
+  },
+  "options_customCommands_validation_descriptionRequired": {
+    "message": "描述是必填项"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "提示词是必填项"
+  },
+  "options_customCommands_description": {
+    "message": "描述"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "简要描述此命令的作用"
+  },
+  "options_customCommands_edit": {
+    "message": "编辑"
+  },
+  "options_customCommands_editShortcut": {
+    "message": "编辑代码片段"
+  },
+  "options_customCommands_enabled": {
+    "message": "启用"
+  },
+  "options_customCommands_prompt": {
+    "message": "提示"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "执行此命令时将使用的提示模板"
+  },
+  "options_customCommands_save": {
+    "message": "保存"
+  },
+  "options_customCommands_title": {
+    "message": "代码片段"
+  },
+  "options_models_agents_summary": {
+    "message": "生成网页内容的全面摘要"
+  },
+  "integration_sync_error": {
+    "message": "同步到 $SERVICE$ 失败：$ERROR$",
+    "placeholders": {
+      "service": {
+        "content": "$1",
+        "example": "Notion"
+      },
+      "error": {
+        "content": "$2",
+        "example": "网络错误"
+      }
+    }
+  },
+  "logseq_command_error": {
+    "message": "同步到 Logseq 失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "API 连接失败"
+      }
+    }
+  },
+  "logseq_command_success": {
+    "message": "成功同步 $COUNT$ 条消息到 Logseq",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "logseq_command_syncing": {
+    "message": "正在同步对话到 Logseq..."
+  },
+  "logseq_sync_notConfigured": {
+    "message": "Logseq 集成未配置。请在集成设置中配置 API URL 和认证令牌。"
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/24-ai-table-detection-smart-scraping#article",
+      "name": "AI Table Detection: Automatic Data Structure Recognition for Web Scraping",
+      "headline": "AI Table Detection: Automatic Data Structure Recognition for Web Scraping",
+      "description": "Discover how AI-powered table detection automatically identifies and extracts structured data from any webpage. Smart pattern recognition, multi-table handling, and instant data extraction without coding.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/scraper.jpg",
+        "caption": "AI-powered table detection interface showing automatic data structure recognition with highlighted tables and intelligent extraction preview"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://x.com/use_onpiste"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://github.com/onpiste.png"
+        }
+      },
+      "datePublished": "2026-01-17",
+      "dateModified": "2026-01-17",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/24-ai-table-detection-smart-scraping"
+      },
+      "keywords": [
+        "table detection",
+        "web scraping",
+        "data extraction",
+        "ai scraping",
+        "automatic table recognition",
+        "structured data extraction",
+        "chrome extension",
+        "browser automation",
+        "no-code scraping",
+        "visual scraping"
+      ],
+      "articleSection": "Web Scraping",
+      "wordCount": 1855,
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Table Detection"
+        },
+        {
+          "@type": "Thing",
+          "name": "Web Scraping"
+        },
+        {
+          "@type": "Thing",
+          "name": "Data Extraction"
+        },
+        {
+          "@type": "Thing",
+          "name": "Ai Scraping"
+        },
+        {
+          "@type": "Thing",
+          "name": "Automatic Table Recognition"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://onpiste.work/blogs/24-ai-table-detection-smart-scraping#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How accurate is AI table detection?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "**Accuracy rates:**\n- Standard HTML tables: 98%+\n- Grid layouts (e.g., product cards): 95%+\n- Complex nested structures: 85-90%\n- Unusual layouts: 70-80%\n\n**Factors affecting accuracy:**\n- Clean HTML structure → higher accuracy\n- Consistent styling → better detection\n- Repetitive patterns → easier recognition\n- Dynamic loading → requires special handling"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it detect tables inside iframes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "**Current limitation:** Most browser extensions cannot access iframe content due to security restrictions.\n\n**Workarounds:**\n1. Open iframe content in new tab\n2. Use scraper on the new tab\n3. Or use [MCP integration](/blogs/10-mcp-integration) for cross-origin scraping"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What about AJAX-loaded tables?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "**Solution:** Wait for content to load before detection.\n\n**Process:**\n1. Navigate to page\n2. Scroll down to trigger lazy loading\n3. Wait for loading indicators to disappear\n4. Then click \"Find Tables\"\n\n**Automatic handling:**\n- Script waits for DOM changes\n- Monitors network activity\n- Detects when page is stable"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I scrape password-protected pages?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "**Yes, if you're logged in:**\n1. Log into website normally in Chrome\n2. Navigate to protected page\n3. Use scraper (maintains your session)\n\n**Privacy-first approach:**\n- All processing happens locally\n- Your credentials never leave your browser\n- No data sent to external servers"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I handle infinite scroll?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "**Built-in support:**\n\n```typescript\n// Automatic scroll-to-load\nscrollToLoadMore(tabId, tableSelector, {\n  minWaitMs: 1000,\n  maxWaitMs: 20000,\n  networkQuietMs: 500\n});\n```\n\n**Process:**\n1. Detect initial table\n2. Scroll to bottom\n3. Wait for new content\n4. Extract additional rows\n5. Repeat until no more content"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on dynamic single-page apps (React, Vue)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "**Yes, with considerations:**\n\n**Works well with:**\n- Client-side rendered tables\n- State-managed data grids\n- Virtual scrolling lists\n\n**May need adjustments for:**\n- Heavily virtualized tables\n- Shadow DOM components\n- Web components\n\n**Best practice:**\n- Wait for initial render\n- Allow time for data fetching\n- Use network monitoring to detect readiness"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://onpiste.work/blogs/24-ai-table-detection-smart-scraping#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://onpiste.work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://onpiste.work/blogs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AI Table Detection: Automatic Data Structure Recognition for Web Scraping",
+          "item": "https://onpiste.work/blogs/24-ai-table-detection-smart-scraping"
+        }
+      ]
+    }
+  ]
+}

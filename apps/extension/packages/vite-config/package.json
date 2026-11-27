@@ -1,0 +1,13 @@
+{
+  "name": "@onpiste/vite-config",
+  "version": "1.1.6",
+  "description": "chrome extension - vite base configuration",
+  "main": "index.mjs",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@onpiste/hmr": "workspace:*",
+    "@vitejs/plugin-react-swc": "^3.7.2",
+    "deepmerge": "^4.3.1"
+  }
+}

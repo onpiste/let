@@ -1,0 +1,7 @@
+packages:
+  - "chrome-extension"
+  - "pages/*"
+  - "packages/*"
+  - "web"
+  - "e2e"
+  - "ai-command"

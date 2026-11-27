@@ -145,3 +145,4 @@ dist
 
 # Cot Desktop installers
 apps/desktop/release
+.dev.*.vars

@@ -1,0 +1,1541 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "Automatiza flujos de trabajo web al instante. El eficiente sistema de IA multi-agente de Onpiste maneja tareas complejas."
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Onpiste: Tu propio copiloto del navegador"
+  },
+  "errors_unknown": {
+    "message": "Ocurrió un error desconocido"
+  },
+  "errors_conn_serviceWorker": {
+    "message": "Error al conectar con el service worker"
+  },
+  "errors_cmd_unknown": {
+    "message": "Comando no compatible: $COMMAND$.\n\nComandos del sistema disponibles: @state, @nohighlight, @replay <historySessionId>\n\nLos comandos personalizados están disponibles en modo Preguntar o pueden administrarse en Configuración.",
+    "placeholders": {
+      "command": {
+        "content": "$1",
+        "example": "@unknown"
+      }
+    }
+  },
+  "nav_newChat_a11y": {
+    "message": "Nuevo Chat"
+  },
+  "nav_loadHistory_a11y": {
+    "message": "Cargar Historial"
+  },
+  "nav_settings_a11y": {
+    "message": "Configuración"
+  },
+  "nav_back": {
+    "message": "← Atrás"
+  },
+  "nav_back_a11y": {
+    "message": "Volver al chat"
+  },
+  "welcome_title": {
+    "message": "¡Bienvenido a Onpiste!"
+  },
+  "welcome_instruction": {
+    "message": "Para comenzar, por favor configura tus claves API en la página de configuración."
+  },
+  "welcome_openSettings": {
+    "message": "Abrir Configuración"
+  },
+  "welcome_quickStart": {
+    "message": "Guía de Inicio Rápido"
+  },
+  "welcome_joinCommunity": {
+    "message": "Únete a Nuestra Comunidad"
+  },
+  "welcome_loginButton": {
+    "message": "Iniciar sesión"
+  },
+  "status_checkingConfig": {
+    "message": "Verificando configuración..."
+  },
+  "chat_buttons_stop": {
+    "message": "Detener"
+  },
+  "chat_buttons_replay": {
+    "message": "Repetir"
+  },
+  "chat_buttons_send": {
+    "message": "Enviar"
+  },
+  "chat_context_currentPage": {
+    "message": "Página actual:"
+  },
+  "chat_context_selectedTab": {
+    "message": "Usando contexto de: $TAB_TITLE$",
+    "placeholders": {
+      "tab_title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "chat_tabs_placeholder": {
+    "message": "Escribe @ para mencionar una pestaña"
+  },
+  "chat_tabs_noResults": {
+    "message": "No se encontraron pestañas"
+  },
+  "chat_tabs_select": {
+    "message": "Seleccionar pestaña"
+  },
+  "chat_commands_suggestions": {
+    "message": "Sugerencias de comandos"
+  },
+  "chat_commands_noMatch": {
+    "message": "No se encontraron comandos coincidentes"
+  },
+  "chat_context_currentTab": {
+    "message": "Pestaña Actual"
+  },
+  "options_customCommands_title": {
+    "message": "Fragmentos"
+  },
+  "options_customCommands_add": {
+    "message": "Agregar fragmento"
+  },
+  "options_customCommands_command": {
+    "message": "Fragmento"
+  },
+  "options_customCommands_description": {
+    "message": "Descripción"
+  },
+  "options_customCommands_prompt": {
+    "message": "Prompt"
+  },
+  "options_customCommands_enabled": {
+    "message": "Habilitado"
+  },
+  "options_customCommands_actions": {
+    "message": "Acciones"
+  },
+  "options_customCommands_edit": {
+    "message": "Editar"
+  },
+  "options_customCommands_delete": {
+    "message": "Eliminar"
+  },
+  "options_customCommands_save": {
+    "message": "Guardar"
+  },
+  "options_customCommands_cancel": {
+    "message": "Cancelar"
+  },
+  "options_customCommands_addNew": {
+    "message": "Agregar Nuevo Fragmento"
+  },
+  "options_customCommands_editShortcut": {
+    "message": "Editar Fragmento"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "ej., /resumen"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "Breve descripción de lo que hace este comando"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "La plantilla de prompt que se utilizará cuando se ejecute este comando"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "¿Estás seguro de que quieres eliminar este fragmento?"
+  },
+  "options_customCommands_mode": {
+    "message": "Modo"
+  },
+  "options_customCommands_mode_agent": {
+    "message": "Agente"
+  },
+  "options_customCommands_mode_ask": {
+    "message": "Preguntar"
+  },
+  "options_customCommands_mode_scraper": {
+    "message": "Scraper"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "El fragmento es obligatorio"
+  },
+  "options_customCommands_validation_descriptionRequired": {
+    "message": "La descripción es obligatoria"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "El prompt es obligatorio"
+  },
+  "chat_input_placeholder": {
+    "message": "¿En qué puedo ayudarte?"
+  },
+  "chat_input_form": {
+    "message": "Formulario de entrada de chat"
+  },
+  "chat_input_editor": {
+    "message": "Entrada de mensaje"
+  },
+  "chat_history_title": {
+    "message": "Historial de Chat"
+  },
+  "chat_history_empty": {
+    "message": "No hay historial de chat disponible"
+  },
+  "chat_history_bookmark": {
+    "message": "Marcar sesión"
+  },
+  "chat_history_delete": {
+    "message": "Eliminar sesión"
+  },
+  "chat_history_cleanAll": {
+    "message": "Limpiar Todo"
+  },
+  "chat_history_cleanAll_confirm": {
+    "message": "¿Estás seguro de que quieres eliminar todo el historial de chat? Esta acción no se puede deshacer."
+  },
+  "chat_history_cleanAll_confirmTitle": {
+    "message": "Eliminar Todo el Historial de Chat"
+  },
+  "chat_history_cleanAll_success": {
+    "message": "Todo el historial de chat ha sido eliminado exitosamente."
+  },
+  "chat_bookmarks_header": {
+    "message": "Inicio Rápido"
+  },
+  "chat_bookmarks_saveEdit": {
+    "message": "Guardar cambios"
+  },
+  "chat_bookmarks_cancelEdit": {
+    "message": "Cancelar cambios"
+  },
+  "chat_bookmarks_edit": {
+    "message": "Editar título del marcador"
+  },
+  "chat_bookmarks_delete": {
+    "message": "Eliminar marcador"
+  },
+  "chat_replay_starting": {
+    "message": "Iniciando repetición de tarea:\n\n\"$TASK$\"",
+    "placeholders": {
+      "task": {
+        "content": "$1",
+        "example": "Navigate to example.com"
+      }
+    }
+  },
+  "chat_replay_failed": {
+    "message": "Repetición fallida: $ERROR_MESSAGE$",
+    "placeholders": {
+      "error_message": {
+        "content": "$1",
+        "example": "Connection timeout"
+      }
+    }
+  },
+  "chat_replay_invalidArgs": {
+    "message": "Argumentos inválidos. Por favor usa el formato: @replay <historySessionId>"
+  },
+  "chat_replay_disabled": {
+    "message": "La repetición está deshabilitada en la configuración general. Por favor habilita \"Repetir Tareas Históricas\" en la configuración de la extensión para usar esta función."
+  },
+  "chat_replay_noHistory": {
+    "message": "No se encontró historial de acciones para la sesión \"$SESSION_ID$...\". Esta sesión puede no contener acciones repetibles.\n\nEs una sesión de repetición en sí misma (las sesiones de repetición no se pueden repetir nuevamente), o fue creada antes de que la función de repetición estuviera disponible.",
+    "placeholders": {
+      "session_id": {
+        "content": "$1",
+        "example": "abc123def456789"
+      }
+    }
+  },
+  "chat_stt_processing": {
+    "message": "Procesando voz..."
+  },
+  "chat_stt_recording_stop": {
+    "message": "Detener grabación"
+  },
+  "chat_stt_input_start": {
+    "message": "Iniciar entrada de voz"
+  },
+  "chat_stt_processingFailed": {
+    "message": "Error al procesar la grabación de voz"
+  },
+  "chat_stt_model_notFound": {
+    "message": "No hay un modelo de voz a texto configurado o no es un modelo Gemini. Por favor configura un modelo Gemini en la configuración."
+  },
+  "chat_stt_recognitionFailed": {
+    "message": "El reconocimiento de voz falló"
+  },
+  "chat_stt_microphone_permissionDenied": {
+    "message": "Acceso al micrófono denegado. Por favor habilita los permisos del micrófono en la configuración de Chrome."
+  },
+  "chat_stt_microphone_accessFailed": {
+    "message": "Error al acceder al micrófono. "
+  },
+  "chat_stt_microphone_grantPermission": {
+    "message": "Por favor concede el permiso del micrófono."
+  },
+  "chat_stt_microphone_notFound": {
+    "message": "No se encontró ningún micrófono."
+  },
+  "permissions_microphone_title": {
+    "message": "Habilitar Entrada de Voz"
+  },
+  "permissions_microphone_description": {
+    "message": "Onpiste necesita acceso al micrófono para convertir tu voz en texto."
+  },
+  "permissions_microphone_grantButton": {
+    "message": "Conceder Permiso de Micrófono"
+  },
+  "permissions_microphone_requesting": {
+    "message": "Solicitando permiso del micrófono..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ ¡Permiso de micrófono concedido! Ahora puedes usar la entrada de voz."
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "Permiso Concedido"
+  },
+  "permissions_microphone_denied": {
+    "message": "Permiso denegado. "
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "Por favor haz clic en \"Permitir\" cuando se te solicite acceso al micrófono."
+  },
+  "permissions_microphone_notFound": {
+    "message": "No se encontró ningún micrófono. Por favor verifica tus dispositivos de audio."
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ ¡El permiso de micrófono ya está concedido!"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "Permiso Ya Concedido"
+  },
+  "options_nav_header": {
+    "message": "Configuración"
+  },
+  "options_tabs_general": {
+    "message": "General"
+  },
+  "options_tabs_models": {
+    "message": "Modelos"
+  },
+  "options_tabs_firewall": {
+    "message": "Firewall"
+  },
+  "options_tabs_notion": {
+    "message": "Notion"
+  },
+  "options_tabs_integrations": {
+    "message": "Integraciones"
+  },
+  "options_tabs_snippets": {
+    "message": "Fragmentos"
+  },
+  "options_tabs_help": {
+    "message": "Ayuda"
+  },
+  "integrations_header": {
+    "message": "Integraciones"
+  },
+  "integrations_description": {
+    "message": "Conecta y configura servicios de terceros para extender la funcionalidad"
+  },
+  "integrations_notion_description": {
+    "message": "Sincroniza conversaciones y datos con páginas de Notion"
+  },
+  "integrations_more_coming": {
+    "message": "Más integraciones próximamente..."
+  },
+  "notion_settings_parent_page": {
+    "message": "ID de Página Padre"
+  },
+  "notion_settings_parent_page_desc": {
+    "message": "El ID de la página de Notion donde se crearán nuevas páginas. Déjalo vacío para crear en la raíz del espacio de trabajo."
+  },
+  "notion_settings_parent_page_placeholder": {
+    "message": "ej., a1b2c3d4e5f6..."
+  },
+  "options_general_header": {
+    "message": "General"
+  },
+  "options_general_maxSteps": {
+    "message": "Pasos Máximos por Tarea"
+  },
+  "options_general_maxSteps_desc": {
+    "message": "Límite de pasos por tarea"
+  },
+  "options_general_maxActions": {
+    "message": "Acciones Máximas por Paso"
+  },
+  "options_general_maxActions_desc": {
+    "message": "Límite de acciones por paso"
+  },
+  "options_general_maxFailures": {
+    "message": "Tolerancia a Fallos"
+  },
+  "options_general_maxFailures_desc": {
+    "message": "Cuántos fallos consecutivos antes de detenerse"
+  },
+  "options_general_enableVision": {
+    "message": "Habilitar Visión"
+  },
+  "options_general_enableVision_desc": {
+    "message": "Usar capacidad de visión de los LLMs (consume más tokens para mejores resultados)"
+  },
+  "options_general_displayHighlights": {
+    "message": "Mostrar Resaltados"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "Mostrar resaltados visuales en elementos interactivos (ej. botones, enlaces, etc.)"
+  },
+  "options_general_planningInterval": {
+    "message": "Frecuencia de Replanificación"
+  },
+  "options_general_planningInterval_desc": {
+    "message": "Reconsiderar y actualizar el plan cada [Número] pasos"
+  },
+  "options_general_minWaitPageLoad": {
+    "message": "Tiempo de Espera de Carga de Página"
+  },
+  "options_general_minWaitPageLoad_desc": {
+    "message": "Tiempo mínimo de espera después de que la página cargue (250-5000ms)"
+  },
+  "options_general_replayHistoricalTasks": {
+    "message": "Repetir Tareas Históricas( experimental )"
+  },
+  "options_general_replayHistoricalTasks_desc": {
+    "message": "Habilitar el almacenamiento y repetición del historial de pasos del agente (experimental, puede tener problemas)"
+  },
+  "options_general_defaultOutputLanguage": {
+    "message": "Idioma de Salida Predeterminado"
+  },
+  "options_general_defaultOutputLanguage_desc": {
+    "message": "Elige el idioma predeterminado para las respuestas y resúmenes de la IA"
+  },
+  "options_general_homePageUrl": {
+    "message": "Default Start Page"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "Page to open when no suitable tab is available"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_uiLanguage": {
+    "message": "Idioma de Interfaz"
+  },
+  "options_general_uiLanguage_desc": {
+    "message": "Elige el idioma de visualización para la interfaz de la extensión"
+  },
+  "options_general_enableBuiltInAI": {
+    "message": "Habilitar IA Integrada"
+  },
+  "options_general_enableBuiltInAI_desc": {
+    "message": "Usar la IA Nano integrada de Chrome en lugar de proveedores LLM configurados para el modo Preguntar y comandos personalizados"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "Prompt de Resumen Predeterminado"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "Este prompt se utilizará cuando no coincida ningún prompt específico de dominio"
+  },
+  "options_general_customSummaryPrompt_placeholder": {
+    "message": "Ingresa tu prompt de resumen predeterminado..."
+  },
+  "options_general_domainPrompts_title": {
+    "message": "Prompts de Resumen Específicos de Dominio"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "Configura prompts de resumen personalizados para dominios específicos. Estos anularán el prompt predeterminado."
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "Ingresa el dominio (ej., github.com)"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "Ingresa un prompt de resumen personalizado para este dominio..."
+  },
+  "options_general_domainPrompts_add": {
+    "message": "Agregar Prompt de Dominio"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "Actualizar"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "Eliminar"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "No hay prompts específicos de dominio configurados"
+  },
+  "options_models_providers_header": {
+    "message": "Proveedores LLM"
+  },
+  "options_models_providers_optional": {
+    "message": "Opcional"
+  },
+  "options_models_providers_optional_desc": {
+    "message": "Cuando estás autenticado, puedes usar el proveedor predeterminado sin configurar proveedores personalizados."
+  },
+  "options_models_providers_notConfigured": {
+    "message": "Aún no se han configurado proveedores. Agrega un proveedor para comenzar."
+  },
+  "options_models_providers_btnCancel": {
+    "message": "Cancelar"
+  },
+  "options_models_providers_btnSave": {
+    "message": "Guardar"
+  },
+  "options_models_providers_btnDelete": {
+    "message": "Eliminar"
+  },
+  "options_models_providers_setupInstructions": {
+    "message": "Ingresa tu clave API y haz clic en Guardar para configurarla."
+  },
+  "options_models_providers_custom_name": {
+    "message": "Nombre"
+  },
+  "options_models_providers_custom_name_desc": {
+    "message": "Nombre del proveedor (no se permiten espacios al guardar)"
+  },
+  "options_models_providers_custom_name_placeholder": {
+    "message": "Nombre del proveedor"
+  },
+  "options_models_providers_apiKey": {
+    "message": "API Key"
+  },
+  "options_models_providers_apiKey_placeholder_optional": {
+    "message": "API Key (opcional)"
+  },
+  "options_models_providers_apiKey_placeholder_required": {
+    "message": "API Key (obligatorio)"
+  },
+  "options_models_providers_apiKey_placeholder_ollama": {
+    "message": "API Key (dejar vacío para Ollama)"
+  },
+  "options_models_providers_apiKey_hide": {
+    "message": "Ocultar API key"
+  },
+  "options_models_providers_apiKey_show": {
+    "message": "Mostrar API key"
+  },
+  "options_models_selection_header": {
+    "message": "Selección de Modelo"
+  },
+  "options_models_speechToText_header": {
+    "message": "Modelo de Voz a Texto"
+  },
+  "options_models_agents_navigator": {
+    "message": "Navega sitios web y realiza acciones"
+  },
+  "options_models_agents_planner": {
+    "message": "Desarrolla y refina estrategias para completar tareas"
+  },
+  "options_models_agents_summary": {
+    "message": "Genera resúmenes completos del contenido de páginas web"
+  },
+  "options_models_labels_model": {
+    "message": "Modelo"
+  },
+  "options_models_labels_temperature": {
+    "message": "Temperature"
+  },
+  "options_models_labels_topP": {
+    "message": "Top P"
+  },
+  "options_models_labels_reasoning": {
+    "message": "Reasoning"
+  },
+  "options_models_stt_desc": {
+    "message": "Configura el modelo Gemini utilizado para convertir voz a texto cuando uses la función de micrófono."
+  },
+  "options_models_chooseModel": {
+    "message": "Elegir Modelo"
+  },
+  "options_models_addNewProvider": {
+    "message": "Agregar Nuevo Proveedor"
+  },
+  "options_models_providers_openaiCompatible": {
+    "message": "Proveedor de API Compatible con OpenAI"
+  },
+  "options_models_providers_baseUrl": {
+    "message": "Base URL"
+  },
+  "options_models_providers_endpoint": {
+    "message": "Endpoint"
+  },
+  "options_models_providers_deployment": {
+    "message": "Deployment"
+  },
+  "options_models_providers_apiVersion": {
+    "message": "Versión API"
+  },
+  "options_models_providers_models": {
+    "message": "Modelos"
+  },
+  "options_models_providers_placeholders_baseUrl_custom": {
+    "message": "Endpoint de API compatible con OpenAI requerido"
+  },
+  "options_models_providers_placeholders_baseUrl_azure": {
+    "message": "https://YOUR_RESOURCE_NAME.openai.azure.com/"
+  },
+  "options_models_providers_placeholders_baseUrl_openrouter": {
+    "message": "OpenRouter Base URL (opcional, predeterminado a https://openrouter.ai/api/v1)"
+  },
+  "options_models_providers_placeholders_baseUrl_llama": {
+    "message": "Llama API Base URL (predeterminado a https://api.llama.com/v1)"
+  },
+  "options_models_providers_placeholders_baseUrl_ollama": {
+    "message": "Ollama base URL"
+  },
+  "options_models_providers_placeholders_azureDeployment": {
+    "message": "Ingresa el nombre del modelo de Azure (ej. gpt-4o, gpt-4o-mini)"
+  },
+  "options_models_providers_placeholders_azureApiVersion": {
+    "message": "ej., 2024-02-15-preview"
+  },
+  "options_models_providers_deployment_desc": {
+    "message": "Escribe el nombre del modelo y presiona Enter o Espacio para configurar. El nombre del deployment debe coincidir con el nombre del modelo de OpenAI (ej., gpt-4o) para mejor compatibilidad."
+  },
+  "options_models_providers_models_instructions": {
+    "message": "Escribe y Presiona Enter o Espacio para agregar."
+  },
+  "options_models_providers_models_openrouter_empty": {
+    "message": "No hay modelos seleccionados. Agrega nombres de modelos manualmente si es necesario."
+  },
+  "options_models_providers_ollama_reminder": {
+    "message": "la variable de entorno DEBE estar configurada para el servidor Ollama."
+  },
+  "options_models_providers_ollama_learnMore": {
+    "message": "Aprender más"
+  },
+  "options_models_providers_errors_spacesNotAllowed": {
+    "message": "No se permiten espacios en los nombres de proveedores. Por favor usa guiones bajos u otros caracteres en su lugar."
+  },
+  "options_models_providers_errors_baseUrlRequired": {
+    "message": "La Base URL es obligatoria para $PROVIDER$. Por favor ingrésala.",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Custom OpenAI"
+      }
+    }
+  },
+  "options_firewall_header": {
+    "message": "Firewall"
+  },
+  "options_firewall_enableToggle": {
+    "message": "Habilitar Firewall"
+  },
+  "options_firewall_toggleFirewall_a11y": {
+    "message": "Alternar Firewall"
+  },
+  "options_firewall_allowList_header": {
+    "message": "Lista de Permitidos"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "No hay dominios en la lista de permitidos. Una lista de permitidos vacía significa que todos los dominios no denegados están permitidos."
+  },
+  "options_firewall_denyList_header": {
+    "message": "Lista de Denegados"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "No hay dominios en la lista de denegados"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "Ingresa dominio o URL (ej. example.com, localhost, 127.0.0.1)"
+  },
+  "options_firewall_btnAdd": {
+    "message": "Agregar"
+  },
+  "options_firewall_btnRemove": {
+    "message": "Eliminar"
+  },
+  "options_firewall_howItWorks_header": {
+    "message": "Cómo Funciona el Firewall"
+  },
+  "options_firewall_howItWorks": {
+    "message": "El firewall contiene una lista de denegados y una lista de permitidos.\nSi ambas listas están vacías, todas las URLs están permitidas\nLa lista de denegados tiene prioridad - si una URL coincide con cualquier entrada de la lista de denegados, se bloquea\nCuando la lista de permitidos está vacía, todas las URLs no denegadas están permitidas\nCuando la lista de permitidos no está vacía, solo las URLs coincidentes están permitidas\nLos comodines AÚN NO están soportados\nLa lista de permitidos tiene preferencia sobre la lista de denegados"
+  },
+  "bg_errors_noTabId": {
+    "message": "No se proporcionó ID de pestaña"
+  },
+  "bg_errors_noTaskId": {
+    "message": "No se proporcionó ID de tarea"
+  },
+  "bg_errors_noRunningTask": {
+    "message": "No hay tarea en ejecución"
+  },
+  "bg_cmd_newTask_noTask": {
+    "message": "No se proporcionó tarea"
+  },
+  "bg_cmd_followUpTask_noTask": {
+    "message": "No se proporcionó tarea de seguimiento"
+  },
+  "bg_cmd_followUpTask_cleaned": {
+    "message": "El Executor fue limpiado, no se puede agregar tarea de seguimiento"
+  },
+  "bg_cmd_resumeTask_noTask": {
+    "message": "No hay tarea para reanudar"
+  },
+  "bg_cmd_state_printed": {
+    "message": "Estado impreso en la consola"
+  },
+  "bg_cmd_state_failed": {
+    "message": "Error al obtener el estado"
+  },
+  "bg_cmd_nohighlight_ok": {
+    "message": "resaltado eliminado"
+  },
+  "bg_cmd_stt_noAudioData": {
+    "message": "No se proporcionaron datos de audio"
+  },
+  "bg_cmd_stt_failed": {
+    "message": "El reconocimiento de voz falló"
+  },
+  "bg_cmd_replay_noHistory": {
+    "message": "No se proporcionó ID de sesión de historial"
+  },
+  "bg_cmd_replay_failed": {
+    "message": "La repetición falló"
+  },
+  "bg_setup_noApiKeys": {
+    "message": "Por favor configura las claves API en la configuración primero"
+  },
+  "bg_setup_noProvider": {
+    "message": "Proveedor $PROVIDER$ no encontrado en la configuración",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "openai"
+      }
+    }
+  },
+  "bg_setup_noNavigatorModel": {
+    "message": "Por favor elige un modelo para el navegador en la configuración primero"
+  },
+  "exec_errors_maxStepsReached": {
+    "message": "Pasos máximos alcanzados"
+  },
+  "exec_errors_maxFailuresReached": {
+    "message": "Fallos máximos alcanzados"
+  },
+  "exec_task_cancel": {
+    "message": "Tarea cancelada"
+  },
+  "exec_task_pause": {
+    "message": "Tarea pausada"
+  },
+  "exec_task_fail": {
+    "message": "Tarea fallida: \n\n$ERROR_MESSAGE$",
+    "placeholders": {
+      "error_message": {
+        "content": "$1",
+        "example": "Connection timeout"
+      }
+    }
+  },
+  "exec_replay_cancel": {
+    "message": "Repetición cancelada"
+  },
+  "exec_replay_ok": {
+    "message": "Repetición completada"
+  },
+  "exec_replay_fail": {
+    "message": "Repetición fallida: \n\n$ERROR_MESSAGE$",
+    "placeholders": {
+      "error_message": {
+        "content": "$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "exec_replay_historyNotFound": {
+    "message": "Historial no encontrado"
+  },
+  "exec_replay_historyEmpty": {
+    "message": "El historial está vacío"
+  },
+  "exec_replay_navigating": {
+    "message": "Navegando a la URL inicial: $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "exec_replay_contextLoaded": {
+    "message": "Contexto de ejecución anterior cargado"
+  },
+  "exec_replay_starting": {
+    "message": "Re-ejecutando tarea con guía histórica"
+  },
+  "act_searchGoogle_start": {
+    "message": "Buscando \"$QUERY$\" en Google",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "weather today"
+      }
+    }
+  },
+  "act_searchGoogle_ok": {
+    "message": "Búsqueda de \"$QUERY$\" en Google",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "weather today"
+      }
+    }
+  },
+  "act_goToUrl_start": {
+    "message": "Navegando a $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_goToUrl_ok": {
+    "message": "Navegado a $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_goBack_start": {
+    "message": "Navegando hacia atrás"
+  },
+  "act_goBack_ok": {
+    "message": "Navegado hacia atrás"
+  },
+  "act_wait_start": {
+    "message": "Esperando $SECONDS$ segundos",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "act_wait_ok": {
+    "message": "$SECONDS$ segundos transcurridos",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "act_click_start": {
+    "message": "Hacer clic en elemento con índice $INDEX$",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_elementNotExist": {
+    "message": "El elemento con índice $INDEX$ no existe - reintentar o usar acciones alternativas",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_elementNoLongerAvailable": {
+    "message": "El elemento ya no está disponible con índice $INDEX$ - lo más probable es que la página haya cambiado",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_click_fileUploader": {
+    "message": "Índice $INDEX$ - tiene un elemento que abre un diálogo de carga de archivos. Para subir archivos por favor usa una función específica para subir archivos",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_click_ok": {
+    "message": "Se hizo clic en botón con índice $INDEX$: $TEXT$",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      },
+      "text": {
+        "content": "$2",
+        "example": "Submit Button"
+      }
+    }
+  },
+  "act_click_newTabOpened": {
+    "message": "Nueva pestaña abierta - cambiando a ella"
+  },
+  "act_inputText_start": {
+    "message": "Ingresar texto en índice $INDEX$",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_inputText_ok": {
+    "message": "Ingresado $TEXT$ en índice $INDEX$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Hello World"
+      },
+      "index": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "act_switchTab_start": {
+    "message": "Cambiando a pestaña $TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_switchTab_ok": {
+    "message": "Cambiado a pestaña $TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_openTab_start": {
+    "message": "Abriendo $URL$ en nueva pestaña",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_openTab_ok": {
+    "message": "Abierto $URL$ en nueva pestaña",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_closeTab_start": {
+    "message": "Cerrando pestaña $TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_closeTab_ok": {
+    "message": "Pestaña cerrada $TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_cache_start": {
+    "message": "Almacenando hallazgos: $CONTENT$",
+    "placeholders": {
+      "content": {
+        "content": "$1",
+        "example": "User preferences saved"
+      }
+    }
+  },
+  "act_cache_ok": {
+    "message": "Hallazgos almacenados: $CONTENT$",
+    "placeholders": {
+      "content": {
+        "content": "$1",
+        "example": "User preferences saved"
+      }
+    }
+  },
+  "act_cache_ok_ref": {
+    "message": "Hallazgos almacenados: $ID$",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "cache_1"
+      }
+    }
+  },
+  "act_scrollToPercent_start": {
+    "message": "Desplazar a porcentaje: $PERCENT$",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "act_scrollToPercent_ok": {
+    "message": "Desplazado a porcentaje: $PERCENT$",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "act_scrollToTop_start": {
+    "message": "Desplazar hacia arriba"
+  },
+  "act_scrollToTop_ok": {
+    "message": "Desplazado hacia arriba"
+  },
+  "act_scrollToBottom_start": {
+    "message": "Desplazar hacia abajo"
+  },
+  "act_scrollToBottom_ok": {
+    "message": "Desplazado hacia abajo"
+  },
+  "act_previousPage_start": {
+    "message": "Desplazar a página anterior"
+  },
+  "act_previousPage_ok": {
+    "message": "Desplazado a página anterior"
+  },
+  "act_nextPage_start": {
+    "message": "Desplazar a página siguiente"
+  },
+  "act_nextPage_ok": {
+    "message": "Desplazado a página siguiente"
+  },
+  "act_errors_alreadyAtTop": {
+    "message": "El elemento con índice $INDEX$ ya está en la parte superior, no se puede desplazar a página anterior",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_pageAlreadyAtTop": {
+    "message": "Ya está en la parte superior de la página, no se puede desplazar a página anterior"
+  },
+  "act_errors_alreadyAtBottom": {
+    "message": "El elemento con índice $INDEX$ ya está en la parte inferior, no se puede desplazar a página siguiente",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_pageAlreadyAtBottom": {
+    "message": "Ya está en la parte inferior de la página, no se puede desplazar a página siguiente"
+  },
+  "act_scrollToText_start": {
+    "message": "Desplazar a texto: $TEXT$, ocurrencia $OCCURRENCE$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Contact Us"
+      },
+      "occurrence": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "act_scrollToText_ok": {
+    "message": "Desplazado a texto: $TEXT$, ocurrencia $OCCURRENCE$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Contact Us"
+      },
+      "occurrence": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "act_scrollToText_notFound": {
+    "message": "Texto '$TEXT$' (ocurrencia $OCCURRENCE$) no encontrado o no visible",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Contact Us"
+      },
+      "occurrence": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "act_scrollToText_failed": {
+    "message": "Error al desplazar a texto: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Element not found"
+      }
+    }
+  },
+  "act_sendKeys_start": {
+    "message": "Enviar teclas: $KEYS$",
+    "placeholders": {
+      "keys": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_sendKeys_ok": {
+    "message": "Teclas enviadas: $KEYS$",
+    "placeholders": {
+      "keys": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_getDropdownOptions_start": {
+    "message": "Obteniendo opciones del menú desplegable con índice $INDEX$",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_getDropdownOptions_useExactText": {
+    "message": "Usa el texto exacto en select_dropdown_option"
+  },
+  "act_getDropdownOptions_ok": {
+    "message": "Se obtuvieron $COUNT$ opciones del menú desplegable",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_getDropdownOptions_noOptions": {
+    "message": "No se encontraron opciones en el menú desplegable"
+  },
+  "act_getDropdownOptions_failed": {
+    "message": "Error al obtener opciones del menú desplegable: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Element not found"
+      }
+    }
+  },
+  "act_selectDropdownOption_start": {
+    "message": "Seleccionar opción \"$TEXT$\" del menú desplegable con índice $INDEX$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Option 1"
+      },
+      "index": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "act_selectDropdownOption_ok": {
+    "message": "Opción seleccionada \"$TEXT$\" del menú desplegable con índice $INDEX$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Option 1"
+      },
+      "index": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "act_selectDropdownOption_notSelect": {
+    "message": "No se puede seleccionar la opción: El elemento con índice $INDEX$ es un $TAG_NAME$, no un SELECT",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      },
+      "tag_name": {
+        "content": "$2",
+        "example": "DIV"
+      }
+    }
+  },
+  "act_selectDropdownOption_failed": {
+    "message": "Error al seleccionar opción: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Option not found"
+      }
+    }
+  },
+  "act_goForward_start": {
+    "message": "Navegando hacia adelante"
+  },
+  "act_goForward_ok": {
+    "message": "Navegado hacia adelante"
+  },
+  "act_refreshPage_start": {
+    "message": "Actualizando página"
+  },
+  "act_refreshPage_ok": {
+    "message": "Página actualizada"
+  },
+  "act_pressKey_start": {
+    "message": "Presionando tecla $KEY$",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_pressKey_ok": {
+    "message": "Tecla presionada $KEY$",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_scrollBy_start": {
+    "message": "Desplazando $Y$ píxeles",
+    "placeholders": {
+      "y": {
+        "content": "$1",
+        "example": "100"
+      }
+    }
+  },
+  "act_scrollBy_ok": {
+    "message": "Desplazado $Y$ píxeles",
+    "placeholders": {
+      "y": {
+        "content": "$1",
+        "example": "100"
+      }
+    }
+  },
+  "act_getTabs_start": {
+    "message": "Obteniendo información de pestañas"
+  },
+  "act_getTabs_ok": {
+    "message": "Se encontraron $COUNT$ pestañas",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_getUrl_start": {
+    "message": "Obteniendo URL actual"
+  },
+  "act_getUrl_ok": {
+    "message": "URL actual: $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_getTitle_start": {
+    "message": "Obteniendo título de página"
+  },
+  "act_getTitle_ok": {
+    "message": "Título de página: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Example Page"
+      }
+    }
+  },
+  "act_screenshot_start": {
+    "message": "Tomando captura de pantalla"
+  },
+  "act_screenshot_ok": {
+    "message": "Captura de pantalla tomada"
+  },
+  "feedback_copy_success": {
+    "message": "Copiado al portapapeles"
+  },
+  "feedback_copy_fail": {
+    "message": "Error al copiar"
+  },
+  "feedback_copy_title": {
+    "message": "Copiar"
+  },
+  "feedback_thumbsUp_title": {
+    "message": "Buena respuesta"
+  },
+  "feedback_thumbsDown_title": {
+    "message": "Mala respuesta"
+  },
+  "feedback_thumbsDown_success": {
+    "message": "Gracias por tu comentario"
+  },
+  "feedback_thumbsDown_fail": {
+    "message": "Error al enviar comentario"
+  },
+  "feedback_button_title": {
+    "message": "Enviar Comentarios"
+  },
+  "feedback_dialog_title": {
+    "message": "Comparte tus Comentarios"
+  },
+  "feedback_dialog_placeholder": {
+    "message": "Cuéntanos qué piensas o reporta un problema..."
+  },
+  "feedback_dialog_submit": {
+    "message": "Enviar"
+  },
+  "feedback_dialog_cancel": {
+    "message": "Cancelar"
+  },
+  "feedback_dialog_success": {
+    "message": "¡Gracias por tu comentario!"
+  },
+  "feedback_dialog_fail": {
+    "message": "Error al enviar comentario"
+  },
+  "notion_sync_button": {
+    "message": "Sincronizar con Notion"
+  },
+  "notion_sync_success": {
+    "message": "Sincronizado con Notion exitosamente"
+  },
+  "notion_sync_error": {
+    "message": "Error al sincronizar con Notion: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid token"
+      }
+    }
+  },
+  "notion_sync_notConfigured": {
+    "message": "La integración de Notion no está configurada. Por favor configúrala en Configuración."
+  },
+  "notion_settings_header": {
+    "message": "Integración de Notion"
+  },
+  "notion_settings_desc": {
+    "message": "Sincroniza tus mensajes de chat y datos de scraper con bases de datos de Notion"
+  },
+  "notion_settings_enable": {
+    "message": "Habilitar Sincronización con Notion"
+  },
+  "notion_settings_enable_desc": {
+    "message": "Permitir sincronización de mensajes con tu espacio de trabajo de Notion"
+  },
+  "notion_settings_token": {
+    "message": "Token de Integración"
+  },
+  "notion_settings_token_desc": {
+    "message": "Tu token de integración de Notion (crea uno en notion.so/my-integrations)"
+  },
+  "notion_settings_token_placeholder": {
+    "message": "secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "notion_settings_database": {
+    "message": "ID de Base de Datos"
+  },
+  "notion_settings_database_desc": {
+    "message": "El ID de tu base de datos de Notion donde se sincronizarán los mensajes"
+  },
+  "notion_settings_database_placeholder": {
+    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "notion_settings_test": {
+    "message": "Probar Conexión"
+  },
+  "notion_settings_testing": {
+    "message": "Probando..."
+  },
+  "notion_settings_test_success": {
+    "message": "¡Conexión exitosa!"
+  },
+  "notion_settings_test_error": {
+    "message": "Conexión fallida: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid token"
+      }
+    }
+  },
+  "notion_settings_instructions_title": {
+    "message": "Configuración Rápida (2 Pasos)"
+  },
+  "notion_settings_instructions_step1": {
+    "message": "1. Crea una integración en notion.so/my-integrations"
+  },
+  "notion_settings_instructions_step2": {
+    "message": "2. Copia el token de integración y pégalo arriba"
+  },
+  "notion_settings_auto_setup_title": {
+    "message": "✨ Configuración Automática de Base de Datos"
+  },
+  "notion_settings_auto_setup_desc": {
+    "message": "¡No es necesario crear una base de datos manualmente! Cuando sincronices datos por primera vez, se creará automáticamente una base de datos en tu espacio de trabajo de Notion con todas las propiedades requeridas configuradas."
+  },
+  "notion_settings_optional_title": {
+    "message": "💡 Opcional: Página Padre"
+  },
+  "notion_settings_optional_desc": {
+    "message": "Si deseas organizar la base de datos bajo una página específica, puedes proporcionar un ID de página padre. De lo contrario, se creará en la raíz de tu espacio de trabajo."
+  },
+  "notion_command_syncing": {
+    "message": "Sincronizando conversación con Notion..."
+  },
+  "notion_command_success": {
+    "message": "Se sincronizaron exitosamente $COUNT$ mensaje(s) con Notion",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "notion_command_partial": {
+    "message": "Se sincronizaron $SUCCESS$ mensaje(s), $FAILED$ fallaron",
+    "placeholders": {
+      "success": {
+        "content": "$1",
+        "example": "3"
+      },
+      "failed": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "notion_command_error": {
+    "message": "Error al sincronizar con Notion: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Not configured"
+      }
+    }
+  },
+  "scraper_notion_save": {
+    "message": "Guardar en Notion"
+  },
+  "scraper_notion_syncing": {
+    "message": "Sincronizando con Notion..."
+  },
+  "scraper_notion_success": {
+    "message": "Guardado exitosamente en Notion"
+  },
+  "scraper_notion_error": {
+    "message": "Error al guardar en Notion: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid token"
+      }
+    }
+  },
+  "scraper_notion_notConfigured": {
+    "message": "La integración de Notion no está configurada"
+  },
+  "metrics_executionTime": {
+    "message": "Tiempo de ejecución"
+  },
+  "metrics_tokens": {
+    "message": "tokens utilizados"
+  },
+  "metrics_inputTokens": {
+    "message": "Entrada"
+  },
+  "metrics_outputTokens": {
+    "message": "Salida"
+  },
+  "youtube_transcript_error": {
+    "message": "Error al extraer la transcripción: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "youtube_transcript_extracting": {
+    "message": "Extrayendo transcripción de YouTube..."
+  },
+  "youtube_transcript_notFound": {
+    "message": "No hay transcripción disponible para este video. Es posible que el video no tenga subtítulos habilitados."
+  },
+  "integration_sync_error": {
+    "message": "Error al sincronizar con $SERVICE$: $ERROR$",
+    "placeholders": {
+      "service": {
+        "content": "$1",
+        "example": "Notion"
+      },
+      "error": {
+        "content": "$2",
+        "example": "Error de red"
+      }
+    }
+  },
+  "logseq_command_error": {
+    "message": "Error al sincronizar con Logseq: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Falló la conexión de la API"
+      }
+    }
+  },
+  "logseq_command_success": {
+    "message": "Sincronizado(s) correctamente $COUNT$ mensaje(s) con Logseq",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "logseq_command_syncing": {
+    "message": "Sincronizando conversación con Logseq..."
+  },
+  "logseq_sync_notConfigured": {
+    "message": "Integración con Logseq no configurada. Configure la URL de la API y el token de autenticación en Integraciones."
+  }
+}

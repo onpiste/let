@@ -1,0 +1,209 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "MCP Browser Automation Quick Start: 0 to Automated in 5 Minutes",
+      "description": "Complete beginner's guide to Model Context Protocol browser automation with Onpiste. Step-by-step setup for Cursor, VS Code, and Claude Desktop. Start automating your browser from your IDE in under 5 minutes.",
+      "image": "https://onpiste.work/static/mcp.jpg",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://x.com/use_onpiste"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png"
+        }
+      },
+      "datePublished": "2026-01-16",
+      "dateModified": "2026-01-16",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/27-mcp-quick-start-guide"
+      },
+      "articleSection": "Tutorial",
+      "keywords": [
+        "MCP quick start",
+        "browser automation setup",
+        "Model Context Protocol tutorial",
+        "Cursor automation guide",
+        "VS Code browser control",
+        "Claude Desktop setup",
+        "beginner automation guide",
+        "IDE browser integration"
+      ],
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Quick Start Guide",
+          "description": "Beginner-friendly tutorial for setting up MCP browser automation"
+        },
+        {
+          "@type": "Thing",
+          "name": "IDE Setup",
+          "description": "Configuration steps for popular IDEs including Cursor, VS Code, and Claude Desktop"
+        }
+      ],
+      "teaches": [
+        "Installing Onpiste Chrome extension in under 1 minute",
+        "Configuring MCP in Cursor, VS Code, Claude Desktop, Windsurf, and Zed",
+        "Running your first browser automation commands",
+        "Common use cases for beginners",
+        "Troubleshooting setup issues"
+      ],
+      "dependencies": [
+        "Node.js >= v18.0.0",
+        "Chrome or Edge browser (version 138+)",
+        "Cursor, VS Code, Claude Desktop, Windsurf, or Zed"
+      ],
+      "proficiencyLevel": "Beginner",
+      "timeRequired": "PT8M",
+      "articleBody": "Get started with MCP browser automation in 5 minutes. This beginner's guide provides step-by-step instructions for installing the Onpiste extension, configuring MCP in your IDE (Cursor, VS Code, Claude Desktop), and running your first automation commands.",
+      "howTo": {
+        "@type": "HowTo",
+        "name": "Set Up MCP Browser Automation",
+        "description": "Complete setup from installation to first automation in 5 minutes",
+        "totalTime": "PT5M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "Onpiste Chrome Extension"
+          },
+          {
+            "@type": "HowToTool",
+            "name": "Node.js v18+"
+          },
+          {
+            "@type": "HowToTool",
+            "name": "Cursor, VS Code, or Claude Desktop"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Install Onpiste Extension",
+            "text": "Add Onpiste to Chrome from the Chrome Web Store",
+            "url": "https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Configure MCP in IDE",
+            "text": "Add MCP server configuration to your IDE settings (Cursor: ~/.cursor/mcp.json, VS Code: settings.json, Claude Desktop: claude_desktop_config.json)",
+            "itemListElement": [
+              {
+                "@type": "HowToDirection",
+                "text": "For Cursor: Add to ~/.cursor/mcp.json"
+              },
+              {
+                "@type": "HowToDirection",
+                "text": "For VS Code: Add to GitHub Copilot MCP settings"
+              },
+              {
+                "@type": "HowToDirection",
+                "text": "For Claude Desktop: Add to claude_desktop_config.json"
+              }
+            ]
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Restart IDE",
+            "text": "Restart your IDE to load the MCP server"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 4,
+            "name": "Test First Command",
+            "text": "Try 'Navigate to example.com' in your IDE's AI chat to verify setup"
+          }
+        ]
+      },
+      "video": {
+        "@type": "VideoObject",
+        "name": "MCP Browser Automation Setup Tutorial",
+        "description": "Watch how to set up MCP browser automation in 5 minutes",
+        "thumbnailUrl": "https://onpiste.work/static/poster.webp"
+      },
+      "@id": "https://onpiste.work/blogs/27-mcp-quick-start-guide#techarticle"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://onpiste.work/blogs/27-mcp-quick-start-guide#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://onpiste.work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://onpiste.work/blogs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "MCP Browser Automation Quick Start: 0 to Automated in 5 Minutes",
+          "item": "https://onpiste.work/blogs/27-mcp-quick-start-guide"
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://onpiste.work/blogs/27-mcp-quick-start-guide#webpage",
+      "url": "https://onpiste.work/blogs/27-mcp-quick-start-guide",
+      "name": "MCP Browser Automation Quick Start: 0 to Automated in 5 Minutes",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://onpiste.work/#website"
+      },
+      "datePublished": "2026-01-16",
+      "dateModified": "2026-01-16",
+      "description": "Complete beginner's guide to Model Context Protocol browser automation with Onpiste. Step-by-step setup for Cursor, VS Code, and Claude Desktop. Start automating your browser from your IDE in under 5 minutes.",
+      "inLanguage": "en-US",
+      "breadcrumb": {
+        "@id": "https://onpiste.work/blogs/27-mcp-quick-start-guide#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/mcp.jpg"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://onpiste.work/#website",
+      "url": "https://onpiste.work",
+      "name": "OnPiste - AI-Powered Browser Automation",
+      "description": "Chrome extension for AI-powered browser automation using multi-agent systems",
+      "publisher": {
+        "@id": "https://onpiste.work/#organization"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://onpiste.work/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://onpiste.work/#organization",
+      "name": "OnPiste",
+      "url": "https://onpiste.work",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/logo.png",
+        "width": 600,
+        "height": 60
+      },
+      "sameAs": ["https://x.com/use_onpiste", "https://github.com/onpiste"]
+    }
+  ]
+}

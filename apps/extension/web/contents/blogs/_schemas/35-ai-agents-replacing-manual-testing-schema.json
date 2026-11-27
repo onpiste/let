@@ -1,0 +1,47 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/35-ai-agents-replacing-manual-testing#article",
+      "name": "The Death of Manual Web Testing? How AI Agents Are Changing QA Forever",
+      "headline": "The Death of Manual Web Testing? How AI Agents Are Changing QA Forever",
+      "description": "Explore how AI agents are transforming software testing from manual, time-consuming processes to intelligent, autonomous quality assurance. See real benchmarks, cost savings, and implementation strategies.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/nano-ai.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-01-19T00:00:00Z",
+      "dateModified": "2026-01-19T00:00:00Z",
+      "author": { "@type": "Organization", "name": "OnPiste Team", "url": "https://onpiste.work" },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Onpiste",
+        "url": "https://onpiste.work",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png",
+          "width": 600,
+          "height": 60
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/35-ai-agents-replacing-manual-testing"
+      },
+      "keywords": [
+        "ai testing",
+        "automated qa",
+        "ai agents testing",
+        "test automation",
+        "quality assurance",
+        "software testing",
+        "ai qa engineer",
+        "autonomous testing"
+      ],
+      "isAccessibleForFree": true
+    }
+  ]
+}

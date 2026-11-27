@@ -1,0 +1,215 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/11-scraper-mode-visual-scraping#article",
+      "name": "Visual Web Scraper: Point-and-Click Data Extraction",
+      "headline": "Visual Web Scraper: Point-and-Click Data Extraction",
+      "description": "Extract website data by clicking elements—no coding required. Visual web scraping with automatic table detection, pagination handling, and instant CSV export. The easiest way to scrape any website.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/scraper.jpg",
+        "caption": "Visual web scraper interface showing point-and-click data extraction with interactive element selection and automatic table detection for no-code scraping"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://x.com/use_onpiste"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://github.com/onpiste.png"
+        }
+      },
+      "datePublished": "2025-12-12",
+      "dateModified": "2026-01-10",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/11-scraper-mode-visual-scraping"
+      },
+      "keywords": [
+        "visual scraping",
+        "no-code scraping",
+        "point and click scraping",
+        "visual web scraper",
+        "interactive scraping",
+        "click to scrape",
+        "no-code data extraction"
+      ],
+      "articleSection": "Web Scraping",
+      "wordCount": 2100,
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Visual Web Scraping"
+        },
+        {
+          "@type": "Thing",
+          "name": "No-Code Tools"
+        },
+        {
+          "@type": "Thing",
+          "name": "Data Extraction"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://onpiste.work/blogs/11-scraper-mode-visual-scraping#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do I need to know HTML or CSS to use visual scraping?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not at all. Visual scraping is designed for non-technical users. You interact with the page visually, just like browsing normally."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can visual scraping handle JavaScript-heavy websites?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, because it works through a real browser. It sees pages after JavaScript has rendered, the same way you do."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if the page structure changes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Visual scrapers adapt better than code-based solutions, but you may need to re-select elements if structures change significantly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I scrape data that requires login?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, if you're logged into the site in your browser, the visual scraper can access that content."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is visual scraping legal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Like any scraping, it depends on the website's terms of service and what you're doing with the data. Always respect website policies and use data ethically."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I automate visual scraping with AI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! Combine visual scraping with natural language automation to describe what you want and let AI handle the clicking."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://onpiste.work/blogs/11-scraper-mode-visual-scraping#howto",
+      "name": "How to Use Visual Scraping to Extract Website Data",
+      "description": "Step-by-step guide to extracting data from websites using point-and-click visual scraping",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Navigate to target page",
+          "text": "Go to the webpage containing the data you want to extract"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Click on an element",
+          "text": "Click on one item that represents the data pattern you want"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Review the preview",
+          "text": "Check what data will be extracted from all similar elements"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Adjust fields",
+          "text": "Add, remove, or rename fields as needed"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Extract and export",
+          "text": "Extract the data and export to CSV, JSON, or Excel format"
+        }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://onpiste.work/blogs/11-scraper-mode-visual-scraping#features",
+      "name": "Visual Scraping Features",
+      "description": "Key capabilities of visual web scraping tools",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Automatic Table Detection",
+          "description": "Detects table boundaries, headers, rows and columns automatically"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Pagination Handling",
+          "description": "Automatically continues through multiple pages to extract all data"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Field Customization",
+          "description": "Add, remove, rename, and reorder data fields"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Data Cleaning",
+          "description": "Duplicate removal, format normalization, and data type detection"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Multiple Export Formats",
+          "description": "Export to CSV, JSON, Excel, or clipboard"
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://onpiste.work/blogs/11-scraper-mode-visual-scraping#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://onpiste.work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://onpiste.work/blogs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Visual Web Scraper",
+          "item": "https://onpiste.work/blogs/11-scraper-mode-visual-scraping"
+        }
+      ]
+    }
+  ]
+}

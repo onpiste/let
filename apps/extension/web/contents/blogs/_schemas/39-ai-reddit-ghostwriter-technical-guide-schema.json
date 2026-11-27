@@ -1,0 +1,53 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/39-ai-reddit-ghostwriter-technical-guide#article",
+      "name": "Building an AI Reddit Ghostwriter: Complete Technical Guide with Code",
+      "headline": "Building an AI Reddit Ghostwriter: Complete Technical Guide with Code",
+      "description": "Step-by-step technical implementation of AI Reddit automation with Python code examples, Reddit API integration, and production deployment strategies.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/ai-reddit-technical-implementation.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-02-16T00:00:00.000Z",
+      "dateModified": "2026-02-16T00:00:00.000Z",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://onpiste.work"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Onpiste",
+        "url": "https://onpiste.work",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png",
+          "width": 600,
+          "height": 60
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/39-ai-reddit-ghostwriter-technical-guide"
+      },
+      "keywords": [
+        "Reddit automation code",
+        "AI Reddit bot programming",
+        "Reddit API integration",
+        "automated social media marketing code",
+        "Python Reddit automation",
+        "Reddit bot development",
+        "AI content generation code",
+        "social media automation programming",
+        "Reddit API tutorial",
+        "AI marketing automation"
+      ],
+      "isAccessibleForFree": true
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/36-ai-agent-completes-web-tasks#article",
+      "name": "How We Built an AI Agent That Actually Completes Web Tasks (Not Just Clicks Buttons)",
+      "headline": "How We Built an AI Agent That Actually Completes Web Tasks (Not Just Clicks Buttons)",
+      "description": "Deep dive into building production-ready AI agents that understand context, handle errors, and complete complex web tasks end-to-end. Learn the architecture, challenges, and solutions from real implementation.",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/multiple-tab.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-01-19T00:00:00Z",
+      "dateModified": "2026-01-19T00:00:00Z",
+      "author": { "@type": "Organization", "name": "OnPiste Team", "url": "https://onpiste.work" },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Onpiste",
+        "url": "https://onpiste.work",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png",
+          "width": 600,
+          "height": 60
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/36-ai-agent-completes-web-tasks"
+      },
+      "keywords": [
+        "ai agent development",
+        "intelligent automation",
+        "web task completion",
+        "ai agent architecture",
+        "llm agents",
+        "browser automation",
+        "task-oriented ai",
+        "production ai agents"
+      ],
+      "isAccessibleForFree": true
+    }
+  ]
+}

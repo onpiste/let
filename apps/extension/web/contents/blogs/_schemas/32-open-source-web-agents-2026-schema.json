@@ -1,0 +1,42 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://onpiste.work/blogs/32-open-source-web-agents-2026#article",
+      "name": "Open Source Web Agents in 2026: Complete Guide to Building Your Own Browser Automation System",
+      "headline": "Open Source Web Agents in 2026: Complete Guide to Building Your Own Browser Automation System",
+      "description": "Master open-source web agent frameworks in 2026. Compare browser-use, stagehand, nanobrowser, and more",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/nano-ai.jpg",
+        "width": 1200,
+        "height": 630
+      },
+      "datePublished": "2026-01-17T00:00:00Z",
+      "dateModified": "2026-01-17T00:00:00Z",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://onpiste.work"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "url": "https://onpiste.work",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png",
+          "width": 600,
+          "height": 60
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/32-open-source-web-agents-2026"
+      },
+      "keywords": ["open source web agents", "browser automation", "ai agents", "browser-use"],
+      "isAccessibleForFree": true
+    }
+  ]
+}

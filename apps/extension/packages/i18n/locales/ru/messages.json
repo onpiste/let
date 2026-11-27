@@ -1,0 +1,1541 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "Автоматизируйте веб‑процессы мгновенно. Эффективная многоагентная ИИ‑система Onpiste справляется со сложными задачами."
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Onpiste: ваш собственный браузерный копилот"
+  },
+  "errors_unknown": {
+    "message": "Произошла неизвестная ошибка"
+  },
+  "errors_conn_serviceWorker": {
+    "message": "Не удалось подключиться к service worker"
+  },
+  "errors_cmd_unknown": {
+    "message": "Неподдерживаемая команда: $COMMAND$.\n\nДоступные системные команды: @state, @nohighlight, @replay <historySessionId>\n\nПользовательские команды доступны в режиме Ask или могут быть настроены в настройках.",
+    "placeholders": {
+      "command": {
+        "content": "$1",
+        "example": "@unknown"
+      }
+    }
+  },
+  "youtube_transcript_extracting": {
+    "message": "Извлечение транскрипта YouTube..."
+  },
+  "youtube_transcript_notFound": {
+    "message": "Для этого видео нет транскрипта. Возможно, субтитры не включены."
+  },
+  "youtube_transcript_error": {
+    "message": "Не удалось извлечь транскрипт: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Video not found"
+      }
+    }
+  },
+  "nav_newChat_a11y": {
+    "message": "Новый чат"
+  },
+  "nav_loadHistory_a11y": {
+    "message": "Загрузить историю"
+  },
+  "nav_settings_a11y": {
+    "message": "Настройки"
+  },
+  "nav_back": {
+    "message": "← Назад"
+  },
+  "nav_back_a11y": {
+    "message": "Назад к чату"
+  },
+  "welcome_title": {
+    "message": "Добро пожаловать в Onpiste!"
+  },
+  "welcome_instruction": {
+    "message": "Чтобы начать, настройте API‑ключи на странице настроек."
+  },
+  "welcome_openSettings": {
+    "message": "Открыть настройки"
+  },
+  "welcome_quickStart": {
+    "message": "Краткое руководство"
+  },
+  "welcome_joinCommunity": {
+    "message": "Присоединяйтесь к сообществу"
+  },
+  "welcome_loginButton": {
+    "message": "Войти"
+  },
+  "status_checkingConfig": {
+    "message": "Проверка конфигурации..."
+  },
+  "chat_buttons_stop": {
+    "message": "Остановить"
+  },
+  "chat_buttons_replay": {
+    "message": "Повтор"
+  },
+  "chat_buttons_send": {
+    "message": "Отправить"
+  },
+  "chat_context_currentPage": {
+    "message": "Текущая страница:"
+  },
+  "chat_context_selectedTab": {
+    "message": "Используется контекст из: $TAB_TITLE$",
+    "placeholders": {
+      "tab_title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "chat_tabs_placeholder": {
+    "message": "Введите @, чтобы упомянуть вкладку"
+  },
+  "chat_tabs_noResults": {
+    "message": "Вкладки не найдены"
+  },
+  "chat_tabs_select": {
+    "message": "Выбрать вкладку"
+  },
+  "chat_commands_suggestions": {
+    "message": "Подсказки команд"
+  },
+  "chat_commands_noMatch": {
+    "message": "Совпадающие команды не найдены"
+  },
+  "chat_context_currentTab": {
+    "message": "Текущая вкладка"
+  },
+  "options_customCommands_title": {
+    "message": "Сниппеты"
+  },
+  "options_customCommands_add": {
+    "message": "Добавить сниппет"
+  },
+  "options_customCommands_command": {
+    "message": "Сниппет"
+  },
+  "options_customCommands_description": {
+    "message": "Описание"
+  },
+  "options_customCommands_prompt": {
+    "message": "Промпт"
+  },
+  "options_customCommands_enabled": {
+    "message": "Включено"
+  },
+  "options_customCommands_actions": {
+    "message": "Действия"
+  },
+  "options_customCommands_edit": {
+    "message": "Редактировать"
+  },
+  "options_customCommands_delete": {
+    "message": "Удалить"
+  },
+  "options_customCommands_save": {
+    "message": "Сохранить"
+  },
+  "options_customCommands_cancel": {
+    "message": "Отмена"
+  },
+  "options_customCommands_addNew": {
+    "message": "Добавить новый сниппет"
+  },
+  "options_customCommands_editShortcut": {
+    "message": "Редактировать сниппет"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "например, /summary"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "Краткое описание того, что делает эта команда"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "Шаблон промпта, который будет использоваться при выполнении команды"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "Вы уверены, что хотите удалить этот сниппет?"
+  },
+  "options_customCommands_mode": {
+    "message": "Режим"
+  },
+  "options_customCommands_mode_agent": {
+    "message": "Агент"
+  },
+  "options_customCommands_mode_ask": {
+    "message": "Спросить"
+  },
+  "options_customCommands_mode_scraper": {
+    "message": "Скрапер"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "Сниппет обязателен"
+  },
+  "options_customCommands_validation_descriptionRequired": {
+    "message": "Описание обязательно"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "Промпт обязателен"
+  },
+  "chat_input_placeholder": {
+    "message": "Чем я могу помочь?"
+  },
+  "chat_input_form": {
+    "message": "Форма ввода чата"
+  },
+  "chat_input_editor": {
+    "message": "Ввод сообщения"
+  },
+  "chat_history_title": {
+    "message": "История чата"
+  },
+  "chat_history_empty": {
+    "message": "История чата отсутствует"
+  },
+  "chat_history_bookmark": {
+    "message": "Добавить сессию в закладки"
+  },
+  "chat_history_delete": {
+    "message": "Удалить сессию"
+  },
+  "chat_history_cleanAll": {
+    "message": "Очистить всё"
+  },
+  "chat_history_cleanAll_confirm": {
+    "message": "Вы уверены, что хотите удалить всю историю чата? Это действие нельзя отменить."
+  },
+  "chat_history_cleanAll_confirmTitle": {
+    "message": "Удалить всю историю чата"
+  },
+  "chat_history_cleanAll_success": {
+    "message": "Вся история чата успешно удалена."
+  },
+  "chat_bookmarks_header": {
+    "message": "Быстрый старт"
+  },
+  "chat_bookmarks_saveEdit": {
+    "message": "Сохранить изменения"
+  },
+  "chat_bookmarks_cancelEdit": {
+    "message": "Отменить изменения"
+  },
+  "chat_bookmarks_edit": {
+    "message": "Редактировать название закладки"
+  },
+  "chat_bookmarks_delete": {
+    "message": "Удалить закладку"
+  },
+  "chat_replay_starting": {
+    "message": "Запуск повтора задачи:\n\n\"$TASK$\"",
+    "placeholders": {
+      "task": {
+        "content": "$1",
+        "example": "Navigate to example.com"
+      }
+    }
+  },
+  "chat_replay_failed": {
+    "message": "Ошибка повтора: $ERROR_MESSAGE$",
+    "placeholders": {
+      "error_message": {
+        "content": "$1",
+        "example": "Connection timeout"
+      }
+    }
+  },
+  "chat_replay_invalidArgs": {
+    "message": "Неверные аргументы. Используйте формат: @replay <historySessionId>"
+  },
+  "chat_replay_disabled": {
+    "message": "Повтор отключен в общих настройках. Включите «Повтор исторических задач» в настройках расширения, чтобы использовать эту функцию."
+  },
+  "chat_replay_noHistory": {
+    "message": "Для сессии \"$SESSION_ID$...\" не найдена история действий. Эта сессия может не содержать воспроизводимых действий.\n\nЭто сессия повтора (сессии повтора нельзя воспроизвести снова) или она создана до появления функции повтора.",
+    "placeholders": {
+      "session_id": {
+        "content": "$1",
+        "example": "abc123def456789"
+      }
+    }
+  },
+  "chat_stt_processing": {
+    "message": "Обработка речи..."
+  },
+  "chat_stt_recording_stop": {
+    "message": "Остановить запись"
+  },
+  "chat_stt_input_start": {
+    "message": "Начать голосовой ввод"
+  },
+  "chat_stt_processingFailed": {
+    "message": "Не удалось обработать запись речи"
+  },
+  "chat_stt_model_notFound": {
+    "message": "Не настроена модель распознавания речи или это не модель Gemini. Настройте модель Gemini в настройках."
+  },
+  "chat_stt_recognitionFailed": {
+    "message": "Распознавание речи не удалось"
+  },
+  "chat_stt_microphone_permissionDenied": {
+    "message": "Доступ к микрофону запрещён. Включите разрешения микрофона в настройках Chrome."
+  },
+  "chat_stt_microphone_accessFailed": {
+    "message": "Не удалось получить доступ к микрофону. "
+  },
+  "chat_stt_microphone_grantPermission": {
+    "message": "Предоставьте разрешение на микрофон."
+  },
+  "chat_stt_microphone_notFound": {
+    "message": "Микрофон не найден."
+  },
+  "permissions_microphone_title": {
+    "message": "Включить голосовой ввод"
+  },
+  "permissions_microphone_description": {
+    "message": "Onpiste требуется доступ к микрофону для преобразования речи в текст."
+  },
+  "permissions_microphone_grantButton": {
+    "message": "Предоставить доступ к микрофону"
+  },
+  "permissions_microphone_requesting": {
+    "message": "Запрос разрешения на микрофон..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ Разрешение на микрофон получено! Теперь можно использовать голосовой ввод."
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "Разрешение получено"
+  },
+  "permissions_microphone_denied": {
+    "message": "Разрешение отклонено. "
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "Нажмите «Разрешить», когда будет запрошен доступ к микрофону."
+  },
+  "permissions_microphone_notFound": {
+    "message": "Микрофон не найден. Проверьте аудиоустройства."
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ Разрешение на микрофон уже предоставлено!"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "Разрешение уже предоставлено"
+  },
+  "options_nav_header": {
+    "message": "Настройки"
+  },
+  "options_tabs_general": {
+    "message": "Общие"
+  },
+  "options_tabs_models": {
+    "message": "Модели"
+  },
+  "options_tabs_firewall": {
+    "message": "Файрвол"
+  },
+  "options_tabs_notion": {
+    "message": "Notion"
+  },
+  "options_tabs_integrations": {
+    "message": "Интеграции"
+  },
+  "options_tabs_snippets": {
+    "message": "Сниппеты"
+  },
+  "options_tabs_help": {
+    "message": "Помощь"
+  },
+  "integrations_header": {
+    "message": "Интеграции"
+  },
+  "integrations_description": {
+    "message": "Подключайте и настраивайте сторонние сервисы для расширения функциональности"
+  },
+  "integrations_notion_description": {
+    "message": "Синхронизация разговоров и данных со страницами Notion"
+  },
+  "integrations_more_coming": {
+    "message": "Скоро появятся новые интеграции..."
+  },
+  "notion_settings_parent_page": {
+    "message": "ID родительской страницы"
+  },
+  "notion_settings_parent_page_desc": {
+    "message": "ID страницы Notion, где будут создаваться новые страницы. Оставьте пустым, чтобы создавать в корне рабочего пространства."
+  },
+  "notion_settings_parent_page_placeholder": {
+    "message": "например, a1b2c3d4e5f6..."
+  },
+  "options_general_header": {
+    "message": "Общие"
+  },
+  "options_general_maxSteps": {
+    "message": "Макс. шагов на задачу"
+  },
+  "options_general_maxSteps_desc": {
+    "message": "Лимит шагов на задачу"
+  },
+  "options_general_maxActions": {
+    "message": "Макс. действий за шаг"
+  },
+  "options_general_maxActions_desc": {
+    "message": "Лимит действий за шаг"
+  },
+  "options_general_maxFailures": {
+    "message": "Допуск сбоев"
+  },
+  "options_general_maxFailures_desc": {
+    "message": "Сколько последовательных сбоев до остановки"
+  },
+  "options_general_enableVision": {
+    "message": "Включить зрение"
+  },
+  "options_general_enableVision_desc": {
+    "message": "Использовать визуальные возможности LLM (требует больше токенов для лучшего результата)"
+  },
+  "options_general_displayHighlights": {
+    "message": "Показывать подсветку"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "Показывать визуальные подсветки интерактивных элементов (например, кнопок, ссылок и т. д.)"
+  },
+  "options_general_planningInterval": {
+    "message": "Частота перепланирования"
+  },
+  "options_general_planningInterval_desc": {
+    "message": "Пересматривать и обновлять план каждые [число] шагов"
+  },
+  "options_general_minWaitPageLoad": {
+    "message": "Ожидание загрузки страницы"
+  },
+  "options_general_minWaitPageLoad_desc": {
+    "message": "Минимальное время ожидания после загрузки страницы (250–5000 мс)"
+  },
+  "options_general_replayHistoricalTasks": {
+    "message": "Повтор исторических задач (экспериментально)"
+  },
+  "options_general_replayHistoricalTasks_desc": {
+    "message": "Включить сохранение и повтор истории шагов агента (экспериментально, возможны проблемы)"
+  },
+  "options_general_defaultOutputLanguage": {
+    "message": "Язык вывода по умолчанию"
+  },
+  "options_general_defaultOutputLanguage_desc": {
+    "message": "Выберите язык по умолчанию для ответов ИИ и резюме"
+  },
+  "options_general_homePageUrl": {
+    "message": "Default Start Page"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "Page to open when no suitable tab is available"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_uiLanguage": {
+    "message": "Язык интерфейса"
+  },
+  "options_general_uiLanguage_desc": {
+    "message": "Выберите язык отображения интерфейса расширения"
+  },
+  "options_general_enableBuiltInAI": {
+    "message": "Включить встроенный ИИ"
+  },
+  "options_general_enableBuiltInAI_desc": {
+    "message": "Использовать встроенный Nano AI в Chrome вместо настроенных LLM‑провайдеров для режима Ask и пользовательских команд"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "Промпт резюме по умолчанию"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "Этот промпт будет использоваться, если нет совпадающего промпта для домена"
+  },
+  "options_general_customSummaryPrompt_placeholder": {
+    "message": "Введите промпт резюме по умолчанию..."
+  },
+  "options_general_domainPrompts_title": {
+    "message": "Промпты резюме для доменов"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "Настройте пользовательские промпты резюме для конкретных доменов. Они заменят промпт по умолчанию."
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "Введите домен (например, github.com)"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "Введите пользовательский промпт резюме для этого домена..."
+  },
+  "options_general_domainPrompts_add": {
+    "message": "Добавить промпт домена"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "Обновить"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "Удалить"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "Промпты для доменов не настроены"
+  },
+  "options_models_providers_header": {
+    "message": "Провайдеры LLM"
+  },
+  "options_models_providers_optional": {
+    "message": "Необязательно"
+  },
+  "options_models_providers_optional_desc": {
+    "message": "После аутентификации можно использовать провайдера по умолчанию без настройки пользовательских провайдеров."
+  },
+  "options_models_providers_notConfigured": {
+    "message": "Провайдеры не настроены. Добавьте провайдера, чтобы начать."
+  },
+  "options_models_providers_btnCancel": {
+    "message": "Отмена"
+  },
+  "options_models_providers_btnSave": {
+    "message": "Сохранить"
+  },
+  "options_models_providers_btnDelete": {
+    "message": "Удалить"
+  },
+  "options_models_providers_setupInstructions": {
+    "message": "Введите API‑ключ и нажмите «Сохранить», чтобы настроить."
+  },
+  "options_models_providers_custom_name": {
+    "message": "Имя"
+  },
+  "options_models_providers_custom_name_desc": {
+    "message": "Имя провайдера (пробелы не допускаются при сохранении)"
+  },
+  "options_models_providers_custom_name_placeholder": {
+    "message": "Имя провайдера"
+  },
+  "options_models_providers_apiKey": {
+    "message": "API‑ключ"
+  },
+  "options_models_providers_apiKey_placeholder_optional": {
+    "message": "API‑ключ (необязательно)"
+  },
+  "options_models_providers_apiKey_placeholder_required": {
+    "message": "API‑ключ (обязательно)"
+  },
+  "options_models_providers_apiKey_placeholder_ollama": {
+    "message": "API‑ключ (оставьте пустым для Ollama)"
+  },
+  "options_models_providers_apiKey_hide": {
+    "message": "Скрыть API‑ключ"
+  },
+  "options_models_providers_apiKey_show": {
+    "message": "Показать API‑ключ"
+  },
+  "options_models_selection_header": {
+    "message": "Выбор модели"
+  },
+  "options_models_speechToText_header": {
+    "message": "Модель преобразования речи в текст"
+  },
+  "options_models_agents_navigator": {
+    "message": "Навигация по сайтам и выполнение действий"
+  },
+  "options_models_agents_planner": {
+    "message": "Разрабатывает и уточняет стратегии выполнения задач"
+  },
+  "options_models_agents_summary": {
+    "message": "Генерирует подробные резюме содержания веб‑страниц"
+  },
+  "options_models_labels_model": {
+    "message": "Модель"
+  },
+  "options_models_labels_temperature": {
+    "message": "Температура"
+  },
+  "options_models_labels_topP": {
+    "message": "Top P"
+  },
+  "options_models_labels_reasoning": {
+    "message": "Рассуждение"
+  },
+  "options_models_stt_desc": {
+    "message": "Настройте модель Gemini, используемую для преобразования речи в текст при использовании микрофона."
+  },
+  "options_models_chooseModel": {
+    "message": "Выбрать модель"
+  },
+  "options_models_addNewProvider": {
+    "message": "Добавить нового провайдера"
+  },
+  "options_models_providers_openaiCompatible": {
+    "message": "Провайдер API, совместимый с OpenAI"
+  },
+  "options_models_providers_baseUrl": {
+    "message": "Базовый URL"
+  },
+  "options_models_providers_endpoint": {
+    "message": "Эндпоинт"
+  },
+  "options_models_providers_deployment": {
+    "message": "Развертывание"
+  },
+  "options_models_providers_apiVersion": {
+    "message": "Версия API"
+  },
+  "options_models_providers_models": {
+    "message": "Модели"
+  },
+  "options_models_providers_placeholders_baseUrl_custom": {
+    "message": "Требуется совместимый с OpenAI API‑эндпоинт"
+  },
+  "options_models_providers_placeholders_baseUrl_azure": {
+    "message": "https://YOUR_RESOURCE_NAME.openai.azure.com/"
+  },
+  "options_models_providers_placeholders_baseUrl_openrouter": {
+    "message": "Базовый URL OpenRouter (необязательно, по умолчанию https://openrouter.ai/api/v1)"
+  },
+  "options_models_providers_placeholders_baseUrl_llama": {
+    "message": "Базовый URL Llama API (по умолчанию https://api.llama.com/v1)"
+  },
+  "options_models_providers_placeholders_baseUrl_ollama": {
+    "message": "Базовый URL Ollama"
+  },
+  "options_models_providers_placeholders_azureDeployment": {
+    "message": "Введите имя модели Azure (например, gpt-4o, gpt-4o-mini)"
+  },
+  "options_models_providers_placeholders_azureApiVersion": {
+    "message": "например, 2024-02-15-preview"
+  },
+  "options_models_providers_deployment_desc": {
+    "message": "Введите имя модели и нажмите Enter или пробел, чтобы применить. Имя развертывания должно совпадать с именем модели OpenAI (например, gpt-4o) для лучшей совместимости."
+  },
+  "options_models_providers_models_instructions": {
+    "message": "Введите и нажмите Enter или пробел, чтобы добавить."
+  },
+  "options_models_providers_models_openrouter_empty": {
+    "message": "Модели не выбраны. При необходимости добавьте имена моделей вручную."
+  },
+  "options_models_providers_ollama_reminder": {
+    "message": "Для сервера Ollama необходимо установить переменную окружения."
+  },
+  "options_models_providers_ollama_learnMore": {
+    "message": "Узнать больше"
+  },
+  "options_models_providers_errors_spacesNotAllowed": {
+    "message": "Пробелы не допускаются в именах провайдеров. Используйте подчёркивание или другие символы."
+  },
+  "options_models_providers_errors_baseUrlRequired": {
+    "message": "Для $PROVIDER$ требуется базовый URL. Пожалуйста, введите его.",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "Custom OpenAI"
+      }
+    }
+  },
+  "options_firewall_header": {
+    "message": "Файрвол"
+  },
+  "options_firewall_enableToggle": {
+    "message": "Включить файрвол"
+  },
+  "options_firewall_toggleFirewall_a11y": {
+    "message": "Переключить файрвол"
+  },
+  "options_firewall_allowList_header": {
+    "message": "Список разрешений"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "В списке разрешений нет доменов. Пустой список означает, что все не запрещённые домены разрешены."
+  },
+  "options_firewall_denyList_header": {
+    "message": "Список запретов"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "В списке запретов нет доменов"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "Введите домен или URL (например, example.com, localhost, 127.0.0.1)"
+  },
+  "options_firewall_btnAdd": {
+    "message": "Добавить"
+  },
+  "options_firewall_btnRemove": {
+    "message": "Удалить"
+  },
+  "options_firewall_howItWorks_header": {
+    "message": "Как работает файрвол"
+  },
+  "options_firewall_howItWorks": {
+    "message": "Файрвол содержит список запретов и список разрешений.\nЕсли оба списка пусты, разрешены все URL\nСписок запретов имеет приоритет — если URL совпадает с записью в списке запретов, он блокируется\nЕсли список разрешений пуст, разрешены все не запрещённые URL\nЕсли список разрешений не пуст, разрешены только совпадающие URL\nПодстановочные знаки пока НЕ поддерживаются\nСписок разрешений предпочтительнее списка запретов"
+  },
+  "bg_errors_noTabId": {
+    "message": "Не указан ID вкладки"
+  },
+  "bg_errors_noTaskId": {
+    "message": "Не указан ID задачи"
+  },
+  "bg_errors_noRunningTask": {
+    "message": "Нет выполняемой задачи"
+  },
+  "bg_cmd_newTask_noTask": {
+    "message": "Задача не указана"
+  },
+  "bg_cmd_followUpTask_noTask": {
+    "message": "Не указана дополнительная задача"
+  },
+  "bg_cmd_followUpTask_cleaned": {
+    "message": "Экзекьютор был очищен, невозможно добавить дополнительную задачу"
+  },
+  "bg_cmd_resumeTask_noTask": {
+    "message": "Нет задачи для возобновления"
+  },
+  "bg_cmd_state_printed": {
+    "message": "Состояние выведено в консоль"
+  },
+  "bg_cmd_state_failed": {
+    "message": "Не удалось получить состояние"
+  },
+  "bg_cmd_nohighlight_ok": {
+    "message": "подсветка удалена"
+  },
+  "bg_cmd_stt_noAudioData": {
+    "message": "Не предоставлены аудиоданные"
+  },
+  "bg_cmd_stt_failed": {
+    "message": "Распознавание речи не удалось"
+  },
+  "bg_cmd_replay_noHistory": {
+    "message": "Не указан ID сессии истории"
+  },
+  "bg_cmd_replay_failed": {
+    "message": "Повтор не удался"
+  },
+  "bg_setup_noApiKeys": {
+    "message": "Сначала настройте API‑ключи в настройках"
+  },
+  "bg_setup_noProvider": {
+    "message": "Провайдер $PROVIDER$ не найден в настройках",
+    "placeholders": {
+      "provider": {
+        "content": "$1",
+        "example": "openai"
+      }
+    }
+  },
+  "bg_setup_noNavigatorModel": {
+    "message": "Сначала выберите модель навигатора в настройках"
+  },
+  "exec_errors_maxStepsReached": {
+    "message": "Достигнут максимальный предел шагов"
+  },
+  "exec_errors_maxFailuresReached": {
+    "message": "Достигнут предел неудач"
+  },
+  "exec_task_cancel": {
+    "message": "Задача отменена"
+  },
+  "exec_task_pause": {
+    "message": "Задача приостановлена"
+  },
+  "exec_task_fail": {
+    "message": "Задача завершилась с ошибкой: \n\n$ERROR_MESSAGE$",
+    "placeholders": {
+      "error_message": {
+        "content": "$1",
+        "example": "Connection timeout"
+      }
+    }
+  },
+  "exec_replay_cancel": {
+    "message": "Повтор отменен"
+  },
+  "exec_replay_ok": {
+    "message": "Повтор завершён"
+  },
+  "exec_replay_fail": {
+    "message": "Повтор не удался: \n\n$ERROR_MESSAGE$",
+    "placeholders": {
+      "error_message": {
+        "content": "$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "exec_replay_historyNotFound": {
+    "message": "История не найдена"
+  },
+  "exec_replay_historyEmpty": {
+    "message": "История пуста"
+  },
+  "exec_replay_navigating": {
+    "message": "Переход к начальному URL: $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "exec_replay_contextLoaded": {
+    "message": "Загружен предыдущий контекст выполнения"
+  },
+  "exec_replay_starting": {
+    "message": "Повторное выполнение задачи с историческими подсказками"
+  },
+  "act_searchGoogle_start": {
+    "message": "Поиск \"$QUERY$\" в Google",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "weather today"
+      }
+    }
+  },
+  "act_searchGoogle_ok": {
+    "message": "Поиск \"$QUERY$\" в Google завершён",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "weather today"
+      }
+    }
+  },
+  "act_goToUrl_start": {
+    "message": "Переход к $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_goToUrl_ok": {
+    "message": "Переход к $URL$ выполнен",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_goBack_start": {
+    "message": "Переход назад"
+  },
+  "act_goBack_ok": {
+    "message": "Переход назад выполнен"
+  },
+  "act_wait_start": {
+    "message": "Ожидание $SECONDS$ секунд",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "act_wait_ok": {
+    "message": "Прошло $SECONDS$ секунд",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "act_click_start": {
+    "message": "Нажать элемент с индексом $INDEX$",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_elementNotExist": {
+    "message": "Элемент с индексом $INDEX$ не существует — повторите или используйте альтернативные действия",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_elementNoLongerAvailable": {
+    "message": "Элемент с индексом $INDEX$ больше недоступен — вероятно, страница изменилась",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_click_fileUploader": {
+    "message": "Индекс $INDEX$ — элемент открывает диалог загрузки файла. Для загрузки используйте специальную функцию загрузки файлов",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_click_ok": {
+    "message": "Нажата кнопка с индексом $INDEX$: $TEXT$",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      },
+      "text": {
+        "content": "$2",
+        "example": "Submit Button"
+      }
+    }
+  },
+  "act_click_newTabOpened": {
+    "message": "Открыта новая вкладка — переключение на неё"
+  },
+  "act_inputText_start": {
+    "message": "Ввод текста в индекс $INDEX$",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_inputText_ok": {
+    "message": "Введён текст $TEXT$ в индекс $INDEX$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Hello World"
+      },
+      "index": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "act_switchTab_start": {
+    "message": "Переключение на вкладку $TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_switchTab_ok": {
+    "message": "Переключено на вкладку $TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_openTab_start": {
+    "message": "Открытие $URL$ в новой вкладке",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_openTab_ok": {
+    "message": "Открыт $URL$ в новой вкладке",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_closeTab_start": {
+    "message": "Закрытие вкладки $TAB_ID$",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_closeTab_ok": {
+    "message": "Вкладка $TAB_ID$ закрыта",
+    "placeholders": {
+      "tab_id": {
+        "content": "$1",
+        "example": "123456"
+      }
+    }
+  },
+  "act_cache_start": {
+    "message": "Кэширование результатов: $CONTENT$",
+    "placeholders": {
+      "content": {
+        "content": "$1",
+        "example": "User preferences saved"
+      }
+    }
+  },
+  "act_cache_ok": {
+    "message": "Результаты кэшированы: $CONTENT$",
+    "placeholders": {
+      "content": {
+        "content": "$1",
+        "example": "User preferences saved"
+      }
+    }
+  },
+  "act_cache_ok_ref": {
+    "message": "Результаты кэшированы: $ID$",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "cache_1"
+      }
+    }
+  },
+  "act_scrollToPercent_start": {
+    "message": "Прокрутка до процента: $PERCENT$",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "act_scrollToPercent_ok": {
+    "message": "Прокручено до процента: $PERCENT$",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "act_scrollToTop_start": {
+    "message": "Прокрутка вверх"
+  },
+  "act_scrollToTop_ok": {
+    "message": "Прокручено вверх"
+  },
+  "act_scrollToBottom_start": {
+    "message": "Прокрутка вниз"
+  },
+  "act_scrollToBottom_ok": {
+    "message": "Прокручено вниз"
+  },
+  "act_previousPage_start": {
+    "message": "Прокрутка к предыдущей странице"
+  },
+  "act_previousPage_ok": {
+    "message": "Прокручено к предыдущей странице"
+  },
+  "act_nextPage_start": {
+    "message": "Прокрутка к следующей странице"
+  },
+  "act_nextPage_ok": {
+    "message": "Прокручено к следующей странице"
+  },
+  "act_errors_alreadyAtTop": {
+    "message": "Элемент с индексом $INDEX$ уже вверху, нельзя прокрутить к предыдущей странице",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_pageAlreadyAtTop": {
+    "message": "Уже вверху страницы, нельзя прокрутить к предыдущей странице"
+  },
+  "act_errors_alreadyAtBottom": {
+    "message": "Элемент с индексом $INDEX$ уже внизу, нельзя прокрутить к следующей странице",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_errors_pageAlreadyAtBottom": {
+    "message": "Уже внизу страницы, нельзя прокрутить к следующей странице"
+  },
+  "act_scrollToText_start": {
+    "message": "Прокрутка к тексту: $TEXT$, вхождение $OCCURRENCE$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Contact Us"
+      },
+      "occurrence": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "act_scrollToText_ok": {
+    "message": "Прокручено к тексту: $TEXT$, вхождение $OCCURRENCE$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Contact Us"
+      },
+      "occurrence": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "act_scrollToText_notFound": {
+    "message": "Текст '$TEXT$' (вхождение $OCCURRENCE$) не найден или не виден",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Contact Us"
+      },
+      "occurrence": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "act_scrollToText_failed": {
+    "message": "Не удалось прокрутить к тексту: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Element not found"
+      }
+    }
+  },
+  "act_sendKeys_start": {
+    "message": "Отправка клавиш: $KEYS$",
+    "placeholders": {
+      "keys": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_sendKeys_ok": {
+    "message": "Отправлены клавиши: $KEYS$",
+    "placeholders": {
+      "keys": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_getDropdownOptions_start": {
+    "message": "Получение вариантов из выпадающего списка с индексом $INDEX$",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_getDropdownOptions_useExactText": {
+    "message": "Используйте точный текст в select_dropdown_option"
+  },
+  "act_getDropdownOptions_ok": {
+    "message": "Получено $COUNT$ вариантов из выпадающего списка",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_getDropdownOptions_noOptions": {
+    "message": "В выпадающем списке нет вариантов"
+  },
+  "act_getDropdownOptions_failed": {
+    "message": "Не удалось получить варианты выпадающего списка: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Element not found"
+      }
+    }
+  },
+  "act_selectDropdownOption_start": {
+    "message": "Выбор варианта \"$TEXT$\" из выпадающего списка с индексом $INDEX$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Option 1"
+      },
+      "index": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "act_selectDropdownOption_ok": {
+    "message": "Выбран вариант \"$TEXT$\" из выпадающего списка с индексом $INDEX$",
+    "placeholders": {
+      "text": {
+        "content": "$1",
+        "example": "Option 1"
+      },
+      "index": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "act_selectDropdownOption_notSelect": {
+    "message": "Нельзя выбрать вариант: элемент с индексом $INDEX$ — это $TAG_NAME$, а не SELECT",
+    "placeholders": {
+      "index": {
+        "content": "$1",
+        "example": "5"
+      },
+      "tag_name": {
+        "content": "$2",
+        "example": "DIV"
+      }
+    }
+  },
+  "act_selectDropdownOption_failed": {
+    "message": "Не удалось выбрать вариант: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Option not found"
+      }
+    }
+  },
+  "act_goForward_start": {
+    "message": "Переход вперёд"
+  },
+  "act_goForward_ok": {
+    "message": "Переход вперёд выполнен"
+  },
+  "act_refreshPage_start": {
+    "message": "Обновление страницы"
+  },
+  "act_refreshPage_ok": {
+    "message": "Страница обновлена"
+  },
+  "act_pressKey_start": {
+    "message": "Нажатие клавиши $KEY$",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_pressKey_ok": {
+    "message": "Нажата клавиша $KEY$",
+    "placeholders": {
+      "key": {
+        "content": "$1",
+        "example": "Enter"
+      }
+    }
+  },
+  "act_scrollBy_start": {
+    "message": "Прокрутка на $Y$ пикселей",
+    "placeholders": {
+      "y": {
+        "content": "$1",
+        "example": "100"
+      }
+    }
+  },
+  "act_scrollBy_ok": {
+    "message": "Прокручено на $Y$ пикселей",
+    "placeholders": {
+      "y": {
+        "content": "$1",
+        "example": "100"
+      }
+    }
+  },
+  "act_getTabs_start": {
+    "message": "Получение информации о вкладках"
+  },
+  "act_getTabs_ok": {
+    "message": "Найдено вкладок: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "act_getUrl_start": {
+    "message": "Получение текущего URL"
+  },
+  "act_getUrl_ok": {
+    "message": "Текущий URL: $URL$",
+    "placeholders": {
+      "url": {
+        "content": "$1",
+        "example": "https://example.com"
+      }
+    }
+  },
+  "act_getTitle_start": {
+    "message": "Получение заголовка страницы"
+  },
+  "act_getTitle_ok": {
+    "message": "Заголовок страницы: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Example Page"
+      }
+    }
+  },
+  "act_screenshot_start": {
+    "message": "Снимок экрана"
+  },
+  "act_screenshot_ok": {
+    "message": "Снимок экрана сделан"
+  },
+  "feedback_copy_success": {
+    "message": "Скопировано в буфер обмена"
+  },
+  "feedback_copy_fail": {
+    "message": "Не удалось скопировать"
+  },
+  "feedback_copy_title": {
+    "message": "Копировать"
+  },
+  "feedback_thumbsUp_title": {
+    "message": "Хороший ответ"
+  },
+  "feedback_thumbsDown_title": {
+    "message": "Плохой ответ"
+  },
+  "feedback_thumbsDown_success": {
+    "message": "Спасибо за ваш отзыв"
+  },
+  "feedback_thumbsDown_fail": {
+    "message": "Не удалось отправить отзыв"
+  },
+  "feedback_button_title": {
+    "message": "Отправить отзыв"
+  },
+  "feedback_dialog_title": {
+    "message": "Поделитесь отзывом"
+  },
+  "feedback_dialog_placeholder": {
+    "message": "Расскажите, что вы думаете, или сообщите о проблеме..."
+  },
+  "feedback_dialog_submit": {
+    "message": "Отправить"
+  },
+  "feedback_dialog_cancel": {
+    "message": "Отмена"
+  },
+  "feedback_dialog_success": {
+    "message": "Спасибо за ваш отзыв!"
+  },
+  "feedback_dialog_fail": {
+    "message": "Не удалось отправить отзыв"
+  },
+  "notion_sync_button": {
+    "message": "Синхронизировать с Notion"
+  },
+  "notion_sync_success": {
+    "message": "Успешно синхронизировано с Notion"
+  },
+  "notion_sync_error": {
+    "message": "Не удалось синхронизировать с Notion: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid token"
+      }
+    }
+  },
+  "notion_sync_notConfigured": {
+    "message": "Интеграция Notion не настроена. Настройте её в разделе настроек."
+  },
+  "notion_settings_header": {
+    "message": "Интеграция Notion"
+  },
+  "notion_settings_desc": {
+    "message": "Синхронизируйте сообщения чата и данные скрейпера с базами Notion"
+  },
+  "notion_settings_enable": {
+    "message": "Включить синхронизацию с Notion"
+  },
+  "notion_settings_enable_desc": {
+    "message": "Разрешить синхронизацию сообщений с вашим рабочим пространством Notion"
+  },
+  "notion_settings_token": {
+    "message": "Токен интеграции"
+  },
+  "notion_settings_token_desc": {
+    "message": "Токен интеграции Notion (создайте его на notion.so/my-integrations)"
+  },
+  "notion_settings_token_placeholder": {
+    "message": "secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "notion_settings_database": {
+    "message": "ID базы данных"
+  },
+  "notion_settings_database_desc": {
+    "message": "ID вашей базы данных Notion, куда будут синхронизироваться сообщения"
+  },
+  "notion_settings_database_placeholder": {
+    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "notion_settings_test": {
+    "message": "Проверить подключение"
+  },
+  "notion_settings_testing": {
+    "message": "Проверка..."
+  },
+  "notion_settings_test_success": {
+    "message": "Подключение успешно!"
+  },
+  "notion_settings_test_error": {
+    "message": "Ошибка подключения: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid token"
+      }
+    }
+  },
+  "notion_settings_instructions_title": {
+    "message": "Быстрая настройка (2 шага)"
+  },
+  "notion_settings_instructions_step1": {
+    "message": "1. Создайте интеграцию на notion.so/my-integrations"
+  },
+  "notion_settings_instructions_step2": {
+    "message": "2. Скопируйте токен интеграции и вставьте его выше"
+  },
+  "notion_settings_auto_setup_title": {
+    "message": "✨ Автоматическая настройка базы данных"
+  },
+  "notion_settings_auto_setup_desc": {
+    "message": "Не нужно вручную создавать базу данных! При первой синхронизации данных в рабочем пространстве Notion будет автоматически создана база данных со всеми необходимыми свойствами."
+  },
+  "notion_settings_optional_title": {
+    "message": "💡 Необязательно: родительская страница"
+  },
+  "notion_settings_optional_desc": {
+    "message": "Если вы хотите разместить базу данных под определённой страницей, укажите ID родительской страницы. Иначе она будет создана в корне рабочего пространства."
+  },
+  "notion_command_syncing": {
+    "message": "Синхронизация разговора с Notion..."
+  },
+  "notion_command_success": {
+    "message": "Успешно синхронизировано $COUNT$ сообщений в Notion",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "notion_command_partial": {
+    "message": "Синхронизировано $SUCCESS$ сообщений, $FAILED$ не удалось",
+    "placeholders": {
+      "success": {
+        "content": "$1",
+        "example": "3"
+      },
+      "failed": {
+        "content": "$2",
+        "example": "2"
+      }
+    }
+  },
+  "notion_command_error": {
+    "message": "Не удалось синхронизировать с Notion: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Not configured"
+      }
+    }
+  },
+  "scraper_notion_save": {
+    "message": "Сохранить в Notion"
+  },
+  "scraper_notion_syncing": {
+    "message": "Синхронизация с Notion..."
+  },
+  "scraper_notion_success": {
+    "message": "Успешно сохранено в Notion"
+  },
+  "scraper_notion_error": {
+    "message": "Не удалось сохранить в Notion: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid token"
+      }
+    }
+  },
+  "scraper_notion_notConfigured": {
+    "message": "Интеграция Notion не настроена"
+  },
+  "metrics_executionTime": {
+    "message": "Время выполнения"
+  },
+  "metrics_tokens": {
+    "message": "использовано токенов"
+  },
+  "metrics_inputTokens": {
+    "message": "Входные"
+  },
+  "metrics_outputTokens": {
+    "message": "Выходные"
+  },
+  "integration_sync_error": {
+    "message": "Не удалось синхронизировать с $SERVICE$: $ERROR$",
+    "placeholders": {
+      "service": {
+        "content": "$1",
+        "example": "Notion"
+      },
+      "error": {
+        "content": "$2",
+        "example": "Ошибка сети"
+      }
+    }
+  },
+  "logseq_command_error": {
+    "message": "Не удалось синхронизировать с Logseq: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Сбой подключения к API"
+      }
+    }
+  },
+  "logseq_command_success": {
+    "message": "Успешно синхронизировано $COUNT$ сообщений с Logseq",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "logseq_command_syncing": {
+    "message": "Синхронизация беседы с Logseq..."
+  },
+  "logseq_sync_notConfigured": {
+    "message": "Интеграция с Logseq не настроена. Пожалуйста, настройте URL API и токен аутентификации в Интеграциях."
+  }
+}

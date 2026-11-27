@@ -1,0 +1,11 @@
+{
+  "extends": "@onpiste/tsconfig/app",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "target": "ES2015",
+    "paths": {
+      "@src/*": ["src/*"]
+    }
+  },
+  "include": ["src", "utils", "vite.config.mts", "../node_modules/@types"]
+}

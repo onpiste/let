@@ -1,0 +1,166 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Follow-Up Questions: Refine AI Automation Results Iteratively",
+      "description": "Master interactive automation with follow-up questions that let you refine, clarify, and perfect results through natural conversation-based query refinement.",
+      "image": "https://onpiste.work/static/automation.jpg",
+      "datePublished": "2025-12-10T00:00:00Z",
+      "dateModified": "2025-12-10T00:00:00Z",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://x.com/use_onpiste"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png"
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/09-follow-up-questions-refinement"
+      },
+      "keywords": [
+        "follow-up questions",
+        "query refinement",
+        "interactive ai",
+        "conversational automation",
+        "iterative refinement",
+        "automation refinement"
+      ],
+      "articleSection": "Automation Features",
+      "wordCount": 3000,
+      "timeRequired": "PT10M",
+      "about": {
+        "@type": "Thing",
+        "name": "Interactive Automation",
+        "description": "Refining automation results through conversational follow-up questions"
+      },
+      "mentions": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "Onpiste",
+          "applicationCategory": "BrowserExtension",
+          "operatingSystem": "Chrome"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "name": "OnPiste AI Automation Blog",
+        "url": "https://onpiste.work/blogs"
+      },
+      "educationalLevel": "Intermediate",
+      "teaches": "Interactive query refinement and follow-up question techniques",
+      "howTo": {
+        "@type": "HowTo",
+        "name": "How to Use Follow-Up Questions for Automation",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Start with basic request",
+            "text": "Begin with a general automation request to see initial results"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Review results",
+            "text": "Examine the output before asking follow-up questions"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Ask refinement questions",
+            "text": "Use specific follow-ups like 'Filter to...', 'Sort by...', or 'Add...'"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Iterate until satisfied",
+            "text": "Continue refining through conversation until results are perfect"
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Use natural language",
+            "text": "Talk to the automation like you would a colleague"
+          }
+        ]
+      },
+      "@id": "https://onpiste.work/blogs/09-follow-up-questions-refinement#article"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://onpiste.work/blogs/09-follow-up-questions-refinement#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://onpiste.work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://onpiste.work/blogs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Follow-Up Questions: Refine AI Automation Results Iteratively",
+          "item": "https://onpiste.work/blogs/09-follow-up-questions-refinement"
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://onpiste.work/blogs/09-follow-up-questions-refinement#webpage",
+      "url": "https://onpiste.work/blogs/09-follow-up-questions-refinement",
+      "name": "Follow-Up Questions: Refine AI Automation Results Iteratively",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://onpiste.work/#website"
+      },
+      "datePublished": "2025-12-10T00:00:00Z",
+      "dateModified": "2025-12-10T00:00:00Z",
+      "description": "Master interactive automation with follow-up questions that let you refine, clarify, and perfect results through natural conversation-based query refinement.",
+      "inLanguage": "en-US",
+      "breadcrumb": {
+        "@id": "https://onpiste.work/blogs/09-follow-up-questions-refinement#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/automation.jpg"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://onpiste.work/#website",
+      "url": "https://onpiste.work",
+      "name": "OnPiste - AI-Powered Browser Automation",
+      "description": "Chrome extension for AI-powered browser automation using multi-agent systems",
+      "publisher": {
+        "@id": "https://onpiste.work/#organization"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://onpiste.work/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://onpiste.work/#organization",
+      "name": "OnPiste",
+      "url": "https://onpiste.work",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/logo.png",
+        "width": 600,
+        "height": 60
+      },
+      "sameAs": ["https://x.com/use_onpiste", "https://github.com/onpiste"]
+    }
+  ]
+}

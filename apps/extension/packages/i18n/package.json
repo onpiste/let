@@ -1,0 +1,22 @@
+{
+  "name": "@onpiste/i18n",
+  "version": "1.1.6",
+  "description": "chrome extension - internationalization",
+  "private": true,
+  "sideEffects": false,
+  "files": [
+    "dist/**"
+  ],
+  "types": "index.ts",
+  "main": "./dist/index.js",
+  "scripts": {
+    "genenrate-i18n": "node genenrate-i18n.mjs",
+    "ready": "pnpm genenrate-i18n && node build.dev.mjs",
+    "build": "pnpm genenrate-i18n && node build.prod.mjs",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@onpiste/tsconfig": "workspace:*",
+    "@types/chrome": "0.0.326"
+  }
+}

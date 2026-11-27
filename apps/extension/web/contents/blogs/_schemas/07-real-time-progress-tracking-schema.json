@@ -1,0 +1,133 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Real-Time Tracking: See Your AI Automation Work Live",
+      "description": "Discover how real-time progress monitoring transforms black-box automation into transparent, trustworthy workflows with live action tracking and instant error detection.",
+      "image": "https://onpiste.work/static/automation.jpg",
+      "datePublished": "2025-12-08T00:00:00Z",
+      "dateModified": "2025-12-08T00:00:00Z",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://x.com/use_onpiste"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png"
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/07-real-time-progress-tracking"
+      },
+      "keywords": [
+        "real-time tracking",
+        "progress monitoring",
+        "automation transparency",
+        "live automation tracking",
+        "browser automation monitoring",
+        "AI progress visibility"
+      ],
+      "articleSection": "Automation Features",
+      "wordCount": 2500,
+      "timeRequired": "PT8M",
+      "about": {
+        "@type": "Thing",
+        "name": "Browser Automation",
+        "description": "Real-time monitoring and transparency in AI-powered browser automation"
+      },
+      "mentions": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "Onpiste",
+          "applicationCategory": "BrowserExtension",
+          "operatingSystem": "Chrome"
+        }
+      ],
+      "isPartOf": {
+        "@type": "Blog",
+        "name": "OnPiste AI Automation Blog",
+        "url": "https://onpiste.work/blogs"
+      },
+      "@id": "https://onpiste.work/blogs/07-real-time-progress-tracking#article"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://onpiste.work/blogs/07-real-time-progress-tracking#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://onpiste.work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://onpiste.work/blogs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Real-Time Tracking: See Your AI Automation Work Live",
+          "item": "https://onpiste.work/blogs/07-real-time-progress-tracking"
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://onpiste.work/blogs/07-real-time-progress-tracking#webpage",
+      "url": "https://onpiste.work/blogs/07-real-time-progress-tracking",
+      "name": "Real-Time Tracking: See Your AI Automation Work Live",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://onpiste.work/#website"
+      },
+      "datePublished": "2025-12-08T00:00:00Z",
+      "dateModified": "2025-12-08T00:00:00Z",
+      "description": "Discover how real-time progress monitoring transforms black-box automation into transparent, trustworthy workflows with live action tracking and instant error detection.",
+      "inLanguage": "en-US",
+      "breadcrumb": {
+        "@id": "https://onpiste.work/blogs/07-real-time-progress-tracking#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/automation.jpg"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://onpiste.work/#website",
+      "url": "https://onpiste.work",
+      "name": "OnPiste - AI-Powered Browser Automation",
+      "description": "Chrome extension for AI-powered browser automation using multi-agent systems",
+      "publisher": {
+        "@id": "https://onpiste.work/#organization"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://onpiste.work/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://onpiste.work/#organization",
+      "name": "OnPiste",
+      "url": "https://onpiste.work",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/logo.png",
+        "width": 600,
+        "height": 60
+      },
+      "sameAs": ["https://x.com/use_onpiste", "https://github.com/onpiste"]
+    }
+  ]
+}

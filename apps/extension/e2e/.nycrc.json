@@ -1,0 +1,20 @@
+{
+  "all": true,
+  "include": ["**/*.js"],
+  "exclude": [
+    "node_modules/**",
+    "tests/**",
+    "fixtures/**",
+    "utils/**",
+    "*.config.js",
+    "*.setup.js",
+    "*.teardown.js",
+    "coverage/**",
+    ".nyc_output/**"
+  ],
+  "reporter": ["html", "text", "lcov"],
+  "report-dir": "./coverage",
+  "temp-dir": "./.nyc_output",
+  "sourceMap": false,
+  "instrument": false
+}

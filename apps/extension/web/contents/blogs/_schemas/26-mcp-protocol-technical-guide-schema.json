@@ -1,0 +1,209 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Model Context Protocol Deep Dive: Architecture & Implementation Guide",
+      "description": "Technical deep dive into Model Context Protocol (MCP) architecture, tool design patterns, and browser automation implementation. Learn to build custom MCP servers with complete code examples and best practices.",
+      "image": "https://onpiste.work/static/mcp.jpg",
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://x.com/use_onpiste"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "OnPiste",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://onpiste.work/logo.png"
+        }
+      },
+      "datePublished": "2026-01-16",
+      "dateModified": "2026-01-16",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://onpiste.work/blogs/26-mcp-protocol-technical-guide"
+      },
+      "articleSection": "Software Development",
+      "keywords": [
+        "Model Context Protocol",
+        "MCP architecture",
+        "MCP server development",
+        "browser automation protocol",
+        "MCP implementation",
+        "AI tool integration",
+        "Chrome extension MCP",
+        "context protocol",
+        "LLM tool calling"
+      ],
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Model Context Protocol Architecture",
+          "description": "Technical specifications and implementation patterns for MCP"
+        },
+        {
+          "@type": "Thing",
+          "name": "Custom MCP Server Development",
+          "description": "Building and deploying custom MCP servers for AI tool integration"
+        },
+        {
+          "@type": "Thing",
+          "name": "Browser Automation Integration",
+          "description": "Integrating browser automation capabilities through MCP protocol"
+        }
+      ],
+      "teaches": [
+        "Complete MCP protocol architecture and message specifications",
+        "Transport layer implementation (stdio, HTTP, WebSocket)",
+        "Tool definition, registration, and execution patterns",
+        "Browser automation integration with Chrome extensions",
+        "Error handling, security, and performance optimization",
+        "Building and deploying custom MCP servers"
+      ],
+      "dependencies": [
+        "Node.js >= v18.0.0",
+        "TypeScript knowledge",
+        "@modelcontextprotocol/sdk package",
+        "Understanding of JSON-RPC 2.0",
+        "Chrome extension development basics"
+      ],
+      "proficiencyLevel": "Advanced",
+      "timeRequired": "PT25M",
+      "articleBody": "Model Context Protocol (MCP) enables seamless AI-tool integration. This technical guide explores MCP architecture, protocol specifications, transport layers, tool registration patterns, browser automation integration, and complete implementation examples for building custom MCP servers.",
+      "howTo": {
+        "@type": "HowTo",
+        "name": "Build a Custom MCP Server",
+        "description": "Create a custom Model Context Protocol server with browser automation tools",
+        "totalTime": "PT30M",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Set Up Project",
+            "text": "Initialize Node.js project with TypeScript and MCP SDK dependencies"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Implement Transport Layer",
+            "text": "Configure stdio, HTTP, or WebSocket transport for MCP communication"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Define Tools",
+            "text": "Create tool definitions with JSON schemas and handler functions"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 4,
+            "name": "Integrate Browser Context",
+            "text": "Connect to Chrome extension via native messaging for browser control"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 5,
+            "name": "Implement Error Handling",
+            "text": "Add retry logic, timeout handling, and graceful degradation"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 6,
+            "name": "Test and Deploy",
+            "text": "Test with MCP Inspector and deploy as NPM package"
+          }
+        ]
+      },
+      "programmingLanguage": "TypeScript",
+      "codeRepository": "https://github.com/onpiste/onpiste",
+      "citation": [
+        {
+          "@type": "WebPage",
+          "name": "Model Context Protocol Specification",
+          "url": "https://modelcontextprotocol.io/"
+        },
+        {
+          "@type": "WebPage",
+          "name": "JSON-RPC 2.0 Specification",
+          "url": "https://www.jsonrpc.org/specification"
+        }
+      ],
+      "@id": "https://onpiste.work/blogs/26-mcp-protocol-technical-guide#techarticle"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://onpiste.work/blogs/26-mcp-protocol-technical-guide#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://onpiste.work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://onpiste.work/blogs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Model Context Protocol Deep Dive: Architecture & Implementation Guide",
+          "item": "https://onpiste.work/blogs/26-mcp-protocol-technical-guide"
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://onpiste.work/blogs/26-mcp-protocol-technical-guide#webpage",
+      "url": "https://onpiste.work/blogs/26-mcp-protocol-technical-guide",
+      "name": "Model Context Protocol Deep Dive: Architecture & Implementation Guide",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://onpiste.work/#website"
+      },
+      "datePublished": "2026-01-16",
+      "dateModified": "2026-01-16",
+      "description": "Technical deep dive into Model Context Protocol (MCP) architecture, tool design patterns, and browser automation implementation. Learn to build custom MCP servers with complete code examples and best practices.",
+      "inLanguage": "en-US",
+      "breadcrumb": {
+        "@id": "https://onpiste.work/blogs/26-mcp-protocol-technical-guide#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/static/mcp.jpg"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://onpiste.work/#website",
+      "url": "https://onpiste.work",
+      "name": "OnPiste - AI-Powered Browser Automation",
+      "description": "Chrome extension for AI-powered browser automation using multi-agent systems",
+      "publisher": {
+        "@id": "https://onpiste.work/#organization"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://onpiste.work/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://onpiste.work/#organization",
+      "name": "OnPiste",
+      "url": "https://onpiste.work",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://onpiste.work/logo.png",
+        "width": 600,
+        "height": 60
+      },
+      "sameAs": ["https://x.com/use_onpiste", "https://github.com/onpiste"]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@onpiste/hmr",
+  "version": "1.1.6",
+  "description": "chrome extension - hot module reload/refresh",
+  "private": true,
+  "sideEffects": true,
+  "files": [
+    "dist/**"
+  ],
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "index.ts",
+  "scripts": {
+    "build:tsc": "tsc -b tsconfig.build.json",
+    "build:rollup": "rollup --config rollup.config.mjs",
+    "ready": "pnpm run build:tsc && pnpm run build:rollup",
+    "dev": "node dist/lib/initializers/initReloadServer.js",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@onpiste/tsconfig": "workspace:*",
+    "@rollup/plugin-sucrase": "^5.0.2",
+    "@types/ws": "^8.5.13",
+    "esm": "^3.2.25",
+    "fast-glob": "^3.3.2",
+    "rollup": "^4.24.0",
+    "ts-node": "^10.9.2",
+    "ws": "8.18.0"
+  }
+}
