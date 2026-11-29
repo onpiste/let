@@ -16,7 +16,7 @@ import type { ChatServices, TurnSetup } from "./chat-services";
 import { editTarget } from "./edit-message";
 import { stampCreatedAt } from "./history";
 import { modelFor } from "./model";
-import { pageAskHint } from "./page-ask";
+import { PAGE_ASK_HINT } from "./page-ask";
 import { withReplyContext } from "./reply-context";
 import {
   replyText,
@@ -118,11 +118,10 @@ export class Chat extends Think<Env> implements ChatRpc {
     }
     // A page question (the extension's Ask mode) is answered from the page
     // text it carries, in one reply: no tools, so no steps or approvals.
-    const pageAsk = pageAskOf(this.messages);
-    if (pageAsk) {
+    if (pageAskOf(this.messages)) {
       return {
         model: modelFor(setup.settings),
-        instructions: `${setup.instructions}\n\n${pageAskHint(pageAsk.language)}`,
+        instructions: `${setup.instructions}\n\n${PAGE_ASK_HINT}`,
         activeTools: [],
         messages: withReplyContext(this.messages, ctx.messages)
       };

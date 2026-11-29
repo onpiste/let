@@ -78,8 +78,8 @@ export interface GeneralSettingsConfig {
   uiLanguage: SupportedUILanguageCode;
   enableAutoSummary: boolean;
   customSummaryPrompt: string;
-  /** The reply language for page questions; "auto" follows the question. */
-  defaultOutputLanguage: SupportedLanguageCode | "auto";
+  /** Unused: the reply language is Cot's setting (onpiste kept its own). */
+  defaultOutputLanguage: SupportedLanguageCode;
   enableBuiltInAI: boolean;
   customCommands: CustomCommand[];
   domainPrompts: DomainPrompt[];
@@ -173,7 +173,7 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettingsConfig = {
   uiLanguage: "en",
   enableAutoSummary: false,
   customSummaryPrompt: "",
-  defaultOutputLanguage: "auto",
+  defaultOutputLanguage: "en-US",
   enableBuiltInAI: false,
   customCommands: [
     {

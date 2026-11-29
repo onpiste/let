@@ -398,10 +398,10 @@
     "message": "Default Output Language"
   },
   "options_general_defaultOutputLanguage_desc": {
-    "message": "Summaries, Ask mode and snippets are answered in this language."
+    "message": "Reply language is a Cot setting (Settings → Reply language), shared by summaries, Ask mode, snippets and every Cot app."
   },
-  "options_general_defaultOutputLanguage_auto": {
-    "message": "Automatic (same as my question)"
+  "options_general_defaultOutputLanguage_open": {
+    "message": "Open Cot settings"
   },
   "options_general_homePageUrl": {
     "message": "Default Start Page"

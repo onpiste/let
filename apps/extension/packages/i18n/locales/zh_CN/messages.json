@@ -314,10 +314,10 @@
     "message": "默认输出语言"
   },
   "options_general_defaultOutputLanguage_desc": {
-    "message": "页面总结、Ask 模式和 Snippets 的回答使用此语言。"
+    "message": "回复语言在 Cot 设置中设置（设置 → Reply language），页面总结、Ask 模式、Snippets 和所有 Cot 应用共用。"
   },
-  "options_general_defaultOutputLanguage_auto": {
-    "message": "自动（与提问语言一致）"
+  "options_general_defaultOutputLanguage_open": {
+    "message": "打开 Cot 设置"
   },
   "options_general_homePageUrl": {
     "message": "Default Start Page"

@@ -2,8 +2,7 @@ import type { OutgoingMessage } from "@cot/chat/lib/host";
 import {
   AUTO_SUMMARY_PROMPT,
   type GeneralCustomCommand,
-  generalSettingsStore,
-  SUPPORTED_LANGUAGES
+  generalSettingsStore
 } from "@cot/extension-storage";
 import {
   expandSnippet,
@@ -48,21 +47,11 @@ export async function pageMessage(
   tabIds: number[],
   parts: OutgoingMessage["parts"]
 ): Promise<OutgoingMessage> {
-  const [pages, language] = await Promise.all([
-    Promise.all(tabIds.map(readTab)),
-    replyLanguage()
-  ]);
+  const pages = await Promise.all(tabIds.map(readTab));
   return {
     parts: [...pages.map(pagePart), ...parts],
-    metadata: pageAskMetadata(pages, language)
+    metadata: pageAskMetadata(pages)
   };
-}
-
-/** The language chosen on the options page, by name; none for "auto". */
-async function replyLanguage() {
-  const { defaultOutputLanguage } = await generalSettingsStore.getSettings();
-  return SUPPORTED_LANGUAGES.find((l) => l.code === defaultOutputLanguage)
-    ?.name;
 }
 
 /** The summary prompt: the user's own or the default, plus the site's. */

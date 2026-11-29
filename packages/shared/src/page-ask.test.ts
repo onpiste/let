@@ -38,10 +38,7 @@ describe("pagePart", () => {
 describe("pageAskOf", () => {
   it("reads the latest user message only", () => {
     const asked = { role: "user", metadata: pageAskMetadata([page]) };
-    expect(pageAskOf([asked, { role: "assistant" }])).toEqual({
-      urls: [page.url],
-      language: null
-    });
+    expect(pageAskOf([asked, { role: "assistant" }])).toEqual([page.url]);
     expect(pageAskOf([asked, { role: "user", metadata: {} }])).toBeNull();
   });
 
@@ -49,18 +46,7 @@ describe("pageAskOf", () => {
     expect(pageAskOf([{ role: "user", metadata: { pageAsk: 1 } }])).toBeNull();
     expect(
       pageAskOf([{ role: "user", metadata: { pageAsk: { urls: [1, "u"] } } }])
-    ).toEqual({ urls: ["u"], language: null });
-    const long = "x".repeat(41);
-    expect(
-      pageAskOf([
-        { role: "user", metadata: { pageAsk: { urls: [], language: long } } }
-      ])?.language
-    ).toBeNull();
-  });
-
-  it("carries the chosen reply language", () => {
-    const asked = { role: "user", metadata: pageAskMetadata([page], "日本語") };
-    expect(pageAskOf([asked])?.language).toBe("日本語");
+    ).toEqual(["u"]);
   });
 });
 

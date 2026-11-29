@@ -43,45 +43,26 @@ export function pagePart(page: PageSource): { type: "text"; text: string } {
   };
 }
 
-/** Longest language name a page question may name. */
-const LANGUAGE_LENGTH = 40;
-
-/**
- * Message metadata that makes the turn a page question. `language` (a
- * name such as "日本語") is the reply language the user chose; without it
- * Cot replies in the language of the question.
- */
-export function pageAskMetadata(pages: PageSource[], language?: string) {
-  return {
-    pageAsk: { urls: pages.map((p) => p.url), ...(language && { language }) }
-  };
+/** Message metadata that makes the turn a page question. */
+export function pageAskMetadata(pages: PageSource[]) {
+  return { pageAsk: { urls: pages.map((p) => p.url) } };
 }
-
-/** What the latest message's pageAsk metadata asks for. */
-export type PageAsk = { urls: string[]; language: string | null };
 
 type MessageLike = { role: string; metadata?: unknown };
 
 /**
- * The page question the latest user message asks, or null when the latest
+ * The pages the latest user message asks about, or null when the latest
  * turn is an ordinary one. Metadata comes from the client: check it.
  */
-export function pageAskOf(messages: MessageLike[]): PageAsk | null {
+export function pageAskOf(messages: MessageLike[]): string[] | null {
   let latest: MessageLike | undefined;
   for (const message of messages) {
     if (message.role === "user") latest = message;
   }
-  const ask = (
-    latest?.metadata as
-      | { pageAsk?: { urls?: unknown; language?: unknown } }
-      | undefined
-  )?.pageAsk;
+  const ask = (latest?.metadata as { pageAsk?: { urls?: unknown } } | undefined)
+    ?.pageAsk;
   if (!ask || !Array.isArray(ask.urls)) return null;
-  const language = typeof ask.language === "string" ? ask.language.trim() : "";
-  return {
-    urls: ask.urls.filter((u): u is string => typeof u === "string"),
-    language: language && language.length <= LANGUAGE_LENGTH ? language : null
-  };
+  return ask.urls.filter((u): u is string => typeof u === "string");
 }
 
 /** What a snippet's prompt template can refer to. */

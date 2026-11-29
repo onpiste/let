@@ -5,8 +5,8 @@ import {
   AUTO_SUMMARY_PROMPT,
   DEFAULT_GENERAL_SETTINGS,
   type GeneralSettingsConfig,
-  generalSettingsStore,
-  SUPPORTED_LANGUAGES
+  APP_ROUTES,
+  generalSettingsStore
 } from "@cot/extension-storage";
 import { Switch } from "@cot/extension-ui/components/switch";
 
@@ -105,29 +105,13 @@ export const GeneralSettings = ({
                 {t("options_general_defaultOutputLanguage_desc")}
               </p>
             </div>
-            <select
-              id="defaultOutputLanguage"
-              aria-label={t("options_general_defaultOutputLanguage")}
-              value={settings.defaultOutputLanguage}
-              onChange={(e) =>
-                void updateSetting(
-                  "defaultOutputLanguage",
-                  // The options are exactly these codes.
-                  e.target
-                    .value as GeneralSettingsConfig["defaultOutputLanguage"]
-                )
-              }
-              className={`w-48 rounded-md border ${isDarkMode ? "border-slate-600 bg-slate-700 text-gray-200" : "border-gray-300 bg-white text-gray-700"} px-3 py-2 text-sm`}
+            <button
+              type="button"
+              className={`rounded-md border px-3 py-2 text-sm ${isDarkMode ? "border-slate-600 text-gray-200" : "border-gray-300 text-gray-700"}`}
+              onClick={() => window.open(APP_ROUTES.DASHBOARD, "_blank")}
             >
-              <option value="auto">
-                {t("options_general_defaultOutputLanguage_auto")}
-              </option>
-              {SUPPORTED_LANGUAGES.map((lang) => (
-                <option key={lang.code} value={lang.code}>
-                  {lang.name}
-                </option>
-              ))}
-            </select>
+              {t("options_general_defaultOutputLanguage_open")}
+            </button>
           </div>
 
           <div className="flex items-center justify-between">
