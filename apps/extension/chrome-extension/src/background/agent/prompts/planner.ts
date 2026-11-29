@@ -5,11 +5,12 @@
  */
 
 import type { AgentContext } from "@src/background/agent/types";
+
 import {
   createHumanMessage,
   createSystemMessage,
   type HumanMessage,
-  type SystemMessage,
+  type SystemMessage
 } from "../messages/types";
 import { BasePrompt } from "./base";
 import { plannerSystemPromptTemplate } from "./templates/planner";

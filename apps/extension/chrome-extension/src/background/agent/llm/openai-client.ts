@@ -8,14 +8,16 @@
  * - Streaming support
  */
 
-import { createLogger } from "@onpiste/logger";
 import OpenAI from "openai";
+
+import { createLogger } from "@cot/extension-logger";
+
 import type {
   ChatCompletionOptions,
   ChatCompletionResult,
   OpenAIClientConfig,
   TokenUsage,
-  ToolCall,
+  ToolCall
 } from "./types";
 
 const logger = createLogger("openai-client");
@@ -50,7 +52,7 @@ export class OpenAIClient {
       apiKey: config.apiKey,
       baseURL: config.baseUrl,
       defaultHeaders: config.headers,
-      dangerouslyAllowBrowser: true,
+      dangerouslyAllowBrowser: true
     });
   }
 
@@ -64,14 +66,16 @@ export class OpenAIClient {
   /**
    * Create a chat completion with optional tool calling
    */
-  async createChatCompletion(options: ChatCompletionOptions): Promise<ChatCompletionResult> {
+  async createChatCompletion(
+    options: ChatCompletionOptions
+  ): Promise<ChatCompletionResult> {
     const startTime = performance.now();
 
     try {
       const requestParams: OpenAI.ChatCompletionCreateParamsNonStreaming = {
         model: this.config.modelName,
         messages: options.messages,
-        stream: false,
+        stream: false
       };
 
       // Add tools if provided
@@ -82,9 +86,11 @@ export class OpenAIClient {
 
       // Add temperature and topP for non-reasoning models
       if (!isOpenAIReasoningModel(this.config.modelName)) {
-        requestParams.temperature = options.temperature ?? this.config.temperature ?? 0.1;
+        requestParams.temperature =
+          options.temperature ?? this.config.temperature ?? 0.1;
         requestParams.top_p = options.topP ?? this.config.topP ?? 0.1;
-        requestParams.max_tokens = options.maxTokens ?? this.config.maxTokens ?? DEFAULT_MAX_TOKENS;
+        requestParams.max_tokens =
+          options.maxTokens ?? this.config.maxTokens ?? DEFAULT_MAX_TOKENS;
       } else {
         // For reasoning models, use max_completion_tokens
         (requestParams as any).max_completion_tokens =
@@ -99,17 +105,22 @@ export class OpenAIClient {
       logger.debug(`[${this.config.modelName}] Creating chat completion`, {
         messageCount: options.messages.length,
         hasTools: !!options.tools,
-        toolCount: options.tools?.length ?? 0,
+        toolCount: options.tools?.length ?? 0
       });
 
-      const response = await this.client.chat.completions.create(requestParams, {
-        signal: options.signal,
-      });
+      const response = await this.client.chat.completions.create(
+        requestParams,
+        {
+          signal: options.signal
+        }
+      );
 
       const endTime = performance.now();
       const duration = Math.round(endTime - startTime);
 
-      logger.debug(`[${this.config.modelName}] Chat completion received in ${duration}ms`);
+      logger.debug(
+        `[${this.config.modelName}] Chat completion received in ${duration}ms`
+      );
 
       // Extract the response
       const choice = response.choices[0];
@@ -119,16 +130,19 @@ export class OpenAIClient {
       const toolCalls: ToolCall[] =
         message?.tool_calls
           ?.filter(
-            (tc): tc is OpenAI.ChatCompletionMessageToolCall & { type: "function" } =>
-              tc.type === "function" && "function" in tc,
+            (
+              tc
+            ): tc is OpenAI.ChatCompletionMessageToolCall & {
+              type: "function";
+            } => tc.type === "function" && "function" in tc
           )
           .map((tc) => ({
             id: tc.id,
             type: "function" as const,
             function: {
               name: tc.function.name,
-              arguments: tc.function.arguments,
-            },
+              arguments: tc.function.arguments
+            }
           })) ?? [];
 
       // Extract token usage
@@ -138,12 +152,15 @@ export class OpenAIClient {
         content: message?.content ?? null,
         toolCalls,
         tokenUsage,
-        finishReason: choice?.finish_reason ?? null,
+        finishReason: choice?.finish_reason ?? null
       };
     } catch (error) {
       const endTime = performance.now();
       const duration = Math.round(endTime - startTime);
-      logger.error(`[${this.config.modelName}] Chat completion failed after ${duration}ms`, error);
+      logger.error(
+        `[${this.config.modelName}] Chat completion failed after ${duration}ms`,
+        error
+      );
       throw error;
     }
   }
@@ -154,13 +171,13 @@ export class OpenAIClient {
   async createStreamingChatCompletion(
     options: ChatCompletionOptions,
     onContent?: (content: string) => void,
-    onToolCall?: (toolCall: ToolCall) => void,
+    onToolCall?: (toolCall: ToolCall) => void
   ): Promise<ChatCompletionResult> {
     const requestParams: OpenAI.ChatCompletionCreateParamsStreaming = {
       model: this.config.modelName,
       messages: options.messages,
       stream: true,
-      stream_options: { include_usage: true },
+      stream_options: { include_usage: true }
     };
 
     // Add tools if provided
@@ -171,17 +188,22 @@ export class OpenAIClient {
 
     // Add temperature and topP for non-reasoning models
     if (!isOpenAIReasoningModel(this.config.modelName)) {
-      requestParams.temperature = options.temperature ?? this.config.temperature ?? 0.1;
+      requestParams.temperature =
+        options.temperature ?? this.config.temperature ?? 0.1;
       requestParams.top_p = options.topP ?? this.config.topP ?? 0.1;
-      requestParams.max_tokens = options.maxTokens ?? this.config.maxTokens ?? DEFAULT_MAX_TOKENS;
+      requestParams.max_tokens =
+        options.maxTokens ?? this.config.maxTokens ?? DEFAULT_MAX_TOKENS;
     }
 
     const stream = await this.client.chat.completions.create(requestParams, {
-      signal: options.signal,
+      signal: options.signal
     });
 
     let content = "";
-    const toolCallsMap = new Map<number, { id: string; name: string; arguments: string }>();
+    const toolCallsMap = new Map<
+      number,
+      { id: string; name: string; arguments: string }
+    >();
     let tokenUsage: TokenUsage | undefined;
     let finishReason: string | null = null;
 
@@ -206,7 +228,7 @@ export class OpenAIClient {
             toolCallsMap.set(index, {
               id: tc.id ?? "",
               name: tc.function?.name ?? "",
-              arguments: tc.function?.arguments ?? "",
+              arguments: tc.function?.arguments ?? ""
             });
           } else {
             const existing = toolCallsMap.get(index)!;
@@ -233,20 +255,22 @@ export class OpenAIClient {
         tokenUsage = {
           promptTokens: chunk.usage.prompt_tokens,
           completionTokens: chunk.usage.completion_tokens,
-          totalTokens: chunk.usage.total_tokens,
+          totalTokens: chunk.usage.total_tokens
         };
       }
     }
 
     // Convert tool calls map to array
-    const toolCalls: ToolCall[] = Array.from(toolCallsMap.values()).map((tc) => ({
-      id: tc.id,
-      type: "function" as const,
-      function: {
-        name: tc.name,
-        arguments: tc.arguments,
-      },
-    }));
+    const toolCalls: ToolCall[] = Array.from(toolCallsMap.values()).map(
+      (tc) => ({
+        id: tc.id,
+        type: "function" as const,
+        function: {
+          name: tc.name,
+          arguments: tc.arguments
+        }
+      })
+    );
 
     // Notify about completed tool calls
     for (const tc of toolCalls) {
@@ -257,19 +281,21 @@ export class OpenAIClient {
       content: content || null,
       toolCalls,
       tokenUsage,
-      finishReason,
+      finishReason
     };
   }
 
   /**
    * Extract token usage from OpenAI response
    */
-  private extractTokenUsage(response: OpenAI.ChatCompletion): TokenUsage | undefined {
+  private extractTokenUsage(
+    response: OpenAI.ChatCompletion
+  ): TokenUsage | undefined {
     if (response.usage) {
       return {
         promptTokens: response.usage.prompt_tokens,
         completionTokens: response.usage.completion_tokens,
-        totalTokens: response.usage.total_tokens,
+        totalTokens: response.usage.total_tokens
       };
     }
     return undefined;
@@ -282,7 +308,7 @@ export class OpenAIClient {
 export function createOpenAIClient(config: OpenAIClientConfig): OpenAIClient {
   logger.debug(`Creating OpenAI client for ${config.modelName}`, {
     baseUrl: config.baseUrl,
-    hasHeaders: !!config.headers,
+    hasHeaders: !!config.headers
   });
 
   return new OpenAIClient(config);
@@ -296,5 +322,5 @@ export type {
   ChatCompletionResult,
   OpenAIClientConfig,
   TokenUsage,
-  ToolCall,
+  ToolCall
 };

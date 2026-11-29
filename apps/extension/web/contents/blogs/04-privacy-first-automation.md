@@ -30,7 +30,7 @@ canonical: "https://onpiste.work/blogs/04-privacy-first-automation"
 
 Here's a question that should make you uncomfortable: When you use cloud-based automation tools, who else has access to your browsing data?
 
-The honest answer for most services: *more people than you'd like.*
+The honest answer for most services: _more people than you'd like._
 
 This comprehensive guide explores privacy-first browser automation architecture, why on-device AI matters for your security, and how local-first automation protects your most sensitive data—passwords, credentials, financial information, and personal browsing patterns—without compromising functionality.
 
@@ -139,12 +139,14 @@ Let's make this concrete with scenarios where local-first architecture isn't jus
 **Scenario:** You want to automate checking your accounts, categorizing transactions, or comparing bank offers across multiple financial institutions.
 
 **Cloud-based risk:**
+
 - Your financial data passes through external servers, creating a comprehensive profile of your financial life
 - Even encrypted transmission reveals metadata: which banks you use, frequency of access, transaction timing patterns
 - A breach could expose your banking habits, account balances, and financial relationships
 - Compliance risks if the service doesn't meet financial data protection standards (PCI DSS, GLBA)
 
 **Privacy-first approach:**
+
 - Account information never leaves your browser
 - The AI sees your data momentarily during processing, then it's gone—no logs, no storage, no risk
 - You maintain complete control over which AI provider (if any) processes your financial data
@@ -157,6 +159,7 @@ The [Federal Trade Commission's 2023 Data Security Guidelines](https://www.ftc.g
 **Scenario:** Automating tasks in corporate tools like Salesforce, internal portals, HR systems, or proprietary business applications.
 
 **Cloud-based risk:**
+
 - Your work credentials flow through third-party servers, potentially violating corporate security policies
 - Your company's internal data could be exposed to external parties
 - Compliance violations with SOC 2, ISO 27001, or industry-specific regulations (HIPAA, SOX)
@@ -164,6 +167,7 @@ The [Federal Trade Commission's 2023 Data Security Guidelines](https://www.ftc.g
 - Career risk if data leakage is traced back to your unauthorized tool usage
 
 **Privacy-first approach:**
+
 - Company credentials stay in your browser, never transmitted to third parties
 - IT security policies remain intact because data never leaves your control
 - No external party ever sees your corporate data
@@ -177,6 +181,7 @@ According to [Gartner's 2024 Security and Risk Management report](https://www.ga
 **Scenario:** Research on health conditions, job hunting while employed, price comparisons for major purchases, relationship advice, legal research, or any other sensitive topic.
 
 **Cloud-based risk:**
+
 - Your searches, however personal, create a profile somewhere that could be sold, leaked, or subpoenaed
 - That data could be sold to data brokers and aggregated across services
 - Used for targeted advertising that reveals your sensitive interests to others who use your device
@@ -184,6 +189,7 @@ According to [Gartner's 2024 Security and Risk Management report](https://www.ga
 - May violate medical privacy laws (HIPAA) if health-related
 
 **Privacy-first approach:**
+
 - Your personal searches remain personal, with no profile building across sessions
 - No data monetization—you're the customer, not the product
 - No awkward targeted ads following you around the web revealing your sensitive research
@@ -197,12 +203,14 @@ The [Electronic Frontier Foundation's Privacy Best Practices](https://www.eff.or
 **Scenario:** Automating login sequences, form filling, or multi-step authentication processes across various web services.
 
 **Cloud-based risk:**
+
 - Credentials transmitted to third-party servers for processing
 - Potential password database creation outside your control
 - Risk of credential exposure if service is breached
 - Violation of most services' Terms of Service regarding credential sharing
 
 **Privacy-first approach:**
+
 - Credentials remain in your browser's secure password manager
 - Automation accesses credentials locally without transmission
 - No credential database created outside your device
@@ -217,16 +225,19 @@ How does privacy-first automation actually work under the hood? Understanding th
 The automation tool runs as a browser extension with full access to your tabs and browsing context—but confined to your local browser session. This architecture provides:
 
 **Sandboxed Execution:**
+
 - Extensions run in isolated environments within your browser
 - Chrome's extension security model prevents unauthorized data access
 - Permissions are explicitly granted and revocable at any time
 
 **Local DOM Access:**
+
 - Direct access to web page structure without sending HTML to external servers
 - Real-time interaction with web pages happens locally
 - No screen scraping or external analysis required
 
 **Secure Storage:**
+
 - Extension storage APIs provide encrypted local storage
 - Data persists only on your device unless explicitly exported
 - No automatic cloud synchronization or backup
@@ -248,6 +259,7 @@ Your Browser → AI Provider directly
 ```
 
 **Benefits:**
+
 - No intermediary logging or monitoring your requests
 - Full control over which AI provider processes your data
 - Direct accountability—you choose who to trust with your data
@@ -255,39 +267,45 @@ Your Browser → AI Provider directly
 
 **Trust Evaluation:**
 You shift trust from the automation service to established AI providers with:
+
 - Clear privacy policies and terms of service
 - Regulatory compliance (SOC 2, ISO 27001, GDPR)
 - Public security track records
 - Financial incentives to maintain trust (enterprise customers)
 
 Review AI provider privacy policies:
+
 - [OpenAI Privacy Policy](https://openai.com/policies/privacy-policy)
 - [Anthropic Commercial Terms](https://www.anthropic.com/legal/commercial-terms)
 - [Google AI Privacy Notice](https://policies.google.com/privacy)
 
 ### Local LLM Option: Maximum Privacy
 
-For maximum privacy, you can run AI models entirely locally using tools like [Ollama](https://ollama.ai). In this configuration, *nothing* leaves your machine—not even API calls.
+For maximum privacy, you can run AI models entirely locally using tools like [Ollama](https://ollama.ai). In this configuration, _nothing_ leaves your machine—not even API calls.
 
 **Architecture:**
+
 ```
 Your Browser (Extension) → Local API Server (Ollama) →
 Local AI Model (Llama, Mistral, etc.) → Results
 ```
 
 **Complete Privacy:**
+
 - Zero external communication after initial model download
 - No internet connection required for operation
 - No API keys or accounts needed
 - No usage tracking or billing
 
 **Trade-offs:**
+
 - Requires sufficient local hardware (8GB+ RAM recommended)
 - Model capabilities limited compared to cloud APIs
 - Initial setup complexity
 - No access to latest cutting-edge models
 
 **Recommended Local Models:**
+
 - **Qwen 2.5 Coder 14B** – Excellent for technical tasks and code understanding
 - **Llama 3.2** – Strong general-purpose capabilities
 - **Mistral Small 24B** – Advanced reasoning for complex workflows
@@ -300,18 +318,21 @@ Learn more about [flexible LLM provider configuration](/blogs/06-flexible-llm-pr
 Chrome 138+ includes native [on-device AI capabilities](/blogs/13-chrome-nano-ai) powered by Google's Gemini Nano model. This provides:
 
 **True On-Device Processing:**
+
 - AI model runs entirely on your device
 - Zero network transmission of prompts or responses
 - No API keys or accounts required
 - Free unlimited usage
 
 **Privacy Guarantees:**
+
 - Google explicitly states prompts don't leave your device
 - No data collection for model training
 - No usage tracking or analytics
 - Meets strictest privacy requirements by design
 
 **Use Cases:**
+
 - Page summarization without external API calls
 - Content analysis and extraction
 - Simple automation tasks with basic reasoning
@@ -324,17 +345,20 @@ The combination of browser extension architecture, direct API access, local LLM 
 Privacy-first tools handle state and conversation history carefully:
 
 **Browser Local Storage:**
+
 - Conversation history stored in browser's IndexedDB or localStorage
 - Data persists only on your device
 - Cleared when you clear browser data
 - No cloud synchronization without explicit opt-in
 
 **Session Management:**
+
 - Active automation state maintained in memory only
 - Automatically cleared on browser close or extension reload
 - No persistent server-side sessions tracking your activity
 
 **Export and Backup:**
+
 - Manual export options for conversation history or results
 - You control where exported data goes
 - No automatic cloud backup that creates privacy risks
@@ -346,6 +370,7 @@ Privacy-first tools typically offer transparent, direct pricing rather than opaq
 ### Traditional Cloud Service Pricing
 
 **Subscription Model:**
+
 - Pay $50-200/month regardless of usage
 - Hidden infrastructure costs baked into pricing
 - Vendor markup on AI API costs (often 10-50x)
@@ -382,12 +407,14 @@ For typical automation usage (50-100 complex tasks per month):
 Let's compare annual costs:
 
 **Cloud Service:**
+
 - $99/month subscription = $1,188/year
 - Limited to service's capabilities
 - Subject to price increases
 - Locked into one AI provider
 
 **Privacy-First:**
+
 - $15/month average API costs = $180/year
 - Choose from multiple AI providers
 - Transparent pricing
@@ -402,30 +429,35 @@ Be pragmatic about your choice based on your specific needs, use cases, and priv
 ### Choose Privacy-First Local Automation When:
 
 **Security and Privacy are Critical:**
+
 - Automating anything involving credentials or passwords
 - Handling sensitive personal or business data (financial, health, legal)
 - Working with confidential corporate information
 - Dealing with HIPAA, GDPR, or other compliance requirements
 
 **You Value Transparency:**
+
 - You want to know exactly where your data goes
 - You're privacy-conscious by principle
 - You don't trust cloud services with sensitive data
 - You want to maintain data sovereignty
 
 **Cost Efficiency Matters:**
+
 - You're cost-sensitive and prefer pay-per-use pricing
 - You want to avoid vendor markup on AI costs
 - You have unpredictable usage patterns (pay only when you use)
 - You're willing to manage API keys for significant savings
 
 **You Need Provider Flexibility:**
+
 - You want to choose your preferred AI provider
 - You want to switch providers without workflow changes
 - You want to use local models for zero-cost operation
 - You value independence from vendor lock-in
 
 **Compliance is Required:**
+
 - Your industry has strict data handling requirements
 - You need to pass security audits
 - You want to minimize shadow IT risk
@@ -434,24 +466,28 @@ Be pragmatic about your choice based on your specific needs, use cases, and priv
 ### Cloud-Based Might Be Acceptable When:
 
 **Tasks Involve Only Public Data:**
+
 - Research on public websites with no credentials
 - Data extraction from publicly available sources
 - No personal or sensitive information involved
 - Low-stakes automation where privacy isn't critical
 
 **You Trust the Provider:**
+
 - Provider has clear privacy policies you've reviewed
 - Strong security track record with no major breaches
 - Regulatory compliance certifications (SOC 2, ISO 27001)
 - Transparent data handling and retention policies
 
 **Convenience Significantly Outweighs Privacy:**
+
 - You prioritize ease of use over privacy
 - You don't want to manage API keys or configuration
 - You value managed service with customer support
 - You're willing to pay premium for convenience
 
 **Enterprise Features are Required:**
+
 - Team collaboration features with inherent data sharing
 - Centralized billing and user management
 - Enterprise SSO integration
@@ -477,24 +513,28 @@ Here's a practical step-by-step guide to getting started with privacy-first brow
 Select a provider you trust based on their privacy policies and capabilities. Review:
 
 **OpenAI:**
+
 - **Privacy Policy:** [OpenAI Privacy Policy](https://openai.com/policies/privacy-policy)
 - **API Terms:** API data not used for training by default
 - **Best for:** Broadest model selection, strong general capabilities
 - **Cost:** Moderate to high
 
 **Anthropic:**
+
 - **Privacy Policy:** [Anthropic Commercial Terms](https://www.anthropic.com/legal/commercial-terms)
 - **API Terms:** Strong privacy commitments, constitutional AI focus
 - **Best for:** Privacy-conscious users, complex reasoning tasks
 - **Cost:** Moderate to high
 
 **Google AI:**
+
 - **Privacy Policy:** [Google AI Privacy Notice](https://policies.google.com/privacy)
 - **API Terms:** Integrated with Google ecosystem
 - **Best for:** Google Workspace users, cost efficiency
 - **Cost:** Low to moderate
 
 **Ollama (Local):**
+
 - **Privacy:** Complete—nothing leaves your device
 - **Setup:** [Ollama Installation Guide](https://ollama.ai)
 - **Best for:** Maximum privacy, zero API costs, offline operation
@@ -505,6 +545,7 @@ Select a provider you trust based on their privacy policies and capabilities. Re
 Look for browser extensions that demonstrate privacy-first architecture:
 
 **Key Criteria:**
+
 - ✅ Runs entirely in your browser (no external servers)
 - ✅ Doesn't require account creation
 - ✅ Clear privacy documentation stating no data collection
@@ -513,6 +554,7 @@ Look for browser extensions that demonstrate privacy-first architecture:
 - ✅ Local storage only for any persisted data
 
 **Warning Signs:**
+
 - ❌ Requires account creation with personal information
 - ❌ Vague privacy policy or no privacy documentation
 - ❌ Opaque about data handling and architecture
@@ -545,18 +587,21 @@ Once you've chosen a provider and installed a privacy-first tool:
 Good privacy-first tools are transparent about their architecture. Verify:
 
 **Architecture Documentation:**
+
 - Data flow diagrams showing local processing
 - Clear explanation of what data (if any) is transmitted
 - Open-source code you can audit (ideal)
 - Third-party security audits (for commercial tools)
 
 **Privacy Policy Review:**
+
 - Explicit statement: "We do not collect or store your data"
 - Clear description of local-only operation
 - List of all external services contacted (should only be AI provider)
 - Data retention policy (should be "none")
 
 **Browser Developer Tools Testing:**
+
 - Open browser DevTools Network tab
 - Run an automation task
 - Verify network requests only go to your configured AI provider
@@ -567,12 +612,14 @@ Good privacy-first tools are transparent about their architecture. Verify:
 Before automating your bank account or corporate systems, build confidence with low-risk testing:
 
 **Safe Testing Scenarios:**
+
 - Public website navigation (news sites, Wikipedia)
 - Simple search tasks on public search engines
 - Data extraction from publicly available sources
 - Product research on e-commerce sites without logging in
 
 **Gradually Increase Sensitivity:**
+
 - Once comfortable with behavior, try logged-in sites with non-sensitive data
 - Then test with more sensitive scenarios
 - Finally, use for high-sensitivity automation with confidence
@@ -582,18 +629,21 @@ Before automating your bank account or corporate systems, build confidence with 
 Even with privacy-first tools, follow security best practices:
 
 **API Key Security:**
+
 - Never share API keys publicly or with others
 - Rotate keys periodically (every 3-6 months)
 - Set usage limits to detect unauthorized use
 - Use separate keys for different applications
 
 **Browser Security:**
+
 - Keep browser and extensions updated
 - Use browser profiles to separate work and personal automation
 - Clear sensitive data from local storage periodically
 - Use browser's secure password manager for credentials
 
 **Monitoring:**
+
 - Regularly review AI provider usage dashboards
 - Check for unexpected usage patterns
 - Monitor costs for anomalies
@@ -610,12 +660,14 @@ The dominant technology business model for the past two decades:
 **"Give us your data, trust us to protect it, enjoy our services"**
 
 This model worked because:
+
 - Users undervalued privacy (early internet culture)
 - Alternatives didn't exist
 - Network effects created monopolies
 - Regulatory environment was permissive
 
 The consequences became clear:
+
 - Massive data breaches affecting billions
 - Surveillance capitalism monetizing personal data
 - Loss of individual control over personal information
@@ -630,12 +682,14 @@ A growing movement toward local-first architecture:
 This shift is driven by multiple converging factors:
 
 **Growing Privacy Awareness:**
+
 - High-profile breaches (Equifax, Facebook-Cambridge Analytica, etc.)
 - Documentary exposés (The Social Dilemma, The Great Hack)
 - Personal experiences with privacy violations
 - Generational shift toward privacy consciousness
 
 **Regulatory Pressure:**
+
 - [GDPR (EU)](https://gdpr.eu) – Strict data protection requirements
 - [CCPA (California)](https://oag.ca.gov/privacy/ccpa) – Consumer privacy rights
 - [PIPEDA (Canada)](https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/) – Personal information protection
@@ -644,18 +698,21 @@ This shift is driven by multiple converging factors:
 Making data retention costly and risky for businesses. Fines can reach 4% of global revenue (GDPR) or $7,500 per violation (CCPA).
 
 **Technical Advances:**
+
 - Moore's Law making local processing feasible
 - WebAssembly enabling high-performance browser applications
 - Improved compression and quantization for local AI models
 - Edge computing infrastructure supporting local-first approaches
 
 **User Demand:**
+
 - Consumers actively seeking privacy-respecting alternatives
 - Willingness to pay for privacy (surveys show 60-70% would pay)
 - Enterprise demand for data governance solutions
 - Developer community building privacy-first tools
 
 **Economic Incentives:**
+
 - Data breaches costing millions in liability and reputation
 - Compliance costs making data collection expensive
 - Premium pricing opportunity for privacy-focused products
@@ -666,21 +723,25 @@ Making data retention costly and risky for businesses. Fines can reach 4% of glo
 Privacy-first automation aligns with broader technology trends:
 
 **End-to-End Encryption:**
+
 - Signal, WhatsApp prioritizing message privacy
 - Zero-knowledge architecture (ProtonMail, 1Password)
 - Encrypted cloud storage (Tresorit, SpiderOak)
 
 **Local-First Software:**
+
 - Collaborative tools that work offline (Notion offline, Figma local)
 - [Local-First Software principles](https://www.inkandswitch.com/local-first/) from Ink & Switch research
 - Progressive Web Apps enabling offline-first experiences
 
 **Self-Hosted Alternatives:**
+
 - Open-source alternatives to cloud services (Nextcloud vs. Google Drive)
 - Self-hosted analytics (Plausible, Umami vs. Google Analytics)
 - Community-driven development of privacy tools
 
 **Data Ownership Initiatives:**
+
 - Personal data stores and solid pods
 - Blockchain-based identity and credentials
 - Decentralized applications (dApps) prioritizing user control
@@ -694,11 +755,13 @@ The privacy-first approach isn't just about protecting today's data. It's about 
 As AI becomes more powerful—more capable of understanding your browsing habits, preferences, and behaviors—the stakes of data collection grow exponentially higher:
 
 **2026 (Today):**
+
 - AI can summarize pages and automate tasks
 - Pattern recognition across your browsing history
 - Basic inference about interests and behaviors
 
 **2030 (Near Future):**
+
 - AI will predict your intentions before you articulate them
 - Comprehensive psychological profiling from browsing patterns
 - Relationship mapping and social graph inference
@@ -712,18 +775,21 @@ The patterns AI can extract from your online activity in 2026 will be nothing co
 Choosing local-first today builds muscle memory for privacy-conscious decisions as AI capabilities expand:
 
 **Habit Formation:**
+
 - Regularly evaluating where your data goes
 - Asking "is cloud processing necessary?" before using tools
 - Defaulting to local-first unless cloud provides clear benefits
 - Understanding the trade-offs between convenience and privacy
 
 **Principle Development:**
+
 - Developing personal principles around data sharing
 - Clarifying your privacy boundaries and red lines
 - Building literacy around privacy implications
 - Teaching others about privacy-first approaches
 
 **Ecosystem Support:**
+
 - Supporting privacy-first tool developers economically
 - Providing feedback to improve privacy-focused products
 - Advocating for privacy-first architecture in your organization
@@ -734,12 +800,14 @@ Choosing local-first today builds muscle memory for privacy-conscious decisions 
 Privacy regulations will continue evolving toward local-first principles:
 
 **Emerging Regulations:**
+
 - Right to local processing for sensitive data
 - Mandatory disclosure of data transmission and storage
 - Opt-in requirements for cloud data processing
 - Strict liability for data breaches
 
 **Compliance Advantages:**
+
 - Privacy-first architecture complies by default
 - Reduced regulatory risk and audit burden
 - Competitive advantage in regulated industries
@@ -750,18 +818,21 @@ Privacy regulations will continue evolving toward local-first principles:
 Technical capabilities will make privacy-first approaches increasingly viable:
 
 **On-Device AI Improvements:**
+
 - More powerful local models matching cloud capabilities
 - Better compression enabling larger models on devices
 - Hardware acceleration (NPUs) in consumer devices
 - Federated learning enabling model improvements without data collection
 
 **Browser Platform Evolution:**
+
 - Chrome's [built-in AI APIs](/blogs/13-chrome-nano-ai) represent just the beginning
 - Future browsers may include even more powerful local AI
 - Standardized APIs for privacy-preserving AI integration
 - Better developer tools for building local-first applications
 
 **Network-Optional AI:**
+
 - Offline-first AI becoming the default
 - Cloud AI as an optional enhancement, not requirement
 - Seamless switching between local and cloud based on privacy needs
@@ -782,6 +853,7 @@ For true offline operation, you can use a local LLM like Ollama. After the initi
 **A:** Reputable privacy-first extensions store API keys in your browser's secure local storage using Chrome's `storage.local` API, which provides encryption at rest. Keys are never transmitted to external servers (except directly to the AI provider you configured).
 
 However, always verify this claim by:
+
 1. Reading the extension's privacy policy
 2. Checking if source code is available for audit
 3. Using browser DevTools to verify no unauthorized network requests
@@ -794,18 +866,21 @@ Never store API keys in extensions you don't trust. Consider using separate API 
 **A:** Look for these verification signals:
 
 **Documentation:**
+
 - Clear architecture documentation showing local processing
 - Explicit privacy policies stating "we do not collect your data"
 - Data flow diagrams showing browser-only operations
 - Open-source code you can audit
 
 **Functionality:**
+
 - Ability to use without creating an account
 - Works offline (for local LLM configurations)
 - No login or authentication required
 - Direct API key configuration
 
 **Technical Verification:**
+
 - Use browser DevTools Network tab to monitor all network requests
 - Verify requests only go to AI providers you configured
 - Check extension permissions (shouldn't need access to external servers)
@@ -825,6 +900,7 @@ Be skeptical of vague claims. True privacy-first tools are transparent and eager
 4. **Hybrid approach** where only non-sensitive data is shared with teams
 
 For enterprise needs with true collaboration, you'll typically accept some privacy tradeoffs but can maintain control by:
+
 - Choosing vendors with strong security certifications
 - Negotiating data processing agreements
 - Keeping data within your organization's security perimeter
@@ -837,6 +913,7 @@ For enterprise needs with true collaboration, you'll typically accept some priva
 **Performance Comparison:**
 
 **Cloud-Based:**
+
 ```
 Your Browser → Upload → Vendor Server → Process →
 AI Provider → Response → Vendor Server → Download → Results
@@ -844,6 +921,7 @@ AI Provider → Response → Vendor Server → Download → Results
 ```
 
 **Privacy-First:**
+
 ```
 Your Browser → AI Provider → Results
 (Direct connection, minimal latency)
@@ -859,6 +937,7 @@ The AI API call itself takes the same time either way. Privacy-first eliminates 
 **A:** Browser extensions typically work on desktop browsers only (Chrome, Edge, Firefox). Mobile privacy-first automation is more limited:
 
 **Current Options:**
+
 - Mobile browsers with extension support (limited)
 - Progressive Web Apps with local-first architecture
 - Native mobile apps implementing privacy-first principles
@@ -936,7 +1015,7 @@ Your browsing data, credentials, and personal information deserve better than to
 
 ---
 
-*Take control of your browsing data. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei)—100% local-first browser automation with on-device AI support, direct API integration, and zero data collection.*
+_Take control of your browsing data. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei)—100% local-first browser automation with on-device AI support, direct API integration, and zero data collection._
 
 ---
 

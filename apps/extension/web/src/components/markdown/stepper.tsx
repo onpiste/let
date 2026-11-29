@@ -1,6 +1,7 @@
-import { cn } from "@workspace/ui/lib/utils";
 import clsx from "clsx";
 import { Children, type PropsWithChildren } from "react";
+
+import { cn } from "@cot/extension-ui/lib/utils";
 
 export function Stepper({ children }: PropsWithChildren) {
   const length = Children.count(children);
@@ -13,11 +14,11 @@ export function Stepper({ children }: PropsWithChildren) {
             className={cn(
               "border-l pl-9 ml-3 relative",
               clsx({
-                "pb-5 ": index < length - 1,
-              }),
+                "pb-5 ": index < length - 1
+              })
             )}
           >
-            <div className="bg-muted w-8 h-8 text-xs font-medium rounded-md border flex items-center justify-center absolute -left-4 font-code">
+            <div className="font-code absolute -left-4 flex h-8 w-8 items-center justify-center rounded-md border bg-muted text-xs font-medium">
               {index + 1}
             </div>
             {child}
@@ -28,7 +29,10 @@ export function Stepper({ children }: PropsWithChildren) {
   );
 }
 
-export function StepperItem({ children, title }: PropsWithChildren & { title?: string }) {
+export function StepperItem({
+  children,
+  title
+}: PropsWithChildren & { title?: string }) {
   return (
     <div className="pt-0.5">
       <h4 className="mt-0">{title}</h4>

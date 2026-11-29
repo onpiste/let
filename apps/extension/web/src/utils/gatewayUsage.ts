@@ -56,7 +56,7 @@ export function extractTokenUsage(responseData: any): TokenUsage | null {
     return {
       promptTokens,
       completionTokens,
-      totalTokens,
+      totalTokens
     };
   }
 

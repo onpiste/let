@@ -47,6 +47,7 @@ What if you could control your browser directly from your code editor? Ask Claud
 ## The Developer Context-Switching Problem
 
 Developers constantly switch between:
+
 - Writing code in their IDE
 - Testing in a browser
 - Checking documentation online
@@ -62,6 +63,7 @@ MCP integration solves this by bringing browser automation directly into your ID
 Model Context Protocol (MCP) is an open protocol developed by Anthropic that enables AI applications to access external tools and data sources through a standardized interface. Think of MCP as a universal translator that lets AI assistants interact with the world beyond text processing.
 
 For browser automation, MCP enables:
+
 - **IDE integration:** Control browsers from Cursor, VS Code, Claude Desktop, etc.
 - **Tool calling:** AI can invoke browser actions as "tools"
 - **Context sharing:** Browser state becomes available to your AI assistant
@@ -70,6 +72,7 @@ For browser automation, MCP enables:
 ### MCP Protocol Fundamentals
 
 MCP operates on a client-server architecture where:
+
 1. **MCP Client**: Your IDE or AI assistant (Cursor, VS Code, Claude Desktop)
 2. **MCP Server**: A local server exposing browser automation tools
 3. **Transport Layer**: Typically stdio (standard input/output) or HTTP
@@ -116,6 +119,7 @@ All of this happens automatically—you just ask, and it happens.
 You: "Check if my latest deployment is live at app.example.com"
 
 **What happens:**
+
 - AI calls MCP navigate tool
 - Browser opens and navigates to your site
 - AI checks page load, looks for errors
@@ -129,6 +133,7 @@ You fix the issue without ever leaving your editor. This workflow integrates sea
 You: "Look up the React Router documentation for nested routes"
 
 **What happens:**
+
 - AI navigates to React Router docs
 - Extracts relevant information
 - Shows you the exact documentation you need
@@ -142,6 +147,7 @@ No more alt-tabbing to search, find docs, read, come back.
 You: "My login form isn't working. Can you test it and tell me what's wrong?"
 
 **What happens:**
+
 - AI navigates to your local dev server
 - Fills out the login form
 - Observes what happens
@@ -155,6 +161,7 @@ You get specific debugging information without manual testing.
 You: "Compare the pricing pages of our three main competitors"
 
 **What happens:**
+
 - AI visits each competitor's pricing page
 - Extracts pricing information
 - Compares structures and prices
@@ -168,18 +175,21 @@ Research happens automatically while you code. For advanced data extraction from
 The Onpiste MCP server provides comprehensive browser control through a standardized tool interface:
 
 ### Navigation
+
 - `navigate_to` - Go to any URL
 - `browser_go_back` - Browser back button
 - `browser_go_forward` - Browser forward button
 - `browser_refresh` - Reload current page
 
 ### Interaction
+
 - `browser_click` - Click any element
 - `browser_type` - Type into input fields
 - `browser_select_option` - Select dropdown options
 - `browser_press_key` - Press keyboard keys
 
 ### Information Gathering
+
 - `browser_snapshot` - Get accessibility snapshot of page
 - `browser_screenshot` - Capture visual screenshot
 - `browser_get_url` - Get current page URL
@@ -187,6 +197,7 @@ The Onpiste MCP server provides comprehensive browser control through a standard
 - `browser_get_state` - Get full browser state
 
 ### Advanced Automation
+
 - `run_task` - Execute complex multi-step browser tasks
 - `browser_scroll_to_text` - Scroll to specific content
 - `browser_wait_for_element` - Wait for elements to appear
@@ -198,12 +209,13 @@ The Onpiste MCP server provides comprehensive browser control through a standard
 1. Open Cursor Settings → Cursor Settings → MCP
 2. Add new global MCP server
 3. Configure:
+
 ```json
 {
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -212,13 +224,14 @@ The Onpiste MCP server provides comprehensive browser control through a standard
 ### For VS Code
 
 Add to your VS Code MCP config:
+
 ```json
 "mcp": {
   "servers": {
     "onpiste": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -227,12 +240,13 @@ Add to your VS Code MCP config:
 ### For Claude Desktop
 
 Edit `claude_desktop_config.json`:
+
 ```json
 {
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -247,39 +261,50 @@ Edit `claude_desktop_config.json`:
 ## Advantages of MCP Integration
 
 ### Stay in Flow
+
 No context switching between IDE and browser. Everything happens where you're already working.
 
 ### Natural Language Control
+
 Ask for browser actions in plain English: "Check if the API is responding" instead of writing test scripts.
 
 ### AI-Powered Testing
+
 Your AI assistant can:
+
 - Understand what you're trying to test
 - Navigate appropriately
 - Identify issues
 - Suggest fixes
 
 ### Documentation at Your Fingertips
+
 Look up docs, examples, and solutions without leaving your editor.
 
 ### Integrated Debugging
+
 Test and debug web applications with AI assistance, all within your development environment.
 
 ## Use Cases for Developers
 
 ### Continuous Integration Testing
+
 Ask your AI to verify deployments: "Check if staging.example.com is up and the login works"
 
 ### API Testing
+
 "Test the /api/users endpoint and show me the response"
 
 ### UI Verification
+
 "Navigate to the dashboard and check if all widgets are loading"
 
 ### Documentation Research
+
 "Find the Next.js documentation for server components and summarize it"
 
 ### Bug Reproduction
+
 "Reproduce the login bug: navigate to the site, try to log in, and tell me what error appears"
 
 ## Privacy and Security
@@ -300,6 +325,7 @@ MCP browser automation inherits the same [privacy-first architecture](/blogs/04-
 The Onpiste MCP server implements the Model Context Protocol specification with:
 
 **Transport Layer:**
+
 ```typescript
 // stdio transport for local IDE integration
 const server = new MCPServer({
@@ -310,6 +336,7 @@ const server = new MCPServer({
 ```
 
 **Tool Registration:**
+
 ```typescript
 server.registerTool({
   name: "navigate_to",
@@ -330,6 +357,7 @@ server.registerTool({
 
 **Extension Communication:**
 The MCP server communicates with the Chrome extension via native messaging:
+
 1. MCP server receives tool call from IDE
 2. Forwards request to Chrome extension via native messaging protocol
 3. Extension executes browser action
@@ -346,7 +374,7 @@ Production MCP integration requires robust error handling:
 async function safeBrowserAction(action: string, params: any) {
   try {
     // Check extension availability
-    if (!await isExtensionConnected()) {
+    if (!(await isExtensionConnected())) {
       throw new Error("Chrome extension not connected");
     }
 
@@ -375,6 +403,7 @@ MCP integration maintains enterprise-grade security through multiple layers:
 ### Local-Only Architecture
 
 All MCP communication happens locally on your machine:
+
 - **No Cloud Dependencies**: MCP server runs as a local process
 - **Local Browser Control**: Extension communicates via native messaging (localhost only)
 - **No Data Transmission**: Browser data never leaves your machine
@@ -383,6 +412,7 @@ All MCP communication happens locally on your machine:
 ### Security Best Practices
 
 **Input Validation:**
+
 ```typescript
 function validateToolInput(tool: string, params: any): boolean {
   // Schema validation for all inputs
@@ -392,12 +422,14 @@ function validateToolInput(tool: string, params: any): boolean {
 ```
 
 **Permission Model:**
+
 - User explicitly approves MCP server installation
 - IDE requests permission for each tool call
 - Extension verifies requests from trusted MCP server
 - No automatic execution without user awareness
 
 **Audit Logging:**
+
 ```typescript
 logger.info("MCP action", {
   tool: "navigate_to",
@@ -419,7 +451,7 @@ Execute multiple browser actions in sequence:
 
 // MCP executes:
 const results = await Promise.all(
-  urls.map(url => mcpClient.call("navigate_to", { url }))
+  urls.map((url) => mcpClient.call("navigate_to", { url }))
 );
 ```
 
@@ -458,12 +490,15 @@ for (const site of sites) {
 ## Limitations and Considerations
 
 ### IDE Support
+
 MCP is relatively new. Not all IDEs support it yet, though adoption is growing rapidly.
 
 ### Learning Curve
+
 Understanding what browser actions are possible through MCP takes some experimentation.
 
 ### Complex Workflows
+
 Very complex browser workflows might be easier to automate directly in the browser extension rather than through MCP.
 
 ## The Future of IDE-Browser Integration
@@ -538,11 +573,13 @@ Continue learning about browser automation and developer workflows:
 ## References and Resources
 
 **Official Documentation:**
+
 - [Anthropic MCP Specification](https://modelcontextprotocol.io/) - Official Model Context Protocol documentation
-- [Onpiste MCP Server](https://www.npmjs.com/package/@onpiste/mcp) - NPM package and integration guide
+- [Onpiste MCP Server](https://www.npmjs.com/package/@cot/extension-mcp) - NPM package and integration guide
 - [Chrome Extension API](https://developer.chrome.com/docs/extensions/) - Chrome extension architecture reference
 
 **Developer Tools:**
+
 - [MCP Inspector](https://github.com/anthropics/mcp-inspector) - Debug and test MCP servers
 - [Cursor MCP Guide](https://docs.cursor.com/context/context-mcp) - Cursor-specific setup instructions
 - [VS Code MCP Extension](https://marketplace.visualstudio.com/items?itemName=anthropic.mcp) - VS Code MCP support
@@ -577,5 +614,4 @@ MCP browser automation transforms how developers interact with web applications.
 
 ---
 
-*Control your browser from your IDE. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and set up MCP integration to automate browsing from Cursor, VS Code, or Claude Desktop.*
-
+_Control your browser from your IDE. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and set up MCP integration to automate browsing from Cursor, VS Code, or Claude Desktop._

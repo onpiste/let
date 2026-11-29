@@ -2,7 +2,7 @@ import generatedContent from "./generated-content.json";
 import { parseMarkdown } from "./markdown-simple";
 
 // Types for content access
-export type BaseMdxFrontmatter = {
+type BaseMdxFrontmatter = {
   title: string;
   description: string;
 };
@@ -72,7 +72,7 @@ export async function getDocsForSlug(slug: string): Promise<DocContent | null> {
   return {
     frontmatter: compiled.frontmatter,
     content: compiled.content,
-    toc: doc.toc,
+    toc: doc.toc
   };
 }
 
@@ -90,16 +90,18 @@ export function getDocsTocs(slug: string): TocItem[] {
  * Get all blog posts metadata and content
  * @returns Array of all blog posts
  */
-export async function getAllBlogs(): Promise<Array<BlogContent & { slug: string }>> {
+export async function getAllBlogs(): Promise<
+  Array<BlogContent & { slug: string }>
+> {
   const blogs = await Promise.all(
     content.blogs.map(async (blog) => {
       const compiled = await parseMarkdown<BlogMdxFrontmatter>(blog.content);
       return {
         slug: blog.slug,
         frontmatter: compiled.frontmatter,
-        content: compiled.content,
+        content: compiled.content
       };
-    }),
+    })
   );
 
   return blogs;
@@ -111,7 +113,7 @@ export async function getAllBlogs(): Promise<Array<BlogContent & { slug: string 
  * @returns Blog post content or null if not found
  */
 export async function getBlogForSlug(
-  slug: string,
+  slug: string
 ): Promise<(BlogContent & { slug: string }) | null> {
   const blog = content.blogs.find((b) => b.slug === slug);
   if (!blog) {
@@ -124,7 +126,7 @@ export async function getBlogForSlug(
     slug: blog.slug,
     frontmatter: compiled.frontmatter,
     content: compiled.content,
-    schema: blog.schema, // Return schema data
+    schema: blog.schema // Return schema data
   };
 }
 

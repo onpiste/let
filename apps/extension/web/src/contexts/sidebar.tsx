@@ -14,7 +14,11 @@ type SidebarContextType =
 
 const SidebarContext = createContext<SidebarContextType>(undefined);
 
-export function SidebarVisibilityProvider({ children }: { children: React.ReactNode }) {
+export function SidebarVisibilityProvider({
+  children
+}: {
+  children: React.ReactNode;
+}) {
   const [showSidebar, setShowSidebar] = useState(true);
   const pathname = usePathname();
 
@@ -55,7 +59,7 @@ export function SidebarVisibilityProvider({ children }: { children: React.ReactN
         showSidebar,
         setShowSidebar,
         temporarilyHideSidebar,
-        restoreSidebar,
+        restoreSidebar
       }}
     >
       {children}
@@ -66,7 +70,9 @@ export function SidebarVisibilityProvider({ children }: { children: React.ReactN
 export const useSidebarVisibility = () => {
   const context = useContext(SidebarContext);
   if (context === undefined) {
-    throw new Error("useSidebarVisibility must be used within a SidebarVisibilityProvider");
+    throw new Error(
+      "useSidebarVisibility must be used within a SidebarVisibilityProvider"
+    );
   }
   return context;
 };

@@ -4,7 +4,7 @@
 
 (() => {
   // Prevent multiple injections
-  if (document.getElementById("onpiste-fab")) {
+  if (document.getElementById("cot-fab")) {
     return;
   }
 
@@ -17,12 +17,12 @@
 
   // Create FAB container
   const fab = document.createElement("div");
-  fab.id = "onpiste-fab";
-  fab.innerHTML = `<img src="${chrome.runtime.getURL("logo.svg")}" alt="Onpiste" />`;
+  fab.id = "cot-fab";
+  fab.innerHTML = `<img src="${chrome.runtime.getURL("logo.svg")}" alt="Cot" />`;
 
   // Apply styles - use CSS-only positioning, no JS updates for right alignment
   const styles = `
-    #onpiste-fab {
+    #cot-fab {
       position: fixed;
       bottom: 24px;
       right: 0;
@@ -43,35 +43,35 @@
       user-select: none;
       touch-action: none;
     }
-    #onpiste-fab::before {
+    #cot-fab::before {
       content: '';
       position: absolute;
     }
-    #onpiste-fab.dragging {
+    #cot-fab.dragging {
       cursor: grabbing;
       transition: none;
       transform: scale(1.08);
     }
-    #onpiste-fab.animating {
+    #cot-fab.animating {
       transition: left ${ANIMATION_DURATION}ms ${SPRING_EASING}, 
                   right ${ANIMATION_DURATION}ms ${SPRING_EASING},
                   top ${ANIMATION_DURATION}ms ${SPRING_EASING},
                   transform ${ANIMATION_DURATION}ms ${SPRING_EASING};
     }
-    #onpiste-fab:hover:not(.dragging) {
+    #cot-fab:hover:not(.dragging) {
       transform: scale(1.05);
     }
-    #onpiste-fab.docked-left {
+    #cot-fab.docked-left {
       transform: translateX(-${FAB_SIZE * HIDE_OFFSET}px);
     }
-    #onpiste-fab.docked-right {
+    #cot-fab.docked-right {
       transform: translateX(${FAB_SIZE * HIDE_OFFSET}px);
     }
-    #onpiste-fab.docked-left:hover,
-    #onpiste-fab.docked-right:hover {
+    #cot-fab.docked-left:hover,
+    #cot-fab.docked-right:hover {
       transform: translateX(0) scale(1.05);
     }
-    #onpiste-fab.active {
+    #cot-fab.active {
       background: transparent;
       animation: pulse 2s ease-in-out infinite;
     }
@@ -83,33 +83,33 @@
         opacity: 0.8;
       }
     }
-    #onpiste-fab img {
+    #cot-fab img {
       width: 28px;
       height: 28px;
       transition: transform 0.2s ease;
       pointer-events: none;
     }
-    #onpiste-fab.docked-left img,
-    #onpiste-fab.docked-right img {
+    #cot-fab.docked-left img,
+    #cot-fab.docked-right img {
       transform: scale(0.9);
     }
-    #onpiste-fab:hover img {
+    #cot-fab:hover img {
       transform: scale(1.05);
     }
     @media (max-width: 768px) {
-      #onpiste-fab {
+      #cot-fab {
         bottom: 16px;
         width: ${FAB_SIZE_MOBILE}px;
         height: ${FAB_SIZE_MOBILE}px;
       }
-      #onpiste-fab img {
+      #cot-fab img {
         width: 24px;
         height: 24px;
       }
-      #onpiste-fab.docked-left {
+      #cot-fab.docked-left {
         transform: translateX(-${FAB_SIZE_MOBILE * HIDE_OFFSET}px);
       }
-      #onpiste-fab.docked-right {
+      #cot-fab.docked-right {
         transform: translateX(${FAB_SIZE_MOBILE * HIDE_OFFSET}px);
       }
     }
@@ -132,7 +132,7 @@
   let hasCustomPosition = false; // Track if user has dragged to custom position
 
   // Get saved position or use CSS default (right side)
-  const savedPosition = localStorage.getItem("onpiste-fab-position");
+  const savedPosition = localStorage.getItem("cot-fab-position");
   if (savedPosition) {
     try {
       const { left, right, top, docked } = JSON.parse(savedPosition);
@@ -176,7 +176,10 @@
     const shouldSnapLeft = distanceToLeft < distanceToRight;
 
     // Calculate snap position (vertical)
-    const snapY = Math.max(0, Math.min(window.innerHeight - rect.height, rect.top));
+    const snapY = Math.max(
+      0,
+      Math.min(window.innerHeight - rect.height, rect.top)
+    );
 
     // Mark that we now have a custom position
     hasCustomPosition = true;
@@ -215,7 +218,7 @@
     }, ANIMATION_DURATION);
 
     // Save position
-    localStorage.setItem("onpiste-fab-position", JSON.stringify(positionData));
+    localStorage.setItem("cot-fab-position", JSON.stringify(positionData));
   };
 
   // Drag start handler
@@ -264,7 +267,10 @@
     const fabWidth = fabRect.width;
     const fabHeight = fabRect.height;
 
-    newLeft = Math.max(-fabWidth * 0.2, Math.min(window.innerWidth - fabWidth * 0.8, newLeft));
+    newLeft = Math.max(
+      -fabWidth * 0.2,
+      Math.min(window.innerWidth - fabWidth * 0.8, newLeft)
+    );
     newTop = Math.max(0, Math.min(window.innerHeight - fabHeight, newTop));
 
     fab.style.left = `${newLeft}px`;

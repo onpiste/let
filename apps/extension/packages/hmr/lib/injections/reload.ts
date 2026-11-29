@@ -9,7 +9,7 @@ function addReload() {
     // @ts-expect-error That's because of the dynamic code loading
     // biome-ignore lint/correctness/noUndeclaredVariables: <aa>
     id: __HMR_ID,
-    onUpdate: reload,
+    onUpdate: reload
   });
 }
 

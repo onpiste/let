@@ -1,17 +1,29 @@
 "use client";
 
-import { Button } from "@workspace/ui/components/button";
-import { Separator } from "@workspace/ui/components/separator";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@workspace/ui/components/tooltip";
-import { cn } from "@workspace/ui/lib/utils";
 import { BookmarkIcon, type LucideProps } from "lucide-react";
 import type { ComponentProps, HTMLAttributes } from "react";
 
+import { Button } from "@cot/extension-ui/components/button";
+import { Separator } from "@cot/extension-ui/components/separator";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger
+} from "@cot/extension-ui/components/tooltip";
+import { cn } from "@cot/extension-ui/lib/utils";
+
 export type CheckpointProps = HTMLAttributes<HTMLDivElement>;
 
-export const Checkpoint = ({ className, children, ...props }: CheckpointProps) => (
+export const Checkpoint = ({
+  className,
+  children,
+  ...props
+}: CheckpointProps) => (
   <div
-    className={cn("flex items-center gap-0.5 text-muted-foreground overflow-hidden", className)}
+    className={cn(
+      "flex items-center gap-0.5 text-muted-foreground overflow-hidden",
+      className
+    )}
     {...props}
   >
     {children}
@@ -21,8 +33,14 @@ export const Checkpoint = ({ className, children, ...props }: CheckpointProps) =
 
 export type CheckpointIconProps = LucideProps;
 
-export const CheckpointIcon = ({ className, children, ...props }: CheckpointIconProps) =>
-  children ?? <BookmarkIcon className={cn("size-4 shrink-0", className)} {...props} />;
+export const CheckpointIcon = ({
+  className,
+  children,
+  ...props
+}: CheckpointIconProps) =>
+  children ?? (
+    <BookmarkIcon className={cn("size-4 shrink-0", className)} {...props} />
+  );
 
 export type CheckpointTriggerProps = ComponentProps<typeof Button> & {
   tooltip?: string;

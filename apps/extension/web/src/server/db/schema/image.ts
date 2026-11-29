@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
 import { users } from "./auth";
 
 // Define as literal array for SQLite enum
@@ -16,13 +17,13 @@ export const images = sqliteTable("image", {
   state: text("state").notNull().default("PROCESSING"),
   metadata: text("metadata"), // Store JSON as text
   createdAt: integer("createdAt", { mode: "timestamp_ms" }).$defaultFn(
-    () => sql`(strftime('%s', 'now') * 1000)`,
+    () => sql`(strftime('%s', 'now') * 1000)`
   ),
   updatedAt: integer("updatedAt", { mode: "timestamp_ms" }).$defaultFn(
-    () => sql`(strftime('%s', 'now') * 1000)`,
-  ),
+    () => sql`(strftime('%s', 'now') * 1000)`
+  )
 });
 
 export const imagesRelations = relations(images, ({ one }) => ({
-  user: one(users, { fields: [images.userId], references: [users.id] }),
+  user: one(users, { fields: [images.userId], references: [users.id] })
 }));

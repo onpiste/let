@@ -1,16 +1,11 @@
 "use client";
 
-import { formatNumber } from "@onpiste/shared/lib/utils/formatters";
-import { PLAN_TYPES } from "@onpiste/shared/lib/utils/planConfig";
-import { cn } from "@workspace/ui/lib/utils";
-import { ArrowLeftToLine, ArrowRightToLine, Crown, Folder, Layers } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -19,12 +14,29 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarMenuItem,
-  useSidebar,
+  useSidebar
 } from "@/components/ui/sidebar";
 import { BRAND_CONFIG } from "@/config/brand.config";
 import { getTokenLimitForPlan } from "@/features/premium/config/pricing.config";
 import { trpc } from "@/lib/trpc";
 import { guardNavigation } from "@/utils/navigationGuard"; // Import navigation guard function
+import {
+  ArrowLeftToLine,
+  ArrowRightToLine,
+  Crown,
+  Folder,
+  Layers
+} from "lucide-react";
+import { useSession } from "next-auth/react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import * as React from "react";
+
+import { formatNumber } from "@cot/extension-shared/lib/utils/formatters";
+import { PLAN_TYPES } from "@cot/extension-shared/lib/utils/planConfig";
+import { cn } from "@cot/extension-ui/lib/utils";
+
 import { UserMenu } from "./UserMenu";
 
 export function NavSidebar({ className }: { className?: string }) {
@@ -39,25 +51,36 @@ export function NavSidebar({ className }: { className?: string }) {
   const isSidebarCollapsed = sidebarState === "collapsed";
 
   // Get user info including credits and storage data
-  const { data: userData, isLoading } = trpc.user.getUserInfo.useQuery(undefined, {
-    enabled: !!session?.user,
-  });
+  const { data: userData, isLoading } = trpc.user.getUserInfo.useQuery(
+    undefined,
+    {
+      enabled: !!session?.user
+    }
+  );
 
   // Get user's flexible credits info
   const { data: flexibleCredits, isLoading: isFlexCreditsLoading } =
-    trpc.user.getFlexibleCredits.useQuery(undefined, { enabled: !!session?.user });
+    trpc.user.getFlexibleCredits.useQuery(undefined, {
+      enabled: !!session?.user
+    });
 
   // Calculate percentage
   const creditsUsed = userData?.usedCredits ?? 0;
   const creditsLimit = getTokenLimitForPlan(userData?.planType);
-  const creditsPercentage = Math.min(100, Math.round((creditsUsed / creditsLimit) * 100));
+  const creditsPercentage = Math.min(
+    100,
+    Math.round((creditsUsed / creditsLimit) * 100)
+  );
 
   // Calculate flexible credits usage percentage
   const flexCreditsUsed = flexibleCredits?.totalUsed ?? 0;
   const flexCreditsPurchased = flexibleCredits?.totalPurchased ?? 0;
   const flexCreditsPercentage =
     flexCreditsPurchased > 0
-      ? Math.min(100, Math.round((flexCreditsUsed / flexCreditsPurchased) * 100))
+      ? Math.min(
+          100,
+          Math.round((flexCreditsUsed / flexCreditsPurchased) * 100)
+        )
       : 0;
 
   // Determine if user has purchased flexible credits
@@ -97,7 +120,9 @@ export function NavSidebar({ className }: { className?: string }) {
     <>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-sm text-secondary-foreground font-medium">Credits</span>
+          <span className="text-secondary-foreground text-sm font-medium">
+            Credits
+          </span>
           <span className="text-xs text-muted-foreground">
             {isLoading
               ? "Loading..."
@@ -109,9 +134,11 @@ export function NavSidebar({ className }: { className?: string }) {
 
       {/* Flexible credits progress bar */}
       {hasFlexCredits && (
-        <div className="space-y-2 mt-2">
+        <div className="mt-2 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-secondary-foreground font-medium">Flex credits</span>
+            <span className="text-secondary-foreground text-sm font-medium">
+              Flex credits
+            </span>
             <span className="text-xs text-muted-foreground">
               {isFlexCreditsLoading
                 ? "Loading..."
@@ -121,48 +148,53 @@ export function NavSidebar({ className }: { className?: string }) {
           <Progress value={flexCreditsPercentage} className="h-2" />
         </div>
       )}
-      {userData?.planType !== PLAN_TYPES.PRO && userData?.planType !== PLAN_TYPES.MAX && (
-        <Button
-          className={cn(
-            "w-full shadow-none",
-            upgradeButtonState === "default"
-              ? "bg-blue-100 text-blue-600"
-              : "bg-primary text-primary-foreground",
-          )}
-          onMouseEnter={() => setUpgradeButtonState("hover")}
-          onMouseLeave={() => setUpgradeButtonState("default")}
-          onMouseDown={() => setUpgradeButtonState("active")}
-          onMouseUp={() => setUpgradeButtonState("hover")}
-          onClick={navigateToPricing}
-        >
-          <Crown className="h-4 w-4 mr-1" />
-          Upgrade
-        </Button>
-      )}
+      {userData?.planType !== PLAN_TYPES.PRO &&
+        userData?.planType !== PLAN_TYPES.MAX && (
+          <Button
+            className={cn(
+              "w-full shadow-none",
+              upgradeButtonState === "default"
+                ? "bg-blue-100 text-blue-600"
+                : "bg-primary text-primary-foreground"
+            )}
+            onMouseEnter={() => setUpgradeButtonState("hover")}
+            onMouseLeave={() => setUpgradeButtonState("default")}
+            onMouseDown={() => setUpgradeButtonState("active")}
+            onMouseUp={() => setUpgradeButtonState("hover")}
+            onClick={navigateToPricing}
+          >
+            <Crown className="mr-1 h-4 w-4" />
+            Upgrade
+          </Button>
+        )}
     </>
   );
 
   return (
     <Sidebar
-      className={cn("border-r", className, isSidebarCollapsed ? "w-12" : "w-64")}
+      className={cn(
+        "border-r",
+        className,
+        isSidebarCollapsed ? "w-12" : "w-64"
+      )}
       variant="sidebar"
       collapsible="icon"
     >
       <SidebarHeader
         className={cn(
           "pl-5 py-5",
-          "group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center",
+          "group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center"
         )}
       >
         <div className="flex items-center justify-between">
           <div
-            className="flex flex-1 items-center cursor-pointer group-data-[collapsible=icon]:hidden"
+            className="flex flex-1 cursor-pointer items-center group-data-[collapsible=icon]:hidden"
             onClick={() => guardNavigation(() => router.push("/dashboard"))}
           >
             <img
               src="/static/logo.webp"
               alt={BRAND_CONFIG.name}
-              className="h-[30px] w-[30px] mr-1 ml-[-5px]"
+              className="mr-1 ml-[-5px] h-[30px] w-[30px]"
             />
             <Image
               src="/static/Onpiste.svg"
@@ -176,7 +208,7 @@ export function NavSidebar({ className }: { className?: string }) {
           <Button
             className={cn(
               "flex items-center justify-center h-8 w-8 bg-transparent hover:bg-accent",
-              "group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:ml-2",
+              "group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:ml-2"
             )}
             onClick={toggleSidebar}
             aria-label="Toggle Sidebar"
@@ -197,7 +229,7 @@ export function NavSidebar({ className }: { className?: string }) {
               "flex items-center gap-2 rounded-md px-3 py-3 cursor-pointer transition-colors group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center",
               activeItem === "dashboard"
                 ? "bg-gray-100"
-                : "hover:bg-gray-50 text-secondary-foreground",
+                : "hover:bg-gray-50 text-secondary-foreground"
             )}
             onClick={handleDashboardClick}
           >
@@ -205,7 +237,7 @@ export function NavSidebar({ className }: { className?: string }) {
               <Layers
                 className={cn(
                   "h-5 w-5",
-                  activeItem === "dashboard" ? "" : "text-secondary-foreground",
+                  activeItem === "dashboard" ? "" : "text-secondary-foreground"
                 )}
               />
               <span className="text-sm font-medium group-data-[collapsible=icon]:hidden">
@@ -218,7 +250,7 @@ export function NavSidebar({ className }: { className?: string }) {
               "flex items-center gap-2 rounded-md px-3 py-3 cursor-pointer transition-colors group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center",
               activeItem === "settings"
                 ? "bg-gray-100 text-blue-600"
-                : "hover:bg-gray-50 text-secondary-foreground",
+                : "hover:bg-gray-50 text-secondary-foreground"
             )}
             onClick={handleSettingsClick}
           >
@@ -226,7 +258,9 @@ export function NavSidebar({ className }: { className?: string }) {
               <Folder
                 className={cn(
                   "h-5 w-5",
-                  activeItem === "settings" ? "text-blue-600" : "text-secondary-foreground",
+                  activeItem === "settings"
+                    ? "text-blue-600"
+                    : "text-secondary-foreground"
                 )}
               />
               <span className="text-sm font-medium group-data-[collapsible=icon]:hidden">
@@ -240,33 +274,33 @@ export function NavSidebar({ className }: { className?: string }) {
       <Separator className="my-2 group-data-[collapsible=icon]:hidden" />
 
       {/* Crown icon shown when collapsed */}
-      <div className="hidden group-data-[collapsible=icon]:block group-data-[collapsible=icon]:mt-auto group-data-[collapsible=icon]:mb-4 group-data-[collapsible=icon]:px-2">
+      <div className="hidden group-data-[collapsible=icon]:mt-auto group-data-[collapsible=icon]:mb-4 group-data-[collapsible=icon]:block group-data-[collapsible=icon]:px-2">
         <Popover>
           <PopoverTrigger asChild>
-            <div className="w-8 h-8 flex items-center justify-center text-blue-600 bg-blue-50 hover:text-white hover:bg-primary rounded-md">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-blue-50 text-blue-600 hover:bg-primary hover:text-white">
               <Crown className="h-5 w-5" />
             </div>
           </PopoverTrigger>
-          <PopoverContent className="w-80 p-4 space-y-4" side="top">
+          <PopoverContent className="w-80 space-y-4 p-4" side="top">
             {renderUsageContent()}
           </PopoverContent>
         </Popover>
       </div>
 
       {/* User avatar shown when collapsed */}
-      <div className="hidden group-data-[collapsible=icon]:block group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:mb-4">
-        <UserMenu className="p-0! border-0! flex justify-center" />
+      <div className="hidden group-data-[collapsible=icon]:mb-4 group-data-[collapsible=icon]:block group-data-[collapsible=icon]:px-2">
+        <UserMenu className="flex justify-center border-0! p-0!" />
       </div>
 
       {/* Full content shown when expanded */}
       <SidebarFooter className="mt-auto space-y-4 px-4 py-3 group-data-[collapsible=icon]:hidden">
         {renderUsageContent()}
         <div className="relative">
-          <UserMenu className="group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:border-0!" />
+          <UserMenu className="group-data-[collapsible=icon]:border-0! group-data-[collapsible=icon]:p-0!" />
         </div>
       </SidebarFooter>
-      <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground pt-0 pb-2">
-        <Link href="/blogs" className="hover:text-foreground transition-colors">
+      <div className="flex items-center justify-center gap-1.5 pt-0 pb-2 text-xs text-muted-foreground">
+        <Link href="/blogs" className="transition-colors hover:text-foreground">
           Blog
         </Link>
         <span>·</span>
@@ -274,7 +308,7 @@ export function NavSidebar({ className }: { className?: string }) {
           href={BRAND_CONFIG.url.discord}
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:text-foreground transition-colors"
+          className="transition-colors hover:text-foreground"
         >
           Community
         </a>

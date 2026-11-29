@@ -161,6 +161,7 @@ MCP supports multiple transport mechanisms. For [browser automation with Onpiste
 ### Stdio Transport
 
 **Benefits:**
+
 - Simple implementation
 - Works with all IDEs supporting MCP
 - Low latency (local process communication)
@@ -176,13 +177,13 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 const server = new Server(
   {
     name: "onpiste-browser-automation",
-    version: "1.0.0",
+    version: "1.0.0"
   },
   {
     capabilities: {
       tools: {},
-      resources: {},
-    },
+      resources: {}
+    }
   }
 );
 
@@ -238,6 +239,7 @@ wss.on("connection", async (ws) => {
 ### Tool Schema Structure
 
 Every MCP tool requires:
+
 1. **Name:** Unique identifier
 2. **Description:** What the tool does (AI uses this)
 3. **Input Schema:** JSON Schema for parameters
@@ -260,13 +262,13 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             url: {
               type: "string",
               format: "uri",
-              description: "URL to navigate to",
-            },
+              description: "URL to navigate to"
+            }
           },
-          required: ["url"],
-        },
-      },
-    ],
+          required: ["url"]
+        }
+      }
+    ]
   };
 });
 ```
@@ -291,19 +293,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: "text",
-              text: `Successfully navigated to ${url}`,
-            },
-          ],
+              text: `Successfully navigated to ${url}`
+            }
+          ]
         };
       } catch (error) {
         return {
           content: [
             {
               type: "text",
-              text: `Navigation failed: ${error.message}`,
-            },
+              text: `Navigation failed: ${error.message}`
+            }
           ],
-          isError: true,
+          isError: true
         };
       }
     }
@@ -363,17 +365,12 @@ Browser Actions
 The MCP server communicates with Chrome extension via native messaging:
 
 **manifest.json (Chrome Extension):**
+
 ```json
 {
   "name": "onpiste",
-  "permissions": [
-    "nativeMessaging",
-    "tabs",
-    "scripting"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ]
+  "permissions": ["nativeMessaging", "tabs", "scripting"],
+  "host_permissions": ["<all_urls>"]
 }
 ```
 
@@ -387,14 +384,14 @@ class BrowserContext {
 
   constructor() {
     this.messaging = new NativeMessagingHost({
-      extensionId: "hmojfgaobpbggbfcaijjghjimbbjfnei",
+      extensionId: "hmojfgaobpbggbfcaijjghjimbbjfnei"
     });
   }
 
   async navigate(url: string): Promise<void> {
     const response = await this.messaging.sendMessage({
       action: "navigate",
-      params: { url },
+      params: { url }
     });
 
     if (!response.success) {
@@ -405,7 +402,7 @@ class BrowserContext {
   async click(selector: string): Promise<void> {
     const response = await this.messaging.sendMessage({
       action: "click",
-      params: { selector },
+      params: { selector }
     });
 
     if (!response.success) {
@@ -416,7 +413,7 @@ class BrowserContext {
   async screenshot(): Promise<string> {
     const response = await this.messaging.sendMessage({
       action: "screenshot",
-      params: {},
+      params: {}
     });
 
     return response.data; // Base64 image
@@ -431,34 +428,40 @@ class BrowserContext {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   switch (message.action) {
     case "navigate": {
-      chrome.tabs.update({ url: message.params.url })
+      chrome.tabs
+        .update({ url: message.params.url })
         .then(() => sendResponse({ success: true }))
-        .catch((error) => sendResponse({
-          success: false,
-          error: error.message
-        }));
+        .catch((error) =>
+          sendResponse({
+            success: false,
+            error: error.message
+          })
+        );
       return true; // Async response
     }
 
     case "click": {
       chrome.tabs.query({ active: true }, ([tab]) => {
-        chrome.scripting.executeScript({
-          target: { tabId: tab.id },
-          func: (selector) => {
-            const element = document.querySelector(selector);
-            if (element) {
-              element.click();
-              return true;
-            }
-            throw new Error(`Element not found: ${selector}`);
-          },
-          args: [message.params.selector],
-        })
-        .then(() => sendResponse({ success: true }))
-        .catch((error) => sendResponse({
-          success: false,
-          error: error.message
-        }));
+        chrome.scripting
+          .executeScript({
+            target: { tabId: tab.id },
+            func: (selector) => {
+              const element = document.querySelector(selector);
+              if (element) {
+                element.click();
+                return true;
+              }
+              throw new Error(`Element not found: ${selector}`);
+            },
+            args: [message.params.selector]
+          })
+          .then(() => sendResponse({ success: true }))
+          .catch((error) =>
+            sendResponse({
+              success: false,
+              error: error.message
+            })
+          );
       });
       return true;
     }
@@ -503,7 +506,10 @@ my-mcp-server/
 // src/index.ts
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema
+} from "@modelcontextprotocol/sdk/types.js";
 import { BrowserContext } from "./browser/context.js";
 
 // Initialize browser context
@@ -513,12 +519,12 @@ const browser = new BrowserContext();
 const server = new Server(
   {
     name: "custom-browser-automation",
-    version: "1.0.0",
+    version: "1.0.0"
   },
   {
     capabilities: {
-      tools: {},
-    },
+      tools: {}
+    }
   }
 );
 
@@ -532,10 +538,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         inputSchema: {
           type: "object",
           properties: {
-            url: { type: "string", format: "uri" },
+            url: { type: "string", format: "uri" }
           },
-          required: ["url"],
-        },
+          required: ["url"]
+        }
       },
       {
         name: "click_element",
@@ -543,10 +549,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         inputSchema: {
           type: "object",
           properties: {
-            selector: { type: "string" },
+            selector: { type: "string" }
           },
-          required: ["selector"],
-        },
+          required: ["selector"]
+        }
       },
       {
         name: "extract_text",
@@ -554,12 +560,12 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         inputSchema: {
           type: "object",
           properties: {
-            selector: { type: "string" },
+            selector: { type: "string" }
           },
-          required: ["selector"],
-        },
-      },
-    ],
+          required: ["selector"]
+        }
+      }
+    ]
   };
 });
 
@@ -572,27 +578,21 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       case "navigate_to": {
         await browser.navigate(args.url);
         return {
-          content: [
-            { type: "text", text: `Navigated to ${args.url}` },
-          ],
+          content: [{ type: "text", text: `Navigated to ${args.url}` }]
         };
       }
 
       case "click_element": {
         await browser.click(args.selector);
         return {
-          content: [
-            { type: "text", text: `Clicked element: ${args.selector}` },
-          ],
+          content: [{ type: "text", text: `Clicked element: ${args.selector}` }]
         };
       }
 
       case "extract_text": {
         const text = await browser.extractText(args.selector);
         return {
-          content: [
-            { type: "text", text: `Extracted text: ${text}` },
-          ],
+          content: [{ type: "text", text: `Extracted text: ${text}` }]
         };
       }
 
@@ -601,10 +601,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
   } catch (error) {
     return {
-      content: [
-        { type: "text", text: `Error: ${error.message}` },
-      ],
-      isError: true,
+      content: [{ type: "text", text: `Error: ${error.message}` }],
+      isError: true
     };
   }
 });
@@ -683,7 +681,7 @@ enum ErrorCode {
   TIMEOUT = 1001,
   ELEMENT_NOT_FOUND = 1002,
   NAVIGATION_FAILED = 1003,
-  EXTENSION_NOT_CONNECTED = 1004,
+  EXTENSION_NOT_CONNECTED = 1004
 }
 
 class MCPError extends Error {
@@ -875,7 +873,7 @@ class SandboxedBrowserContext {
 const browser = new SandboxedBrowserContext([
   "localhost",
   "example.com",
-  "staging.myapp.com",
+  "staging.myapp.com"
 ]);
 ```
 
@@ -888,7 +886,7 @@ import rateLimit from "express-rate-limit";
 const limiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
   max: 100, // 100 requests per minute
-  message: "Too many requests, please try again later",
+  message: "Too many requests, please try again later"
 });
 
 app.use("/mcp", limiter);
@@ -902,9 +900,7 @@ import winston from "winston";
 const logger = winston.createLogger({
   level: "info",
   format: winston.format.json(),
-  transports: [
-    new winston.transports.File({ filename: "mcp-audit.log" }),
-  ],
+  transports: [new winston.transports.File({ filename: "mcp-audit.log" })]
 });
 
 // Log all tool executions
@@ -915,7 +911,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     tool: name,
     params: sanitizeParams(args),
     timestamp: new Date().toISOString(),
-    client: request.context?.clientName,
+    client: request.context?.clientName
   });
 
   // Execute tool...
@@ -1126,7 +1122,10 @@ case "long_running_task": {
 ### Resource Management
 
 ```typescript
-import { ListResourcesRequestSchema, ReadResourceRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import {
+  ListResourcesRequestSchema,
+  ReadResourceRequestSchema
+} from "@modelcontextprotocol/sdk/types.js";
 
 // Register resources (context data)
 server.setRequestHandler(ListResourcesRequestSchema, async () => {
@@ -1135,14 +1134,14 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => {
       {
         uri: "browser://current-url",
         name: "Current Browser URL",
-        mimeType: "text/plain",
+        mimeType: "text/plain"
       },
       {
         uri: "browser://page-title",
         name: "Current Page Title",
-        mimeType: "text/plain",
-      },
-    ],
+        mimeType: "text/plain"
+      }
+    ]
   };
 });
 
@@ -1154,17 +1153,13 @@ server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     case "browser://current-url":
       const url = await browser.getCurrentUrl();
       return {
-        contents: [
-          { uri, mimeType: "text/plain", text: url },
-        ],
+        contents: [{ uri, mimeType: "text/plain", text: url }]
       };
 
     case "browser://page-title":
       const title = await browser.getTitle();
       return {
-        contents: [
-          { uri, mimeType: "text/plain", text: title },
-        ],
+        contents: [{ uri, mimeType: "text/plain", text: title }]
       };
 
     default:
@@ -1196,16 +1191,14 @@ describe("Browser Navigation Tool", () => {
   });
 
   it("should throw error for invalid URL", async () => {
-    await expect(
-      browser.navigate("not-a-url")
-    ).rejects.toThrow("Invalid URL");
+    await expect(browser.navigate("not-a-url")).rejects.toThrow("Invalid URL");
   });
 
   it("should handle connection errors", async () => {
     browser.simulateOffline();
-    await expect(
-      browser.navigate("https://example.com")
-    ).rejects.toThrow("Connection failed");
+    await expect(browser.navigate("https://example.com")).rejects.toThrow(
+      "Connection failed"
+    );
   });
 });
 ```
@@ -1243,8 +1236,8 @@ describe("MCP Server E2E", () => {
       method: "tools/call",
       params: {
         name: "browser_navigate",
-        arguments: { url: "https://example.com" },
-      },
+        arguments: { url: "https://example.com" }
+      }
     });
 
     expect(result.content[0].text).toContain("Successfully navigated");
@@ -1269,9 +1262,7 @@ describe("MCP Server E2E", () => {
   "bin": {
     "mcp-browser": "./dist/index.js"
   },
-  "files": [
-    "dist"
-  ],
+  "files": ["dist"],
   "scripts": {
     "build": "tsc",
     "prepublish": "npm run build"
@@ -1340,14 +1331,14 @@ const toolCallsCounter = new Counter({
   name: "mcp_tool_calls_total",
   help: "Total number of tool calls",
   labelNames: ["tool", "status"],
-  registers: [registry],
+  registers: [registry]
 });
 
 const toolDurationHistogram = new Histogram({
   name: "mcp_tool_duration_seconds",
   help: "Tool execution duration",
   labelNames: ["tool"],
-  registers: [registry],
+  registers: [registry]
 });
 
 // In tool handler
@@ -1379,9 +1370,9 @@ const logger = pino({
   transport: {
     target: "pino-pretty",
     options: {
-      colorize: true,
-    },
-  },
+      colorize: true
+    }
+  }
 });
 
 // In tool handler
@@ -1389,7 +1380,7 @@ logger.info({
   msg: "Tool execution started",
   tool: name,
   params: sanitizeParams(args),
-  requestId: generateRequestId(),
+  requestId: generateRequestId()
 });
 ```
 
@@ -1432,16 +1423,19 @@ A: Minimal. JSON serialization and IPC (stdio/HTTP) add microseconds to millisec
 ## Additional Resources
 
 ### Official Documentation
+
 - [MCP Specification](https://modelcontextprotocol.io/) - Official protocol documentation
 - [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) - Reference implementation
 - [MCP Inspector](https://github.com/modelcontextprotocol/inspector) - Testing and debugging tool
 
 ### Community Projects
-- [Onpiste MCP Server](https://www.npmjs.com/package/@onpiste/mcp) - Browser automation reference implementation
+
+- [Onpiste MCP Server](https://www.npmjs.com/package/@cot/extension-mcp) - Browser automation reference implementation
 - [Awesome MCP](https://github.com/modelcontextprotocol/awesome-mcp) - Curated list of MCP servers
 - [MCP Examples](https://github.com/modelcontextprotocol/servers) - Official example servers
 
 ### Related Reading
+
 - **[MCP IDE Integration Guide](/blogs/10-mcp-integration)** - Set up MCP in Cursor, VS Code, Claude Desktop
 - **[MCP Use Cases Collection](/blogs/24-mcp-browser-automation-use-cases)** - 15 practical automation examples
 - **[Multi-Agent Architecture](/blogs/03-multi-agent-system)** - How agents leverage MCP tools
@@ -1465,4 +1459,4 @@ Whether you're building custom automation, integrating with existing systems, or
 
 ---
 
-*Ready to build with MCP? [Try Onpiste browser automation](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) or start developing your own MCP server today.*
+_Ready to build with MCP? [Try Onpiste browser automation](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) or start developing your own MCP server today._

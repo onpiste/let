@@ -1,19 +1,15 @@
-import { createLogger } from "@onpiste/logger";
+import { createLogger } from "@cot/extension-logger";
+
 import { extensionAuthStore } from "../auth/extensionAuth";
 import { createStorage } from "../base/base";
 import { StorageEnum } from "../base/enums";
-import { API_URL } from "../constants";
-import { type AgentModelRecord, agentModelStore } from "../settings/agentModels";
-import { isSystemProvider, type LLMKeyRecord, llmProviderStore } from "../settings/llmProviders";
-import { type SpeechToTextRecord, speechToTextModelStore } from "../settings/speechToText";
+import { API_URL, CLOUD_SYNC_ENABLED } from "../constants";
 import {
   appSettingsStore,
   type FavoritesStorage,
   type FirewallConfig,
   type GeneralSettingsConfig,
-  type LogseqSettingsConfig,
-  type NotionSettingsConfig,
-  type UnifiedAppSettings,
+  type UnifiedAppSettings
 } from "../unified/appSettings";
 
 const CONFIG_SYNC_ENDPOINT = `${API_URL}/api/extension/config`;
@@ -22,26 +18,18 @@ const CLOUD_CONFIG_VERSION = 1;
 const logger = createLogger("ExtensionConfigSyncService");
 
 type CloudGeneralSettings = Omit<GeneralSettingsConfig, "enableBuiltInAI">;
-type CloudAnalyticsSettings = {
-  enabled: boolean;
-};
 
 interface CloudAppSettings {
   general: CloudGeneralSettings;
-  analytics: CloudAnalyticsSettings;
   firewall: FirewallConfig;
-  notion: NotionSettingsConfig;
-  logseq: LogseqSettingsConfig;
   favorites: FavoritesStorage;
 }
 
 interface CloudExtensionConfig {
   version: number;
   updatedAt: number;
+  // The model and keys live in Cot now, so only these settings sync.
   appSettings: CloudAppSettings;
-  llmProviders: LLMKeyRecord;
-  agentModels: AgentModelRecord;
-  speechToText: SpeechToTextRecord;
 }
 
 interface ExtensionConfigResponse {
@@ -56,7 +44,7 @@ interface ExtensionConfigSyncMeta {
 
 const DEFAULT_SYNC_META: ExtensionConfigSyncMeta = {
   lastPulledAt: 0,
-  lastPushedAt: 0,
+  lastPushedAt: 0
 };
 
 const syncMetaStore = createStorage<ExtensionConfigSyncMeta>(
@@ -64,22 +52,18 @@ const syncMetaStore = createStorage<ExtensionConfigSyncMeta>(
   DEFAULT_SYNC_META,
   {
     storageEnum: StorageEnum.Local,
-    liveUpdate: true,
-  },
+    liveUpdate: true
+  }
 );
 
-function summarizeConfig(config: CloudExtensionConfig): Record<string, unknown> {
+function summarizeConfig(
+  config: CloudExtensionConfig
+): Record<string, unknown> {
   return {
     version: config.version,
     updatedAt: config.updatedAt,
-    providerCount: Object.keys(config.llmProviders.providers ?? {}).length,
-    agentModelCount: Object.keys(config.agentModels.agents ?? {}).length,
-    speechToTextProvider: config.speechToText.speechToTextModel?.provider ?? null,
     generalKeys: Object.keys(config.appSettings.general ?? {}).length,
-    favoritesCount: config.appSettings.favorites?.prompts?.length ?? 0,
-    notionEnabled: config.appSettings.notion?.enabled ?? false,
-    logseqEnabled: config.appSettings.logseq?.enabled ?? false,
-    analyticsEnabled: config.appSettings.analytics?.enabled ?? false,
+    favoritesCount: config.appSettings.favorites?.prompts?.length ?? 0
   };
 }
 
@@ -87,37 +71,28 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function stripDeviceSpecificFields(appSettings: UnifiedAppSettings): CloudAppSettings {
+function stripDeviceSpecificFields(
+  appSettings: UnifiedAppSettings
+): CloudAppSettings {
   const { enableBuiltInAI: _enableBuiltInAI, ...general } = appSettings.general;
 
   return {
     general,
-    analytics: {
-      enabled: appSettings.analytics.enabled,
-    },
     firewall: appSettings.firewall,
-    notion: appSettings.notion,
-    logseq: appSettings.logseq,
-    favorites: appSettings.favorites,
+    favorites: appSettings.favorites
   };
-}
-
-function filterSyncedProviders(record: LLMKeyRecord): LLMKeyRecord {
-  const providers = Object.fromEntries(
-    Object.entries(record.providers ?? {}).filter(([providerId]) => !isSystemProvider(providerId)),
-  );
-
-  return { providers };
 }
 
 function serializeComparableConfig(config: CloudExtensionConfig): string {
   return JSON.stringify({
     ...config,
-    updatedAt: 0,
+    updatedAt: 0
   });
 }
 
-function parseCloudExtensionConfig(config: unknown): CloudExtensionConfig | null {
+function parseCloudExtensionConfig(
+  config: unknown
+): CloudExtensionConfig | null {
   if (!isObject(config)) {
     return null;
   }
@@ -125,10 +100,7 @@ function parseCloudExtensionConfig(config: unknown): CloudExtensionConfig | null
   if (
     typeof config.version !== "number" ||
     typeof config.updatedAt !== "number" ||
-    !isObject(config.appSettings) ||
-    !isObject(config.llmProviders) ||
-    !isObject(config.agentModels) ||
-    !isObject(config.speechToText)
+    !isObject(config.appSettings)
   ) {
     return null;
   }
@@ -144,6 +116,7 @@ export class ExtensionConfigSyncService {
   private initialSyncPromise: Promise<void> | null = null;
 
   async initialize(): Promise<void> {
+    if (!CLOUD_SYNC_ENABLED) return;
     const isAuthenticated = await extensionAuthStore.isTokenValid();
     if (!isAuthenticated) {
       logger.info("initialize skipped because user is not authenticated");
@@ -183,6 +156,7 @@ export class ExtensionConfigSyncService {
   }
 
   async syncImmediately(): Promise<void> {
+    if (!CLOUD_SYNC_ENABLED) return;
     await this.pushLocalConfig();
   }
 
@@ -200,15 +174,10 @@ export class ExtensionConfigSyncService {
       this.schedulePush();
     };
 
-    this.subscriptions = [
-      appSettingsStore.subscribe(schedule),
-      llmProviderStore.subscribe(schedule),
-      agentModelStore.subscribe(schedule),
-      speechToTextModelStore.subscribe(schedule),
-    ];
+    this.subscriptions = [appSettingsStore.subscribe(schedule)];
 
     logger.info("started watching local config changes", {
-      watcherCount: this.subscriptions.length,
+      watcherCount: this.subscriptions.length
     });
   }
 
@@ -217,21 +186,28 @@ export class ExtensionConfigSyncService {
     const remoteConfig = await this.fetchRemoteConfig();
 
     if (!remoteConfig) {
-      logger.info("no remote config found during initial sync, pushing local config");
+      logger.info(
+        "no remote config found during initial sync, pushing local config"
+      );
       await this.pushLocalConfig();
       return;
     }
 
-    const localComparable = serializeComparableConfig(await this.buildLocalConfig());
+    const localComparable = serializeComparableConfig(
+      await this.buildLocalConfig()
+    );
     const remoteComparable = serializeComparableConfig(remoteConfig);
 
     this.lastSyncedComparableConfig = remoteComparable;
 
     if (localComparable !== remoteComparable) {
-      logger.info("remote config differs from local config, applying remote version", {
-        localSummary: summarizeConfig(await this.buildLocalConfig()),
-        remoteSummary: summarizeConfig(remoteConfig),
-      });
+      logger.info(
+        "remote config differs from local config, applying remote version",
+        {
+          localSummary: summarizeConfig(await this.buildLocalConfig()),
+          remoteSummary: summarizeConfig(remoteConfig)
+        }
+      );
       await this.applyRemoteConfig(remoteConfig);
     } else {
       logger.info("remote config matches local config during initial sync");
@@ -239,7 +215,7 @@ export class ExtensionConfigSyncService {
 
     await syncMetaStore.set((current) => ({
       ...current,
-      lastPulledAt: Date.now(),
+      lastPulledAt: Date.now()
     }));
     logger.info("initial sync completed");
   }
@@ -251,7 +227,7 @@ export class ExtensionConfigSyncService {
     }
 
     logger.info("scheduling config push", {
-      delayMs: CONFIG_SYNC_DELAY_MS,
+      delayMs: CONFIG_SYNC_DELAY_MS
     });
     this.pushTimerId = setTimeout(() => {
       this.pushTimerId = null;
@@ -262,27 +238,21 @@ export class ExtensionConfigSyncService {
   }
 
   private async buildLocalConfig(): Promise<CloudExtensionConfig> {
-    const [appSettings, llmProviders, agentModels, speechToText] = await Promise.all([
-      appSettingsStore.get(),
-      llmProviderStore.get(),
-      agentModelStore.get(),
-      speechToTextModelStore.get(),
-    ]);
+    const appSettings = await appSettingsStore.get();
 
     return {
       version: CLOUD_CONFIG_VERSION,
       updatedAt: Date.now(),
-      appSettings: stripDeviceSpecificFields(appSettings),
-      llmProviders: filterSyncedProviders(llmProviders),
-      agentModels,
-      speechToText,
+      appSettings: stripDeviceSpecificFields(appSettings)
     };
   }
 
-  private async applyRemoteConfig(remoteConfig: CloudExtensionConfig): Promise<void> {
+  private async applyRemoteConfig(
+    remoteConfig: CloudExtensionConfig
+  ): Promise<void> {
     this.applyingRemoteConfig = true;
     logger.info("applying remote config", {
-      remoteSummary: summarizeConfig(remoteConfig),
+      remoteSummary: summarizeConfig(remoteConfig)
     });
 
     try {
@@ -291,28 +261,19 @@ export class ExtensionConfigSyncService {
         ...localAppSettings,
         general: {
           ...localAppSettings.general,
-          ...remoteConfig.appSettings.general,
-        },
-        analytics: {
-          ...localAppSettings.analytics,
-          enabled: remoteConfig.appSettings.analytics.enabled,
+          ...remoteConfig.appSettings.general
         },
         firewall: remoteConfig.appSettings.firewall,
-        notion: remoteConfig.appSettings.notion,
-        logseq: remoteConfig.appSettings.logseq,
-        favorites: remoteConfig.appSettings.favorites,
+        favorites: remoteConfig.appSettings.favorites
       };
 
       await appSettingsStore.set(nextAppSettings);
-      await llmProviderStore.set(filterSyncedProviders(remoteConfig.llmProviders));
-      await agentModelStore.set(remoteConfig.agentModels);
-      await speechToTextModelStore.set(remoteConfig.speechToText);
 
       this.lastSyncedComparableConfig = serializeComparableConfig(remoteConfig);
 
       await syncMetaStore.set((current) => ({
         ...current,
-        lastPulledAt: Date.now(),
+        lastPulledAt: Date.now()
       }));
       logger.info("applied remote config successfully");
     } finally {
@@ -332,19 +293,19 @@ export class ExtensionConfigSyncService {
     const response = await fetch(CONFIG_SYNC_ENDPOINT, {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${token}`,
-      },
+        Authorization: `Bearer ${token}`
+      }
     });
 
     if (!response.ok) {
       if (response.status === 404) {
         logger.info("remote config not found", {
-          status: response.status,
+          status: response.status
         });
         return null;
       }
       logger.warn("remote config fetch failed", {
-        status: response.status,
+        status: response.status
       });
       throw new Error(`Config fetch failed with status ${response.status}`);
     }
@@ -353,7 +314,7 @@ export class ExtensionConfigSyncService {
     if (!result.success || !result.config) {
       logger.warn("remote config response did not contain a usable config", {
         success: result.success,
-        hasConfig: !!result.config,
+        hasConfig: !!result.config
       });
       return null;
     }
@@ -365,7 +326,7 @@ export class ExtensionConfigSyncService {
     }
 
     logger.info("fetched remote config successfully", {
-      remoteSummary: summarizeConfig(parsedConfig),
+      remoteSummary: summarizeConfig(parsedConfig)
     });
     return parsedConfig;
   }
@@ -381,28 +342,28 @@ export class ExtensionConfigSyncService {
     const comparable = serializeComparableConfig(localConfig);
     if (comparable === this.lastSyncedComparableConfig) {
       logger.info("pushLocalConfig skipped because config is unchanged", {
-        localSummary: summarizeConfig(localConfig),
+        localSummary: summarizeConfig(localConfig)
       });
       return;
     }
 
     logger.info("pushing local config to remote", {
-      localSummary: summarizeConfig(localConfig),
+      localSummary: summarizeConfig(localConfig)
     });
     const response = await fetch(CONFIG_SYNC_ENDPOINT, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${token}`
       },
       body: JSON.stringify({
-        config: localConfig,
-      }),
+        config: localConfig
+      })
     });
 
     if (!response.ok) {
       logger.warn("config push failed", {
-        status: response.status,
+        status: response.status
       });
       throw new Error(`Config push failed with status ${response.status}`);
     }
@@ -411,7 +372,7 @@ export class ExtensionConfigSyncService {
 
     await syncMetaStore.set((current) => ({
       ...current,
-      lastPushedAt: Date.now(),
+      lastPushedAt: Date.now()
     }));
     logger.info("pushed local config successfully");
   }

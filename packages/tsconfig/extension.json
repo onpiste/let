@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./react.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["chrome", "node", "vite/client"],
+    // Build helpers (@cot/extension-vite-config, @cot/extension-mcp/constants) ship JS.
+    "allowJs": true,
+    // apps/extension was imported from a looser codebase. These are the
+    // strict checks it does not meet yet; delete each line once it passes.
+    "noUncheckedIndexedAccess": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noImplicitOverride": false,
+    "verbatimModuleSyntax": false
+  }
+}

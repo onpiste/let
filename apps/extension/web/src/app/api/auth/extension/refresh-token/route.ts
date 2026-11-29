@@ -1,13 +1,13 @@
-import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 import {
   canRefreshToken,
   decodeJWTPayload,
   extractTokenFromCustomHeader,
   extractTokenFromHeader,
   generateExtensionToken,
-  verifyExtensionToken,
+  verifyExtensionToken
 } from "@/lib/extensionAuth";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,12 +15,13 @@ export async function POST(request: NextRequest) {
     const customHeader = request.headers.get("x-onpiste-auth-token");
     const authHeader = request.headers.get("authorization");
     const oldToken =
-      extractTokenFromCustomHeader(customHeader) || extractTokenFromHeader(authHeader);
+      extractTokenFromCustomHeader(customHeader) ||
+      extractTokenFromHeader(authHeader);
 
     if (!oldToken) {
       return NextResponse.json(
         { success: false, error: "No authorization token provided" },
-        { status: 401 },
+        { status: 401 }
       );
     }
 
@@ -34,9 +35,10 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             success: false,
-            error: "Token cannot be refreshed. It is either too expired or invalid.",
+            error:
+              "Token cannot be refreshed. It is either too expired or invalid."
           },
-          { status: 401 },
+          { status: 401 }
         );
       }
 
@@ -46,7 +48,7 @@ export async function POST(request: NextRequest) {
       if (!payload) {
         return NextResponse.json(
           { success: false, error: "Failed to decode token payload" },
-          { status: 401 },
+          { status: 401 }
         );
       }
     }
@@ -54,16 +56,19 @@ export async function POST(request: NextRequest) {
     // Generate new token with user info from old token
     const newToken = await generateExtensionToken({
       userId: payload.userId,
-      email: payload.email,
+      email: payload.email
     });
 
     return NextResponse.json({
       success: true,
       token: newToken,
-      tokenExpiry: Date.now() + 30 * 24 * 60 * 60 * 1000, // 30 days from now
+      tokenExpiry: Date.now() + 30 * 24 * 60 * 60 * 1000 // 30 days from now
     });
   } catch (error) {
     console.error("Error refreshing extension token:", error);
-    return NextResponse.json({ success: false, error: "Failed to refresh token" }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: "Failed to refresh token" },
+      { status: 500 }
+    );
   }
 }

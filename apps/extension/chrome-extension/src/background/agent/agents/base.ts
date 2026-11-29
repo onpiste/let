@@ -8,8 +8,10 @@
  * - Better token usage tracking
  */
 
-import { createLogger } from "@onpiste/logger";
 import type { z } from "zod";
+
+import { createLogger } from "@cot/extension-logger";
+
 import type { Action } from "../actions/builder";
 import { toolRegistry } from "../actions/tool-registry";
 import type { OpenAIClient, TokenUsage } from "../llm";
@@ -21,7 +23,7 @@ import {
   ActionResult,
   type AgentContext,
   type AgentOutput,
-  type WrappedActionResult,
+  type WrappedActionResult
 } from "../types";
 import { isAbortedError, ResponseParseError } from "./errors";
 
@@ -31,7 +33,9 @@ function lastMessagePreview(messages: ChatMessage[]): string {
     return "";
   }
   const c = last.content;
-  return typeof c === "string" ? c.slice(0, 300) : JSON.stringify(c).slice(0, 300);
+  return typeof c === "string"
+    ? c.slice(0, 300)
+    : JSON.stringify(c).slice(0, 300);
 }
 
 const logger = createLogger("BaseAgent");
@@ -92,7 +96,7 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
   constructor(
     modelOutputSchema: T,
     options: BaseAgentOptions,
-    extraOptions?: Partial<ExtraAgentOptions>,
+    extraOptions?: Partial<ExtraAgentOptions>
   ) {
     this.modelOutputSchema = modelOutputSchema;
     this.openaiClient = options.openaiClient;
@@ -104,7 +108,8 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
     // Extra options
     this.id = extraOptions?.id || "agent";
     this.callOptions = extraOptions?.callOptions;
-    this.useToolCalling = extraOptions?.useToolCalling ?? this.shouldUseToolCalling();
+    this.useToolCalling =
+      extraOptions?.useToolCalling ?? this.shouldUseToolCalling();
   }
 
   /**
@@ -112,7 +117,10 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
    */
   private shouldUseToolCalling(): boolean {
     // Disable tool calling for certain models
-    if (this.modelName === "deepseek-reasoner" || this.modelName === "deepseek-r1") {
+    if (
+      this.modelName === "deepseek-reasoner" ||
+      this.modelName === "deepseek-r1"
+    ) {
       return false;
     }
 
@@ -124,19 +132,19 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
    */
   async invokeWithTools(
     messages: ChatMessage[],
-    tools?: OpenAITool[],
+    tools?: OpenAITool[]
   ): Promise<AgentInvokeResult<this["ModelOutput"]>> {
     logger.debug(`[${this.modelName}] Invoking with tools`, {
       messageCount: messages.length,
       toolCount: tools?.length ?? 0,
-      useToolCalling: this.useToolCalling,
+      useToolCalling: this.useToolCalling
     });
 
     logger.info(`[TRACE:${this.context.traceId}] LLM_INPUT`, {
       agent: this.id,
       model: this.modelName,
       messageCount: messages.length,
-      lastMessage: lastMessagePreview(messages),
+      lastMessage: lastMessagePreview(messages)
     });
 
     try {
@@ -144,14 +152,14 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
         messages,
         tools: this.useToolCalling ? tools : undefined,
         toolChoice: this.useToolCalling && tools?.length ? "auto" : undefined,
-        signal: this.context.controller.signal,
+        signal: this.context.controller.signal
       });
 
       // Update token usage in context
       if (result.tokenUsage) {
         this.context.lastTokenUsage = {
           promptTokens: result.tokenUsage.promptTokens,
-          completionTokens: result.tokenUsage.completionTokens,
+          completionTokens: result.tokenUsage.completionTokens
         };
       }
 
@@ -160,16 +168,18 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
         model: this.modelName,
         tokenUsage: result.tokenUsage,
         toolCallCount: result.toolCalls.length,
-        contentPreview: result.content?.slice(0, 300) ?? null,
+        contentPreview: result.content?.slice(0, 300) ?? null
       });
 
       // If we have tool calls, return them
       if (result.toolCalls.length > 0) {
-        logger.debug(`[${this.modelName}] Received ${result.toolCalls.length} tool calls`);
+        logger.debug(
+          `[${this.modelName}] Received ${result.toolCalls.length} tool calls`
+        );
         return {
           toolCalls: result.toolCalls,
           tokenUsage: result.tokenUsage,
-          content: result.content,
+          content: result.content
         };
       }
 
@@ -180,7 +190,7 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
           output: parsed,
           toolCalls: [],
           tokenUsage: result.tokenUsage,
-          content: result.content,
+          content: result.content
         };
       }
 
@@ -199,7 +209,7 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
    */
   async invokeJsonMode(messages: ChatMessage[]): Promise<this["ModelOutput"]> {
     logger.debug(`[${this.modelName}] Invoking in JSON mode`, {
-      messageCount: messages.length,
+      messageCount: messages.length
     });
 
     logger.info(`[TRACE:${this.context.traceId}] LLM_INPUT`, {
@@ -207,21 +217,21 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
       model: this.modelName,
       mode: "json",
       messageCount: messages.length,
-      lastMessage: lastMessagePreview(messages),
+      lastMessage: lastMessagePreview(messages)
     });
 
     try {
       const result = await this.openaiClient.createChatCompletion({
         messages,
         responseFormat: { type: "json_object" },
-        signal: this.context.controller.signal,
+        signal: this.context.controller.signal
       });
 
       // Update token usage in context
       if (result.tokenUsage) {
         this.context.lastTokenUsage = {
           promptTokens: result.tokenUsage.promptTokens,
-          completionTokens: result.tokenUsage.completionTokens,
+          completionTokens: result.tokenUsage.completionTokens
         };
       }
 
@@ -230,7 +240,7 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
         model: this.modelName,
         mode: "json",
         tokenUsage: result.tokenUsage,
-        contentPreview: result.content?.slice(0, 300) ?? null,
+        contentPreview: result.content?.slice(0, 300) ?? null
       });
 
       if (result.content) {
@@ -267,7 +277,10 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
         const extracted = extractJsonFromModelOutput(cleanContent);
         return this.validateModelOutput(extracted);
       } catch (error) {
-        logger.error(`[${this.modelName}] Failed to extract JSON from content:`, error);
+        logger.error(
+          `[${this.modelName}] Failed to extract JSON from content:`,
+          error
+        );
         return undefined;
       }
     }
@@ -276,7 +289,9 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
   /**
    * Validate model output against the schema
    */
-  protected validateModelOutput(data: unknown): this["ModelOutput"] | undefined {
+  protected validateModelOutput(
+    data: unknown
+  ): this["ModelOutput"] | undefined {
     if (!this.modelOutputSchema || !data) {
       return undefined;
     }
@@ -291,26 +306,34 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
   /**
    * Execute tool calls and return results
    */
-  async executeToolCalls(toolCalls: ToolCall[]): Promise<WrappedActionResult[]> {
+  async executeToolCalls(
+    toolCalls: ToolCall[]
+  ): Promise<WrappedActionResult[]> {
     const results: WrappedActionResult[] = [];
 
     for (const toolCall of toolCalls) {
       try {
         const args = JSON.parse(toolCall.function.arguments);
-        const actionResult = await toolRegistry.executeTool(toolCall.function.name, args);
+        const actionResult = await toolRegistry.executeTool(
+          toolCall.function.name,
+          args
+        );
 
         results.push({
           ...actionResult,
-          toolCallId: toolCall.id,
+          toolCallId: toolCall.id
         });
       } catch (error) {
-        logger.error(`Failed to execute tool ${toolCall.function.name}:`, error);
+        logger.error(
+          `Failed to execute tool ${toolCall.function.name}:`,
+          error
+        );
         results.push({
           ...new ActionResult({
             error: error instanceof Error ? error.message : String(error),
-            success: false,
+            success: false
           }),
-          toolCallId: toolCall.id,
+          toolCallId: toolCall.id
         });
       }
     }
@@ -334,7 +357,10 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
       if (msg.role === "system") {
         return {
           role: "system" as const,
-          content: typeof msg.content === "string" ? msg.content : JSON.stringify(msg.content),
+          content:
+            typeof msg.content === "string"
+              ? msg.content
+              : JSON.stringify(msg.content)
         };
       } else if (msg.role === "user") {
         // Handle multimodal content
@@ -345,22 +371,26 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
               if (part.type === "image_url") {
                 return {
                   type: "image_url" as const,
-                  image_url: part.image_url,
+                  image_url: part.image_url
                 };
               } else if (part.type === "text") {
                 return { type: "text" as const, text: part.text };
               }
               return { type: "text" as const, text: JSON.stringify(part) };
-            }),
+            })
           };
         }
         return {
           role: "user" as const,
-          content: msg.content,
+          content: msg.content
         };
       } else if (msg.role === "assistant") {
         // Handle AI messages with tool calls
-        if ("tool_calls" in msg && msg.tool_calls && msg.tool_calls.length > 0) {
+        if (
+          "tool_calls" in msg &&
+          msg.tool_calls &&
+          msg.tool_calls.length > 0
+        ) {
           return {
             role: "assistant" as const,
             content: typeof msg.content === "string" ? msg.content : null,
@@ -369,20 +399,26 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
               type: "function" as const,
               function: {
                 name: tc.function.name,
-                arguments: tc.function.arguments,
-              },
-            })),
+                arguments: tc.function.arguments
+              }
+            }))
           };
         }
         return {
           role: "assistant" as const,
-          content: typeof msg.content === "string" ? msg.content : JSON.stringify(msg.content),
+          content:
+            typeof msg.content === "string"
+              ? msg.content
+              : JSON.stringify(msg.content)
         };
       } else if (msg.role === "tool") {
         return {
           role: "tool" as const,
           tool_call_id: (msg as { tool_call_id: string }).tool_call_id,
-          content: typeof msg.content === "string" ? msg.content : JSON.stringify(msg.content),
+          content:
+            typeof msg.content === "string"
+              ? msg.content
+              : JSON.stringify(msg.content)
         };
       }
 
@@ -395,7 +431,7 @@ export abstract class BaseAgent<T extends z.ZodType, M = unknown> {
         content:
           typeof fallbackMsg.content === "string"
             ? fallbackMsg.content
-            : JSON.stringify(fallbackMsg.content),
+            : JSON.stringify(fallbackMsg.content)
       };
     });
   }

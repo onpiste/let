@@ -1,26 +1,24 @@
 {
-  "name": "@onpiste/storage",
+  "name": "@cot/extension-storage",
   "version": "1.1.6",
-  "description": "chrome extension - storage",
   "private": true,
-  "sideEffects": false,
+  "description": "chrome extension - storage",
   "files": [
     "dist/**"
   ],
+  "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./lib/index.ts",
   "scripts": {
     "ready": "node build.mjs",
-    "type-check": "tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@onpiste/logger": "workspace:*",
-    "@onpiste/shared": "workspace:*",
-    "@notionhq/client": "^2.2.15",
-    "@trpc/client": "^10.45.2",
-    "superjson": "^2.2.2"
+    "@cot/extension-logger": "workspace:*",
+    "@cot/extension-shared": "workspace:*",
+    "@cot/shared": "workspace:*"
   },
   "devDependencies": {
-    "@onpiste/tsconfig": "workspace:*"
+    "@cot/tsconfig": "workspace:*"
   }
 }

@@ -30,11 +30,11 @@ If you've ever written browser automation, you've experienced this nightmare:
 
 ```javascript
 // Your test, yesterday
-await page.click('#login-button');
+await page.click("#login-button");
 // ✓ Works perfectly
 
 // Your test, today (after minor UI update)
-await page.click('#login-button');
+await page.click("#login-button");
 // ✗ Error: Element not found
 // ✗ Test suite: 47 tests broken
 // ✗ Your afternoon: Wasted fixing selectors
@@ -43,6 +43,7 @@ await page.click('#login-button');
 **The problem:** Traditional automation relies on brittle DOM selectors (CSS, XPath) that break constantly.
 
 **The impact:**
+
 - 40-60% of automation maintenance is fixing broken selectors
 - Test suites have 70%+ false failure rate
 - Teams spend more time maintaining tests than writing new ones
@@ -74,13 +75,13 @@ Traditional automation uses **DOM selectors** to find elements:
 
 ```javascript
 // CSS Selector
-await page.click('.submit-btn');
+await page.click(".submit-btn");
 
 // XPath
 await page.click('//button[@class="submit-btn"]');
 
 // ID
-await page.click('#submit-button');
+await page.click("#submit-button");
 ```
 
 **The promise:** "Find this exact element and click it"
@@ -93,14 +94,12 @@ await page.click('#submit-button');
 
 ```html
 <!-- Production HTML -->
-<button id="login" class="btn-primary" data-testid="login-btn">
-  Sign In
-</button>
+<button id="login" class="btn-primary" data-testid="login-btn">Sign In</button>
 ```
 
 ```javascript
 // Your test
-await page.click('#login');  // ✓ Works
+await page.click("#login"); // ✓ Works
 ```
 
 **Tuesday afternoon: UI redesign deployed**
@@ -115,10 +114,11 @@ await page.click('#login');  // ✓ Works
 
 ```javascript
 // Your test
-await page.click('#login');  // ✗ Element not found
+await page.click("#login"); // ✗ Element not found
 ```
 
 **What changed:**
+
 - `id="login"` removed
 - Class names changed (`btn-primary` → `auth-button primary`)
 - Structure changed (nested spans)
@@ -147,6 +147,7 @@ Per company cost: $5,833/6 months = ~$12K/year
 ```
 
 **And that's just direct costs.** Indirect costs:
+
 - Delayed releases (waiting for test fixes)
 - False failures (wasted investigation time)
 - Lost confidence (teams stop trusting tests)
@@ -159,11 +160,13 @@ Selectors break for predictable reasons.
 ### 1. ID Changes
 
 **Brittle:**
+
 ```javascript
-await page.click('#submit-btn-2023');
+await page.click("#submit-btn-2023");
 ```
 
 **Why it breaks:**
+
 - Developer renames IDs
 - Dynamic IDs (e.g., `#button-1234` generated at runtime)
 - Framework conventions change
@@ -174,11 +177,13 @@ await page.click('#submit-btn-2023');
 ### 2. Class Name Changes
 
 **Brittle:**
+
 ```javascript
-await page.click('.btn-primary.submit');
+await page.click(".btn-primary.submit");
 ```
 
 **Why it breaks:**
+
 - CSS framework updates (Bootstrap 4 → 5)
 - Design system refactors
 - BEM naming conventions change
@@ -190,12 +195,14 @@ await page.click('.btn-primary.submit');
 ### 3. Structural Changes
 
 **Brittle:**
+
 ```javascript
 // XPath: "Click the 3rd button in the 2nd div"
-await page.click('//div[2]/button[3]');
+await page.click("//div[2]/button[3]");
 ```
 
 **Why it breaks:**
+
 - Any element added/removed changes positions
 - Responsive design adds/removes elements
 - A/B tests change structure
@@ -206,11 +213,13 @@ await page.click('//div[2]/button[3]');
 ### 4. Text Changes
 
 **Brittle:**
+
 ```javascript
-await page.click('text=Submit');
+await page.click("text=Submit");
 ```
 
 **Why it breaks:**
+
 - Copy changes ("Submit" → "Send")
 - Internationalization (English → Spanish)
 - A/B testing ("Sign In" vs "Log In")
@@ -221,11 +230,13 @@ await page.click('text=Submit');
 ### 5. Attribute Changes
 
 **Brittle:**
+
 ```javascript
 await page.click('[data-testid="submit-button"]');
 ```
 
 **Why it breaks:**
+
 - Test IDs removed (not seen as "production necessary")
 - Naming conventions change
 - Framework migrations
@@ -236,9 +247,11 @@ await page.click('[data-testid="submit-button"]');
 ### The Fundamental Problem
 
 **Traditional automation asks:**
+
 > "Where is the element with ID='submit' and class='btn-primary'?"
 
 **It should ask:**
+
 > "Where is the button that submits the form?"
 
 **Selectors are implementation details. Intent is permanent.**
@@ -250,6 +263,7 @@ Teams try various "fixes" that don't solve the root problem.
 ### False Solution 1: data-testid Attributes
 
 **Approach:**
+
 ```html
 <button data-testid="login-button">Sign In</button>
 ```
@@ -259,6 +273,7 @@ await page.click('[data-testid="login-button"]');
 ```
 
 **Why it fails:**
+
 - Test IDs still change when refactoring
 - Developers forget to add them
 - Pollutes production HTML
@@ -270,11 +285,13 @@ await page.click('[data-testid="login-button"]');
 ### False Solution 2: XPath
 
 **Approach:**
+
 ```javascript
 await page.click('//button[contains(text(), "Sign In")]');
 ```
 
 **Why it fails:**
+
 - Even more brittle than CSS
 - Breaks on any structural change
 - Hard to maintain (unreadable)
@@ -286,12 +303,16 @@ await page.click('//button[contains(text(), "Sign In")]');
 ### False Solution 3: "Smart" Selectors
 
 **Approach:**
+
 ```javascript
 // Multiple fallbacks
-await page.click('#login, .login-btn, [data-testid="login"], button:contains("Login")');
+await page.click(
+  '#login, .login-btn, [data-testid="login"], button:contains("Login")'
+);
 ```
 
 **Why it fails:**
+
 - Still breaks when all selectors change
 - False positives (clicks wrong element)
 - Maintenance nightmare (4x the selectors)
@@ -302,12 +323,14 @@ await page.click('#login, .login-btn, [data-testid="login"], button:contains("Lo
 ### False Solution 4: Visual Testing
 
 **Approach:**
+
 ```javascript
 // Find element by visual appearance
-await page.clickByImage('login-button-screenshot.png');
+await page.clickByImage("login-button-screenshot.png");
 ```
 
 **Why it fails:**
+
 - Breaks on any visual change
 - Slow (image comparison is expensive)
 - False positives (similar-looking elements)
@@ -327,14 +350,14 @@ AI agents find elements by understanding intent, not by matching selectors.
 
 ```javascript
 // What the automation knows
-const selector = '#login-button';
+const selector = "#login-button";
 
 // What it does
 const element = document.querySelector(selector);
 if (element) {
   element.click();
 } else {
-  throw new Error('Element not found');
+  throw new Error("Element not found");
 }
 
 // If selector is wrong: Failed
@@ -377,7 +400,10 @@ class AIElementDetector {
     const context = await this.analyzePageContext(page);
 
     // 2. Get all potential candidates
-    const candidates = await this.getCandidateElements(page, intent.elementType);
+    const candidates = await this.getCandidateElements(
+      page,
+      intent.elementType
+    );
 
     // 3. Score each candidate
     const scored = await Promise.all(
@@ -416,7 +442,7 @@ class AIElementDetector {
 
     // Weighted average
     return scores.reduce((sum, score, i) => {
-      const weights = [0.25, 0.20, 0.15, 0.10, 0.15, 0.15];
+      const weights = [0.25, 0.2, 0.15, 0.1, 0.15, 0.15];
       return sum + score * weights[i];
     }, 0);
   }
@@ -459,6 +485,7 @@ Return only a number between 0 and 1.
 ### Example: Finding a Login Button
 
 **Page HTML:**
+
 ```html
 <div class="auth-container">
   <button class="btn-a">Cancel</button>
@@ -508,16 +535,18 @@ Selected: <button class="btn-b primary"> with 92% confidence
 ### Why This Works
 
 **Traditional selector:**
+
 ```javascript
-await page.click('#login-btn');
+await page.click("#login-btn");
 // Knows: Element has id="login-btn"
 // Doesn't know: Why this element matters
 // Breaks when: ID changes
 ```
 
 **AI detection:**
+
 ```javascript
-await aiAgent.click('the login button');
+await aiAgent.click("the login button");
 // Knows: Element is for authentication
 // Knows: Should be prominent, button-like, login-related
 // Survives: Class changes, ID changes, structure changes
@@ -532,12 +561,12 @@ Instead of selectors, describe what you want to do.
 
 ```javascript
 // Brittle selector-based
-await page.click('#username');
-await page.type('#username', 'user@example.com');
-await page.click('#password');
-await page.type('#password', 'password123');
+await page.click("#username");
+await page.type("#username", "user@example.com");
+await page.click("#password");
+await page.type("#password", "password123");
 await page.click('button[type="submit"]');
-await page.waitForSelector('.dashboard');
+await page.waitForSelector(".dashboard");
 ```
 
 **Breaks when:** Any selector changes (70% chance per UI update)
@@ -547,16 +576,17 @@ await page.waitForSelector('.dashboard');
 ```javascript
 // Resilient intent-based
 await aiAgent.do({
-  action: 'Log in',
+  action: "Log in",
   inputs: {
-    username: 'user@example.com',
-    password: 'password123'
+    username: "user@example.com",
+    password: "password123"
   },
-  expectedOutcome: 'See dashboard'
+  expectedOutcome: "See dashboard"
 });
 ```
 
 **AI figures out:**
+
 - Where is the username field? (by semantic role)
 - Where is the password field? (by type and context)
 - Where is the submit button? (by position and text)
@@ -629,16 +659,16 @@ Return JSON plan.
 
 **Task:** Fill out a registration form
 
-| Aspect | Selector-Based | Intent-Based |
-|--------|---------------|--------------|
-| Code length | 50 lines (each selector explicit) | 10 lines (describe intent) |
-| Maintenance | Update every UI change | Rarely update |
-| Readability | `page.click('#field-email-input-2')` | `fill('email field')` |
-| Resilience | Breaks on 70% of changes | Breaks on <5% of changes |
-| Debugging | "Selector not found" (why?) | "No email field found" (clear) |
-| Works with redesigns | No | Yes |
-| Works with A/B tests | No | Yes |
-| Works with i18n | No | Yes |
+| Aspect               | Selector-Based                       | Intent-Based                   |
+| -------------------- | ------------------------------------ | ------------------------------ |
+| Code length          | 50 lines (each selector explicit)    | 10 lines (describe intent)     |
+| Maintenance          | Update every UI change               | Rarely update                  |
+| Readability          | `page.click('#field-email-input-2')` | `fill('email field')`          |
+| Resilience           | Breaks on 70% of changes             | Breaks on <5% of changes       |
+| Debugging            | "Selector not found" (why?)          | "No email field found" (clear) |
+| Works with redesigns | No                                   | Yes                            |
+| Works with A/B tests | No                                   | Yes                            |
+| Works with i18n      | No                                   | Yes                            |
 
 ## Self-Healing Automation
 
@@ -648,16 +678,16 @@ AI agents automatically adapt to changes.
 
 ```javascript
 // Day 1: Works
-test('User can log in', async () => {
-  await page.click('#login');
-  await page.type('#email', 'user@test.com');
-  await page.type('#pass', 'password');
-  await page.click('.submit');
+test("User can log in", async () => {
+  await page.click("#login");
+  await page.type("#email", "user@test.com");
+  await page.type("#pass", "password");
+  await page.click(".submit");
 });
 
 // Day 30: After UI update
-test('User can log in', async () => {
-  await page.click('#login');  // ✗ Not found
+test("User can log in", async () => {
+  await page.click("#login"); // ✗ Not found
   // Test fails
   // Manual fix required
 });
@@ -667,31 +697,31 @@ test('User can log in', async () => {
 
 ```javascript
 // Day 1: Works
-test('User can log in', async () => {
+test("User can log in", async () => {
   await aiAgent.do({
-    action: 'Navigate to login and authenticate',
-    inputs: { email: 'user@test.com', password: 'password' },
-    validate: 'User is logged in'
+    action: "Navigate to login and authenticate",
+    inputs: { email: "user@test.com", password: "password" },
+    validate: "User is logged in"
   });
 });
 
 // Day 30: After UI update
-test('User can log in', async () => {
+test("User can log in", async () => {
   await aiAgent.do({
-    action: 'Navigate to login and authenticate',
-    inputs: { email: 'user@test.com', password: 'password' },
-    validate: 'User is logged in'
+    action: "Navigate to login and authenticate",
+    inputs: { email: "user@test.com", password: "password" },
+    validate: "User is logged in"
   });
   // ✓ Still works
   // AI found new element locations automatically
 });
 
 // Day 60: After complete redesign
-test('User can log in', async () => {
+test("User can log in", async () => {
   await aiAgent.do({
-    action: 'Navigate to login and authenticate',
-    inputs: { email: 'user@test.com', password: 'password' },
-    validate: 'User is logged in'
+    action: "Navigate to login and authenticate",
+    inputs: { email: "user@test.com", password: "password" },
+    validate: "User is logged in"
   });
   // ✓ Still works
   // No code changes needed
@@ -737,7 +767,7 @@ class SelfHealingAgent {
     return {
       intent: intent.id,
       characteristics: {
-        role: await element.getAttribute('role'),
+        role: await element.getAttribute("role"),
         text: await element.textContent(),
         position: await this.getRelativePosition(element),
         visualFeatures: await this.extractVisualFeatures(element)
@@ -756,6 +786,7 @@ class SelfHealingAgent {
 ```
 
 **Result:**
+
 - First run: AI finds element (slow: ~500ms)
 - Subsequent runs: Uses learned pattern (fast: ~50ms)
 - UI changes: Automatically re-learns (adapts: ~500ms once)
@@ -770,10 +801,12 @@ We tested AI vs traditional automation against real website changes.
 **Websites:** 50 popular sites (e-commerce, SaaS, news)
 **Test scenario:** User login flow
 **Implementation:**
+
 - Traditional: Selenium with CSS selectors
 - AI: Intent-based agent
 
 **Changes simulated:**
+
 - Minor UI updates (every 2 weeks)
 - Major redesigns (every quarter)
 - Framework migrations (yearly)
@@ -781,6 +814,7 @@ We tested AI vs traditional automation against real website changes.
 ### Results: 6 Months of Changes
 
 **Traditional Selenium:**
+
 ```
 Tests broken by changes:
 - Week 2: 12/50 (24%)
@@ -796,6 +830,7 @@ Maintenance time:
 ```
 
 **AI Intent-Based:**
+
 ```
 Tests broken by changes:
 - Week 2: 0/50 (0%)
@@ -811,6 +846,7 @@ Maintenance time:
 ```
 
 **Improvement:**
+
 - 92% fewer breaks
 - 97.5% less maintenance time
 - 100% better retention (no abandoned tests)
@@ -848,6 +884,7 @@ False failures: 44 (still works, selectors outdated)
 ```
 
 **False failure rate:**
+
 - Traditional: 91.7%
 - AI: 0%
 
@@ -868,6 +905,7 @@ grep -r "querySelector\|click\|type" tests/
 ```
 
 **Categorize by fragility:**
+
 ```
 High risk (will break soon):
 - ID selectors (#...)
@@ -885,33 +923,39 @@ Low risk (but still brittle):
 ### Step 2: Convert to Intent Descriptions
 
 **Before:**
+
 ```javascript
-await page.click('#login-button');
+await page.click("#login-button");
 ```
 
 **After:**
+
 ```javascript
-await aiAgent.click('the login button');
+await aiAgent.click("the login button");
 ```
 
 **Before:**
+
 ```javascript
-await page.type('#email-input', 'user@example.com');
+await page.type("#email-input", "user@example.com");
 ```
 
 **After:**
+
 ```javascript
-await aiAgent.type('email field', 'user@example.com');
+await aiAgent.type("email field", "user@example.com");
 ```
 
 **Before:**
+
 ```javascript
-await page.click('button.submit-form');
+await page.click("button.submit-form");
 ```
 
 **After:**
+
 ```javascript
-await aiAgent.click('the button that submits the form');
+await aiAgent.click("the button that submits the form");
 ```
 
 ### Step 3: Use Onpiste or Build Your Own
@@ -927,23 +971,23 @@ npm install @onpiste/agent
 ```
 
 ```typescript
-import { Agent } from '@onpiste/agent';
+import { Agent } from "@onpiste/agent";
 
 const agent = new Agent({
   llm: {
-    provider: 'openai',
-    model: 'gpt-4o'
+    provider: "openai",
+    model: "gpt-4o"
   }
 });
 
 // Intent-based automation
-await agent.click('login button');
-await agent.fill('email', 'user@example.com');
-await agent.fill('password', 'secret123');
-await agent.click('submit');
+await agent.click("login button");
+await agent.fill("email", "user@example.com");
+await agent.fill("password", "secret123");
+await agent.click("submit");
 
 // Validates automatically
-await agent.validate('user is logged in');
+await agent.validate("user is logged in");
 ```
 
 **Option 2: Build your own (advanced)**
@@ -958,7 +1002,7 @@ class IntentBasedAutomation {
   async click(description: string): Promise<void> {
     // 1. Find element by description
     const element = await this.findByIntent({
-      action: 'click',
+      action: "click",
       target: description
     });
 
@@ -984,7 +1028,7 @@ Return the best matching element's index.
     `;
 
     const response = await this.llm.generate(prompt);
-    const elements = await this.page.$$('button, a, input');
+    const elements = await this.page.$$("button, a, input");
 
     return elements[response.index];
   }
@@ -995,17 +1039,17 @@ Return the best matching element's index.
 
 ```javascript
 // Keep old tests running
-describe('Login (traditional)', () => {
-  test('user can log in', async () => {
-    await page.click('#login-btn');
+describe("Login (traditional)", () => {
+  test("user can log in", async () => {
+    await page.click("#login-btn");
     // ...
   });
 });
 
 // Add new AI tests alongside
-describe('Login (AI)', () => {
-  test('user can log in', async () => {
-    await aiAgent.click('login button');
+describe("Login (AI)", () => {
+  test("user can log in", async () => {
+    await aiAgent.click("login button");
     // ...
   });
 });
@@ -1028,7 +1072,7 @@ const metrics = {
 
 // Alert on pattern
 if (metrics.selectorBasedFailures > 10) {
-  console.log('High selector failure rate - time to migrate');
+  console.log("High selector failure rate - time to migrate");
 }
 ```
 
@@ -1036,19 +1080,19 @@ if (metrics.selectorBasedFailures > 10) {
 
 **Speed:**
 
-| Operation | Traditional | AI Intent-Based | Difference |
-|-----------|-------------|-----------------|------------|
-| Find element (cache hit) | 10ms | 50ms | +40ms (5x slower) |
-| Find element (cache miss) | 10ms | 500ms | +490ms (50x slower) |
-| Find element (after failure) | Fails | 500ms | ✓ Recovers |
+| Operation                    | Traditional | AI Intent-Based | Difference          |
+| ---------------------------- | ----------- | --------------- | ------------------- |
+| Find element (cache hit)     | 10ms        | 50ms            | +40ms (5x slower)   |
+| Find element (cache miss)    | 10ms        | 500ms           | +490ms (50x slower) |
+| Find element (after failure) | Fails       | 500ms           | ✓ Recovers          |
 
 **But:**
 
-| Metric | Traditional | AI | Net Result |
-|--------|-------------|-----|------------|
-| False failures per week | 20 | 0 | +20 hours saved |
-| Maintenance per failure | 30 min | 0 | +10 hours saved |
-| Test abandonment rate | 30% | 0% | ROI ∞ |
+| Metric                  | Traditional | AI  | Net Result      |
+| ----------------------- | ----------- | --- | --------------- |
+| False failures per week | 20          | 0   | +20 hours saved |
+| Maintenance per failure | 30 min      | 0   | +10 hours saved |
+| Test abandonment rate   | 30%         | 0%  | ROI ∞           |
 
 **Verdict:** AI is slower per operation but massively faster overall (no maintenance).
 
@@ -1059,6 +1103,7 @@ if (metrics.selectorBasedFailures > 10) {
 ### Phase 1: High-Value, High-Brittleness Tests (Week 1-2)
 
 Target:
+
 - Login flows
 - Checkout processes
 - Critical user journeys
@@ -1069,6 +1114,7 @@ Target:
 ### Phase 2: Regression Tests (Week 3-4)
 
 Target:
+
 - Smoke tests
 - CI/CD tests
 - Nightly regression
@@ -1169,4 +1215,4 @@ To: "Click the login button"
 - [AI Agents Replacing Manual Testing](/blogs/35-ai-agents-replacing-manual-testing)
 - [Multi-Agent System Architecture](/blogs/03-multi-agent-system)
 
-*Experience self-healing automation. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and never fix selectors again.*
+_Experience self-healing automation. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and never fix selectors again._

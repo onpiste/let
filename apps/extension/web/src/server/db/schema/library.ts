@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
 import { users } from "./auth";
 
 export const myFolders = sqliteTable(
@@ -13,17 +14,17 @@ export const myFolders = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     createdAt: integer("createdAt", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s','now') * 1000)`,
+      sql`(strftime('%s','now') * 1000)`
     ),
     updatedAt: integer("updatedAt", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s','now') * 1000)`,
-    ),
+      sql`(strftime('%s','now') * 1000)`
+    )
   },
   (table) => {
     return {
-      userIdIdx: index("myFolder_userId_idx").on(table.userId),
+      userIdIdx: index("myFolder_userId_idx").on(table.userId)
     };
-  },
+  }
 );
 
 export const libraryImages = sqliteTable(
@@ -47,26 +48,29 @@ export const libraryImages = sqliteTable(
     width: integer("width"),
     height: integer("height"),
     createdAt: integer("createdAt", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s','now') * 1000)`,
+      sql`(strftime('%s','now') * 1000)`
     ),
     updatedAt: integer("updatedAt", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s','now') * 1000)`,
-    ),
+      sql`(strftime('%s','now') * 1000)`
+    )
   },
   (table) => {
     return {
       userIdIdx: index("libraryImage_userId_idx").on(table.userId),
-      folderIdIdx: index("libraryImage_folderId_idx").on(table.folderId),
+      folderIdIdx: index("libraryImage_folderId_idx").on(table.folderId)
     };
-  },
+  }
 );
 
 export const myFoldersRelations = relations(myFolders, ({ one, many }) => ({
   user: one(users, { fields: [myFolders.userId], references: [users.id] }),
-  images: many(libraryImages),
+  images: many(libraryImages)
 }));
 
 export const libraryImagesRelations = relations(libraryImages, ({ one }) => ({
-  folder: one(myFolders, { fields: [libraryImages.folderId], references: [myFolders.id] }),
-  user: one(users, { fields: [libraryImages.userId], references: [users.id] }),
+  folder: one(myFolders, {
+    fields: [libraryImages.folderId],
+    references: [myFolders.id]
+  }),
+  user: one(users, { fields: [libraryImages.userId], references: [users.id] })
 }));

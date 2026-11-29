@@ -10,14 +10,21 @@ const chrome = globalThis.chrome;
 /**
  * Sets or updates an arbitrary cache with a new value or the result of an update function.
  */
-async function updateCache<D>(valueOrUpdate: ValueOrUpdate<D>, cache: D | null): Promise<D> {
+async function updateCache<D>(
+  valueOrUpdate: ValueOrUpdate<D>,
+  cache: D | null
+): Promise<D> {
   // Type guard to check if our value or update is a function
-  function isFunction<D>(value: ValueOrUpdate<D>): value is (prev: D) => D | Promise<D> {
+  function isFunction<D>(
+    value: ValueOrUpdate<D>
+  ): value is (prev: D) => D | Promise<D> {
     return typeof value === "function";
   }
 
   // Type guard to check in case of a function, if its a Promise
-  function returnsPromise<D>(func: (prev: D) => D | Promise<D>): func is (prev: D) => Promise<D> {
+  function returnsPromise<D>(
+    func: (prev: D) => D | Promise<D>
+  ): func is (prev: D) => Promise<D> {
     // Use ReturnType to infer the return type of the function and check if it's a Promise
     return (func as (prev: D) => Promise<D>) instanceof Promise;
   }
@@ -50,7 +57,7 @@ function checkStoragePermission(storageEnum: StorageEnum): void {
 
   if (chrome.storage[storageEnum] === undefined) {
     throw new Error(
-      `Check your storage permission in manifest.json: ${storageEnum} is not defined`,
+      `Check your storage permission in manifest.json: ${storageEnum} is not defined`
     );
   }
 }
@@ -61,7 +68,7 @@ function checkStoragePermission(storageEnum: StorageEnum): void {
 export function createStorage<D = string>(
   key: string,
   fallback: D,
-  config?: StorageConfig<D>,
+  config?: StorageConfig<D>
 ): BaseStorage<D> {
   let cache: D | null = null;
   let initedCache = false;
@@ -82,12 +89,12 @@ export function createStorage<D = string>(
     checkStoragePermission(storageEnum);
     chrome?.storage[storageEnum]
       .setAccessLevel({
-        accessLevel: SessionAccessLevelEnum.ExtensionPagesAndContentScripts,
+        accessLevel: SessionAccessLevelEnum.ExtensionPagesAndContentScripts
       })
       .catch((error) => {
         console.warn(error);
         console.warn(
-          "Please call setAccessLevel into different context, like a background script.",
+          "Please call setAccessLevel into different context, like a background script."
         );
       });
     globalSessionAccessLevelFlag = true;
@@ -161,13 +168,15 @@ export function createStorage<D = string>(
 
   // Register listener for live updates for our storage area
   if (liveUpdate) {
-    chrome?.storage[storageEnum].onChanged.addListener(_updateFromStorageOnChanged);
+    chrome?.storage[storageEnum].onChanged.addListener(
+      _updateFromStorageOnChanged
+    );
   }
 
   return {
     get,
     set,
     getSnapshot,
-    subscribe,
+    subscribe
   };
 }

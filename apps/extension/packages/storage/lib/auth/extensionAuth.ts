@@ -1,7 +1,11 @@
 import { createStorage } from "../base/base";
 import { StorageEnum } from "../base/enums";
 import type { BaseStorage } from "../base/types";
-import { DEFAULT_AUTH_DATA, type ExtensionAuthData, type UserProfile } from "./types";
+import {
+  DEFAULT_AUTH_DATA,
+  type ExtensionAuthData,
+  type UserProfile
+} from "./types";
 
 export interface ExtensionAuthStorage extends BaseStorage<ExtensionAuthData> {
   saveAuth: (data: { token: string; tokenExpiry: number }) => Promise<void>;
@@ -15,10 +19,14 @@ export interface ExtensionAuthStorage extends BaseStorage<ExtensionAuthData> {
 /**
  * Create storage for extension authentication data
  */
-const storage = createStorage<ExtensionAuthData>("extension-auth", DEFAULT_AUTH_DATA, {
-  storageEnum: StorageEnum.Local,
-  liveUpdate: true,
-});
+const storage = createStorage<ExtensionAuthData>(
+  "extension-auth",
+  DEFAULT_AUTH_DATA,
+  {
+    storageEnum: StorageEnum.Local,
+    liveUpdate: true
+  }
+);
 
 /**
  * Decode JWT payload to extract expiration time
@@ -67,7 +75,7 @@ export const extensionAuthStore: ExtensionAuthStorage = {
       ...currentData,
       token: data.token,
       tokenExpiry: data.tokenExpiry,
-      lastSync: Date.now(),
+      lastSync: Date.now()
     });
   },
 
@@ -79,7 +87,7 @@ export const extensionAuthStore: ExtensionAuthStorage = {
     await storage.set({
       ...currentData,
       userProfile: profile,
-      lastSync: Date.now(),
+      lastSync: Date.now()
     });
   },
 
@@ -138,5 +146,5 @@ export const extensionAuthStore: ExtensionAuthStorage = {
   async getUserProfile(): Promise<UserProfile | null> {
     const data = await storage.get();
     return data.userProfile;
-  },
+  }
 };

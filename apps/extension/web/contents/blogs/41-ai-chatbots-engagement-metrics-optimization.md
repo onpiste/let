@@ -57,6 +57,7 @@ Traditional chatbot metrics focus on basic operational data: response time, conv
 ### Traditional vs. AI-Powered Chatbot Analytics
 
 **Traditional Metrics Limitations:**
+
 - **Volume-Based**: Focus on quantity over quality of interactions
 - **Binary Resolution**: Simple "resolved" vs "unresolved" classification
 - **Response-Centric**: Measure bot performance, not user engagement
@@ -64,6 +65,7 @@ Traditional chatbot metrics focus on basic operational data: response time, conv
 - **Shallow Understanding**: Miss nuanced conversation dynamics and user emotions
 
 **AI-Powered Engagement Analytics:**
+
 - **Quality-Focused**: Deep analysis of conversation effectiveness and user satisfaction
 - **Predictive Insights**: Anticipate user needs and conversation outcomes
 - **Real-Time Adaptation**: Dynamic conversation optimization during interactions

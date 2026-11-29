@@ -1,8 +1,12 @@
-import type { PlanType } from "@onpiste/shared/lib/utils/planConfig";
-import { getTokenLimitForPlan, PLAN_TYPES } from "@onpiste/shared/lib/utils/planConfig";
+import type { PlanType } from "@cot/extension-shared/lib/utils/planConfig";
+import {
+  getTokenLimitForPlan,
+  PLAN_TYPES
+} from "@cot/extension-shared/lib/utils/planConfig";
+
 import { extensionAuthStore } from "../auth/extensionAuth";
 import type { UserProfile } from "../auth/types";
-import { API_URL } from "../constants";
+import { API_URL, CLOUD_SYNC_ENABLED } from "../constants";
 
 interface UsageLimits {
   monthlyTokens: number;
@@ -30,7 +34,7 @@ interface UsagePrecheck {
 class UsageLimitsService {
   private readonly softLimitThresholds = {
     warning: 0.8, // 80% of limit
-    critical: 0.95, // 95% of limit
+    critical: 0.95 // 95% of limit
   };
 
   /**
@@ -40,21 +44,23 @@ class UsageLimitsService {
   private getPlanLimits(planType: PlanType): UsageLimits {
     const monthlyTokens = getTokenLimitForPlan(planType);
     return {
-      monthlyTokens,
+      monthlyTokens
     };
   }
 
   /**
    * Check if user can execute a task based on current usage and limits
    */
-  public async checkTaskExecutionAllowed(precheck: UsagePrecheck): Promise<LimitCheckResult> {
+  public async checkTaskExecutionAllowed(
+    precheck: UsagePrecheck
+  ): Promise<LimitCheckResult> {
     try {
       const authData = await extensionAuthStore.get();
       if (!authData?.userProfile) {
         return {
           allowed: false,
           message: "User not authenticated",
-          severity: "error",
+          severity: "error"
         };
       }
 
@@ -67,12 +73,13 @@ class UsageLimitsService {
         return {
           allowed: true,
           message: "Unable to verify usage limits",
-          severity: "warning",
+          severity: "warning"
         };
       }
 
       // Check monthly token limit
-      const projectedMonthlyTokens = currentUsage.monthlyTokens + precheck.estimatedTokens;
+      const projectedMonthlyTokens =
+        currentUsage.monthlyTokens + precheck.estimatedTokens;
       if (projectedMonthlyTokens > limits.monthlyTokens) {
         return {
           allowed: false,
@@ -80,23 +87,26 @@ class UsageLimitsService {
           currentUsage: currentUsage.monthlyTokens,
           limitValue: limits.monthlyTokens,
           message: `Monthly token limit would be exceeded (${projectedMonthlyTokens}/${limits.monthlyTokens})`,
-          severity: "error",
+          severity: "error"
         };
       }
 
       // Check for warnings (soft limits)
-      const monthlyTokensPercent = currentUsage.monthlyTokens / limits.monthlyTokens;
+      const monthlyTokensPercent =
+        currentUsage.monthlyTokens / limits.monthlyTokens;
 
       if (monthlyTokensPercent > this.softLimitThresholds.warning) {
         const severity =
-          monthlyTokensPercent > this.softLimitThresholds.critical ? "error" : "warning";
+          monthlyTokensPercent > this.softLimitThresholds.critical
+            ? "error"
+            : "warning";
         return {
           allowed: true,
           limitType: "monthlyTokens",
           currentUsage: currentUsage.monthlyTokens,
           limitValue: limits.monthlyTokens,
           message: `Approaching monthly token limit (${Math.round(monthlyTokensPercent * 100)}%)`,
-          severity,
+          severity
         };
       }
 
@@ -105,7 +115,7 @@ class UsageLimitsService {
       return {
         allowed: true,
         message: "Unable to verify limits, proceeding with caution",
-        severity: "warning",
+        severity: "warning"
       };
     }
   }
@@ -116,13 +126,13 @@ class UsageLimitsService {
   public estimateTokenUsage(
     taskTitle: string,
     pageContent?: string,
-    taskComplexity: "simple" | "moderate" | "complex" = "moderate",
+    taskComplexity: "simple" | "moderate" | "complex" = "moderate"
   ): number {
     // Base estimates by complexity
     const baseEstimates = {
       simple: 500, // Simple navigation, clicking
       moderate: 1500, // Data extraction, text input
-      complex: 4000, // Complex multi-step automation
+      complex: 4000 // Complex multi-step automation
     };
 
     let estimate = baseEstimates[taskComplexity];
@@ -159,7 +169,10 @@ class UsageLimitsService {
   /**
    * Get current usage statistics from backend
    */
-  private async getCurrentUsage(userProfile: UserProfile): Promise<CurrentUsage | null> {
+  private async getCurrentUsage(
+    userProfile: UserProfile
+  ): Promise<CurrentUsage | null> {
+    if (!CLOUD_SYNC_ENABLED) return null;
     try {
       const authData = await extensionAuthStore.get();
       if (!authData?.token) {
@@ -169,8 +182,8 @@ class UsageLimitsService {
       const response = await fetch(`${API_URL}/api/extension/usage-stats`, {
         method: "GET",
         headers: {
-          Authorization: `Bearer ${authData.token}`,
-        },
+          Authorization: `Bearer ${authData.token}`
+        }
       });
 
       if (!response.ok) {
@@ -193,9 +206,10 @@ class UsageLimitsService {
   /**
    * Check if a specific limit type is approaching threshold
    */
-  public async checkLimitStatus(
-    limitType: keyof UsageLimits,
-  ): Promise<{ percentage: number; status: "ok" | "warning" | "critical" | "exceeded" }> {
+  public async checkLimitStatus(limitType: keyof UsageLimits): Promise<{
+    percentage: number;
+    status: "ok" | "warning" | "critical" | "exceeded";
+  }> {
     try {
       const authData = await extensionAuthStore.get();
       if (!authData?.userProfile) {
@@ -230,7 +244,10 @@ class UsageLimitsService {
   /**
    * Get user-friendly upgrade suggestions based on usage patterns
    */
-  public getUpgradeSuggestion(planType: PlanType, currentUsage: CurrentUsage): string | null {
+  public getUpgradeSuggestion(
+    planType: PlanType,
+    currentUsage: CurrentUsage
+  ): string | null {
     const limits = this.getPlanLimits(planType);
 
     if (planType === PLAN_TYPES.PRO || planType === PLAN_TYPES.MAX) {

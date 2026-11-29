@@ -4,13 +4,15 @@
  * This version uses native message types instead of LangChain.
  */
 
-import { createLogger } from "@onpiste/logger";
 import type { AgentContext } from "@src/background/agent/types";
+
+import { createLogger } from "@cot/extension-logger";
+
 import {
   createHumanMessage,
   type HumanMessage,
   type MessageContentPart,
-  type SystemMessage,
+  type SystemMessage
 } from "../messages/types";
 import { wrapUntrustedContent } from "../messages/utils";
 
@@ -38,13 +40,15 @@ abstract class BasePrompt {
    * @param context - The agent context
    * @returns HumanMessage
    */
-  async buildBrowserStateUserMessage(context: AgentContext): Promise<HumanMessage> {
+  async buildBrowserStateUserMessage(
+    context: AgentContext
+  ): Promise<HumanMessage> {
     // Force vision off at runtime to avoid legacy local storage values overriding behavior.
     // Previous behavior:
     // const browserState = await context.browserContext.getState(context.options.useVision);
     const browserState = await context.browserContext.getState(false);
     const rawElementsText = browserState.elementTree.clickableElementsToString(
-      context.options.includeAttributes,
+      context.options.includeAttributes
     );
 
     let formattedElementsText = "";
@@ -108,7 +112,9 @@ abstract class BasePrompt {
       });
 
     // Add indicator if there are more tabs
-    const totalOtherTabs = browserState.tabs.filter((tab) => tab.id !== browserState.tabId).length;
+    const totalOtherTabs = browserState.tabs.filter(
+      (tab) => tab.id !== browserState.tabId
+    ).length;
     const otherTabsText =
       otherTabs.length > 0
         ? otherTabs.join("\n") +
@@ -130,7 +136,8 @@ abstract class BasePrompt {
               : JSON.stringify(item.content).length;
           const contentPreview =
             typeof item.content === "string"
-              ? item.content.substring(0, 50) + (item.content.length > 50 ? "..." : "")
+              ? item.content.substring(0, 50) +
+                (item.content.length > 50 ? "..." : "")
               : `${JSON.stringify(item.content).substring(0, 50)}...`;
           return `[${item.id}] (${contentLength} chars): ${contentPreview}`;
         })
@@ -159,8 +166,10 @@ ${actionResultsDescription}
         { type: "text", text: stateDescription },
         {
           type: "image_url",
-          image_url: { url: `data:image/jpeg;base64,${browserState.screenshot}` },
-        },
+          image_url: {
+            url: `data:image/jpeg;base64,${browserState.screenshot}`
+          }
+        }
       ];
       return createHumanMessage(content);
     }

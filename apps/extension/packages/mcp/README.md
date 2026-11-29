@@ -1,4 +1,4 @@
-# @onpiste/mcp
+# @cot/extension-mcp
 
 A Model Context Protocol (MCP) server for browser automation that enables AI applications to control and interact with web browsers through a Chrome extension.
 
@@ -48,7 +48,7 @@ Paste the following configuration into your Cursor `~/.cursor/mcp.json` file. Yo
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -62,7 +62,7 @@ Paste the following configuration into your Cursor `~/.cursor/mcp.json` file. Yo
 Run this command to add the MCP server. See [Claude Code MCP docs](https://docs.anthropic.com/en/docs/claude-code/mcp) for more info.
 
 ```sh
-claude mcp add onpiste -- npx -y @onpiste/mcp@latest
+claude mcp add onpiste -- npx -y @cot/extension-mcp@latest
 ```
 
 Or manually edit your configuration file:
@@ -72,7 +72,7 @@ Or manually edit your configuration file:
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -91,7 +91,7 @@ Add this to your VS Code MCP config file. See [VS Code MCP docs](https://code.vi
     "onpiste": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -109,7 +109,7 @@ Add this to your Windsurf MCP config file. See [Windsurf MCP docs](https://docs.
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -128,7 +128,7 @@ Add this to your Zed `settings.json`. See [Zed Context Server docs](https://zed.
     "onpiste": {
       "source": "custom",
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -146,7 +146,7 @@ Open Claude Desktop developer settings and edit your `claude_desktop_config.json
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -159,35 +159,42 @@ Open Claude Desktop developer settings and edit your `claude_desktop_config.json
 The MCP server provides a comprehensive set of browser automation tools:
 
 ### 🤖 AI Task Execution
+
 - `run_task` - Request the agent to complete a task within the browser environment
 - `navigate_to` - Navigate to a specified URL with onpiste optimizations
 
 ### 🧭 Navigation
+
 - `browser_go_back` - Go back to the previous page
 - `browser_go_forward` - Go forward to the next page
 - `browser_refresh` - Refresh the current page
 
 ### 🖱️ Interaction
+
 - `browser_click` - Perform click on a web page element
 - `browser_type` - Type text into an editable element
 - `browser_select_option` - Select an option in a dropdown
 
 ### ⌨️ Keyboard Operations
+
 - `browser_press_key` - Press a single key on the keyboard
 - `browser_send_keys` - Send keys to the page (supports key combinations like Control+A)
 
 ### 📜 Scrolling
+
 - `browser_scroll_to_percent` - Scroll to a percentage of the page or element
 - `browser_scroll_by` - Scroll by a specified number of pixels
 - `browser_scroll_to_text` - Scroll to specific text on the page
 
 ### 🗂️ Tab Management
+
 - `browser_get_tabs` - Get information about all open browser tabs
 - `browser_switch_tab` - Switch to a different browser tab
 - `browser_open_tab` - Open a new browser tab
 - `browser_close_tab` - Close a browser tab
 
 ### 🔍 State Inspection
+
 - `browser_snapshot` - Capture accessibility snapshot of the current page
 - `browser_get_url` - Get the current page URL
 - `browser_get_title` - Get the current page title
@@ -195,9 +202,11 @@ The MCP server provides a comprehensive set of browser automation tools:
 - `browser_get_state` - Get the current browser state including page information
 
 ### 📸 Screenshots
+
 - `browser_screenshot` - Take a screenshot of the current page
 
 ### ⏱️ Wait Operations
+
 - `browser_wait` - Wait for a specified time in seconds
 - `browser_wait_for_element` - Wait for an element to appear on the page
 
@@ -218,5 +227,3 @@ Click on the login button and fill in the form
 ```
 
 The MCP server will automatically handle the browser automation through the @onpiste extension.
-
-

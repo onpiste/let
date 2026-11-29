@@ -11,7 +11,7 @@ export const taskExecutions = sqliteTable("task_executions", {
     .notNull()
     .default("success"),
   useCase: text("useCase", {
-    enum: ["summary", "planner", "navigator", "scraper", "ask"],
+    enum: ["summary", "planner", "navigator", "scraper", "ask"]
   }).notNull(),
   totalTokens: integer("totalTokens").notNull().default(0),
   promptTokens: integer("promptTokens").notNull().default(0),
@@ -19,7 +19,7 @@ export const taskExecutions = sqliteTable("task_executions", {
   executionTimeMs: integer("executionTimeMs").default(0),
   url: text("url"), // Optional - the URL where the task was executed
   timestamp: integer("timestamp", { mode: "timestamp_ms" }).notNull(),
-  createdAt: integer("createdAt", { mode: "timestamp_ms" }),
+  createdAt: integer("createdAt", { mode: "timestamp_ms" })
 });
 
 export type TaskExecution = typeof taskExecutions.$inferSelect;

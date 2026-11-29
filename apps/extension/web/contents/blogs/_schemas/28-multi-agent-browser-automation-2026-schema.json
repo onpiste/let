@@ -35,7 +35,12 @@
         "@type": "WebPage",
         "@id": "https://onpiste.work/blogs/28-multi-agent-browser-automation-2026"
       },
-      "keywords": ["multi-agent systems", "browser automation", "ai agents", "web automation"],
+      "keywords": [
+        "multi-agent systems",
+        "browser automation",
+        "ai agents",
+        "web automation"
+      ],
       "isAccessibleForFree": true
     }
   ]

@@ -1,11 +1,13 @@
 "use client";
 
-import { createLogger } from "@onpiste/logger";
-import { motion } from "framer-motion";
-import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { useEffect } from "react";
 import { trpc } from "@/lib/trpc";
+import { motion } from "framer-motion";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+
+import { createLogger } from "@cot/extension-logger";
+
 import { ActivityHeatmap } from "./components/ActivityHeatmap";
 import { UsageTypeChart } from "./components/UsageTypeChart";
 
@@ -23,25 +25,28 @@ export default function DashboardClient() {
 
   // Get user data
   const { isLoading: userLoading } = trpc.user.getUserInfo.useQuery(undefined, {
-    enabled: !!session?.user,
+    enabled: !!session?.user
   });
   logger.info("userLoading", userLoading);
   logger.info("session", session);
   // Get usage activity for heatmap
-  const { data: usageActivity } = trpc.user.getUsageActivity.useQuery(undefined, {
-    enabled: !!session?.user,
-  });
+  const { data: usageActivity } = trpc.user.getUsageActivity.useQuery(
+    undefined,
+    {
+      enabled: !!session?.user
+    }
+  );
 
   // Get usage by type for chart
   const { data: usageByType } = trpc.user.getUsageByType.useQuery(undefined, {
-    enabled: !!session?.user,
+    enabled: !!session?.user
   });
 
   if (status === "loading" || userLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto" />
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
           <p className="mt-2 text-muted-foreground">Loading dashboard...</p>
         </div>
       </div>

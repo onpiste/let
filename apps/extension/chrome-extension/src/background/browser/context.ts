@@ -1,5 +1,6 @@
 import "webextension-polyfill";
-import { createLogger } from "@onpiste/logger";
+import { createLogger } from "@cot/extension-logger";
+
 import Page, { build_initial_state } from "./page";
 import { isUrlAllowed } from "./util";
 import {
@@ -7,7 +8,7 @@ import {
   type BrowserState,
   DEFAULT_BROWSER_CONTEXT_CONFIG,
   type TabInfo,
-  URLNotAllowedError,
+  URLNotAllowedError
 } from "./views";
 
 const logger = createLogger("BrowserContext");
@@ -38,7 +39,10 @@ export default class BrowserContext {
     return this._windowId;
   }
 
-  private async _getOrCreatePage(tab: chrome.tabs.Tab, forceUpdate = false): Promise<Page> {
+  private async _getOrCreatePage(
+    tab: chrome.tabs.Tab,
+    forceUpdate = false
+  ): Promise<Page> {
     logger.info("getOrCreatePage", tab.id, tab.url, tab.title);
     if (!tab.id) {
       throw new Error("Tab ID is not available");
@@ -98,23 +102,33 @@ export default class BrowserContext {
   }
 
   public async getCurrentPage(): Promise<Page> {
-    logger.info("[AgentTab] getCurrentPage", { _currentTabId: this._currentTabId });
+    logger.info("[AgentTab] getCurrentPage", {
+      _currentTabId: this._currentTabId
+    });
     // 1. If _currentTabId not set, query the active tab and attach it
     if (!this._currentTabId) {
       let activeTab: chrome.tabs.Tab;
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true
+      });
       logger.info("[AgentTab] tabs.query result", {
         hasTab: !!tab,
         tabId: tab?.id,
         tabUrl: tab?.url,
-        tabTitle: tab?.title,
+        tabTitle: tab?.title
       });
       if (!tab?.id) {
         // open a new tab with blank page
-        logger.warn("[AgentTab] No active tab from query - creating new tab with homePageUrl", {
-          homePageUrl: this._config.homePageUrl,
+        logger.warn(
+          "[AgentTab] No active tab from query - creating new tab with homePageUrl",
+          {
+            homePageUrl: this._config.homePageUrl
+          }
+        );
+        const newTab = await chrome.tabs.create({
+          url: this._config.homePageUrl
         });
-        const newTab = await chrome.tabs.create({ url: this._config.homePageUrl });
         if (!newTab.id) {
           // this should rarely happen
           throw new Error("No tab ID available");
@@ -123,7 +137,12 @@ export default class BrowserContext {
       } else {
         activeTab = tab;
       }
-      logger.info("[AgentTab] active tab resolved", activeTab.id, activeTab.url, activeTab.title);
+      logger.info(
+        "[AgentTab] active tab resolved",
+        activeTab.id,
+        activeTab.url,
+        activeTab.title
+      );
       const page = await this._getOrCreatePage(activeTab);
       await this.attachPage(page);
       this._currentTabId = activeTab.id || null;
@@ -152,7 +171,9 @@ export default class BrowserContext {
    * @returns A set of tab IDs.
    */
   public async getAllTabIds(): Promise<Set<number>> {
-    const queryFilter = this._windowId ? { windowId: this._windowId } : { currentWindow: true };
+    const queryFilter = this._windowId
+      ? { windowId: this._windowId }
+      : { currentWindow: true };
     const tabs = await chrome.tabs.query(queryFilter);
     return new Set(tabs.map((tab) => tab.id).filter((id) => id !== undefined));
   }
@@ -169,9 +190,13 @@ export default class BrowserContext {
       waitForUpdate?: boolean;
       waitForActivation?: boolean;
       timeoutMs?: number;
-    } = {},
+    } = {}
   ): Promise<void> {
-    const { waitForUpdate = true, waitForActivation = true, timeoutMs = 5000 } = options;
+    const {
+      waitForUpdate = true,
+      waitForActivation = true,
+      timeoutMs = 5000
+    } = options;
 
     const promises: Promise<void>[] = [];
 
@@ -181,7 +206,10 @@ export default class BrowserContext {
         let hasTitle = false;
         let isComplete = false;
 
-        const onUpdatedHandler = (updatedTabId: number, changeInfo: chrome.tabs.TabChangeInfo) => {
+        const onUpdatedHandler = (
+          updatedTabId: number,
+          changeInfo: chrome.tabs.TabChangeInfo
+        ) => {
           if (updatedTabId !== tabId) {
             return;
           }
@@ -248,21 +276,25 @@ export default class BrowserContext {
 
     const timeoutPromise = new Promise<never>((_, reject) =>
       setTimeout(
-        () => reject(new Error(`Tab operation timed out after ${timeoutMs} ms`)),
-        timeoutMs,
-      ),
+        () =>
+          reject(new Error(`Tab operation timed out after ${timeoutMs} ms`)),
+        timeoutMs
+      )
     );
 
     await Promise.race([Promise.all(promises), timeoutPromise]);
   }
 
   public async switchTab(tabId: number): Promise<Page> {
-    logger.info("[AgentTab] switchTab", { tabId, previousTabId: this._currentTabId });
+    logger.info("[AgentTab] switchTab", {
+      tabId,
+      previousTabId: this._currentTabId
+    });
 
     const tab = await chrome.tabs.get(tabId);
     if (this._windowId && tab.windowId !== this._windowId) {
       throw new Error(
-        `Tab ${tabId} is in window ${tab.windowId}, not current window ${this._windowId}. Cannot switch across windows.`,
+        `Tab ${tabId} is in window ${tab.windowId}, not current window ${this._windowId}. Cannot switch across windows.`
       );
     }
 
@@ -300,15 +332,23 @@ export default class BrowserContext {
     await this.waitForTabEvents(tabId);
 
     // Reattach the page after navigation completes
-    const updatedPage = await this._getOrCreatePage(await chrome.tabs.get(tabId), true);
+    const updatedPage = await this._getOrCreatePage(
+      await chrome.tabs.get(tabId),
+      true
+    );
     await this.attachPage(updatedPage);
     this._currentTabId = tabId;
   }
 
   public async openTab(url: string): Promise<Page> {
-    logger.info("[AgentTab] openTab", { url, isAboutBlank: url === "about:blank" });
+    logger.info("[AgentTab] openTab", {
+      url,
+      isAboutBlank: url === "about:blank"
+    });
     if (!isUrlAllowed(url, this._config.allowedUrls, this._config.deniedUrls)) {
-      throw new URLNotAllowedError(`Open tab failed. URL: ${url} is not allowed`);
+      throw new URLNotAllowedError(
+        `Open tab failed. URL: ${url} is not allowed`
+      );
     }
 
     // Create the new tab
@@ -351,7 +391,9 @@ export default class BrowserContext {
   }
 
   public async getTabInfos(): Promise<TabInfo[]> {
-    const queryFilter = this._windowId ? { windowId: this._windowId } : { currentWindow: true };
+    const queryFilter = this._windowId
+      ? { windowId: this._windowId }
+      : { currentWindow: true };
     const tabs = await chrome.tabs.query(queryFilter);
     const tabInfos: TabInfo[] = [];
 
@@ -360,7 +402,7 @@ export default class BrowserContext {
         tabInfos.push({
           id: tab.id,
           url: tab.url,
-          title: tab.title,
+          title: tab.title
         });
       }
     }
@@ -369,26 +411,31 @@ export default class BrowserContext {
 
   public async getCachedState(
     useVision = false,
-    cacheClickableElementsHashes = false,
+    cacheClickableElementsHashes = false
   ): Promise<BrowserState> {
     const currentPage = await this.getCurrentPage();
 
-    let pageState = !currentPage ? build_initial_state() : currentPage.getCachedState();
+    let pageState = !currentPage
+      ? build_initial_state()
+      : currentPage.getCachedState();
     if (!pageState) {
-      pageState = await currentPage.getState(useVision, cacheClickableElementsHashes);
+      pageState = await currentPage.getState(
+        useVision,
+        cacheClickableElementsHashes
+      );
     }
 
     const tabInfos = await this.getTabInfos();
     const browserState: BrowserState = {
       ...pageState,
-      tabs: tabInfos,
+      tabs: tabInfos
     };
     return browserState;
   }
 
   public async getState(
     useVision = false,
-    cacheClickableElementsHashes = false,
+    cacheClickableElementsHashes = false
   ): Promise<BrowserState> {
     const currentPage = await this.getCurrentPage();
 
@@ -398,7 +445,7 @@ export default class BrowserContext {
     const tabInfos = await this.getTabInfos();
     const browserState: BrowserState = {
       ...pageState,
-      tabs: tabInfos,
+      tabs: tabInfos
       // browser_errors: [],
     };
     return browserState;

@@ -1,15 +1,30 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import type { PluginOption } from "vite";
 import { WebSocket } from "ws";
+
 import { BUILD_COMPLETE, LOCAL_RELOAD_SOCKET_URL } from "../constant";
 import MessageInterpreter from "../interpreter";
 import type { PluginConfig } from "../types";
 
-const injectionsPath = path.resolve(__dirname, "..", "..", "..", "build", "injections");
+const injectionsPath = path.resolve(
+  __dirname,
+  "..",
+  "..",
+  "..",
+  "build",
+  "injections"
+);
 
-const refreshCode = fs.readFileSync(path.resolve(injectionsPath, "refresh.js"), "utf-8");
-const reloadCode = fs.readFileSync(path.resolve(injectionsPath, "reload.js"), "utf-8");
+const refreshCode = fs.readFileSync(
+  path.resolve(injectionsPath, "refresh.js"),
+  "utf-8"
+);
+const reloadCode = fs.readFileSync(
+  path.resolve(injectionsPath, "reload.js"),
+  "utf-8"
+);
 
 export function watchRebuildPlugin(config: PluginConfig): PluginOption {
   const { refresh, reload, id: _id, onStart } = config;
@@ -26,7 +41,9 @@ export function watchRebuildPlugin(config: PluginConfig): PluginOption {
     ws.onopen = () => {};
 
     ws.onerror = () => {
-      console.error(`[HMR] Failed to connect server at ${LOCAL_RELOAD_SOCKET_URL}`);
+      console.error(
+        `[HMR] Failed to connect server at ${LOCAL_RELOAD_SOCKET_URL}`
+      );
       console.warn("Retrying in 3 seconds...");
       ws = null;
 
@@ -36,7 +53,9 @@ export function watchRebuildPlugin(config: PluginConfig): PluginOption {
           initializeWebSocket();
         }, 3_000);
       } else {
-        console.error(`[HMR] Cannot establish connection to server at ${LOCAL_RELOAD_SOCKET_URL}`);
+        console.error(
+          `[HMR] Cannot establish connection to server at ${LOCAL_RELOAD_SOCKET_URL}`
+        );
       }
     };
   }
@@ -81,6 +100,6 @@ export function watchRebuildPlugin(config: PluginConfig): PluginOption {
        * The reload server will send a message to the client to reload or refresh the extension.
        */
       ws.send(MessageInterpreter.send({ type: BUILD_COMPLETE, id }));
-    },
+    }
   };
 }

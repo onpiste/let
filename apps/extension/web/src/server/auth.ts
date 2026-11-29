@@ -1,9 +1,11 @@
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
-import { createLogger } from "@onpiste/logger";
-import { PLAN_TYPES } from "@onpiste/shared/lib/utils/planConfig";
 import { eq } from "drizzle-orm";
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
+
+import { createLogger } from "@cot/extension-logger";
+import { PLAN_TYPES } from "@cot/extension-shared/lib/utils/planConfig";
+
 import { getCloudflareEnv } from "./cloudflare";
 import { getDB } from "./db";
 import { users } from "./db/schema";
@@ -48,7 +50,7 @@ function shouldRedactAuthLogField(path: string[]): boolean {
 function sanitizeAuthLogValue(
   value: unknown,
   path: string[] = [],
-  seen = new WeakSet<object>(),
+  seen = new WeakSet<object>()
 ): unknown {
   if (shouldRedactAuthLogField(path)) {
     return REDACTED_LOG_VALUE;
@@ -72,8 +74,8 @@ function sanitizeAuthLogValue(
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => [
         key,
-        sanitizeAuthLogValue(item, [...path, key], seen),
-      ]),
+        sanitizeAuthLogValue(item, [...path, key], seen)
+      ])
     );
   }
 
@@ -83,7 +85,7 @@ function sanitizeAuthLogValue(
 function serializeErrorDetails(error: Error): Record<string, unknown> {
   const details: Record<string, unknown> = {
     name: error.name,
-    message: error.message,
+    message: error.message
   };
 
   if (error.stack) {
@@ -98,8 +100,8 @@ function serializeErrorDetails(error: Error): Record<string, unknown> {
           ? Object.fromEntries(
               Object.entries(error.cause).map(([key, value]) => [
                 key,
-                value instanceof Error ? serializeErrorDetails(value) : value,
-              ]),
+                value instanceof Error ? serializeErrorDetails(value) : value
+              ])
             )
           : error.cause;
   }
@@ -109,19 +111,22 @@ function serializeErrorDetails(error: Error): Record<string, unknown> {
 
 const authJsLogger = {
   error(error: Error) {
-    logger.error("Auth.js error", sanitizeAuthLogValue(serializeErrorDetails(error)));
+    logger.error(
+      "Auth.js error",
+      sanitizeAuthLogValue(serializeErrorDetails(error))
+    );
   },
   warn(code: string) {
     logger.warn("Auth.js warning", { code });
   },
   debug(message: string, metadata?: unknown) {
     logger.debug(`Auth.js debug: ${message}`, sanitizeAuthLogValue(metadata));
-  },
+  }
 };
 
 export const {
   handlers: { GET, POST },
-  auth,
+  auth
 } = NextAuth(async (request) => {
   try {
     const cloudflareEnv = await getCloudflareEnv();
@@ -132,10 +137,10 @@ export const {
       secret: cloudflareEnv.AUTH_SECRET,
       logger: authJsLogger,
       pages: {
-        signIn: "/login",
+        signIn: "/login"
       },
       session: {
-        strategy: "jwt", // Use JWT strategy instead of database sessions
+        strategy: "jwt" // Use JWT strategy instead of database sessions
       },
       callbacks: {
         jwt({ token, user }) {
@@ -159,7 +164,7 @@ export const {
           // If it's an absolute URL that doesn't start with the base URL,
           // NextAuth will check if the URL is allowed by default
           return url;
-        },
+        }
       },
       events: {
         async createUser({ user }) {
@@ -170,7 +175,10 @@ export const {
           logger.info(`${user.id} user-created ${user.email}`);
 
           try {
-            const freeResults = await db.select().from(plans).where(eq(plans.name, "FREE"));
+            const freeResults = await db
+              .select()
+              .from(plans)
+              .where(eq(plans.name, "FREE"));
             const freePlan = freeResults[0];
             const initialCredits = freePlan ? freePlan.monthlyCredits : 20; // Default value is 20
 
@@ -179,7 +187,7 @@ export const {
               amount: initialCredits,
               balance: initialCredits,
               action: "INITIAL_CREDITS",
-              description: "Initial credits for new user",
+              description: "Initial credits for new user"
             });
 
             await db
@@ -187,21 +195,21 @@ export const {
               .set({
                 planType: PLAN_TYPES.FREE,
                 monthlyCredits: initialCredits,
-                usedCredits: 0, // Initialize used credits to 0
+                usedCredits: 0 // Initialize used credits to 0
               })
               .where(eq(users.id, user.id));
           } catch (error) {
             logger.error(`Error creating user: ${error}`);
           }
-        },
+        }
       },
       adapter: DrizzleAdapter(db),
       providers: [
         Google({
           clientId: cloudflareEnv.AUTH_GOOGLE_ID,
-          clientSecret: cloudflareEnv.AUTH_GOOGLE_SECRET,
-        }),
-      ],
+          clientSecret: cloudflareEnv.AUTH_GOOGLE_SECRET
+        })
+      ]
     };
   } catch (error) {
     const normalizedError = toError(error);
@@ -209,7 +217,7 @@ export const {
     logger.error("Failed to initialize NextAuth config", {
       method: request?.method,
       url: request?.url,
-      error: sanitizeAuthLogValue(serializeErrorDetails(normalizedError)),
+      error: sanitizeAuthLogValue(serializeErrorDetails(normalizedError))
     });
 
     throw error;

@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
 import { BRAND_CONFIG } from "@/config/brand.config";
 import { requireAuthenticatedPageSession } from "@/server/page-auth";
+import type { Metadata } from "next";
+
 import DashboardClient from "./dashboard-client";
 
 export const metadata: Metadata = {
@@ -8,11 +9,11 @@ export const metadata: Metadata = {
   description: "Your dashboard for managing your account and services.",
   robots: {
     index: false,
-    follow: false,
+    follow: false
   },
   alternates: {
-    canonical: `${BRAND_CONFIG.url.base}/dashboard`,
-  },
+    canonical: `${BRAND_CONFIG.url.base}/dashboard`
+  }
 };
 
 export default async function DashboardPage() {

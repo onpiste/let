@@ -1,16 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { defineConfig } from "drizzle-kit";
 
 function getLocalD1DB() {
   try {
-    const basePath = path.resolve(".wrangler/state/v3/d1/miniflare-D1DatabaseObject");
+    const basePath = path.resolve(
+      ".wrangler/state/v3/d1/miniflare-D1DatabaseObject"
+    );
     const dbFile = fs
       .readdirSync(basePath, { encoding: "utf-8" })
       .filter((file) => file.endsWith(".sqlite") && file !== "metadata.sqlite")
       .map((file) => ({
         file,
-        mtimeMs: fs.statSync(path.join(basePath, file)).mtimeMs,
+        mtimeMs: fs.statSync(path.join(basePath, file)).mtimeMs
       }))
       .sort((a, b) => b.mtimeMs - a.mtimeMs)[0]?.file;
 
@@ -35,12 +38,12 @@ export default defineConfig({
         dbCredentials: {
           accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
           databaseId: process.env.DATABASE,
-          token: process.env.CLOUDFLARE_D1_API_TOKEN,
-        },
+          token: process.env.CLOUDFLARE_D1_API_TOKEN
+        }
       }
     : {
         dbCredentials: {
-          url: getLocalD1DB(),
-        },
-      }),
+          url: getLocalD1DB()
+        }
+      })
 });

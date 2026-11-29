@@ -298,7 +298,9 @@
       "inLanguage": "en-US",
       "potentialAction": {
         "@type": "ReadAction",
-        "target": ["https://onpiste.work/blogs/23-enterprise-automation-security"]
+        "target": [
+          "https://onpiste.work/blogs/23-enterprise-automation-security"
+        ]
       }
     },
     {

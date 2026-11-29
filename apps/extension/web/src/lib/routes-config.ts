@@ -18,16 +18,16 @@ export const ROUTES: EachRoute[] = [
         items: [
           { title: "Laravel", href: "/laravel" },
           { title: "React", href: "/react" },
-          { title: "Gatsby", href: "/gatsby" },
-        ],
+          { title: "Gatsby", href: "/gatsby" }
+        ]
       },
       { title: "Quick Start Guide", href: "/quick-start-guide" },
       { title: "Changelog", href: "/changelog" },
       {
         title: "FAQ",
-        href: "/faq",
-      },
-    ],
+        href: "/faq"
+      }
+    ]
   },
   {
     title: "Features",
@@ -35,9 +35,9 @@ export const ROUTES: EachRoute[] = [
     noLink: true,
     items: [
       { title: "Overview", href: "" },
-      { title: "Multi-Agent System", href: "/multi-agent-system" },
-    ],
-  },
+      { title: "Multi-Agent System", href: "/multi-agent-system" }
+    ]
+  }
 ];
 
 type Page = { title: string; href: string };

@@ -18,7 +18,7 @@ import { deployedVersion, devLogsEnabled, emit } from "./logger";
  */
 
 const MAX_BODY = 256 * 1024;
-const CLIENT_SOURCES: LogSource[] = ["web", "ios"];
+const CLIENT_SOURCES: LogSource[] = ["web", "ios", "extension"];
 const BUILD_SOURCES: LogSource[] = ["build", "ci"];
 
 export function handleDevStatus() {

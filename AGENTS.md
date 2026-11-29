@@ -48,16 +48,17 @@ apps/
   web/        @cot/web     React SPA; its Vite build also bundles the server Worker and deploys both
   desktop/    @cot/desktop Electron tray app: local MCP bridge (calendar, files, CLIs) reached through Cloudflare Tunnel
   mobile/     (Swift)      Native SwiftUI iOS app; talks to the Worker over HTTP/WebSocket, not a Bun workspace
+  extension/  @cot/extension Chrome extension: lets Cot drive the user's browser (BrowserLink) and puts Cot's chat in the side panel; see its AGENTS.md
 packages/
   shared/     @cot/shared  Runtime-agnostic contract: types, route constants, RPC interface, pure logic
-  tsconfig/   @cot/tsconfig Strict TypeScript presets (base / react / worker)
+  chat/       @cot/chat    Cot's chat UI, rendered by apps/web and the extension's side panel
+  tsconfig/   @cot/tsconfig Strict TypeScript presets (base / react / worker / extension)
 docs/
   architecture.md          Layers, boundaries, how to add a client (extension, iOS, …)
   adr/                     Architecture decision records
 ```
 
-Future clients go in `apps/` as new workspaces (e.g. `apps/extension`).
-See [docs/architecture.md](docs/architecture.md#adding-a-client) before adding
+Future clients go in `apps/` as new workspaces. See [docs/architecture.md](docs/architecture.md#adding-a-client) before adding
 one.
 
 ## Commands
@@ -118,7 +119,9 @@ optional TestFlight upload), run three times a day after
 ## Web and iOS parity
 
 The web app (`apps/web`) and the iOS app (`apps/mobile`) are first-class
-clients and must offer the same features. A user-facing change (chat
+clients and must offer the same features. The web chat itself lives in
+`packages/chat` and is also the browser extension's side panel, so a chat
+change there reaches both. A user-facing change (chat
 behavior, attachments, settings, model choices, tool UI) ships for both in
 the same change; don't land it on one and leave the other behind. If the
 other client genuinely can't support it yet, say so in the commit message and

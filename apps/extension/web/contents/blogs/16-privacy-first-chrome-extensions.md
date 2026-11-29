@@ -66,21 +66,25 @@ User Browser → Extension → Cloud Servers → AI Provider → Cloud Servers �
 At each step, sensitive data is exposed:
 
 **1. Network Transmission Risk**
+
 - Data travels over network connections vulnerable to interception
 - TLS provides encryption in transit, but endpoints are still exposed
 - Network metadata reveals patterns even when content is encrypted
 
 **2. Server-Side Storage**
+
 - Cloud services typically log requests for debugging and analytics
 - Data may be retained for model training or compliance requirements
 - Third-party infrastructure providers have access to stored data
 
 **3. External Dependencies**
+
 - AI provider processes raw user data for inference
 - Analytics and monitoring tools capture usage patterns
 - Support and debugging systems may access logged interactions
 
 **4. Regulatory Exposure**
+
 - Cloud data is subject to jurisdiction-specific laws
 - Government requests can compel data disclosure
 - Data residency requirements may be violated
@@ -92,6 +96,7 @@ Consider a browser extension that processes sensitive data:
 **Scenario**: Financial automation extension that accesses banking sites
 
 **Cloud AI Exposure**:
+
 - Account numbers transmitted to external servers
 - Transaction data logged for debugging
 - Login patterns captured in analytics
@@ -99,6 +104,7 @@ Consider a browser extension that processes sensitive data:
 - Potential breach surface: 3-5 external services
 
 **On-Device AI Exposure**:
+
 - Data never leaves user's machine
 - No external logging or analytics
 - Zero network transmission of sensitive content
@@ -154,7 +160,9 @@ The complete inference pipeline runs locally on the user's device:
 ```typescript
 interface LanguageModel {
   // Check if model is available on device
-  availability(): Promise<"readily-available" | "downloadable" | "downloading" | "unavailable">;
+  availability(): Promise<
+    "readily-available" | "downloadable" | "downloading" | "unavailable"
+  >;
 
   // Get default model parameters
   params(): Promise<LanguageModelParams>;
@@ -187,12 +195,14 @@ This API design embeds privacy principles:
 Gemini Nano is downloaded and stored locally:
 
 **First-Time Setup**:
+
 1. User enables Chrome AI features at `chrome://settings/ai`
 2. Model download initiated (requires user gesture for privacy consent)
 3. Model cached locally (~100-500MB depending on device capabilities)
 4. Subsequent uses require no network access
 
 **Privacy Implications**:
+
 - Model updates use standard Chrome update mechanisms (no user-specific tracking)
 - Downloaded model is reused across all extensions (no per-extension downloads)
 - Model storage is managed by Chrome's cache system (automatic cleanup)
@@ -201,6 +211,7 @@ Gemini Nano is downloaded and stored locally:
 ### Comparison with Cloud AI Architecture
 
 **Cloud AI Data Flow**:
+
 ```
 User Input → Extension → HTTPS → Cloud Load Balancer
   → API Gateway → Auth Service → Logging Service
@@ -209,6 +220,7 @@ User Input → Extension → HTTPS → Cloud Load Balancer
 ```
 
 **Chrome Nano AI Data Flow**:
+
 ```
 User Input → Extension → Local AI Session → User
 ```
@@ -222,6 +234,7 @@ On-device AI processing provides security benefits beyond privacy, creating defe
 ### Attack Surface Reduction
 
 **Cloud AI Attack Vectors**:
+
 - Network interception (MITM attacks, DNS hijacking)
 - Server-side breaches (database compromise, API exploitation)
 - Supply chain attacks (compromised dependencies, malicious infrastructure)
@@ -229,6 +242,7 @@ On-device AI processing provides security benefits beyond privacy, creating defe
 - Third-party exposure (analytics, monitoring, support tools)
 
 **On-Device AI Attack Vectors**:
+
 - Local device compromise (malware, physical access)
 - Browser vulnerabilities (extension isolation bypass)
 
@@ -236,31 +250,34 @@ By eliminating network transmission and external services, on-device AI reduces 
 
 ### Threat Model Comparison
 
-| Threat Category | Cloud AI Risk | On-Device AI Risk | Reduction |
-|----------------|--------------|-------------------|-----------|
-| Network Interception | High | None | 100% |
-| Server Breach | High | None | 100% |
-| Data Retention | High | None | 100% |
-| Insider Access | Medium | None | 100% |
-| Supply Chain | Medium | Low | 70% |
-| Local Compromise | Low | Low | 0% |
-| Browser Vulnerability | Low | Low | 0% |
+| Threat Category       | Cloud AI Risk | On-Device AI Risk | Reduction |
+| --------------------- | ------------- | ----------------- | --------- |
+| Network Interception  | High          | None              | 100%      |
+| Server Breach         | High          | None              | 100%      |
+| Data Retention        | High          | None              | 100%      |
+| Insider Access        | Medium        | None              | 100%      |
+| Supply Chain          | Medium        | Low               | 70%       |
+| Local Compromise      | Low           | Low               | 0%        |
+| Browser Vulnerability | Low           | Low               | 0%        |
 
 ### Zero-Trust Architecture
 
 On-device AI naturally aligns with zero-trust principles:
 
 **1. Assume No Network Trust**
+
 - Data never traverses potentially compromised networks
 - No reliance on TLS/HTTPS security for data protection
 - Immune to network-based attacks (DDoS, packet sniffing, DNS attacks)
 
 **2. Minimize Trust Boundaries**
+
 - Only trusted component: User's local Chrome browser
 - Extension isolation via Chrome's security model
 - No trust extended to external services or infrastructure
 
 **3. Verify Locally**
+
 - All computation and validation happens on-device
 - No dependence on external security assertions
 - User has direct control over execution environment
@@ -270,15 +287,19 @@ On-device AI naturally aligns with zero-trust principles:
 While cloud AI relies on cryptographic protocols for security in transit, on-device AI provides cryptographic guarantees through isolation:
 
 **Cloud AI Security Model**:
+
 ```
 Security = Enc_TLS(data) + Auth_API(credentials) + Storage_Enc(logs)
 ```
+
 Security depends on multiple cryptographic primitives working correctly.
 
 **On-Device AI Security Model**:
+
 ```
 Security = Browser_Isolation(extension) + OS_Security(process)
 ```
+
 Security depends on browser and OS isolation, which are more thoroughly audited and hardened.
 
 ### Compliance-Friendly Architecture
@@ -286,22 +307,26 @@ Security depends on browser and OS isolation, which are more thoroughly audited 
 On-device processing simplifies compliance with data protection regulations:
 
 **GDPR Compliance**:
+
 - No data processing agreements with third parties required
 - No cross-border data transfers to manage
 - Simplified data protection impact assessments (DPIAs)
 - Reduced risk of data breach notifications under Article 33
 
 **CCPA Compliance**:
+
 - No "sale" of personal information (data never leaves device)
 - No third-party sharing disclosures required
 - Simplified consumer rights requests (no data to retrieve/delete)
 
 **HIPAA Compliance** (for healthcare extensions):
+
 - No Protected Health Information (PHI) transmission
 - No Business Associate Agreements (BAAs) with AI providers
 - Simplified technical safeguards requirements
 
 **Financial Regulations** (PCI DSS, GLBA):
+
 - No cardholder data transmission to external processors
 - No third-party service provider audits required
 - Reduced scope of compliance assessments
@@ -331,7 +356,7 @@ class EphemeralAiService {
 
     try {
       // Check availability without retaining state
-      if (!await this.checkAvailability()) {
+      if (!(await this.checkAvailability())) {
         throw new Error("AI not available");
       }
 
@@ -340,7 +365,7 @@ class EphemeralAiService {
         temperature: 0.7,
         topK: 5,
         // Explicitly no initial prompts to avoid state
-        initialPrompts: [],
+        initialPrompts: []
       });
 
       // Process data with no logging
@@ -348,7 +373,6 @@ class EphemeralAiService {
 
       // Return result immediately
       return result;
-
     } finally {
       // Guaranteed cleanup even on error
       if (session) {
@@ -368,12 +392,14 @@ class EphemeralAiService {
 ```
 
 **Privacy Properties**:
+
 - Session lifecycle scoped to single operation
 - No class-level state retention
 - Automatic memory cleanup via garbage collection
 - No possibility of state leakage between operations
 
 **Use Cases**:
+
 - Processing financial data (account numbers, transactions)
 - Handling authentication credentials
 - Analyzing personal health information
@@ -407,11 +433,11 @@ class StatefulAiService {
     this.session = await LanguageModel.create({
       temperature: 0.7,
       topK: 5,
-      initialPrompts: this.context.getSystemPrompts(),
+      initialPrompts: this.context.getSystemPrompts()
     });
 
     logger.info("Session initialized", {
-      timestamp: Date.now(),
+      timestamp: Date.now()
       // No user data in logs
     });
   }
@@ -436,7 +462,7 @@ class StatefulAiService {
       return result;
     } catch (error) {
       logger.error("Processing failed", {
-        error: error.message,
+        error: error.message
         // No input data logged
       });
       throw error;
@@ -464,7 +490,7 @@ class StatefulAiService {
   getStatus(): SessionStatus {
     return {
       active: this.session !== null,
-      messageCount: this.context.getMessageCount(),
+      messageCount: this.context.getMessageCount()
       // No actual message content exposed
     };
   }
@@ -482,7 +508,7 @@ class ConversationContext {
       role: "user",
       timestamp: Date.now(),
       // Content stored transiently in memory only
-      content,
+      content
     });
 
     this.enforceLimit();
@@ -492,7 +518,7 @@ class ConversationContext {
     this.messages.push({
       role: "assistant",
       timestamp: Date.now(),
-      content,
+      content
     });
 
     this.enforceLimit();
@@ -517,20 +543,20 @@ class ConversationContext {
 
   getSystemPrompts(): string[] {
     // Return only system-level prompts, no user data
-    return [
-      "You are a helpful assistant focused on user privacy.",
-    ];
+    return ["You are a helpful assistant focused on user privacy."];
   }
 }
 ```
 
 **Privacy Properties**:
+
 - Context retained in memory only (never persisted to disk)
 - Automatic context window limiting prevents unbounded memory growth
 - Explicit cleanup ensures data destruction
 - No logging of sensitive user inputs or outputs
 
 **Use Cases**:
+
 - Multi-turn conversations requiring context
 - Complex workflows with state dependencies
 - User assistance requiring session continuity
@@ -603,7 +629,7 @@ class HybridAiService {
       credentials: /password|api[_-]?key|token|secret/i,
       financial: /account|routing|card[_-]?number|ssn/i,
       personal: /email|phone|address|dob|birth/i,
-      health: /medical|diagnosis|prescription|health/i,
+      health: /medical|diagnosis|prescription|health/i
     };
 
     // Check for sensitive patterns
@@ -667,7 +693,7 @@ class HybridAiService {
       output: result,
       processingLocation: "local",
       privacyLevel,
-      timestamp: Date.now(),
+      timestamp: Date.now()
     };
   }
 
@@ -705,9 +731,8 @@ class HybridAiService {
     }
 
     // Sanitize input before cloud transmission if medium privacy
-    const sanitizedInput = privacyLevel === PrivacyLevel.MEDIUM
-      ? this.sanitizeInput(input)
-      : input;
+    const sanitizedInput =
+      privacyLevel === PrivacyLevel.MEDIUM ? this.sanitizeInput(input) : input;
 
     const result = await this.cloudAi.process(sanitizedInput);
 
@@ -715,7 +740,7 @@ class HybridAiService {
       output: result,
       processingLocation: "cloud",
       privacyLevel,
-      timestamp: Date.now(),
+      timestamp: Date.now()
     };
   }
 
@@ -729,7 +754,7 @@ class HybridAiService {
     return await showConsentDialog({
       message: `This task requires cloud processing. Your data will be sent to external servers.`,
       privacyLevel,
-      allowRemember: true,
+      allowRemember: true
     });
   }
 
@@ -745,26 +770,31 @@ class HybridAiService {
 
   private isSensitiveDomain(domain: string): boolean {
     const sensitiveTLDs = [".bank", ".financial", ".health", ".gov"];
-    return sensitiveTLDs.some(tld => domain.endsWith(tld));
+    return sensitiveTLDs.some((tld) => domain.endsWith(tld));
   }
 }
 
 enum PrivacyLevel {
-  HIGH = "high",      // Contains credentials, PII, financial data
-  MEDIUM = "medium",  // Contains potentially sensitive context
-  LOW = "low",        // Public or non-sensitive data
+  HIGH = "high", // Contains credentials, PII, financial data
+  MEDIUM = "medium", // Contains potentially sensitive context
+  LOW = "low" // Public or non-sensitive data
 }
 
 enum TaskComplexity {
-  LOW = "low",        // Simple tasks: summarization, extraction
-  MEDIUM = "medium",  // Moderate tasks: classification, Q&A
-  HIGH = "high",      // Complex tasks: reasoning, planning
+  LOW = "low", // Simple tasks: summarization, extraction
+  MEDIUM = "medium", // Moderate tasks: classification, Q&A
+  HIGH = "high" // Complex tasks: reasoning, planning
 }
 
-type ProcessingRoute = "local-only" | "local-preferred" | "cloud-allowed" | "blocked";
+type ProcessingRoute =
+  | "local-only"
+  | "local-preferred"
+  | "cloud-allowed"
+  | "blocked";
 ```
 
 **Privacy Properties**:
+
 - Default-deny architecture (high privacy = local only)
 - Explicit consent required for cloud processing
 - Automatic sensitivity detection
@@ -772,6 +802,7 @@ type ProcessingRoute = "local-only" | "local-preferred" | "cloud-allowed" | "blo
 - Transparent processing location in results
 
 **Use Cases**:
+
 - General-purpose extensions supporting varied task complexity
 - Extensions targeting both privacy-conscious and power users
 - Applications requiring fallback capabilities
@@ -813,19 +844,17 @@ class PrivacyAwareDataExtractor {
     return minimalContext;
   }
 
-  async extractForClassification(
-    pageContent: string
-  ): Promise<PageMetadata> {
+  async extractForClassification(pageContent: string): Promise<PageMetadata> {
     // For classification, extract only metadata
     const dom = new DOMParser().parseFromString(pageContent, "text/html");
 
     return {
       title: dom.querySelector("title")?.textContent?.trim(),
       headings: Array.from(dom.querySelectorAll("h1, h2, h3"))
-        .map(h => h.textContent?.trim())
+        .map((h) => h.textContent?.trim())
         .filter(Boolean)
         .slice(0, 5), // Limit to first 5 headings
-      wordCount: dom.body?.textContent?.split(/\s+/).length || 0,
+      wordCount: dom.body?.textContent?.split(/\s+/).length || 0
       // No actual content included
     };
   }
@@ -833,6 +862,7 @@ class PrivacyAwareDataExtractor {
 ```
 
 **Benefits**:
+
 - Reduces data exposure in case of implementation errors
 - Improves processing performance (less data to process)
 - Simplifies privacy compliance documentation
@@ -850,23 +880,33 @@ class PrivacyAwareDataExtractor {
  * Separate services for different purposes
  */
 interface PurposeScope {
-  purpose: "summarization" | "classification" | "extraction" | "question-answering";
+  purpose:
+    | "summarization"
+    | "classification"
+    | "extraction"
+    | "question-answering";
   allowedDataTypes: Set<DataType>;
   retentionPolicy: "ephemeral" | "session" | "persistent";
 }
 
 class PurposeLimitedAiService {
   private readonly purposeConfig: Map<string, PurposeScope> = new Map([
-    ["summarization", {
-      purpose: "summarization",
-      allowedDataTypes: new Set(["page-content", "article-text"]),
-      retentionPolicy: "ephemeral",
-    }],
-    ["classification", {
-      purpose: "classification",
-      allowedDataTypes: new Set(["page-metadata", "headings"]),
-      retentionPolicy: "ephemeral",
-    }],
+    [
+      "summarization",
+      {
+        purpose: "summarization",
+        allowedDataTypes: new Set(["page-content", "article-text"]),
+        retentionPolicy: "ephemeral"
+      }
+    ],
+    [
+      "classification",
+      {
+        purpose: "classification",
+        allowedDataTypes: new Set(["page-metadata", "headings"]),
+        retentionPolicy: "ephemeral"
+      }
+    ]
   ]);
 
   async process(
@@ -940,7 +980,7 @@ class TransparentAiService {
       dataTypes: this.detectDataTypes(input),
       sensitivityLevel: this.assessSensitivity(input),
       retentionPolicy: "ephemeral",
-      thirdPartySharing: false,
+      thirdPartySharing: false
     };
 
     // Process locally
@@ -954,8 +994,8 @@ class TransparentAiService {
       modelInfo: {
         provider: "Chrome Nano AI",
         model: "Gemini Nano",
-        version: await this.getModelVersion(),
-      },
+        version: await this.getModelVersion()
+      }
     };
   }
 
@@ -1033,6 +1073,7 @@ interface PrivacyReport {
 ```
 
 **Benefits**:
+
 - Builds user trust through transparency
 - Helps users make informed consent decisions
 - Provides audit trail for compliance
@@ -1083,48 +1124,40 @@ class UserControlledAiService {
     return await this.localProcess(input);
   }
 
-  private enforcePreferences(
-    input: string,
-    context: ProcessingContext
-  ): void {
+  private enforcePreferences(input: string, context: ProcessingContext): void {
     // Check credential processing preference
-    if (this.containsCredentials(input) &&
-        !this.preferences.allowCredentialProcessing) {
-      throw new Error(
-        "Credential processing disabled in privacy settings"
-      );
+    if (
+      this.containsCredentials(input) &&
+      !this.preferences.allowCredentialProcessing
+    ) {
+      throw new Error("Credential processing disabled in privacy settings");
     }
 
     // Check PII processing preference
-    if (this.containsPII(input) &&
-        !this.preferences.allowPIIProcessing) {
-      throw new Error(
-        "PII processing disabled in privacy settings"
-      );
+    if (this.containsPII(input) && !this.preferences.allowPIIProcessing) {
+      throw new Error("PII processing disabled in privacy settings");
     }
 
     // Check session retention preference
-    if (context.requiresSessionRetention &&
-        !this.preferences.allowSessionRetention) {
-      throw new Error(
-        "Session retention disabled in privacy settings"
-      );
+    if (
+      context.requiresSessionRetention &&
+      !this.preferences.allowSessionRetention
+    ) {
+      throw new Error("Session retention disabled in privacy settings");
     }
   }
 
   /**
    * Allow users to update preferences
    */
-  async updatePreferences(
-    updates: Partial<PrivacyPreferences>
-  ): Promise<void> {
+  async updatePreferences(updates: Partial<PrivacyPreferences>): Promise<void> {
     // Validate updates
     this.validatePreferences(updates);
 
     // Update preferences
     this.preferences = {
       ...this.preferences,
-      ...updates,
+      ...updates
     };
 
     // Persist to secure storage
@@ -1142,7 +1175,7 @@ class UserControlledAiService {
       preferences: this.preferences,
       sessionHistory: await this.getSessionHistory(),
       exportDate: new Date().toISOString(),
-      format: "JSON",
+      format: "JSON"
     };
   }
 
@@ -1167,12 +1200,12 @@ class UserControlledAiService {
 
   private getDefaultPreferences(): PrivacyPreferences {
     return {
-      allowCloudProcessing: false,      // Privacy-first default
-      allowSessionRetention: false,     // No retention by default
+      allowCloudProcessing: false, // Privacy-first default
+      allowSessionRetention: false, // No retention by default
       allowCredentialProcessing: false, // Explicit opt-in required
-      allowPIIProcessing: false,        // Explicit opt-in required
-      allowTelemetry: false,            // No telemetry by default
-      allowCrashReports: false,         // No crash reports by default
+      allowPIIProcessing: false, // Explicit opt-in required
+      allowTelemetry: false, // No telemetry by default
+      allowCrashReports: false // No crash reports by default
     };
   }
 
@@ -1311,7 +1344,7 @@ class InputValidator {
     if (input.length > options.maxLength) {
       return {
         valid: false,
-        error: `Input exceeds maximum length of ${options.maxLength}`,
+        error: `Input exceeds maximum length of ${options.maxLength}`
       };
     }
 
@@ -1319,7 +1352,7 @@ class InputValidator {
     if (this.containsSuspiciousPatterns(input)) {
       return {
         valid: false,
-        error: "Input contains suspicious patterns",
+        error: "Input contains suspicious patterns"
       };
     }
 
@@ -1330,7 +1363,7 @@ class InputValidator {
 
     return {
       valid: true,
-      sanitized,
+      sanitized
     };
   }
 
@@ -1374,7 +1407,7 @@ class InputValidator {
 
     // Remove disallowed tags
     const allTags = doc.querySelectorAll("*");
-    allTags.forEach(tag => {
+    allTags.forEach((tag) => {
       if (!allowedTags.includes(tag.tagName.toLowerCase())) {
         tag.remove();
       }
@@ -1407,15 +1440,13 @@ Configure strict CSP for your extension:
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';"
   },
-  "permissions": [
-    "storage",
-    "activeTab"
-  ],
+  "permissions": ["storage", "activeTab"],
   "host_permissions": []
 }
 ```
 
 **CSP Best Practices**:
+
 - Never use `'unsafe-eval'` (enables code injection)
 - Never use `'unsafe-inline'` (enables inline script attacks)
 - Minimize host_permissions to only required domains
@@ -1455,7 +1486,7 @@ class SecureCommunicationService {
       ...options.headers,
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
-      "X-XSS-Protection": "1; mode=block",
+      "X-XSS-Protection": "1; mode=block"
     };
 
     try {
@@ -1463,7 +1494,7 @@ class SecureCommunicationService {
         ...options,
         headers,
         credentials: "omit", // Never send cookies
-        mode: "cors",
+        mode: "cors"
       });
 
       // Validate response
@@ -1475,7 +1506,7 @@ class SecureCommunicationService {
     } catch (error) {
       logger.error("Secure request failed", {
         url: this.sanitizeURL(url), // Don't log full URL
-        error: error.message,
+        error: error.message
       });
       throw error;
     }
@@ -1487,15 +1518,15 @@ class SecureCommunicationService {
   private isAllowedDomain(url: string): boolean {
     const allowedDomains = [
       "api.openai.com",
-      "api.anthropic.com",
+      "api.anthropic.com"
       // Add other trusted domains
     ];
 
     try {
       const urlObj = new URL(url);
-      return allowedDomains.some(domain =>
-        urlObj.hostname === domain ||
-        urlObj.hostname.endsWith(`.${domain}`)
+      return allowedDomains.some(
+        (domain) =>
+          urlObj.hostname === domain || urlObj.hostname.endsWith(`.${domain}`)
       );
     } catch {
       return false;
@@ -1576,32 +1607,23 @@ class PrivacyLogger {
       "secret",
       "credential",
       "email",
-      "ssn",
+      "ssn"
     ];
 
-    return sensitiveKeys.some(sensitive =>
+    return sensitiveKeys.some((sensitive) =>
       key.toLowerCase().includes(sensitive)
     );
   }
 
   private sanitizeString(value: string): string {
     // Redact emails
-    value = value.replace(
-      /\b[\w.%-]+@[\w.-]+\.[A-Z]{2,}\b/gi,
-      "[EMAIL]"
-    );
+    value = value.replace(/\b[\w.%-]+@[\w.-]+\.[A-Z]{2,}\b/gi, "[EMAIL]");
 
     // Redact phone numbers
-    value = value.replace(
-      /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g,
-      "[PHONE]"
-    );
+    value = value.replace(/\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g, "[PHONE]");
 
     // Redact SSN
-    value = value.replace(
-      /\b\d{3}-\d{2}-\d{4}\b/g,
-      "[SSN]"
-    );
+    value = value.replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[SSN]");
 
     return value;
   }
@@ -1691,20 +1713,24 @@ Use browser DevTools to verify no network requests:
  */
 async function verifyNoNetworkTraffic(): Promise<boolean> {
   // Monitor network requests during AI processing
-  const requestsBeforeProcessing = performance.getEntriesByType("resource").length;
+  const requestsBeforeProcessing =
+    performance.getEntriesByType("resource").length;
 
   // Perform AI processing
   const service = new EphemeralAiService();
   await service.processPrivateData("Test sensitive input");
 
   // Check network requests after processing
-  const requestsAfterProcessing = performance.getEntriesByType("resource").length;
+  const requestsAfterProcessing =
+    performance.getEntriesByType("resource").length;
 
   // Verify no new network requests
   const newRequests = requestsAfterProcessing - requestsBeforeProcessing;
 
   if (newRequests > 0) {
-    console.error(`Privacy violation: ${newRequests} network requests detected`);
+    console.error(
+      `Privacy violation: ${newRequests} network requests detected`
+    );
     return false;
   }
 
@@ -1724,7 +1750,7 @@ Verify no unintended data persistence:
 async function auditDataPersistence(): Promise<AuditReport> {
   const report: AuditReport = {
     passed: true,
-    violations: [],
+    violations: []
   };
 
   // Check chrome.storage.local
@@ -1735,7 +1761,7 @@ async function auditDataPersistence(): Promise<AuditReport> {
       report.violations.push({
         location: "chrome.storage.local",
         key,
-        issue: "Sensitive data found in storage",
+        issue: "Sensitive data found in storage"
       });
     }
   }
@@ -1748,7 +1774,7 @@ async function auditDataPersistence(): Promise<AuditReport> {
       report.violations.push({
         location: "chrome.storage.session",
         key,
-        issue: "Sensitive data found in session storage",
+        issue: "Sensitive data found in session storage"
       });
     }
   }
@@ -1797,7 +1823,7 @@ async function detectMemoryLeaks(): Promise<void> {
   }
 
   // Take final memory snapshot
-  await new Promise(resolve => setTimeout(resolve, 1000)); // Wait for GC
+  await new Promise((resolve) => setTimeout(resolve, 1000)); // Wait for GC
   const finalMemory = (performance as any).memory?.usedJSHeapSize || 0;
 
   const memoryGrowth = finalMemory - initialMemory;
@@ -1824,6 +1850,7 @@ Understanding potential threats helps build robust privacy defenses.
 **Threat**: Malicious code injected into extension updates
 
 **Mitigation**:
+
 - Use Chrome Web Store's review process
 - Implement code integrity checks
 - Minimize dependencies
@@ -1837,7 +1864,7 @@ async function verifyCodeIntegrity(): Promise<boolean> {
   // Verify critical code hasn't been tampered with
   const expectedHashes = {
     "aiService.js": "abc123...",
-    "storageService.js": "def456...",
+    "storageService.js": "def456..."
   };
 
   for (const [file, expectedHash] of Object.entries(expectedHashes)) {
@@ -1859,6 +1886,7 @@ async function verifyCodeIntegrity(): Promise<boolean> {
 **Threat**: Timing attacks revealing information about processed data
 
 **Mitigation**:
+
 - Constant-time operations for sensitive comparisons
 - Add random delays to obscure timing patterns
 - Avoid branching based on sensitive data
@@ -1886,6 +1914,7 @@ function constantTimeEquals(a: string, b: string): boolean {
 **Threat**: Exploiting browser bugs to access extension memory or bypass isolation
 
 **Mitigation**:
+
 - Require recent Chrome versions (138+)
 - Monitor Chrome security bulletins
 - Implement defense-in-depth (don't rely solely on browser isolation)
@@ -1896,6 +1925,7 @@ function constantTimeEquals(a: string, b: string): boolean {
 **Threat**: Malware on user's device accessing extension data
 
 **Mitigation**:
+
 - Minimize data persistence
 - Use ephemeral sessions by default
 - Educate users about device security
@@ -1981,7 +2011,7 @@ class GDPRCompliantService {
       processingHistory: await this.getProcessingHistory(userId),
       preferences: await this.getUserPreferences(userId),
       exportDate: new Date().toISOString(),
-      format: "JSON",
+      format: "JSON"
     };
   }
 
@@ -1992,7 +2022,7 @@ class GDPRCompliantService {
     await Promise.all([
       this.deleteUserSettings(userId),
       this.deleteProcessingHistory(userId),
-      this.deleteCache(userId),
+      this.deleteCache(userId)
     ]);
 
     logger.info("User data deleted per GDPR Article 17", { userId });
@@ -2007,7 +2037,7 @@ class GDPRCompliantService {
     return {
       version: "1.0",
       standard: "GDPR Article 20",
-      data,
+      data
     };
   }
 
@@ -2026,8 +2056,8 @@ class GDPRCompliantService {
         "Access (Article 15)",
         "Rectification (Article 16)",
         "Erasure (Article 17)",
-        "Portability (Article 20)",
-      ],
+        "Portability (Article 20)"
+      ]
     };
   }
 
@@ -2081,6 +2111,7 @@ class GDPRCompliantService {
 4. **Encryption**: Encrypt PHI at rest and in transit
 
 **On-Device Advantage**:
+
 - No "transmission" of PHI to business associates
 - No Business Associate Agreements (BAAs) required
 - Simplified technical safeguards
@@ -2102,7 +2133,7 @@ class HIPAACompliantService {
       userId: context.userId,
       action: "process_health_data",
       timestamp: Date.now(),
-      dataType: phi.type,
+      dataType: phi.type
       // No actual PHI logged
     });
 
@@ -2119,8 +2150,8 @@ class HIPAACompliantService {
         complianceMetadata: {
           hipaaCompliant: true,
           phiTransmitted: false,
-          baaCovered: false,
-        },
+          baaCovered: false
+        }
       };
     } finally {
       session.destroy();
@@ -2135,14 +2166,14 @@ Privacy-first architecture sometimes involves performance tradeoffs. Understandi
 
 ### Tradeoff Analysis
 
-| Aspect | Cloud AI | Chrome Nano AI | Privacy Impact |
-|--------|----------|----------------|----------------|
-| **Inference Speed** | 500-2000ms (network + processing) | 200-800ms (local only) | ✓ Faster + More Private |
-| **Model Capability** | Advanced (GPT-4, Claude) | Moderate (Gemini Nano) | ⚠ Trade capability for privacy |
-| **Context Window** | 128K+ tokens | 2-8K tokens | ⚠ Trade context for privacy |
-| **Offline Support** | No | Yes | ✓ More private |
-| **Cost** | $0.01-0.15 per request | $0 | ✓ Free + Private |
-| **Setup Complexity** | Low (just API key) | Medium (model download) | ⚠ More setup for privacy |
+| Aspect               | Cloud AI                          | Chrome Nano AI          | Privacy Impact                 |
+| -------------------- | --------------------------------- | ----------------------- | ------------------------------ |
+| **Inference Speed**  | 500-2000ms (network + processing) | 200-800ms (local only)  | ✓ Faster + More Private        |
+| **Model Capability** | Advanced (GPT-4, Claude)          | Moderate (Gemini Nano)  | ⚠ Trade capability for privacy |
+| **Context Window**   | 128K+ tokens                      | 2-8K tokens             | ⚠ Trade context for privacy    |
+| **Offline Support**  | No                                | Yes                     | ✓ More private                 |
+| **Cost**             | $0.01-0.15 per request            | $0                      | ✓ Free + Private               |
+| **Setup Complexity** | Low (just API key)                | Medium (model download) | ⚠ More setup for privacy       |
 
 ### Optimization Strategies
 
@@ -2178,16 +2209,14 @@ Reduce context size before on-device processing:
 
 ```typescript
 class ContextOptimizer {
-  async optimizeForLocalProcessing(
-    pageContent: string
-  ): Promise<string> {
+  async optimizeForLocalProcessing(pageContent: string): Promise<string> {
     // Extract only relevant sections
     const dom = new DOMParser().parseFromString(pageContent, "text/html");
 
     // Remove script, style, nav, footer
-    dom.querySelectorAll("script, style, nav, footer, aside").forEach(
-      el => el.remove()
-    );
+    dom
+      .querySelectorAll("script, style, nav, footer, aside")
+      .forEach((el) => el.remove());
 
     // Extract main content
     const main = dom.querySelector("main, article, .content");
@@ -2209,10 +2238,7 @@ class CachingAiService {
   private cache: Map<string, CachedResult> = new Map();
   private cacheTTL: number = 60 * 60 * 1000; // 1 hour
 
-  async processWithCache(
-    input: string,
-    cacheable: boolean
-  ): Promise<string> {
+  async processWithCache(input: string, cacheable: boolean): Promise<string> {
     // Check cache for non-sensitive, cacheable requests
     if (cacheable) {
       const cacheKey = await this.hashInput(input);
@@ -2232,7 +2258,7 @@ class CachingAiService {
       const cacheKey = await this.hashInput(input);
       this.cache.set(cacheKey, {
         result,
-        timestamp: Date.now(),
+        timestamp: Date.now()
       });
     }
 
@@ -2244,7 +2270,7 @@ class CachingAiService {
     const data = encoder.encode(input);
     const hashBuffer = await crypto.subtle.digest("SHA-256", data);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
   }
 
   private containsSensitiveData(data: string): boolean {
@@ -2288,7 +2314,7 @@ class PrivacyFirstSummarizationService {
       // Step 1: Validate and sanitize input
       const validation = this.validator.validateInput(pageContent, {
         maxLength: 50000,
-        allowHTML: false,
+        allowHTML: false
       });
 
       if (!validation.valid) {
@@ -2302,11 +2328,11 @@ class PrivacyFirstSummarizationService {
 
       this.logger.info("Content optimized for processing", {
         originalLength: pageContent.length,
-        optimizedLength: optimized.length,
+        optimizedLength: optimized.length
       });
 
       // Step 3: Check AI availability
-      if (!await this.checkAIAvailability()) {
+      if (!(await this.checkAIAvailability())) {
         throw new Error("Chrome Nano AI not available");
       }
 
@@ -2324,7 +2350,7 @@ class PrivacyFirstSummarizationService {
 
         this.logger.info("Summary generated", {
           processingTime,
-          summaryLength: summary.length,
+          summaryLength: summary.length
         });
 
         // Step 7: Return result with privacy metadata
@@ -2334,25 +2360,23 @@ class PrivacyFirstSummarizationService {
             processingLocation: "local",
             dataTransmitted: false,
             thirdPartyAccess: false,
-            retentionPolicy: "ephemeral",
+            retentionPolicy: "ephemeral"
           },
           performance: {
             processingTime,
             inputLength: optimized.length,
-            outputLength: summary.length,
+            outputLength: summary.length
           },
-          timestamp: Date.now(),
+          timestamp: Date.now()
         };
-
       } finally {
         // Step 8: Guaranteed cleanup
         session.destroy();
         this.logger.info("Session destroyed");
       }
-
     } catch (error) {
       this.logger.error("Summarization failed", {
-        error: error.message,
+        error: error.message
         // No user content logged
       });
       throw error;
@@ -2369,7 +2393,7 @@ class PrivacyFirstSummarizationService {
     // Validate input
     const validation = this.validator.validateInput(pageContent, {
       maxLength: 50000,
-      allowHTML: false,
+      allowHTML: false
     });
 
     if (!validation.valid) {
@@ -2396,8 +2420,8 @@ class PrivacyFirstSummarizationService {
             processingLocation: "local",
             dataTransmitted: false,
             thirdPartyAccess: false,
-            retentionPolicy: "ephemeral",
-          },
+            retentionPolicy: "ephemeral"
+          }
         };
       }
 
@@ -2409,10 +2433,9 @@ class PrivacyFirstSummarizationService {
           processingLocation: "local",
           dataTransmitted: false,
           thirdPartyAccess: false,
-          retentionPolicy: "ephemeral",
-        },
+          retentionPolicy: "ephemeral"
+        }
       };
-
     } finally {
       session.destroy();
     }
@@ -2430,7 +2453,7 @@ class PrivacyFirstSummarizationService {
   private async createEphemeralSession(): Promise<any> {
     return await (window as any).LanguageModel.create({
       temperature: 0.7,
-      topK: 5,
+      topK: 5
     });
   }
 
@@ -2439,18 +2462,16 @@ class PrivacyFirstSummarizationService {
     const dom = new DOMParser().parseFromString(content, "text/html");
 
     // Remove noise
-    dom.querySelectorAll("script, style, nav, footer, header, aside").forEach(
-      el => el.remove()
-    );
+    dom
+      .querySelectorAll("script, style, nav, footer, header, aside")
+      .forEach((el) => el.remove());
 
     // Get main content
     const main = dom.querySelector("main, article, [role='main'], .content");
     const extracted = main?.textContent || dom.body.textContent || content;
 
     // Normalize whitespace
-    const normalized = extracted
-      .replace(/\s+/g, " ")
-      .trim();
+    const normalized = extracted.replace(/\s+/g, " ").trim();
 
     // Limit length to fit in context window
     return normalized.slice(0, 8000);
@@ -2526,7 +2547,7 @@ class SensitiveDataDetector {
     ["credit-card", /\b\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b/g],
     ["ip-address", /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g],
     ["api-key", /\b[A-Za-z0-9_\-]{32,}\b/g],
-    ["password", /password\s*[:=]\s*['"]?[\w@$!%*?&]+['"]?/gi],
+    ["password", /password\s*[:=]\s*['"]?[\w@$!%*?&]+['"]?/gi]
   ]);
 
   /**
@@ -2547,7 +2568,7 @@ class SensitiveDataDetector {
             type,
             value: match[0],
             position: match.index!,
-            length: match[0].length,
+            length: match[0].length
           });
         }
       }
@@ -2557,7 +2578,7 @@ class SensitiveDataDetector {
       hasSensitiveData: detectedTypes.size > 0,
       types: Array.from(detectedTypes),
       detections,
-      riskLevel: this.assessRiskLevel(detectedTypes),
+      riskLevel: this.assessRiskLevel(detectedTypes)
     };
   }
 
@@ -2585,11 +2606,11 @@ class SensitiveDataDetector {
     const highRiskTypes = ["ssn", "credit-card", "password", "api-key"];
     const mediumRiskTypes = ["email", "phone"];
 
-    if (Array.from(detectedTypes).some(t => highRiskTypes.includes(t))) {
+    if (Array.from(detectedTypes).some((t) => highRiskTypes.includes(t))) {
       return "high";
     }
 
-    if (Array.from(detectedTypes).some(t => mediumRiskTypes.includes(t))) {
+    if (Array.from(detectedTypes).some((t) => mediumRiskTypes.includes(t))) {
       return "medium";
     }
 
@@ -2670,15 +2691,15 @@ class PrivacyTestSuite {
     tests.push(await this.testInputSanitization());
     tests.push(await this.testLoggingRedaction());
 
-    const passed = tests.filter(t => t.passed).length;
-    const failed = tests.filter(t => !t.passed).length;
+    const passed = tests.filter((t) => t.passed).length;
+    const failed = tests.filter((t) => !t.passed).length;
 
     return {
       totalTests: tests.length,
       passed,
       failed,
       tests,
-      overallResult: failed === 0 ? "PASS" : "FAIL",
+      overallResult: failed === 0 ? "PASS" : "FAIL"
     };
   }
 
@@ -2708,27 +2729,26 @@ class PrivacyTestSuite {
 
       // Verify no external requests
       const externalRequests = requests.filter(
-        url => !url.startsWith("chrome-extension://")
+        (url) => !url.startsWith("chrome-extension://")
       );
 
       if (externalRequests.length > 0) {
         return {
           testName,
           passed: false,
-          error: `External requests detected: ${externalRequests.join(", ")}`,
+          error: `External requests detected: ${externalRequests.join(", ")}`
         };
       }
 
       return {
         testName,
-        passed: true,
+        passed: true
       };
-
     } catch (error) {
       return {
         testName,
         passed: false,
-        error: error.message,
+        error: error.message
       };
     }
   }
@@ -2752,25 +2772,26 @@ class PrivacyTestSuite {
       // Search for sensitive data in storage
       const allStorage = JSON.stringify({ localStorage, sessionStorage });
 
-      if (allStorage.includes("123-45-6789") ||
-          allStorage.includes("user@example.com")) {
+      if (
+        allStorage.includes("123-45-6789") ||
+        allStorage.includes("user@example.com")
+      ) {
         return {
           testName,
           passed: false,
-          error: "Sensitive data found in storage",
+          error: "Sensitive data found in storage"
         };
       }
 
       return {
         testName,
-        passed: true,
+        passed: true
       };
-
     } catch (error) {
       return {
         testName,
         passed: false,
-        error: error.message,
+        error: error.message
       };
     }
   }
@@ -2785,20 +2806,20 @@ class PrivacyTestSuite {
       const testCases = [
         {
           input: "My email is user@example.com",
-          expectedTypes: ["email"],
+          expectedTypes: ["email"]
         },
         {
           input: "Call me at 555-123-4567",
-          expectedTypes: ["phone"],
+          expectedTypes: ["phone"]
         },
         {
           input: "SSN: 123-45-6789",
-          expectedTypes: ["ssn"],
+          expectedTypes: ["ssn"]
         },
         {
           input: "API key: sk_test_51abcd1234efgh5678ijkl9012mnop",
-          expectedTypes: ["api-key"],
-        },
+          expectedTypes: ["api-key"]
+        }
       ];
 
       for (const testCase of testCases) {
@@ -2808,7 +2829,7 @@ class PrivacyTestSuite {
           return {
             testName,
             passed: false,
-            error: `Failed to detect sensitive data in: ${testCase.input}`,
+            error: `Failed to detect sensitive data in: ${testCase.input}`
           };
         }
 
@@ -2817,7 +2838,7 @@ class PrivacyTestSuite {
             return {
               testName,
               passed: false,
-              error: `Failed to detect ${expectedType} in: ${testCase.input}`,
+              error: `Failed to detect ${expectedType} in: ${testCase.input}`
             };
           }
         }
@@ -2825,14 +2846,13 @@ class PrivacyTestSuite {
 
       return {
         testName,
-        passed: true,
+        passed: true
       };
-
     } catch (error) {
       return {
         testName,
         passed: false,
-        error: error.message,
+        error: error.message
       };
     }
   }
@@ -2845,7 +2865,7 @@ class PrivacyTestSuite {
 
     try {
       // Create and use session
-      const ephemeralService = new class {
+      const ephemeralService = new (class {
         private session: any = null;
 
         async process(input: string): Promise<string> {
@@ -2861,7 +2881,7 @@ class PrivacyTestSuite {
         hasActiveSession(): boolean {
           return this.session !== null;
         }
-      }();
+      })();
 
       // Process data
       await ephemeralService.process("Test input");
@@ -2871,20 +2891,19 @@ class PrivacyTestSuite {
         return {
           testName,
           passed: false,
-          error: "Session not cleaned up after use",
+          error: "Session not cleaned up after use"
         };
       }
 
       return {
         testName,
-        passed: true,
+        passed: true
       };
-
     } catch (error) {
       return {
         testName,
         passed: false,
-        error: error.message,
+        error: error.message
       };
     }
   }
@@ -2900,7 +2919,7 @@ class PrivacyTestSuite {
         "<script>alert('xss')</script>",
         "'; DROP TABLE users; --",
         "../../../etc/passwd",
-        "<img src=x onerror='alert(1)'>",
+        "<img src=x onerror='alert(1)'>"
       ];
 
       const validator = new InputValidator();
@@ -2908,29 +2927,30 @@ class PrivacyTestSuite {
       for (const input of maliciousInputs) {
         const result = validator.validateInput(input, {
           maxLength: 10000,
-          allowHTML: false,
+          allowHTML: false
         });
 
-        if (result.sanitized?.includes("<script>") ||
-            result.sanitized?.includes("onerror=")) {
+        if (
+          result.sanitized?.includes("<script>") ||
+          result.sanitized?.includes("onerror=")
+        ) {
           return {
             testName,
             passed: false,
-            error: "Malicious input not properly sanitized",
+            error: "Malicious input not properly sanitized"
           };
         }
       }
 
       return {
         testName,
-        passed: true,
+        passed: true
       };
-
     } catch (error) {
       return {
         testName,
         passed: false,
-        error: error.message,
+        error: error.message
       };
     }
   }
@@ -2956,42 +2976,42 @@ class PrivacyTestSuite {
       logger.info("Processing data", {
         email: "user@example.com",
         password: "secret123",
-        normalField: "public data",
+        normalField: "public data"
       });
 
       // Restore console
       console.info = originalLog;
 
       // Verify sensitive data redacted
-      if (logOutput.includes("user@example.com") ||
-          logOutput.includes("secret123")) {
+      if (
+        logOutput.includes("user@example.com") ||
+        logOutput.includes("secret123")
+      ) {
         return {
           testName,
           passed: false,
-          error: "Sensitive data not redacted in logs",
+          error: "Sensitive data not redacted in logs"
         };
       }
 
       // Verify redaction markers present
-      if (!logOutput.includes("[REDACTED]") &&
-          !logOutput.includes("[EMAIL]")) {
+      if (!logOutput.includes("[REDACTED]") && !logOutput.includes("[EMAIL]")) {
         return {
           testName,
           passed: false,
-          error: "Redaction markers not found in logs",
+          error: "Redaction markers not found in logs"
         };
       }
 
       return {
         testName,
-        passed: true,
+        passed: true
       };
-
     } catch (error) {
       return {
         testName,
         passed: false,
-        error: error.message,
+        error: error.message
       };
     }
   }
@@ -3044,8 +3064,8 @@ class PrivacyAuditor {
       if (report.failed > 0) {
         console.error("\nFailed Tests:");
         report.tests
-          .filter(t => !t.passed)
-          .forEach(t => {
+          .filter((t) => !t.passed)
+          .forEach((t) => {
             console.error(`  - ${t.testName}: ${t.error}`);
           });
 
@@ -3054,7 +3074,7 @@ class PrivacyAuditor {
       }
 
       // Wait before next audit
-      await new Promise(resolve => setTimeout(resolve, intervalMs));
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
     }
   }
 
@@ -3071,9 +3091,9 @@ class PrivacyAuditor {
       complianceStatus: {
         gdpr: testReport.overallResult === "PASS",
         ccpa: testReport.overallResult === "PASS",
-        hipaa: testReport.overallResult === "PASS",
+        hipaa: testReport.overallResult === "PASS"
       },
-      recommendations: this.generateRecommendations(testReport),
+      recommendations: this.generateRecommendations(testReport)
     };
   }
 
@@ -3086,7 +3106,7 @@ class PrivacyAuditor {
   private generateRecommendations(report: TestReport): string[] {
     const recommendations: string[] = [];
 
-    report.tests.forEach(test => {
+    report.tests.forEach((test) => {
       if (!test.passed) {
         switch (test.testName) {
           case "No Network Traffic":
@@ -3100,14 +3120,10 @@ class PrivacyAuditor {
             );
             break;
           case "Sensitive Data Detection":
-            recommendations.push(
-              "Improve sensitive data detection patterns"
-            );
+            recommendations.push("Improve sensitive data detection patterns");
             break;
           case "Session Cleanup":
-            recommendations.push(
-              "Ensure all sessions are destroyed after use"
-            );
+            recommendations.push("Ensure all sessions are destroyed after use");
             break;
           case "Input Sanitization":
             recommendations.push(
@@ -3146,21 +3162,21 @@ Comprehensive comparison to inform architectural decisions.
 
 ### Feature Comparison Matrix
 
-| Feature | Chrome Nano AI (On-Device) | Cloud AI (OpenAI, Anthropic, etc.) |
-|---------|---------------------------|-------------------------------------|
-| **Privacy** | ✓ Complete (on-device) | ⚠ Depends on provider |
-| **Data Transmission** | ✓ None | ✗ All data transmitted |
-| **Offline Support** | ✓ Yes (after download) | ✗ No |
-| **Inference Speed** | ✓ Fast (200-800ms) | ⚠ Variable (500-2000ms) |
-| **Cost per Request** | ✓ $0 | ✗ $0.01-0.15 |
-| **Setup Complexity** | ⚠ Medium (model download) | ✓ Low (API key) |
-| **Model Capability** | ⚠ Moderate | ✓ Advanced |
-| **Context Window** | ⚠ Small (2-8K) | ✓ Large (128K+) |
-| **Reasoning** | ⚠ Basic to moderate | ✓ Advanced |
-| **Compliance** | ✓ Simplified | ⚠ Complex |
-| **Infrastructure** | ✓ None required | ⚠ API management |
-| **Scalability** | ✓ Automatic (device-based) | ✓ API-based |
-| **Updates** | ✓ Chrome handles | ⚠ Must track API changes |
+| Feature               | Chrome Nano AI (On-Device) | Cloud AI (OpenAI, Anthropic, etc.) |
+| --------------------- | -------------------------- | ---------------------------------- |
+| **Privacy**           | ✓ Complete (on-device)     | ⚠ Depends on provider              |
+| **Data Transmission** | ✓ None                     | ✗ All data transmitted             |
+| **Offline Support**   | ✓ Yes (after download)     | ✗ No                               |
+| **Inference Speed**   | ✓ Fast (200-800ms)         | ⚠ Variable (500-2000ms)            |
+| **Cost per Request**  | ✓ $0                       | ✗ $0.01-0.15                       |
+| **Setup Complexity**  | ⚠ Medium (model download)  | ✓ Low (API key)                    |
+| **Model Capability**  | ⚠ Moderate                 | ✓ Advanced                         |
+| **Context Window**    | ⚠ Small (2-8K)             | ✓ Large (128K+)                    |
+| **Reasoning**         | ⚠ Basic to moderate        | ✓ Advanced                         |
+| **Compliance**        | ✓ Simplified               | ⚠ Complex                          |
+| **Infrastructure**    | ✓ None required            | ⚠ API management                   |
+| **Scalability**       | ✓ Automatic (device-based) | ✓ API-based                        |
+| **Updates**           | ✓ Chrome handles           | ⚠ Must track API changes           |
 
 ### Use Case Recommendations
 
@@ -3234,7 +3250,7 @@ class MigrationAuditor {
       cloudAPIUsage: await this.analyzeAPIUsage(),
       dataFlows: await this.mapDataFlows(),
       privacyRisks: await this.identifyPrivacyRisks(),
-      migrationComplexity: this.assessComplexity(),
+      migrationComplexity: this.assessComplexity()
     };
   }
 
@@ -3244,7 +3260,7 @@ class MigrationAuditor {
       provider: "OpenAI",
       requestsPerDay: 10000,
       costPerDay: 25,
-      avgLatency: 1500,
+      avgLatency: 1500
     };
   }
 
@@ -3255,8 +3271,8 @@ class MigrationAuditor {
         source: "User Input",
         destination: "Cloud API",
         dataTypes: ["text", "context"],
-        sensitive: true,
-      },
+        sensitive: true
+      }
       // ... more flows
     ];
   }
@@ -3267,8 +3283,8 @@ class MigrationAuditor {
       {
         risk: "User data transmitted to external servers",
         severity: "high",
-        mitigation: "Migrate to on-device processing",
-      },
+        mitigation: "Migrate to on-device processing"
+      }
       // ... more risks
     ];
   }
@@ -3277,7 +3293,7 @@ class MigrationAuditor {
     return {
       effort: "medium",
       duration: "4-6 weeks",
-      risks: ["Model capability gap", "User experience changes"],
+      risks: ["Model capability gap", "User experience changes"]
     };
   }
 }
@@ -3322,7 +3338,7 @@ class HybridMigrationService {
     const userHash = this.hashUserId(context.userId);
 
     // Deterministic rollout based on user ID
-    return (userHash % 100) < rolloutPercentage;
+    return userHash % 100 < rolloutPercentage;
   }
 
   private hashUserId(userId: string): number {
@@ -3360,20 +3376,20 @@ class MigrationCommunicator {
       actions: [
         {
           label: "Learn More",
-          handler: () => this.showPrivacyExplanation(),
+          handler: () => this.showPrivacyExplanation()
         },
         {
           label: "Enable Now",
-          handler: () => this.enableOnDeviceAI(),
-        },
-      ],
+          handler: () => this.enableOnDeviceAI()
+        }
+      ]
     });
   }
 
   private async showPrivacyExplanation(): Promise<void> {
     // Show detailed privacy explanation
     await chrome.tabs.create({
-      url: chrome.runtime.getURL("privacy-upgrade.html"),
+      url: chrome.runtime.getURL("privacy-upgrade.html")
     });
   }
 
@@ -3381,7 +3397,7 @@ class MigrationCommunicator {
     // Enable on-device AI in settings
     await chrome.storage.local.set({
       aiProvider: "nano",
-      privacyMode: "enhanced",
+      privacyMode: "enhanced"
     });
   }
 
@@ -3419,14 +3435,13 @@ class CompleteMigration {
 
       return {
         success: true,
-        message: "Migration completed successfully",
+        message: "Migration completed successfully"
       };
-
     } catch (error) {
       return {
         success: false,
         message: `Migration failed: ${error.message}`,
-        rollback: await this.rollback(),
+        rollback: await this.rollback()
       };
     }
   }
@@ -3677,8 +3692,8 @@ class OnpisteArchitecture {
       privacyReport: {
         processingLocation: "local",
         dataTransmitted: false,
-        thirdPartyAccess: false,
-      },
+        thirdPartyAccess: false
+      }
     };
   }
 
@@ -3730,6 +3745,7 @@ A: Chrome Nano AI processes everything locally on your device. According to Chro
 **Q: How do I verify that my extension isn't leaking data to external services?**
 
 A: Use several verification techniques:
+
 1. Monitor network traffic in Chrome DevTools during AI processing
 2. Run the privacy test suite provided in this article
 3. Audit chrome.storage to ensure no sensitive data persistence
@@ -3749,6 +3765,7 @@ A: Yes, Chrome Nano AI's on-device processing makes it suitable for sensitive da
 **Q: How do I handle cases where Chrome Nano AI isn't available or capable enough?**
 
 A: Implement a hybrid architecture with graceful fallback:
+
 1. Check Chrome Nano AI availability before processing
 2. Route privacy-sensitive tasks to on-device processing only
 3. For complex tasks requiring cloud, request explicit user consent
@@ -3763,6 +3780,7 @@ A: Data exists only during inference in memory and is never persisted. When you 
 **Q: How does Chrome Nano AI compare to local LLMs like Ollama?**
 
 A:
+
 - **Chrome Nano AI**: Integrated into browser, optimized for browser tasks, automatic updates, ~100-500MB model size
 - **Ollama**: More powerful models, greater flexibility, requires separate installation, 1-7GB+ model sizes
 
@@ -3775,6 +3793,7 @@ A: No, Chrome Nano AI (LanguageModel API) is currently Chrome-exclusive (Chrome 
 **Q: What are the limitations of Chrome Nano AI for privacy-first applications?**
 
 A: Main limitations:
+
 1. **Context window**: Smaller than cloud models (2-8K vs 128K+ tokens)
 2. **Model capability**: Less sophisticated reasoning than GPT-4 or Claude
 3. **No fine-tuning**: Cannot customize model for domain-specific tasks
@@ -3785,6 +3804,7 @@ For most browser automation and content processing tasks, these limitations are 
 **Q: How do I communicate the privacy benefits to users?**
 
 A: Be transparent and specific:
+
 - Clearly state "All processing happens on your device"
 - Explain "Your data never leaves your browser"
 - Provide technical details in privacy policy
@@ -3843,24 +3863,28 @@ For developers building extensions that handle sensitive data—financial inform
 ### Key Takeaways
 
 **Privacy Architecture**:
+
 - On-device processing eliminates 80%+ of traditional attack surface
 - Zero data transmission means zero transmission-related privacy risks
 - Ephemeral session patterns prevent data leakage
 - Defense-in-depth through browser isolation and OS security
 
 **Security Benefits**:
+
 - No network interception vulnerabilities
 - No server-side breach exposure
 - Simplified compliance (GDPR, CCPA, HIPAA)
 - Reduced regulatory liability
 
 **Performance Advantages**:
+
 - 200-800ms inference latency (typically faster than cloud)
 - No network variability
 - Offline capability after model download
 - Zero cost per operation
 
 **Implementation Patterns**:
+
 - Ephemeral sessions for maximum privacy
 - Hybrid architecture for flexibility
 - Transparency through privacy metadata
@@ -3886,4 +3910,4 @@ For hands-on experience with production-ready privacy-first automation, explore 
 
 ---
 
-*Build browser extensions users can trust. Privacy isn't optional—it's fundamental.*
+_Build browser extensions users can trust. Privacy isn't optional—it's fundamental._

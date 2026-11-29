@@ -56,17 +56,20 @@ This guide explores 15 practical use cases with real examples you can implement 
 **MCP Solution:**
 
 In Cursor, simply ask:
+
 ```
 Check if app.mysite.com is live and the dashboard loads correctly
 ```
 
 **What Happens:**
+
 - AI navigates to your deployment URL
 - Verifies page loads without errors
 - Checks key elements are present
 - Reports back with status and any issues
 
 **Code Example (Natural Language):**
+
 ```
 Navigate to https://staging.example.com,
 verify the login form is present,
@@ -75,6 +78,7 @@ and confirm redirect to /dashboard
 ```
 
 **Benefits:**
+
 - Zero context switching
 - Instant deployment confidence
 - Catches issues before users do
@@ -91,11 +95,13 @@ For comprehensive testing strategies, explore our [automated testing guide](/blo
 **MCP Solution:**
 
 Ask your AI assistant:
+
 ```
 Navigate to localhost:3000/api/health and show me the response
 ```
 
 **Advanced Example:**
+
 ```
 Test the /api/users endpoint:
 1. GET request and show response structure
@@ -105,12 +111,14 @@ Test the /api/users endpoint:
 ```
 
 **What You Get:**
+
 - Immediate feedback on API responses
 - Structured error reporting
 - No need to leave your editor
 - Natural language test descriptions
 
 **Use Cases:**
+
 - Health check validation
 - Response structure verification
 - Error handling testing
@@ -138,9 +146,10 @@ Compare with baseline screenshots
 The AI navigates to each page, captures screenshots, and can identify visual differences from previous versions. Perfect for catching unintended layout changes.
 
 **Advanced Pattern:**
+
 ```typescript
 // Ask AI: "Run visual regression tests on staging"
-const pages = ['/home', '/about', '/pricing'];
+const pages = ["/home", "/about", "/pricing"];
 const results = [];
 
 for (const page of pages) {
@@ -166,6 +175,7 @@ Test the contact form at /contact:
 ```
 
 **Real Example:**
+
 ```
 Navigate to localhost:3000/signup
 Test the registration form with these scenarios:
@@ -177,6 +187,7 @@ Report which validations are working
 ```
 
 **Benefits:**
+
 - Exhaustive testing without manual work
 - Consistent test coverage
 - Quick feedback on validation logic
@@ -222,6 +233,7 @@ Create comparison table with features and prices
 ```
 
 **Real Implementation:**
+
 ```
 Monitor these competitor pricing pages daily:
 1. Navigate to each pricing page
@@ -260,6 +272,7 @@ Export to CSV
 ```
 
 **Benefits:**
+
 - Automated job market research
 - Consistent data format
 - Time-saving aggregation
@@ -384,6 +397,7 @@ Report:
 ```
 
 **Advanced Monitoring:**
+
 ```
 Track performance metrics daily:
 1. Navigate to key pages
@@ -478,12 +492,13 @@ Respond quickly to customer feedback by monitoring all review platforms from one
 2. **Configure MCP in Your IDE**
 
    For Cursor:
+
    ```json
    {
      "mcpServers": {
        "onpiste": {
          "command": "npx",
-         "args": ["-y", "@onpiste/mcp@latest"]
+         "args": ["-y", "@cot/extension-mcp@latest"]
        }
      }
    }
@@ -501,26 +516,35 @@ For complete setup instructions, see our [MCP integration guide](/blogs/10-mcp-i
 ## Best Practices
 
 ### Start Simple
+
 Begin with basic navigation and screenshots before attempting complex workflows.
 
 ### Be Specific
+
 Clear instructions get better results:
+
 - ✅ "Navigate to /pricing and extract all plan prices"
 - ❌ "Check pricing"
 
 ### Use Natural Language
+
 Describe what you want, not how to do it:
+
 - ✅ "Compare pricing across these 3 sites"
 - ❌ "browser_navigate then browser_click then browser_snapshot"
 
 ### Handle Errors Gracefully
+
 Ask AI to report issues:
+
 ```
 If any page fails to load, report the error and continue with remaining pages
 ```
 
 ### Combine with Local Development
+
 MCP works great with localhost:
+
 ```
 Start dev server, then test the signup flow at localhost:3000
 ```
@@ -530,15 +554,19 @@ Start dev server, then test the signup flow at localhost:3000
 ## Limitations & Considerations
 
 ### Rate Limiting
+
 Be respectful of websites' rate limits. Don't hammer sites with excessive requests.
 
 ### Dynamic Content
+
 Some sites use aggressive anti-bot measures. MCP works best with standard web content.
 
 ### Privacy
+
 MCP automation uses your real browser profile with your logged-in sessions. This provides access but means actions are tied to your account.
 
 ### Complex Interactions
+
 Very complex multi-step workflows might be easier to automate directly in the browser rather than through MCP natural language commands.
 
 ---
@@ -546,12 +574,15 @@ Very complex multi-step workflows might be easier to automate directly in the br
 ## Real-World Success Stories
 
 ### Startup Deployment Testing
+
 A startup using Onpiste MCP reduced post-deployment verification from 15 minutes to 30 seconds by automating their smoke tests directly from Cursor.
 
 ### E-commerce Price Monitoring
+
 An online retailer automated competitor price tracking for 50 products across 5 sites, running checks every 6 hours and alerting on price changes.
 
 ### Agency Client Monitoring
+
 A web development agency monitors uptime and performance for 20 client sites, with alerts delivered directly to Slack when issues are detected.
 
 ---
@@ -559,6 +590,7 @@ A web development agency monitors uptime and performance for 20 client sites, wi
 ## Advanced Patterns
 
 ### Conditional Workflows
+
 ```
 Check if staging.site.com shows maintenance page:
 - If yes: alert team
@@ -566,6 +598,7 @@ Check if staging.site.com shows maintenance page:
 ```
 
 ### Data Pipeline Integration
+
 ```
 Extract pricing data from competitors,
 save to CSV,
@@ -574,7 +607,9 @@ notify team in Slack
 ```
 
 ### Scheduled Automation
+
 Set up cron jobs that use MCP for recurring tasks:
+
 ```bash
 # Daily competitor monitoring
 0 9 * * * mcp-cli run "Check competitor pricing"
@@ -647,4 +682,4 @@ Explore more about MCP browser automation:
 
 ---
 
-*Automate your browser workflows with MCP. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and bring web control into your IDE today.*
+_Automate your browser workflows with MCP. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and bring web control into your IDE today._

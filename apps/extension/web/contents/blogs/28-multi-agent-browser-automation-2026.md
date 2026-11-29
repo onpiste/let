@@ -52,6 +52,7 @@ Traditional automation relies on a single execution path—one script, one seque
 ### The Complexity Problem
 
 **Modern web apps require:**
+
 - Dynamic element detection
 - Multi-step workflows
 - Error recovery strategies
@@ -60,6 +61,7 @@ Traditional automation relies on a single execution path—one script, one seque
 - Parallel task execution
 
 **Traditional scripts provide:**
+
 - Fixed execution paths
 - Brittle selectors
 - No error recovery
@@ -71,12 +73,13 @@ Traditional automation relies on a single execution path—one script, one seque
 ### The Maintenance Nightmare
 
 **Real-world scenario:**
+
 ```javascript
 // Traditional automation - breaks on every site update
-await page.click('#login-button');
-await page.type('#username', 'user');
-await page.type('#password', 'pass');
-await page.click('.submit-btn');
+await page.click("#login-button");
+await page.type("#username", "user");
+await page.type("#password", "pass");
+await page.click(".submit-btn");
 
 // Site updates CSS classes → script fails
 // Site adds CAPTCHA → script fails
@@ -88,6 +91,7 @@ await page.click('.submit-btn');
 ### Enter Multi-Agent Systems
 
 Multi-agent architecture solves these problems by distributing intelligence across specialized agents that:
+
 - ✅ Adapt to changing page structures
 - ✅ Handle errors autonomously
 - ✅ Execute tasks in parallel
@@ -161,19 +165,23 @@ class Executor {
 ### Why This Architecture Wins
 
 **Separation of Concerns:**
+
 - Navigator focuses on execution quality
 - Planner focuses on strategic thinking
 - Validator focuses on accuracy verification
 
 **Parallel Processing:**
+
 - Multiple agents work simultaneously
 - Reduces total execution time by 60-80%
 
 **Fault Tolerance:**
+
 - If one agent fails, others continue
 - System adapts and recovers automatically
 
 **Scalability:**
+
 - Add new agents without touching existing code
 - Scale horizontally across multiple tabs/windows
 
@@ -310,6 +318,7 @@ Every multi-agent automation system needs these core agents.
 ### 1. Navigator Agent: The Action Executor
 
 **Responsibilities:**
+
 - Execute low-level browser actions
 - Handle element detection
 - Manage page interactions
@@ -320,7 +329,7 @@ Every multi-agent automation system needs these core agents.
 ```typescript
 const ACTIONS = {
   go_to_url: async (url: string) => {
-    await page.goto(url, { waitUntil: 'networkidle' });
+    await page.goto(url, { waitUntil: "networkidle" });
   },
 
   click_element: async (selector: string) => {
@@ -339,8 +348,8 @@ const ACTIONS = {
   },
 
   extract_data: async (selector: string) => {
-    return await page.$$eval(selector, els =>
-      els.map(el => el.textContent)
+    return await page.$$eval(selector, (els) =>
+      els.map((el) => el.textContent)
     );
   }
 };
@@ -376,6 +385,7 @@ class Navigator extends BaseAgent {
 ### 2. Planner Agent: The Strategic Thinker
 
 **Responsibilities:**
+
 - Task decomposition
 - Strategy creation
 - Progress evaluation
@@ -393,7 +403,7 @@ class Planner extends BaseAgent {
     const steps = await this.llm.generate({
       prompt: `Break down this task into specific steps: ${task}`,
       context: context.getSnapshot(),
-      format: 'json'
+      format: "json"
     });
 
     // 3. Prioritize steps
@@ -417,7 +427,7 @@ class Planner extends BaseAgent {
         Results So Far: ${JSON.stringify(results)}
 
         Is the task complete? Should we adjust the plan?`,
-      format: 'json'
+      format: "json"
     });
   }
 }
@@ -443,6 +453,7 @@ async handleFailure(failedStep: Step, error: Error): Promise<Plan> {
 ### 3. Validator Agent: The Quality Guardian
 
 **Responsibilities:**
+
 - Verify task completion
 - Check data quality
 - Detect errors early
@@ -452,7 +463,10 @@ async handleFailure(failedStep: Step, error: Error): Promise<Plan> {
 
 ```typescript
 class Validator extends BaseAgent {
-  async validate(result: Result, expected: Expectation): Promise<ValidationResult> {
+  async validate(
+    result: Result,
+    expected: Expectation
+  ): Promise<ValidationResult> {
     const checks = [
       this.checkCompleteness(result, expected),
       this.checkAccuracy(result, expected),
@@ -463,8 +477,8 @@ class Validator extends BaseAgent {
     const results = await Promise.all(checks);
 
     return {
-      valid: results.every(r => r.passed),
-      issues: results.filter(r => !r.passed),
+      valid: results.every((r) => r.passed),
+      issues: results.filter((r) => !r.passed),
       confidence: this.calculateConfidence(results),
       suggestions: this.generateSuggestions(results)
     };
@@ -474,14 +488,15 @@ class Validator extends BaseAgent {
     // Did we get all required fields?
     const requiredFields = expected.requiredFields;
     const actualFields = Object.keys(result.data);
-    const missing = requiredFields.filter(f => !actualFields.includes(f));
+    const missing = requiredFields.filter((f) => !actualFields.includes(f));
 
     return {
       passed: missing.length === 0,
-      message: missing.length > 0
-        ? `Missing fields: ${missing.join(', ')}`
-        : 'All required fields present',
-      severity: missing.length > 0 ? 'error' : 'ok'
+      message:
+        missing.length > 0
+          ? `Missing fields: ${missing.join(", ")}`
+          : "All required fields present",
+      severity: missing.length > 0 ? "error" : "ok"
     };
   }
 
@@ -493,7 +508,7 @@ class Validator extends BaseAgent {
         Actual: ${JSON.stringify(result)}
 
         Is this data accurate and correctly formatted?`,
-      format: 'json'
+      format: "json"
     });
   }
 }
@@ -506,6 +521,7 @@ Choosing the right execution pattern drastically affects performance.
 ### When to Use Sequential Execution
 
 **Dependencies exist:**
+
 ```
 Step 1: Login (must complete first)
 Step 2: Navigate to dashboard (requires login)
@@ -514,6 +530,7 @@ Step 4: Download file (requires report)
 ```
 
 **Shared state required:**
+
 ```
 Step 1: Extract product list
 Step 2: For each product → navigate to detail page
@@ -524,6 +541,7 @@ Step 4: Aggregate all data
 ### When to Use Parallel Execution
 
 **Independent tasks:**
+
 ```
 Task: Gather data from 10 different websites
 
@@ -538,6 +556,7 @@ All execute simultaneously → 10x faster
 ```
 
 **Performance comparison:**
+
 ```
 Sequential: 10 sites × 30 seconds each = 300 seconds (5 minutes)
 Parallel: max(30 seconds) = 30 seconds
@@ -558,9 +577,9 @@ async function monitorPrices(products: string[]) {
 
       // Each product scraped in parallel
       return await navigator.execute({
-        type: 'scrape_product',
+        type: "scrape_product",
         product,
-        sites: ['amazon', 'ebay', 'walmart']
+        sites: ["amazon", "ebay", "walmart"]
       });
     })
   );
@@ -579,6 +598,7 @@ async function monitorPrices(products: string[]) {
 ```
 
 **Result:**
+
 - Collection phase: 80% faster with parallelization
 - Analysis phase: Must be sequential for accuracy
 - Notification phase: 3x faster with parallel sends
@@ -596,9 +616,15 @@ class CompetitiveIntelligence {
   async execute() {
     // Planner: Create strategy
     const plan = await this.planner.createPlan({
-      task: 'competitor_monitoring',
-      competitors: ['comp1.com', 'comp2.com', 'comp3.com', 'comp4.com', 'comp5.com'],
-      metrics: ['pricing', 'new_products', 'promotions']
+      task: "competitor_monitoring",
+      competitors: [
+        "comp1.com",
+        "comp2.com",
+        "comp3.com",
+        "comp4.com",
+        "comp5.com"
+      ],
+      metrics: ["pricing", "new_products", "promotions"]
     });
 
     // Navigator: Parallel scraping
@@ -606,9 +632,9 @@ class CompetitiveIntelligence {
       plan.competitors.map(async (competitor) => {
         const nav = new Navigator();
         return await nav.executeParallel([
-          { action: 'scrape_pricing', target: competitor },
-          { action: 'scrape_products', target: competitor },
-          { action: 'scrape_promotions', target: competitor }
+          { action: "scrape_pricing", target: competitor },
+          { action: "scrape_products", target: competitor },
+          { action: "scrape_promotions", target: competitor }
         ]);
       })
     );
@@ -617,7 +643,10 @@ class CompetitiveIntelligence {
     const validated = await this.validator.validateBatch(data);
 
     // Analyzer: Generate insights
-    const insights = await this.analyzer.compare(validated, this.historicalData);
+    const insights = await this.analyzer.compare(
+      validated,
+      this.historicalData
+    );
 
     // Reporter: Create report
     return await this.reporter.generate(insights);
@@ -626,11 +655,13 @@ class CompetitiveIntelligence {
 ```
 
 **Execution Time:**
+
 - Traditional sequential: 45 minutes
 - Multi-agent parallel: 7 minutes
 - **Speed increase: 6.4x**
 
 **Reliability:**
+
 - Traditional: 60% success rate (breaks on site changes)
 - Multi-agent: 95% success rate (adapts automatically)
 
@@ -646,8 +677,8 @@ class CrossBrowserTesting {
     // Planner: Distribute tests across browsers
     const distribution = await this.planner.distributeTests({
       tests: testSuite,
-      browsers: ['chrome', 'firefox', 'safari', 'edge'],
-      strategy: 'balanced'
+      browsers: ["chrome", "firefox", "safari", "edge"],
+      strategy: "balanced"
     });
 
     // Navigator: Parallel execution
@@ -672,6 +703,7 @@ class CrossBrowserTesting {
 ```
 
 **Benefits:**
+
 - 4x parallel execution (4 browsers simultaneously)
 - Automatic inconsistency detection
 - 90% reduction in manual QA time
@@ -732,6 +764,7 @@ class DataMigration {
 ```
 
 **Results:**
+
 - 10 parallel workers
 - Automatic error recovery
 - Checkpoint/resume capability
@@ -770,7 +803,7 @@ interface BaseAgent implements Agent {
 
 ```typescript
 class NavigatorAgent extends BaseAgent {
-  capabilities = ['click', 'type', 'scroll', 'extract', 'navigate'];
+  capabilities = ["click", "type", "scroll", "extract", "navigate"];
 
   async execute(task: Task, context: Context): Promise<Result> {
     const actions = await this.llm.generateActions(task, context);
@@ -789,18 +822,18 @@ class NavigatorAgent extends BaseAgent {
   }
 
   canHandle(task: Task): boolean {
-    return task.requiresCapabilities.every(cap =>
+    return task.requiresCapabilities.every((cap) =>
       this.capabilities.includes(cap)
     );
   }
 }
 
 class PlannerAgent extends BaseAgent {
-  capabilities = ['planning', 'strategy', 'decomposition'];
+  capabilities = ["planning", "strategy", "decomposition"];
 
   async execute(task: Task, context: Context): Promise<Result> {
     const plan = await this.createPlan(task, context);
-    context.updateState('currentPlan', plan);
+    context.updateState("currentPlan", plan);
 
     return {
       success: true,
@@ -811,11 +844,11 @@ class PlannerAgent extends BaseAgent {
 }
 
 class ValidatorAgent extends BaseAgent {
-  capabilities = ['validation', 'verification', 'quality-check'];
+  capabilities = ["validation", "verification", "quality-check"];
 
   async execute(task: Task, context: Context): Promise<Result> {
     const validation = await this.validate(
-      context.getState('latestResult'),
+      context.getState("latestResult"),
       task.expectations
     );
 
@@ -848,10 +881,13 @@ class MultiAgentExecutor {
 
   async execute(task: string): Promise<Result> {
     // 1. Planning phase
-    const plan = await this.agents.get('planner').execute({
-      type: 'create_plan',
-      description: task
-    }, this.context);
+    const plan = await this.agents.get("planner").execute(
+      {
+        type: "create_plan",
+        description: task
+      },
+      this.context
+    );
 
     // 2. Execution phase
     const results = [];
@@ -865,18 +901,24 @@ class MultiAgentExecutor {
 
       // Validate if required
       if (step.requiresValidation) {
-        const validation = await this.agents.get('validator').execute({
-          type: 'validate',
-          target: result,
-          expectations: step.expectations
-        }, this.context);
+        const validation = await this.agents.get("validator").execute(
+          {
+            type: "validate",
+            target: result,
+            expectations: step.expectations
+          },
+          this.context
+        );
 
         if (!validation.success) {
           // Replan if validation fails
-          const recovery = await this.agents.get('planner').execute({
-            type: 'create_recovery_plan',
-            failure: validation
-          }, this.context);
+          const recovery = await this.agents.get("planner").execute(
+            {
+              type: "create_recovery_plan",
+              failure: validation
+            },
+            this.context
+          );
 
           // Execute recovery plan
           await this.execute(recovery.data);
@@ -885,15 +927,18 @@ class MultiAgentExecutor {
     }
 
     // 3. Final validation
-    return await this.agents.get('validator').execute({
-      type: 'final_validation',
-      results
-    }, this.context);
+    return await this.agents.get("validator").execute(
+      {
+        type: "final_validation",
+        results
+      },
+      this.context
+    );
   }
 
   private findAgent(capabilities: string[]): Agent {
     for (const [type, agent] of this.agents) {
-      if (capabilities.every(cap => agent.capabilities.includes(cap))) {
+      if (capabilities.every((cap) => agent.capabilities.includes(cap))) {
         return agent;
       }
     }
@@ -921,7 +966,6 @@ class RobustExecutor extends MultiAgentExecutor {
           : await super.execute(task);
 
         return result;
-
       } catch (error) {
         attempt++;
 
@@ -966,12 +1010,12 @@ class RobustExecutor extends MultiAgentExecutor {
 
 **Test: Scrape 50 products from 5 e-commerce sites**
 
-| Approach | Execution Time | Success Rate |
-|----------|---------------|--------------|
-| Traditional sequential | 25 minutes | 60% |
-| Traditional with retries | 35 minutes | 75% |
-| Multi-agent sequential | 20 minutes | 90% |
-| Multi-agent parallel | 4 minutes | 95% |
+| Approach                 | Execution Time | Success Rate |
+| ------------------------ | -------------- | ------------ |
+| Traditional sequential   | 25 minutes     | 60%          |
+| Traditional with retries | 35 minutes     | 75%          |
+| Multi-agent sequential   | 20 minutes     | 90%          |
+| Multi-agent parallel     | 4 minutes      | 95%          |
 
 **Speed increase: 6.2x**
 
@@ -979,10 +1023,10 @@ class RobustExecutor extends MultiAgentExecutor {
 
 **Test: 100 automation runs over 30 days**
 
-| Approach | Completion Rate | Error Recovery | Maintenance Time |
-|----------|----------------|----------------|------------------|
-| Traditional scripts | 62% | Manual | 40 hours/month |
-| Multi-agent system | 94% | Automatic | 4 hours/month |
+| Approach            | Completion Rate | Error Recovery | Maintenance Time |
+| ------------------- | --------------- | -------------- | ---------------- |
+| Traditional scripts | 62%             | Manual         | 40 hours/month   |
+| Multi-agent system  | 94%             | Automatic      | 4 hours/month    |
 
 **Reliability increase: 52%**
 **Maintenance reduction: 90%**
@@ -991,13 +1035,14 @@ class RobustExecutor extends MultiAgentExecutor {
 
 **Test: Concurrent browser automation tasks**
 
-| Metric | Traditional | Multi-Agent | Improvement |
-|--------|-------------|-------------|-------------|
-| CPU usage | 85% | 65% | 24% reduction |
-| Memory | 3.2 GB | 2.1 GB | 34% reduction |
-| Network requests | 12,000 | 8,500 | 29% reduction |
+| Metric           | Traditional | Multi-Agent | Improvement   |
+| ---------------- | ----------- | ----------- | ------------- |
+| CPU usage        | 85%         | 65%         | 24% reduction |
+| Memory           | 3.2 GB      | 2.1 GB      | 34% reduction |
+| Network requests | 12,000      | 8,500       | 29% reduction |
 
 **Why multi-agent is more efficient:**
+
 - Smarter action sequencing (fewer redundant operations)
 - Better error handling (no wasted retries on permanent failures)
 - Parallel execution (better resource utilization)
@@ -1009,6 +1054,7 @@ class RobustExecutor extends MultiAgentExecutor {
 **1. Self-Improving Agents**
 
 Agents that learn from failures:
+
 ```typescript
 class LearningAgent extends BaseAgent {
   private learningModel: MLModel;
@@ -1031,6 +1077,7 @@ class LearningAgent extends BaseAgent {
 **2. Multi-Agent Marketplaces**
 
 Specialized agents available on-demand:
+
 - Vision agent (screenshot analysis)
 - NLP agent (content understanding)
 - Security agent (authentication handling)
@@ -1039,6 +1086,7 @@ Specialized agents available on-demand:
 **3. Cross-Browser, Cross-Platform Agents**
 
 Agents that work everywhere:
+
 - Web browsers (Chrome, Firefox, Safari)
 - Mobile apps (iOS, Android)
 - Desktop applications (Windows, macOS, Linux)
@@ -1047,13 +1095,14 @@ Agents that work everywhere:
 **4. Autonomous Agent Networks**
 
 Agents discover and collaborate with other agents:
+
 ```typescript
 class AutonomousAgent extends BaseAgent {
   async findHelp(task: Task) {
     // Discover available agents
     const agents = await this.registry.search({
       capabilities: task.requiredCapabilities,
-      availability: 'now'
+      availability: "now"
     });
 
     // Negotiate collaboration
@@ -1070,11 +1119,13 @@ class AutonomousAgent extends BaseAgent {
 ### Industry Adoption
 
 **Current state (2026):**
+
 - 43% of Fortune 500 companies use multi-agent automation
 - 78% of new automation projects choose multi-agent architecture
 - $8.4B market size for agent orchestration platforms
 
 **Predictions for 2027:**
+
 - 70% adoption in enterprise
 - Multi-agent becomes default architecture
 - Traditional scripting relegated to legacy systems
@@ -1104,13 +1155,11 @@ await executor.execute("Scrape product data from Amazon");
 ### What's the minimum number of agents I need?
 
 **Start with 2:**
+
 1. Navigator (execution)
 2. Planner (strategy)
 
-**Add as needed:**
-3. Validator (quality)
-4. Extractor (data processing)
-5. Monitor (observability)
+**Add as needed:** 3. Validator (quality) 4. Extractor (data processing) 5. Monitor (observability)
 
 **Rule of thumb:** Start simple, add complexity when requirements demand it.
 
@@ -1131,7 +1180,7 @@ class AuthenticationManager {
     this.sessions.set(site, session);
 
     // Share with all agents
-    this.context.updateState('auth', {
+    this.context.updateState("auth", {
       [site]: session
     });
 
@@ -1147,11 +1196,13 @@ class AuthenticationManager {
 **Yes, with some considerations:**
 
 **Challenges:**
+
 - Cold start latency
 - Stateless execution model
 - Limited concurrent connections
 
 **Solutions:**
+
 ```typescript
 class ServerlessExecutor {
   async execute(task: string) {
@@ -1160,9 +1211,9 @@ class ServerlessExecutor {
 
     // Execute agents in Lambda functions
     const results = await Promise.all([
-      lambda.invoke({ agent: 'navigator', task }),
-      lambda.invoke({ agent: 'planner', task }),
-      lambda.invoke({ agent: 'validator', task })
+      lambda.invoke({ agent: "navigator", task }),
+      lambda.invoke({ agent: "planner", task }),
+      lambda.invoke({ agent: "validator", task })
     ]);
 
     // Aggregate results
@@ -1172,6 +1223,7 @@ class ServerlessExecutor {
 ```
 
 **Best practices:**
+
 - Use external state storage (Redis, DynamoDB)
 - Pre-warm Lambda functions
 - Batch operations when possible
@@ -1192,24 +1244,25 @@ class ObservableExecutor extends Executor {
       const result = await super.execute(task);
 
       // Log success
-      this.endTrace(traceId, 'success', result);
+      this.endTrace(traceId, "success", result);
 
       return result;
     } catch (error) {
       // Log failure
-      this.endTrace(traceId, 'error', error);
+      this.endTrace(traceId, "error", error);
       throw error;
     }
   }
 
   getTrace(traceId: string): Trace[] {
     // Return full execution trace
-    return this.trace.filter(t => t.id === traceId);
+    return this.trace.filter((t) => t.id === traceId);
   }
 }
 ```
 
 **Visualization tools:**
+
 - Agent execution timeline
 - Message flow diagrams
 - Performance heatmaps
@@ -1220,6 +1273,7 @@ class ObservableExecutor extends Executor {
 Multi-agent browser automation represents a paradigm shift from brittle scripts to adaptive, intelligent systems. By distributing responsibilities across specialized agents, we achieve unprecedented reliability, speed, and maintainability.
 
 **Key takeaways:**
+
 - ✅ Multi-agent systems are 6x faster than traditional automation
 - ✅ 95% success rate vs 60% for traditional scripts
 - ✅ 90% reduction in maintenance overhead
@@ -1228,6 +1282,7 @@ Multi-agent browser automation represents a paradigm shift from brittle scripts 
 - ✅ Future-proof architecture that scales
 
 **Getting started:**
+
 1. Identify repetitive browser tasks
 2. Choose a multi-agent framework (or use [OnPiste](/))
 3. Define your core agents (Navigator + Planner minimum)

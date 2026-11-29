@@ -1,6 +1,7 @@
-import { createLogger } from "@onpiste/logger";
-import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/server/auth";
+import { type NextRequest, NextResponse } from "next/server";
+
+import { createLogger } from "@cot/extension-logger";
 
 const logger = createLogger("downloadImage:api");
 /**
@@ -51,15 +52,20 @@ export async function GET(request: NextRequest) {
     const imageResponse = await fetch(imageUrl, {
       headers: {
         Accept: "image/webp,image/jpeg,image/png,image/*",
-        "User-Agent": "Mozilla/5.0 (compatible; OnPisteBot/1.0)",
-      },
+        "User-Agent": "Mozilla/5.0 (compatible; OnPisteBot/1.0)"
+      }
     });
 
     if (!imageResponse.ok) {
-      logger.error(`Failed to fetch image from ${imageUrl}: ${imageResponse.status}`);
-      return new NextResponse(`Failed to fetch image: ${imageResponse.status}`, {
-        status: imageResponse.status,
-      });
+      logger.error(
+        `Failed to fetch image from ${imageUrl}: ${imageResponse.status}`
+      );
+      return new NextResponse(
+        `Failed to fetch image: ${imageResponse.status}`,
+        {
+          status: imageResponse.status
+        }
+      );
     }
 
     // If only need to get size information
@@ -74,14 +80,15 @@ export async function GET(request: NextRequest) {
     const imageBuffer = await imageResponse.arrayBuffer();
 
     // Get original response's Content-Type
-    const contentType = imageResponse.headers.get("content-type") || "image/jpeg";
+    const contentType =
+      imageResponse.headers.get("content-type") || "image/jpeg";
 
     // Return image content
     return new NextResponse(imageBuffer, {
       headers: {
         "Content-Type": contentType,
-        "Cache-Control": "public, max-age=86400",
-      },
+        "Cache-Control": "public, max-age=86400"
+      }
     });
   } catch (error) {
     logger.error(`Error in image proxy: ${error}`);

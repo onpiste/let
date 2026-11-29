@@ -3,16 +3,20 @@ import { getAgentByName, routeSubAgentRequest } from "agents";
 import {
   ASSISTANT,
   AUTH_ROUTES,
+  BROWSER_LINK_ROUTE,
   DEV_LOG_ROUTES,
   KNOWLEDGE_ROUTE,
+  LLM_CHAT_COMPLETIONS_ROUTE,
   TRANSCRIBE_ROUTE
 } from "@cot/shared";
 
 import { handleCallback, handleLogin, handleLogout } from "../auth/google";
 import { handleToken } from "../auth/native";
-import { getUserFromRequest } from "../auth/session";
+import { createSocketTicket, getUserFromRequest } from "../auth/session";
+import { handleBrowserLink } from "../browser-link/route";
 import { handleTelegramWebhook } from "../integrations/telegram/webhook";
 import { handleKnowledge } from "../knowledge/routes";
+import { handleChatCompletions } from "../llm/route";
 import { log } from "../log/logger";
 import {
   handleDevHealth,
@@ -52,6 +56,15 @@ export const router = {
       if (url.pathname.startsWith("/messengers/telegram/")) {
         return await handleTelegramWebhook(request, env);
       }
+      if (url.pathname === AUTH_ROUTES.ticket) {
+        if (request.method !== "POST") {
+          return new Response("Method not allowed", { status: 405 });
+        }
+        const user = await getUserFromRequest(request, env);
+        return user
+          ? jsonResponse(await createSocketTicket(user, env))
+          : jsonResponse({ error: "Unauthorized" }, { status: 401 });
+      }
       if (url.pathname === AUTH_ROUTES.me) {
         const user = await getUserFromRequest(request, env);
         return user
@@ -64,6 +77,22 @@ export const router = {
           return new Response("Unauthorized", { status: 401 });
         }
         return await handleTranscribe(request, env);
+      }
+
+      if (url.pathname === BROWSER_LINK_ROUTE) {
+        return await handleBrowserLink(request, env);
+      }
+      if (url.pathname === LLM_CHAT_COMPLETIONS_ROUTE) {
+        const user = await getUserFromRequest(request, env);
+        if (!user) {
+          return jsonResponse(
+            { error: { message: "Unauthorized", type: "auth_error" } },
+            { status: 401 }
+          );
+        }
+        const agent = await getAgentByName(env.Assistant, `google:${user.id}`);
+        const settings = await agent.modelSettings();
+        return await handleChatCompletions(request, settings, env);
       }
 
       if (

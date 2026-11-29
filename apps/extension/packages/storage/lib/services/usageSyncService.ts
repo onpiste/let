@@ -1,10 +1,10 @@
 import { extensionAuthStore } from "../auth/extensionAuth";
 import { chatHistoryStore } from "../chat/history";
 import type { TaskMetrics } from "../chat/types";
-import { API_URL } from "../constants";
+import { API_URL, CLOUD_SYNC_ENABLED } from "../constants";
 
 // Types for usage synchronization
-// These types should match the definitions in @onpiste/shared/lib/utils/usage.ts
+// These types should match the definitions in @cot/extension-shared/lib/utils/usage.ts
 // and web/src/types/usage.ts to ensure consistency across packages
 interface TaskExecutionData {
   taskId: string;
@@ -71,7 +71,7 @@ class UsageSyncService {
     taskTitle: string,
     status: "success" | "failed" | "cancelled",
     metrics?: TaskMetrics,
-    url?: string,
+    url?: string
   ): Promise<void> {
     try {
       const taskExecution: TaskExecutionData = {
@@ -83,7 +83,7 @@ class UsageSyncService {
         promptTokens: metrics?.promptTokens || 0,
         completionTokens: metrics?.completionTokens || 0,
         url,
-        timestamp: Date.now(),
+        timestamp: Date.now()
       };
 
       this.syncQueue.push(taskExecution);
@@ -101,6 +101,10 @@ class UsageSyncService {
    * Sync pending usage data to web backend
    */
   public async syncPendingUsage(): Promise<boolean> {
+    if (!CLOUD_SYNC_ENABLED) {
+      this.syncQueue = [];
+      return false;
+    }
     if (this.isSyncing || this.syncQueue.length === 0) {
       return false;
     }
@@ -117,7 +121,7 @@ class UsageSyncService {
       // Prepare sync data
       const syncData: UsageSyncRequest = {
         taskExecutions: [...this.syncQueue],
-        userAgent: navigator.userAgent,
+        userAgent: navigator.userAgent
       };
       // Send to backend
       const success = await this.sendSyncRequest(syncData, authData.token);
@@ -141,16 +145,16 @@ class UsageSyncService {
   private async sendSyncRequest(
     syncData: UsageSyncRequest,
     token: string,
-    attempt = 1,
+    attempt = 1
   ): Promise<boolean> {
     try {
       const response = await fetch(`${API_URL}/api/extension/sync-usage`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify(syncData),
+        body: JSON.stringify(syncData)
       });
 
       if (!response.ok) {
@@ -179,6 +183,7 @@ class UsageSyncService {
    * Sync all chat session metrics to web backend
    */
   public async syncAllChatMetrics(): Promise<void> {
+    if (!CLOUD_SYNC_ENABLED) return;
     try {
       const sessions = await chatHistoryStore.getSessionsMetadata();
 
@@ -191,7 +196,7 @@ class UsageSyncService {
 
           // Determine status based on session completion
           const status = fullSession.messages.some(
-            (m) => m.actor === "system" && m.content.includes("failed"),
+            (m) => m.actor === "system" && m.content.includes("failed")
           )
             ? ("failed" as const)
             : ("success" as const);
@@ -201,7 +206,7 @@ class UsageSyncService {
             session.title,
             status,
             session.taskMetrics,
-            session.url,
+            session.url
           );
         } catch {
           // Error processing session
@@ -224,7 +229,7 @@ class UsageSyncService {
     return {
       queueLength: this.syncQueue.length,
       isSyncing: this.isSyncing,
-      lastSyncAttempt: null, // Could be enhanced to track this
+      lastSyncAttempt: null // Could be enhanced to track this
     };
   }
 }

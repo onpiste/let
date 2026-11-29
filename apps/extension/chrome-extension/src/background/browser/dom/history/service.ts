@@ -4,7 +4,9 @@ import { DOMHistoryElement, HashedDomElement } from "./view";
 /**
  * Convert a DOM element to a history element
  */
-export function convertDomElementToHistoryElement(domElement: DOMElementNode): DOMHistoryElement {
+function convertDomElementToHistoryElement(
+  domElement: DOMElementNode
+): DOMHistoryElement {
   const parentBranchPath = _getParentBranchPath(domElement);
   const cssSelector = domElement.getEnhancedCssSelector();
   return new DOMHistoryElement(
@@ -17,20 +19,23 @@ export function convertDomElementToHistoryElement(domElement: DOMElementNode): D
     cssSelector,
     domElement.pageCoordinates ?? null,
     domElement.viewportCoordinates ?? null,
-    domElement.viewportInfo ?? null,
+    domElement.viewportInfo ?? null
   );
 }
 
 /**
  * Find a history element in the DOM tree
  */
-export async function findHistoryElementInTree(
+async function findHistoryElementInTree(
   domHistoryElement: DOMHistoryElement,
-  tree: DOMElementNode,
+  tree: DOMElementNode
 ): Promise<DOMElementNode | null> {
-  const hashedDomHistoryElement = await hashDomHistoryElement(domHistoryElement);
+  const hashedDomHistoryElement =
+    await hashDomHistoryElement(domHistoryElement);
 
-  const processNode = async (node: DOMElementNode): Promise<DOMElementNode | null> => {
+  const processNode = async (
+    node: DOMElementNode
+  ): Promise<DOMElementNode | null> => {
     if (node.highlightIndex != null) {
       const hashedNode = await hashDomElement(node);
       if (
@@ -58,18 +63,20 @@ export async function findHistoryElementInTree(
 /**
  * Compare a history element and a DOM element
  */
-export async function compareHistoryElementAndDomElement(
+async function compareHistoryElementAndDomElement(
   domHistoryElement: DOMHistoryElement,
-  domElement: DOMElementNode,
+  domElement: DOMElementNode
 ): Promise<boolean> {
   const [hashedDomHistoryElement, hashedDomElement] = await Promise.all([
     hashDomHistoryElement(domHistoryElement),
-    hashDomElement(domElement),
+    hashDomElement(domElement)
   ]);
 
   return (
-    hashedDomHistoryElement.branchPathHash === hashedDomElement.branchPathHash &&
-    hashedDomHistoryElement.attributesHash === hashedDomElement.attributesHash &&
+    hashedDomHistoryElement.branchPathHash ===
+      hashedDomElement.branchPathHash &&
+    hashedDomHistoryElement.attributesHash ===
+      hashedDomElement.attributesHash &&
     hashedDomHistoryElement.xpathHash === hashedDomElement.xpathHash
   );
 }
@@ -78,12 +85,12 @@ export async function compareHistoryElementAndDomElement(
  * Hash a DOM history element
  */
 async function hashDomHistoryElement(
-  domHistoryElement: DOMHistoryElement,
+  domHistoryElement: DOMHistoryElement
 ): Promise<HashedDomElement> {
   const [branchPathHash, attributesHash, xpathHash] = await Promise.all([
     _parentBranchPathHash(domHistoryElement.entireParentBranchPath),
     _attributesHash(domHistoryElement.attributes),
-    _xpathHash(domHistoryElement.xpath ?? ""),
+    _xpathHash(domHistoryElement.xpath ?? "")
   ]);
   return new HashedDomElement(branchPathHash, attributesHash, xpathHash);
 }
@@ -91,12 +98,14 @@ async function hashDomHistoryElement(
 /**
  * Hash a DOM element
  */
-export async function hashDomElement(domElement: DOMElementNode): Promise<HashedDomElement> {
+async function hashDomElement(
+  domElement: DOMElementNode
+): Promise<HashedDomElement> {
   const parentBranchPath = _getParentBranchPath(domElement);
   const [branchPathHash, attributesHash, xpathHash] = await Promise.all([
     _parentBranchPathHash(parentBranchPath),
     _attributesHash(domElement.attributes),
-    _xpathHash(domElement.xpath ?? ""),
+    _xpathHash(domElement.xpath ?? "")
   ]);
   return new HashedDomElement(branchPathHash, attributesHash, xpathHash);
 }
@@ -104,7 +113,7 @@ export async function hashDomElement(domElement: DOMElementNode): Promise<Hashed
 /**
  * Get the branch path from parent elements
  */
-export function _getParentBranchPath(domElement: DOMElementNode): string[] {
+function _getParentBranchPath(domElement: DOMElementNode): string[] {
   const parents: DOMElementNode[] = [];
   let currentElement: DOMElementNode = domElement;
 
@@ -120,7 +129,9 @@ export function _getParentBranchPath(domElement: DOMElementNode): string[] {
 /**
  * Create a hash from the parent branch path
  */
-async function _parentBranchPathHash(parentBranchPath: string[]): Promise<string> {
+async function _parentBranchPathHash(
+  parentBranchPath: string[]
+): Promise<string> {
   if (parentBranchPath.length === 0) {
     return "";
   }
@@ -130,7 +141,9 @@ async function _parentBranchPathHash(parentBranchPath: string[]): Promise<string
 /**
  * Create a hash from the element attributes
  */
-async function _attributesHash(attributes: Record<string, string>): Promise<string> {
+async function _attributesHash(
+  attributes: Record<string, string>
+): Promise<string> {
   const attributesString = Object.entries(attributes)
     .map(([key, value]) => `${key}=${value}`)
     .join("");
@@ -175,5 +188,5 @@ export const HistoryTreeProcessor = {
   _parentBranchPathHash,
   _attributesHash,
   _xpathHash,
-  _textHash,
+  _textHash
 };

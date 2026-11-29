@@ -1,8 +1,5 @@
 "use client";
 
-import { useSession } from "next-auth/react";
-// src/features/settings/components/AccountSettings.tsx
-import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -11,13 +8,17 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle,
+  AlertDialogTitle
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { useSession } from "next-auth/react";
+// src/features/settings/components/AccountSettings.tsx
+import { useState } from "react";
+
 import { useDeleteAccount } from "../hooks/useDeleteAccount";
 
 export default function AccountSettings() {
@@ -52,22 +53,29 @@ export default function AccountSettings() {
       const success = await deleteAccount(confirmEmail);
 
       if (!success) {
-        setEmailError("The email address you entered does not match your account email");
+        setEmailError(
+          "The email address you entered does not match your account email"
+        );
         setIsDeleting(false);
       }
       // Note: No need to handle success case here, as useDeleteAccount hook will handle logout and redirect
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An unknown error occurred");
+      setError(
+        err instanceof Error ? err.message : "An unknown error occurred"
+      );
       setIsDeleting(false);
     }
   };
 
   return (
     <div className="space-y-8">
-      <h1 className="text-lg ">Account</h1>
+      <h1 className="text-lg">Account</h1>
 
       <Avatar className="h-12 w-12 rounded-lg">
-        <AvatarImage src={session?.user?.image || ""} alt={session?.user?.name || "User"} />
+        <AvatarImage
+          src={session?.user?.image || ""}
+          alt={session?.user?.name || "User"}
+        />
         <AvatarFallback>{session?.user?.name?.[0] || "U"}</AvatarFallback>
       </Avatar>
 
@@ -87,18 +95,18 @@ export default function AccountSettings() {
 
       <Separator />
 
-      <div className="flex flex-col sm:flex-row gap-4 sm:gap-10 sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
         <div>
           <h2 className="text-base font-medium">Delete account</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Deleting your account will permanently remove all stored files, cancel your
-            subscription, and erase any unused credits.
+            Deleting your account will permanently remove all stored files,
+            cancel your subscription, and erase any unused credits.
           </p>
         </div>
 
         <Button
           variant="secondary"
-          className="text-red-500 shadow-none w-fit"
+          className="w-fit text-red-500 shadow-none"
           onClick={() => setIsDeleteDialogOpen(true)}
         >
           Delete account
@@ -126,16 +134,17 @@ export default function AccountSettings() {
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your account and remove
-              your data from our servers.
+              This action cannot be undone. This will permanently delete your
+              account and remove your data from our servers.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
           <div className="space-y-4 py-2">
             <div className="space-y-2">
               <Label htmlFor="confirm-email">
-                Enter <span className="font-medium">{session?.user?.email}</span> to confirm
-                deletion
+                Enter{" "}
+                <span className="font-medium">{session?.user?.email}</span> to
+                confirm deletion
               </Label>
               <Input
                 id="confirm-email"
@@ -145,7 +154,9 @@ export default function AccountSettings() {
                 disabled={isDeleting}
                 className="shadow-none"
               />
-              {emailError && <p className="text-sm text-red-500">{emailError}</p>}
+              {emailError && (
+                <p className="text-sm text-red-500">{emailError}</p>
+              )}
             </div>
           </div>
 

@@ -57,6 +57,7 @@ Traditional personalization relies on simple rules and basic segmentation. Moder
 ### Traditional vs. AI-Powered Personalization
 
 **Traditional Approach Limitations:**
+
 - **Static Segments**: Users grouped by demographics or simple behaviors
 - **Rule-Based Logic**: If-then statements that don't adapt
 - **Batch Processing**: Updates happen daily or weekly
@@ -64,6 +65,7 @@ Traditional personalization relies on simple rules and basic segmentation. Moder
 - **One-Size-Fits-Many**: Broad categories rather than individual preferences
 
 **AI-Powered Advantages:**
+
 - **Individual Modeling**: Unique behavioral profiles for each user
 - **Continuous Learning**: Models improve with every interaction
 - **Real-Time Adaptation**: Experiences change instantly based on behavior

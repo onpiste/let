@@ -1,8 +1,15 @@
 "use client";
 
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
+} from "@/components/ui/card";
 import { motion } from "framer-motion";
 import CalendarHeatmap from "react-calendar-heatmap";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
 import "react-calendar-heatmap/dist/styles.css";
 
 interface ActivityData {
@@ -25,10 +32,13 @@ export function ActivityHeatmap({ data, onDayClick }: ActivityHeatmapProps) {
   const totalTasks = data.reduce((sum, item) => sum + item.count, 0);
 
   // Find most active day
-  const mostActiveDay = data.reduce((max, item) => (item.count > max.count ? item : max), {
-    date: "",
-    count: 0,
-  });
+  const mostActiveDay = data.reduce(
+    (max, item) => (item.count > max.count ? item : max),
+    {
+      date: "",
+      count: 0
+    }
+  );
 
   const formatMostActiveDay = (dateStr: string) => {
     if (!dateStr) {
@@ -41,7 +51,7 @@ export function ActivityHeatmap({ data, onDayClick }: ActivityHeatmapProps) {
   // Transform data for the heatmap
   const heatmapData = data.map((item) => ({
     date: item.date,
-    count: item.count,
+    count: item.count
   }));
 
   return (
@@ -135,11 +145,15 @@ export function ActivityHeatmap({ data, onDayClick }: ActivityHeatmapProps) {
           fill: #586069;
         }
 
-        .activity-heatmap .react-calendar-heatmap .react-calendar-heatmap-month-label {
+        .activity-heatmap
+          .react-calendar-heatmap
+          .react-calendar-heatmap-month-label {
           font-size: 11px;
         }
 
-        .activity-heatmap .react-calendar-heatmap .react-calendar-heatmap-weekday-label {
+        .activity-heatmap
+          .react-calendar-heatmap
+          .react-calendar-heatmap-weekday-label {
           font-size: 9px;
         }
 

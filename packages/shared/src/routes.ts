@@ -10,7 +10,13 @@ export const AUTH_ROUTES = {
   logout: "/auth/logout",
   me: "/auth/me",
   /** Native apps exchange a sign-in code for a bearer token here. */
-  token: "/auth/token"
+  token: "/auth/token",
+  /**
+   * POST with a bearer token: a `SocketTicket` for one WebSocket upgrade,
+   * for clients that can't set headers or send the cookie on a socket (the
+   * browser extension's side panel). Connect with `?ticket=…`.
+   */
+  ticket: "/auth/ticket"
 } as const;
 
 /**

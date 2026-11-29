@@ -8,15 +8,15 @@ window.buildDomTree = (
     viewportExpansion: 0,
     debugMode: false,
     startId: 0,
-    startHighlightIndex: 0,
-  },
+    startHighlightIndex: 0
+  }
 ) => {
   const {
     showHighlightElements,
     focusHighlightIndex,
     viewportExpansion,
     startHighlightIndex,
-    startId,
+    startId
   } = args;
   // Make sure to do highlight elements always, but we can hide the highlights if needed
   const doHighlightElements = true;
@@ -32,7 +32,7 @@ window.buildDomTree = (
       DOM_CACHE.boundingRects = new WeakMap();
       DOM_CACHE.clientRects = new WeakMap();
       DOM_CACHE.computedStyles = new WeakMap();
-    },
+    }
   };
 
   /**
@@ -190,7 +190,7 @@ window.buildDomTree = (
         "#FF4500",
         "#2E8B57",
         "#DC143C",
-        "#4682B4",
+        "#4682B4"
       ];
       const colorIndex = index % colors.length;
       const baseColor = colors[colorIndex];
@@ -254,7 +254,10 @@ window.buildDomTree = (
       let labelLeft = firstRectLeft + firstRect.width - labelWidth - 2;
 
       // Adjust label position if first rect is too small
-      if (firstRect.width < labelWidth + 4 || firstRect.height < labelHeight + 4) {
+      if (
+        firstRect.width < labelWidth + 4 ||
+        firstRect.height < labelHeight + 4
+      ) {
         labelTop = firstRectTop - labelHeight - 2;
         labelLeft = firstRectLeft + firstRect.width - labelWidth; // Align with right edge
         if (labelLeft < iframeOffset.x) {
@@ -263,8 +266,14 @@ window.buildDomTree = (
       }
 
       // Ensure label stays within viewport bounds slightly better
-      labelTop = Math.max(0, Math.min(labelTop, window.innerHeight - labelHeight));
-      labelLeft = Math.max(0, Math.min(labelLeft, window.innerWidth - labelWidth));
+      labelTop = Math.max(
+        0,
+        Math.min(labelTop, window.innerHeight - labelHeight)
+      );
+      labelLeft = Math.max(
+        0,
+        Math.min(labelLeft, window.innerWidth - labelWidth)
+      );
 
       label.style.top = `${labelTop}px`;
       label.style.left = `${labelLeft}px`;
@@ -316,9 +325,13 @@ window.buildDomTree = (
           const firstNewRectLeft = firstNewRect.left + newIframeOffset.x;
 
           let newLabelTop = firstNewRectTop + 2;
-          let newLabelLeft = firstNewRectLeft + firstNewRect.width - labelWidth - 2;
+          let newLabelLeft =
+            firstNewRectLeft + firstNewRect.width - labelWidth - 2;
 
-          if (firstNewRect.width < labelWidth + 4 || firstNewRect.height < labelHeight + 4) {
+          if (
+            firstNewRect.width < labelWidth + 4 ||
+            firstNewRect.height < labelHeight + 4
+          ) {
             newLabelTop = firstNewRectTop - labelHeight - 2;
             newLabelLeft = firstNewRectLeft + firstNewRect.width - labelWidth;
             if (newLabelLeft < newIframeOffset.x) {
@@ -327,8 +340,14 @@ window.buildDomTree = (
           }
 
           // Ensure label stays within viewport bounds
-          newLabelTop = Math.max(0, Math.min(newLabelTop, window.innerHeight - labelHeight));
-          newLabelLeft = Math.max(0, Math.min(newLabelLeft, window.innerWidth - labelWidth));
+          newLabelTop = Math.max(
+            0,
+            Math.min(newLabelTop, window.innerHeight - labelHeight)
+          );
+          newLabelLeft = Math.max(
+            0,
+            Math.min(newLabelLeft, window.innerWidth - labelWidth)
+          );
 
           label.style.top = `${newLabelTop}px`;
           label.style.left = `${newLabelLeft}px`;
@@ -410,7 +429,7 @@ window.buildDomTree = (
     const tagName = currentElement.nodeName.toLowerCase();
 
     const siblings = Array.from(currentElement.parentElement.children).filter(
-      (sib) => sib.nodeName.toLowerCase() === tagName,
+      (sib) => sib.nodeName.toLowerCase() === tagName
     );
 
     if (siblings.length === 1) {
@@ -471,12 +490,16 @@ window.buildDomTree = (
         try {
           return parentElement.checkVisibility({
             checkOpacity: true,
-            checkVisibilityCSS: true,
+            checkVisibilityCSS: true
           });
         } catch {
           // Fallback if checkVisibility is not supported
           const style = window.getComputedStyle(parentElement);
-          return style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0";
+          return (
+            style.display !== "none" &&
+            style.visibility !== "hidden" &&
+            style.opacity !== "0"
+          );
         }
       }
 
@@ -524,12 +547,16 @@ window.buildDomTree = (
       try {
         return parentElement.checkVisibility({
           checkOpacity: true,
-          checkVisibilityCSS: true,
+          checkVisibilityCSS: true
         });
       } catch {
         // Fallback if checkVisibility is not supported
         const style = window.getComputedStyle(parentElement);
-        return style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0";
+        return (
+          style.display !== "none" &&
+          style.visibility !== "hidden" &&
+          style.opacity !== "0"
+        );
       }
     } catch (e) {
       console.warn("Error checking text node visibility:", e);
@@ -557,7 +584,7 @@ window.buildDomTree = (
       "section",
       "nav",
       "header",
-      "footer",
+      "footer"
     ]);
     const tagName = element.tagName.toLowerCase();
 
@@ -572,7 +599,7 @@ window.buildDomTree = (
       "link",
       "meta",
       "noscript",
-      "template",
+      "template"
     ]);
 
     return !leafElementDenyList.has(tagName);
@@ -642,7 +669,7 @@ window.buildDomTree = (
       "vertical-text", // Vertical text selection
       "w-resize", // West resize
       "zoom-in", // Zoom in
-      "zoom-out", // Zoom out
+      "zoom-out" // Zoom out
     ]);
 
     // Define non-interactive cursors
@@ -652,7 +679,7 @@ window.buildDomTree = (
       "wait", // Processing
       "progress", // In progress
       "initial", // Initial value
-      "inherit", // Inherited value
+      "inherit" // Inherited value
       //? Let's just include all potentially clickable elements that are not specifically blocked
       // 'none',        // No cursor
       // 'default',     // Default cursor
@@ -696,14 +723,14 @@ window.buildDomTree = (
       "option", // Select options
       "optgroup", // Option groups
       "fieldset", // Form fieldsets (can be interactive with legend)
-      "legend", // Fieldset legends
+      "legend" // Fieldset legends
     ]);
 
     // Define explicit disable attributes and properties
     const explicitDisableTags = new Set([
       "disabled", // Standard disabled attribute
       // 'aria-disabled',      // ARIA disabled state
-      "readonly", // Read-only state
+      "readonly" // Read-only state
       // 'aria-readonly',     // ARIA read-only state
       // 'aria-hidden',       // Hidden from accessibility
       // 'hidden',            // Hidden attribute
@@ -753,7 +780,10 @@ window.buildDomTree = (
     const ariaRole = element.getAttribute("aria-role");
 
     // Check for contenteditable attribute
-    if (element.getAttribute("contenteditable") === "true" || element.isContentEditable) {
+    if (
+      element.getAttribute("contenteditable") === "true" ||
+      element.isContentEditable
+    ) {
       return true;
     }
 
@@ -788,7 +818,7 @@ window.buildDomTree = (
       "textbox", // Text input field
       "listbox", // Selectable list
       "option", // Selectable option in a list
-      "scrollbar", // Scrollable control
+      "scrollbar" // Scrollable control
     ]);
 
     // Basic role/attribute checks
@@ -828,7 +858,7 @@ window.buildDomTree = (
           "change",
           "input",
           "focus",
-          "blur",
+          "blur"
         ];
         for (const eventType of interactionEvents) {
           for (const listener of listeners) {
@@ -839,7 +869,12 @@ window.buildDomTree = (
         }
       }
       // Fallback: Check common event attributes if getEventListeners is not available (getEventListeners doesn't work in page.evaluate context)
-      const commonMouseAttrs = ["onclick", "onmousedown", "onmouseup", "ondblclick"];
+      const commonMouseAttrs = [
+        "onclick",
+        "onmousedown",
+        "onmouseup",
+        "ondblclick"
+      ];
       for (const attr of commonMouseAttrs) {
         if (element.hasAttribute(attr) || typeof element[attr] === "function") {
           return true;
@@ -907,9 +942,11 @@ window.buildDomTree = (
     const shadowRoot = element.getRootNode();
     if (shadowRoot instanceof ShadowRoot) {
       const centerX =
-        rects[Math.floor(rects.length / 2)].left + rects[Math.floor(rects.length / 2)].width / 2;
+        rects[Math.floor(rects.length / 2)].left +
+        rects[Math.floor(rects.length / 2)].width / 2;
       const centerY =
-        rects[Math.floor(rects.length / 2)].top + rects[Math.floor(rects.length / 2)].height / 2;
+        rects[Math.floor(rects.length / 2)].top +
+        rects[Math.floor(rects.length / 2)].height / 2;
 
       try {
         const topEl = shadowRoot.elementFromPoint(centerX, centerY);
@@ -941,7 +978,7 @@ window.buildDomTree = (
       { x: rect.left + margin, y: rect.top + margin }, // top left
       // { x: rect.right - margin, y: rect.top + margin },    // top right
       // { x: rect.left + margin, y: rect.bottom - margin },  // bottom left
-      { x: rect.right - margin, y: rect.bottom - margin }, // bottom right
+      { x: rect.right - margin, y: rect.bottom - margin } // bottom right
     ];
 
     return checkPoints.some(({ x, y }) => {
@@ -983,7 +1020,11 @@ window.buildDomTree = (
       // Fallback to getBoundingClientRect if getClientRects is empty,
       // useful for elements like <svg> that might not have client rects but have a bounding box.
       const boundingRect = getCachedBoundingRect(element);
-      if (!boundingRect || boundingRect.width === 0 || boundingRect.height === 0) {
+      if (
+        !boundingRect ||
+        boundingRect.width === 0 ||
+        boundingRect.height === 0
+      ) {
         return false;
       }
       return !(
@@ -1062,7 +1103,7 @@ window.buildDomTree = (
       "textarea",
       "details",
       "summary",
-      "label",
+      "label"
     ]);
 
     if (interactiveElements.has(tagName)) {
@@ -1091,7 +1132,7 @@ window.buildDomTree = (
     "summary",
     "details",
     "label",
-    "option",
+    "option"
   ]);
   const INTERACTIVE_ROLES = new Set([
     "button",
@@ -1110,7 +1151,7 @@ window.buildDomTree = (
     "textbox",
     "listbox",
     "option",
-    "scrollbar",
+    "scrollbar"
   ]);
 
   /**
@@ -1141,13 +1182,12 @@ window.buildDomTree = (
       typeof element.onclick === "function";
 
     // Check for semantic class names suggesting interactivity
-    const hasInteractiveClass = /\b(btn|clickable|menu|item|entry|link)\b/i.test(
-      element.className || "",
-    );
+    const hasInteractiveClass =
+      /\b(btn|clickable|menu|item|entry|link)\b/i.test(element.className || "");
 
     // Determine whether the element is inside a known interactive container
     const isInKnownContainer = Boolean(
-      element.closest('button,a,[role="button"],.menu,.dropdown,.list,.toolbar'),
+      element.closest('button,a,[role="button"],.menu,.dropdown,.list,.toolbar')
     );
 
     // Ensure the element has at least one visible child (to avoid marking empty wrappers)
@@ -1157,7 +1197,9 @@ window.buildDomTree = (
     const isParentBody = element.parentElement?.isSameNode(document.body);
 
     return (
-      (isInteractiveElement(element) || hasInteractiveAttributes || hasInteractiveClass) &&
+      (isInteractiveElement(element) ||
+        hasInteractiveAttributes ||
+        hasInteractiveClass) &&
       hasVisibleChildren &&
       isInKnownContainer &&
       !isParentBody
@@ -1193,7 +1235,10 @@ window.buildDomTree = (
       return true;
     }
     // Check contenteditable
-    if (element.isContentEditable || element.getAttribute("contenteditable") === "true") {
+    if (
+      element.isContentEditable ||
+      element.getAttribute("contenteditable") === "true"
+    ) {
       return true;
     }
     // Check for common testing/automation attributes
@@ -1205,7 +1250,10 @@ window.buildDomTree = (
       return true;
     }
     // Check for explicit onclick handler (attribute or property)
-    if (element.hasAttribute("onclick") || typeof element.onclick === "function") {
+    if (
+      element.hasAttribute("onclick") ||
+      typeof element.onclick === "function"
+    ) {
       return true;
     }
 
@@ -1228,7 +1276,7 @@ window.buildDomTree = (
           "change",
           "input",
           "focus",
-          "blur",
+          "blur"
         ];
         for (const eventType of interactionEvents) {
           for (const listener of listeners) {
@@ -1248,7 +1296,7 @@ window.buildDomTree = (
         "onchange",
         "oninput",
         "onfocus",
-        "onblur",
+        "onblur"
       ];
       if (commonEventAttrs.some((attr) => element.hasAttribute(attr))) {
         return true;
@@ -1288,7 +1336,12 @@ window.buildDomTree = (
    * @param {boolean} isParentHighlighted - Whether the parent node is highlighted.
    * @returns {boolean} Whether the element was highlighted.
    */
-  function handleHighlighting(nodeData, node, parentIframe, isParentHighlighted) {
+  function handleHighlighting(
+    nodeData,
+    node,
+    parentIframe,
+    isParentHighlighted
+  ) {
     if (!nodeData.isInteractive) {
       return false; // Not interactive, definitely don't highlight
     }
@@ -1343,7 +1396,12 @@ window.buildDomTree = (
   const MAX_DEPTH = 100;
   let visitedNodes;
 
-  function buildDomTree(node, parentIframe = null, isParentHighlighted = false, depth = 0) {
+  function buildDomTree(
+    node,
+    parentIframe = null,
+    isParentHighlighted = false,
+    depth = 0
+  ) {
     // Initialize visited nodes tracking on first call
     if (!visitedNodes) {
       visitedNodes = new WeakSet();
@@ -1377,7 +1435,7 @@ window.buildDomTree = (
         tagName: "body",
         attributes: {},
         xpath: "/body",
-        children: [],
+        children: []
       };
 
       // Process children of body
@@ -1394,7 +1452,10 @@ window.buildDomTree = (
     }
 
     // Early bailout for non-element nodes except text
-    if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.TEXT_NODE) {
+    if (
+      node.nodeType !== Node.ELEMENT_NODE &&
+      node.nodeType !== Node.TEXT_NODE
+    ) {
       return null;
     }
 
@@ -1415,7 +1476,7 @@ window.buildDomTree = (
       DOM_HASH_MAP[id] = {
         type: "TEXT_NODE",
         text: textContent,
-        isVisible: isTextNodeVisible(node),
+        isVisible: isTextNodeVisible(node)
       };
       return id;
     }
@@ -1432,7 +1493,8 @@ window.buildDomTree = (
       const style = getCachedComputedStyle(node);
 
       // Skip viewport check for fixed/sticky elements as they may appear anywhere
-      const isFixedOrSticky = style && (style.position === "fixed" || style.position === "sticky");
+      const isFixedOrSticky =
+        style && (style.position === "fixed" || style.position === "sticky");
 
       // Check if element has actual dimensions using offsetWidth/Height (quick check)
       const hasSize = node.offsetWidth > 0 || node.offsetHeight > 0;
@@ -1472,7 +1534,7 @@ window.buildDomTree = (
       tagName: node.tagName.toLowerCase(),
       attributes: {},
       xpath: getXPathTree(node, true),
-      children: [],
+      children: []
     };
 
     // Get attributes for interactive elements or potential text containers
@@ -1497,7 +1559,8 @@ window.buildDomTree = (
 
         // Special handling for ARIA menu containers - check interactivity even if not top element
         const role = node.getAttribute("role");
-        const isMenuContainer = role === "menu" || role === "menubar" || role === "listbox";
+        const isMenuContainer =
+          role === "menu" || role === "menubar" || role === "listbox";
 
         if (nodeData.isTopElement || isMenuContainer) {
           nodeData.isInteractive = isInteractiveElement(node);
@@ -1506,7 +1569,7 @@ window.buildDomTree = (
             nodeData,
             node,
             parentIframe,
-            isParentHighlighted,
+            isParentHighlighted
           );
         }
       }
@@ -1533,18 +1596,21 @@ window.buildDomTree = (
         // Early detection for sandboxed iframes
         const sandbox = node.getAttribute("sandbox");
         const isSandboxed = sandbox !== null;
-        const isRestrictiveSandbox = isSandboxed && !sandbox.includes("allow-same-origin");
+        const isRestrictiveSandbox =
+          isSandboxed && !sandbox.includes("allow-same-origin");
 
         if (shouldSkipIframe) {
           // Skip processing invisible/tracking iframes entirely
           nodeData.attributes.skipped = "invisible-tracking-iframe";
         } else if (isRestrictiveSandbox) {
           // Set error directly for sandboxed iframes we know will fail
-          nodeData.attributes.error = "Cross-origin iframe access blocked by sandbox";
+          nodeData.attributes.error =
+            "Cross-origin iframe access blocked by sandbox";
         } else {
           // Only attempt access for iframes that might succeed
           try {
-            const iframeDoc = node.contentDocument || node.contentWindow?.document;
+            const iframeDoc =
+              node.contentDocument || node.contentWindow?.document;
             if (iframeDoc?.childNodes) {
               for (const child of Array.from(iframeDoc.childNodes)) {
                 const domElement = buildDomTree(child, node, false, depth + 1);
@@ -1556,7 +1622,10 @@ window.buildDomTree = (
           } catch (e) {
             nodeData.attributes.error = e.message;
             // Only log unexpected errors, not predictable ones
-            if (!e.message.includes("cross-origin") && !e.message.includes('origin "null"')) {
+            if (
+              !e.message.includes("cross-origin") &&
+              !e.message.includes('origin "null"')
+            ) {
               console.warn("Unable to access iframe:", e);
             }
           }
@@ -1572,7 +1641,12 @@ window.buildDomTree = (
       ) {
         // Process all child nodes to capture formatted text
         for (const child of Array.from(node.childNodes)) {
-          const domElement = buildDomTree(child, parentIframe, nodeWasHighlighted, depth + 1);
+          const domElement = buildDomTree(
+            child,
+            parentIframe,
+            nodeWasHighlighted,
+            depth + 1
+          );
           if (domElement) {
             nodeData.children.push(domElement);
           }
@@ -1582,7 +1656,12 @@ window.buildDomTree = (
         if (node.shadowRoot) {
           nodeData.shadowRoot = true;
           for (const child of Array.from(node.shadowRoot.childNodes)) {
-            const domElement = buildDomTree(child, parentIframe, nodeWasHighlighted, depth + 1);
+            const domElement = buildDomTree(
+              child,
+              parentIframe,
+              nodeWasHighlighted,
+              depth + 1
+            );
             if (domElement) {
               nodeData.children.push(domElement);
             }
@@ -1591,12 +1670,13 @@ window.buildDomTree = (
         // Handle regular elements
         for (const child of Array.from(node.childNodes)) {
           // Pass the highlighted status of the *current* node to its children
-          const passHighlightStatusToChild = nodeWasHighlighted || isParentHighlighted;
+          const passHighlightStatusToChild =
+            nodeWasHighlighted || isParentHighlighted;
           const domElement = buildDomTree(
             child,
             parentIframe,
             passHighlightStatusToChild,
-            depth + 1,
+            depth + 1
           );
           if (domElement) {
             nodeData.children.push(domElement);
@@ -1606,7 +1686,11 @@ window.buildDomTree = (
     }
 
     // Skip empty anchor tags only if they have no dimensions and no children
-    if (nodeData.tagName === "a" && nodeData.children.length === 0 && !nodeData.attributes.href) {
+    if (
+      nodeData.tagName === "a" &&
+      nodeData.children.length === 0 &&
+      !nodeData.attributes.href
+    ) {
       // Check if the anchor has actual dimensions
       const rect = getCachedBoundingRect(node);
       const hasSize =
@@ -1651,7 +1735,7 @@ window.turn2Markdown = (selector = "") => {
         ".post-content",
         ".entry-content",
         "#content",
-        ".container",
+        ".container"
       ];
 
       element = null;
@@ -1695,7 +1779,7 @@ window.turn2Markdown = (selector = "") => {
       ".pagination",
       ".cookie-notice",
       ".popup",
-      ".modal",
+      ".modal"
     ];
 
     unwantedSelectors.forEach((selector) => {
@@ -1854,7 +1938,7 @@ window.parserReadability = () => {
       ".cookie-notice",
       ".popup",
       ".modal",
-      "#immersive-translate-browser-popup",
+      "#immersive-translate-browser-popup"
     ];
 
     unwantedSelectors.forEach((selector) => {
@@ -1882,7 +1966,7 @@ window.parserReadability = () => {
       ".byline",
       '[itemprop="author"]',
       'meta[name="author"]',
-      'meta[property="article:author"]',
+      'meta[property="article:author"]'
     ];
 
     let byline = "";
@@ -1897,7 +1981,7 @@ window.parserReadability = () => {
     const publishedTimeSelectors = [
       "time[datetime]",
       '[itemprop="datePublished"]',
-      'meta[property="article:published_time"]',
+      'meta[property="article:published_time"]'
     ];
 
     let publishedTime = "";
@@ -1918,7 +2002,7 @@ window.parserReadability = () => {
       'meta[property="og:site_name"]',
       'meta[name="application-name"]',
       ".site-name",
-      ".site-title",
+      ".site-title"
     ];
 
     let siteName = "";
@@ -1931,7 +2015,8 @@ window.parserReadability = () => {
     }
 
     // Create excerpt (first 200 characters)
-    const excerpt = cleanText.length > 200 ? `${cleanText.substring(0, 200)}...` : cleanText;
+    const excerpt =
+      cleanText.length > 200 ? `${cleanText.substring(0, 200)}...` : cleanText;
     return {
       title: title,
       content: cleanText,
@@ -1942,7 +2027,7 @@ window.parserReadability = () => {
       dir: document.documentElement.dir || "ltr",
       siteName: siteName,
       lang: lang,
-      publishedTime: publishedTime,
+      publishedTime: publishedTime
     };
   } catch (error) {
     console.error("Error parsing readability:", error);

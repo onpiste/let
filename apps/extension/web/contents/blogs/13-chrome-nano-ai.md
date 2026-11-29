@@ -95,11 +95,12 @@ const session = await LanguageModel.create({
     monitor.addEventListener("downloadprogress", (e) => {
       // Handle download progress
     });
-  },
+  }
 });
 ```
 
 Key technical considerations:
+
 - **User Gesture Requirement**: Session creation must occur within a user gesture context to avoid `NotAllowedError` when the model is in "downloadable" or "downloading" states
 - **Parameter Inheritance**: Default parameters can be retrieved via `LanguageModel.params()` and overridden per session
 - **Resource Management**: Sessions must be explicitly destroyed to free resources
@@ -132,12 +133,14 @@ const summary = await summarizer.summarize(pageContent, {
 ### Translator API & Language Detector API (Chrome 138+)
 
 Both APIs are stable in Chrome 138+:
+
 - **Translator API**: On-device translation without external services
 - **Language Detector API**: Detect input language for downstream processing
 
 ### Writer & Rewriter APIs (Origin Trial)
 
 Specialized APIs for content generation and refinement:
+
 - **Writer API**: Generate new content based on prompts and context
 - **Rewriter API**: Refine and restructure existing text
 
@@ -160,16 +163,16 @@ async createSession(params: NanoAiParams = {}): Promise<NanoAiSession> {
 
   // 2. Check model availability status
   const availability = await NanoAiService.checkAvailability();
-  
+
   // 3. Handle different states
   if (availability === "unavailable") {
     throw new Error("Model unavailable - check Chrome AI settings");
   }
-  
+
   if (availability === "downloading") {
     throw new Error("Model downloading - wait for completion");
   }
-  
+
   if (availability === "downloadable") {
     throw new Error("Model needs download - requires user gesture");
   }
@@ -204,7 +207,7 @@ async *generatePageSummaryStreaming(
 ): AsyncIterable<string> {
   const session = this.session || (await this.createSession());
   const fullPrompt = `${customPrompt}\n\nWeb page content:\n${pageContent}`;
-  
+
   let accumulatedContent = "";
   for await (const chunk of session.promptStreaming(fullPrompt)) {
     accumulatedContent += chunk;
@@ -221,12 +224,12 @@ Proper session management is critical for resource efficiency:
 // Pattern 1: Reuse session for multiple operations
 class NanoAiService {
   private session: NanoAiSession | null = null;
-  
+
   async generateSummary(content: string) {
     const session = this.session || (await this.createSession());
     return await session.prompt(`Summarize: ${content}`);
   }
-  
+
   destroy() {
     if (this.session) {
       this.session.destroy();
@@ -259,7 +262,7 @@ async *askQuestionStreaming(
   if (signal?.aborted) {
     throw new Error("Request cancelled");
   }
-  
+
   const session = await this.createSession();
   try {
     let accumulatedContent = "";
@@ -321,6 +324,7 @@ const response = await session.prompt("Your prompt here");
 ```
 
 Benefits:
+
 - **No External Dependencies**: Native browser API, no npm packages required
 - **No API Key Management**: Eliminates credential storage and rotation
 - **No Rate Limit Handling**: No need to implement backoff or retry logic
@@ -373,6 +377,7 @@ Benchmarking on-device inference reveals consistent performance characteristics:
 Gemini Nano is optimized for specific use cases:
 
 **Strong Performance:**
+
 - Text summarization and extraction
 - Simple classification tasks
 - Content analysis and key point extraction
@@ -380,6 +385,7 @@ Gemini Nano is optimized for specific use cases:
 - Language detection and translation
 
 **Limitations:**
+
 - Complex multi-step reasoning (better suited for cloud models)
 - Domain-specific technical knowledge
 - Very long context windows (prefer specialized APIs like Summarizer)
@@ -387,15 +393,15 @@ Gemini Nano is optimized for specific use cases:
 
 ### Comparison with Cloud Models
 
-| Aspect | Chrome Nano AI | Cloud APIs (GPT-4, Claude) |
-|--------|----------------|----------------------------|
-| Latency | 200-800ms (local) | 500-2000ms (network + processing) |
-| Cost | $0 | $0.01-0.15 per request |
-| Privacy | Complete (on-device) | Depends on provider |
-| Offline | Yes (after download) | No |
-| Context Window | Limited | Large (128K+) |
-| Reasoning | Basic to moderate | Advanced |
-| Setup | Native API | External dependencies |
+| Aspect         | Chrome Nano AI       | Cloud APIs (GPT-4, Claude)        |
+| -------------- | -------------------- | --------------------------------- |
+| Latency        | 200-800ms (local)    | 500-2000ms (network + processing) |
+| Cost           | $0                   | $0.01-0.15 per request            |
+| Privacy        | Complete (on-device) | Depends on provider               |
+| Offline        | Yes (after download) | No                                |
+| Context Window | Limited              | Large (128K+)                     |
+| Reasoning      | Basic to moderate    | Advanced                          |
+| Setup          | Native API           | External dependencies             |
 
 ## Use Cases and Implementation Examples
 
@@ -411,12 +417,13 @@ export class NanoAiService {
   ): Promise<string> {
     const session = this.session || (await this.createSession());
     const settings = await generalSettingsStore.getSettings();
-    const prompt = customPrompt || settings.customSummaryPrompt || getDefaultSummaryPrompt();
+    const prompt =
+      customPrompt || settings.customSummaryPrompt || getDefaultSummaryPrompt();
     const fullPrompt = `${prompt}\n\nWeb page content:\n${pageContent}`;
-    
+
     return await session.prompt(fullPrompt);
   }
-  
+
   async *generatePageSummaryStreaming(
     pageContent: string,
     customPrompt?: string
@@ -424,7 +431,7 @@ export class NanoAiService {
     const session = this.session || (await this.createSession());
     const prompt = getPromptForSummary(customPrompt);
     const fullPrompt = `${prompt}\n\nWeb page content:\n${pageContent}`;
-    
+
     let accumulatedContent = "";
     for await (const chunk of session.promptStreaming(fullPrompt)) {
       accumulatedContent += chunk;
@@ -442,17 +449,17 @@ Implementing Q&A functionality with page context:
 async askQuestion(question: string, pageContent: string): Promise<string> {
   // Create new session for stateless Q&A
   const session = await this.createSession();
-  
+
   try {
     const settings = await generalSettingsStore.getSettings();
     const language = settings.defaultOutputLanguage === "zh-CN" ? "Chinese" : "the selected language";
-    
-    const prompt = `You are a helpful AI assistant. 
+
+    const prompt = `You are a helpful AI assistant.
 Based on the following web page content, answer this question in ${language}: "${question}"
 
 Web page content:
 ${pageContent}`;
-    
+
     return await session.prompt(prompt);
   } finally {
     session.destroy(); // Cleanup after use
@@ -466,8 +473,8 @@ Many applications benefit from a hybrid approach:
 
 ```typescript
 class HybridAiService {
-  async processTask(task: string, complexity: 'simple' | 'complex') {
-    if (complexity === 'simple' && NanoAiService.isAvailable()) {
+  async processTask(task: string, complexity: "simple" | "complex") {
+    if (complexity === "simple" && NanoAiService.isAvailable()) {
       // Use on-device AI for simple tasks
       const session = await LanguageModel.create();
       return await session.prompt(task);
@@ -480,6 +487,7 @@ class HybridAiService {
 ```
 
 This pattern allows:
+
 - Cost optimization (simple tasks use free on-device AI)
 - Privacy preservation (sensitive tasks stay local)
 - Performance optimization (low-latency for simple tasks)
@@ -494,6 +502,7 @@ For a comprehensive guide on managing multiple LLM providers, see our article on
 On-device models benefit from more explicit, structured prompts:
 
 **Effective Pattern:**
+
 ```typescript
 const prompt = `Task: Summarize the following article
 Requirements:
@@ -506,6 +515,7 @@ ${articleContent}`;
 ```
 
 **Ineffective Pattern:**
+
 ```typescript
 const prompt = `Tell me about this: ${articleContent}`;
 ```
@@ -543,7 +553,7 @@ Proper resource management prevents memory leaks:
 class ManagedNanoAiService {
   private sessions = new Set<LanguageModelSession>();
   private maxSessions = 5;
-  
+
   async getSession(): Promise<LanguageModelSession> {
     if (this.sessions.size >= this.maxSessions) {
       // Reuse existing session or cleanup oldest
@@ -551,14 +561,14 @@ class ManagedNanoAiService {
       oldest.destroy();
       this.sessions.delete(oldest);
     }
-    
+
     const session = await LanguageModel.create();
     this.sessions.add(session);
     return session;
   }
-  
+
   cleanup() {
-    this.sessions.forEach(s => s.destroy());
+    this.sessions.forEach((s) => s.destroy());
     this.sessions.clear();
   }
 }
@@ -571,14 +581,14 @@ Implement logging for debugging and monitoring:
 ```typescript
 async createSession(params: NanoAiParams = {}): Promise<NanoAiSession> {
   const startTime = Date.now();
-  
+
   try {
     const availability = await NanoAiService.checkAvailability();
     logger.debug("Model availability check", { availability, duration: Date.now() - startTime });
-    
+
     const session = await LanguageModel.create({...params});
     logger.info("Session created", { duration: Date.now() - startTime });
-    
+
     return session;
   } catch (error) {
     logger.error("Session creation failed", {
@@ -608,23 +618,27 @@ class HybridAiProvider implements AiProvider {
     private nanoAi: NanoAiService,
     private cloudAi: CloudAiService
   ) {}
-  
+
   async prompt(text: string): Promise<string> {
     const complexity = this.assessComplexity(text);
-    
-    if (complexity === 'simple' && NanoAiService.isAvailable()) {
+
+    if (complexity === "simple" && NanoAiService.isAvailable()) {
       return await this.nanoAi.prompt(text);
     }
-    
+
     return await this.cloudAi.prompt(text);
   }
-  
-  private assessComplexity(text: string): 'simple' | 'complex' {
+
+  private assessComplexity(text: string): "simple" | "complex" {
     // Heuristic: word count, task keywords, etc.
-    if (text.length < 500 && !text.includes('analyze') && !text.includes('reason')) {
-      return 'simple';
+    if (
+      text.length < 500 &&
+      !text.includes("analyze") &&
+      !text.includes("reason")
+    ) {
+      return "simple";
     }
-    return 'complex';
+    return "complex";
   }
 }
 ```
@@ -645,7 +659,7 @@ async processWithFallback(prompt: string): Promise<string> {
   } catch (error) {
     logger.warn("On-device AI unavailable, falling back to cloud", { error });
   }
-  
+
   // Fallback to cloud API
   return await this.cloudAi.prompt(prompt);
 }
@@ -677,7 +691,7 @@ async generateStructuredSummary(content: string): Promise<z.infer<typeof Summary
 
 Content:
 ${content}`;
-  
+
   const response = await session.prompt(prompt);
   const jsonMatch = response.match(/\{[\s\S]*\}/);
   if (jsonMatch) {
@@ -695,7 +709,7 @@ For processing multiple items efficiently:
 async processBatch(items: string[]): Promise<string[]> {
   const session = await this.createSession();
   const results: string[] = [];
-  
+
   // Process in batches to avoid overwhelming the model
   const batchSize = 5;
   for (let i = 0; i < items.length; i += batchSize) {
@@ -705,7 +719,7 @@ async processBatch(items: string[]): Promise<string[]> {
     );
     results.push(...batchResults);
   }
-  
+
   return results;
 }
 ```
@@ -719,16 +733,16 @@ async summarizeLongContent(content: string, maxChunkSize = 10000): Promise<strin
   if (content.length <= maxChunkSize) {
     return await this.generatePageSummary(content);
   }
-  
+
   // Split into chunks
   const chunks = this.splitIntoChunks(content, maxChunkSize);
-  
+
   // Summarize each chunk
   const session = await this.createSession();
   const chunkSummaries = await Promise.all(
     chunks.map(chunk => session.prompt(`Summarize: ${chunk}`))
   );
-  
+
   // Combine summaries
   const combinedSummary = chunkSummaries.join('\n\n');
   return await session.prompt(`Create final summary from these summaries:\n${combinedSummary}`);
@@ -740,16 +754,19 @@ async summarizeLongContent(content: string, maxChunkSize = 10000): Promise<strin
 ### Technical Limitations
 
 **Model Capacity:**
+
 - Smaller context window compared to cloud models (typically 2K-8K tokens)
 - Less sophisticated reasoning capabilities
 - May require more explicit prompting for complex tasks
 
 **Resource Constraints:**
+
 - Initial model download size (~100-500MB depending on device)
 - Memory usage during inference (~100-300MB RAM)
 - CPU/GPU utilization during active use
 
 **Availability Constraints:**
+
 - Requires Chrome 138+ on supported devices
 - Model download requires user gesture
 - Some devices may not support on-device AI
@@ -761,13 +778,13 @@ The most common implementation challenge is the user gesture requirement for mod
 
 ```typescript
 // ❌ This will fail if called outside user gesture
-button.addEventListener('click', async () => {
+button.addEventListener("click", async () => {
   await someAsyncOperation(); // Gesture context may be lost
   const session = await LanguageModel.create(); // NotAllowedError
 });
 
 // ✅ Correct: Create session immediately in gesture handler
-button.addEventListener('click', async () => {
+button.addEventListener("click", async () => {
   const session = await LanguageModel.create(); // Works
   await someAsyncOperation();
   await session.prompt("..."); // Session persists
@@ -797,6 +814,7 @@ async task1() {
 ### When to Use Alternative Solutions
 
 Consider cloud APIs or specialized services for:
+
 - **Very long context windows** (>8K tokens)
 - **Complex multi-step reasoning** requiring advanced planning
 - **Domain-specific knowledge** not covered by general models
@@ -846,18 +864,18 @@ The ecosystem around Chrome's built-in AI is expanding:
 // 1. Check availability
 if (typeof window !== "undefined" && "LanguageModel" in window) {
   const availability = await LanguageModel.availability();
-  
+
   if (availability !== "unavailable") {
     // 2. Create session (must be in user gesture context)
     const session = await LanguageModel.create({
       temperature: 0.7,
-      topK: 5,
+      topK: 5
     });
-    
+
     // 3. Use session
     const response = await session.prompt("Your prompt here");
     console.log(response);
-    
+
     // 4. Cleanup
     session.destroy();
   }
@@ -886,7 +904,7 @@ A: The API provides `LanguageModel.availability()`, `LanguageModel.params()`, an
 A: Session creation must occur synchronously within a user gesture handler. If you need async operations, create the session first, then perform async operations:
 
 ```typescript
-button.addEventListener('click', async () => {
+button.addEventListener("click", async () => {
   const session = await LanguageModel.create(); // In gesture context
   const data = await fetchData(); // Async OK after session created
   await session.prompt(`Process: ${data}`);
@@ -904,7 +922,7 @@ A: The API doesn't natively support structured output. Implement JSON extraction
 
 ```typescript
 const response = await session.prompt(`Return JSON: {...}`);
-const json = JSON.parse(response.match(/\{[\s\S]*\}/)?.[0] || '{}');
+const json = JSON.parse(response.match(/\{[\s\S]*\}/)?.[0] || "{}");
 const validated = schema.parse(json);
 ```
 
@@ -960,12 +978,12 @@ export class NanoAiService {
   async createSession(params: NanoAiParams = {}): Promise<NanoAiSession> {
     // Availability checking with proper error handling
     const availability = await NanoAiService.checkAvailability();
-    
+
     // User gesture requirement handling
     // Session lifecycle management
     // Resource cleanup patterns
   }
-  
+
   async generatePageSummary(pageContent: string): Promise<string> {
     // Custom prompt integration
     // Streaming support for real-time UI updates
@@ -979,18 +997,21 @@ export class NanoAiService {
 Onpiste's multi-agent browser automation system benefits from Chrome Nano AI's on-device architecture:
 
 **Privacy-First Automation:**
+
 - All browser automation tasks run entirely on-device
 - No data transmission to external services
 - Complete privacy for sensitive automation workflows
 - Ideal for handling credentials, personal data, and confidential information
 
 **Zero-Cost Operation:**
+
 - No API key management required
 - Unlimited automation tasks without cost concerns
 - Perfect for high-volume automation scenarios
 - No rate limiting or usage tracking
 
 **Offline Capability:**
+
 - Browser automation works without internet connection (after model download)
 - Critical for environments with restricted network access
 - Consistent performance regardless of network conditions
@@ -1000,11 +1021,13 @@ Onpiste's multi-agent browser automation system benefits from Chrome Nano AI's o
 The combination of Chrome Nano AI and browser automation enables several practical applications:
 
 **Content Processing:**
+
 - Page summarization for research and information gathering
 - Question answering about web page content
 - Content extraction and analysis
 
 **Automation Workflows:**
+
 - Natural language task execution without external API dependencies
 - Privacy-sensitive automation (handling personal data, credentials)
 - High-frequency automation tasks without cost accumulation
@@ -1026,4 +1049,3 @@ To experience Chrome Nano AI in a production browser automation tool:
 3. **Start automating** with natural language commands
 
 Onpiste's implementation serves as a reference for developers looking to integrate Chrome's LanguageModel API into their own applications, demonstrating production-ready patterns for session management, error handling, and resource optimization.
-

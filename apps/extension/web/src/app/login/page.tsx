@@ -1,6 +1,7 @@
+import { BRAND_CONFIG } from "@/config/brand.config";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BRAND_CONFIG } from "@/config/brand.config";
+
 import LoginClient from "./login-client";
 
 export const metadata: Metadata = {
@@ -8,8 +9,8 @@ export const metadata: Metadata = {
   description: `Sign in to your ${BRAND_CONFIG.name} account to access AI-powered browser automation and web task management.`,
   robots: {
     index: false,
-    follow: false,
-  },
+    follow: false
+  }
 };
 
 export default function LoginPage() {

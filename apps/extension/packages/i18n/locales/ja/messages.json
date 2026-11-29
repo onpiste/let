@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "ウェブワークフローを即座に自動化。Onpiste の効率的なマルチエージェント AI システムが複雑なタスクを処理します。"
+    "message": "ウェブワークフローを即座に自動化。Cot の効率的なマルチエージェント AI システムが複雑なタスクを処理します。"
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Onpiste: あなた専用のブラウザコパイロット"
+    "message": "Cot: あなた専用のブラウザコパイロット"
   },
   "errors_unknown": {
     "message": "不明なエラーが発生しました"
@@ -53,7 +53,7 @@
     "message": "チャットに戻る"
   },
   "welcome_title": {
-    "message": "Onpisteへようこそ！"
+    "message": "Cotへようこそ！"
   },
   "welcome_instruction": {
     "message": "開始するには、設定ページで API キーを設定してください。"
@@ -152,7 +152,7 @@
     "message": "スニペットを編集"
   },
   "options_customCommands_commandPlaceholder": {
-    "message": "例: /summary"
+    "message": "例: @translate"
   },
   "options_customCommands_descriptionPlaceholder": {
     "message": "このコマンドが行う内容の簡単な説明"
@@ -277,9 +277,6 @@
   "chat_stt_processingFailed": {
     "message": "音声録音の処理に失敗しました"
   },
-  "chat_stt_model_notFound": {
-    "message": "音声認識モデルが設定されていないか Gemini モデルではありません。設定で Gemini モデルを選択してください。"
-  },
   "chat_stt_recognitionFailed": {
     "message": "音声認識に失敗しました"
   },
@@ -299,7 +296,7 @@
     "message": "音声入力を有効にする"
   },
   "permissions_microphone_description": {
-    "message": "Onpiste は音声をテキストに変換するためにマイクアクセスが必要です。"
+    "message": "Cot は音声をテキストに変換するためにマイクアクセスが必要です。"
   },
   "permissions_microphone_grantButton": {
     "message": "マイク権限を付与"
@@ -343,35 +340,8 @@
   "options_tabs_notion": {
     "message": "Notion"
   },
-  "options_tabs_integrations": {
-    "message": "連携"
-  },
   "options_tabs_snippets": {
     "message": "スニペット"
-  },
-  "options_tabs_help": {
-    "message": "ヘルプ"
-  },
-  "integrations_header": {
-    "message": "連携"
-  },
-  "integrations_description": {
-    "message": "機能拡張のためにサードパーティサービスを接続・設定します"
-  },
-  "integrations_notion_description": {
-    "message": "会話とデータを Notion ページに同期します"
-  },
-  "integrations_more_coming": {
-    "message": "他の連携も近日追加予定..."
-  },
-  "notion_settings_parent_page": {
-    "message": "親ページ ID"
-  },
-  "notion_settings_parent_page_desc": {
-    "message": "新しいページを作成する Notion ページの ID。空欄の場合はワークスペースのルートに作成します。"
-  },
-  "notion_settings_parent_page_placeholder": {
-    "message": "例: a1b2c3d4e5f6..."
   },
   "options_general_header": {
     "message": "一般"
@@ -483,159 +453,6 @@
   },
   "options_general_domainPrompts_empty": {
     "message": "ドメイン別プロンプトは未設定です"
-  },
-  "options_models_providers_header": {
-    "message": "LLM プロバイダー"
-  },
-  "options_models_providers_optional": {
-    "message": "任意"
-  },
-  "options_models_providers_optional_desc": {
-    "message": "認証後は、カスタムプロバイダーを設定しなくても既定のプロバイダーを使用できます。"
-  },
-  "options_models_providers_notConfigured": {
-    "message": "プロバイダーが未設定です。追加して開始してください。"
-  },
-  "options_models_providers_btnCancel": {
-    "message": "キャンセル"
-  },
-  "options_models_providers_btnSave": {
-    "message": "保存"
-  },
-  "options_models_providers_btnDelete": {
-    "message": "削除"
-  },
-  "options_models_providers_setupInstructions": {
-    "message": "API キーを入力して「保存」をクリックしてください。"
-  },
-  "options_models_providers_custom_name": {
-    "message": "名前"
-  },
-  "options_models_providers_custom_name_desc": {
-    "message": "プロバイダー名（保存時にスペースは使用できません）"
-  },
-  "options_models_providers_custom_name_placeholder": {
-    "message": "プロバイダー名"
-  },
-  "options_models_providers_apiKey": {
-    "message": "API キー"
-  },
-  "options_models_providers_apiKey_placeholder_optional": {
-    "message": "API キー（任意）"
-  },
-  "options_models_providers_apiKey_placeholder_required": {
-    "message": "API キー（必須）"
-  },
-  "options_models_providers_apiKey_placeholder_ollama": {
-    "message": "API キー（Ollama は空欄）"
-  },
-  "options_models_providers_apiKey_hide": {
-    "message": "API キーを隠す"
-  },
-  "options_models_providers_apiKey_show": {
-    "message": "API キーを表示"
-  },
-  "options_models_selection_header": {
-    "message": "モデル選択"
-  },
-  "options_models_speechToText_header": {
-    "message": "音声認識モデル"
-  },
-  "options_models_agents_navigator": {
-    "message": "ウェブサイトを操作してアクションを実行します"
-  },
-  "options_models_agents_planner": {
-    "message": "タスク完了の戦略を策定・改善します"
-  },
-  "options_models_agents_summary": {
-    "message": "ウェブページ内容の包括的な要約を生成します"
-  },
-  "options_models_labels_model": {
-    "message": "モデル"
-  },
-  "options_models_labels_temperature": {
-    "message": "温度"
-  },
-  "options_models_labels_topP": {
-    "message": "Top P"
-  },
-  "options_models_labels_reasoning": {
-    "message": "推論"
-  },
-  "options_models_stt_desc": {
-    "message": "マイク機能使用時に音声をテキスト化する Gemini モデルを設定します。"
-  },
-  "options_models_chooseModel": {
-    "message": "モデルを選択"
-  },
-  "options_models_addNewProvider": {
-    "message": "新しいプロバイダーを追加"
-  },
-  "options_models_providers_openaiCompatible": {
-    "message": "OpenAI 互換 API プロバイダー"
-  },
-  "options_models_providers_baseUrl": {
-    "message": "ベース URL"
-  },
-  "options_models_providers_endpoint": {
-    "message": "エンドポイント"
-  },
-  "options_models_providers_deployment": {
-    "message": "デプロイ"
-  },
-  "options_models_providers_apiVersion": {
-    "message": "API バージョン"
-  },
-  "options_models_providers_models": {
-    "message": "モデル"
-  },
-  "options_models_providers_placeholders_baseUrl_custom": {
-    "message": "OpenAI 互換 API エンドポイントが必要です"
-  },
-  "options_models_providers_placeholders_baseUrl_azure": {
-    "message": "https://YOUR_RESOURCE_NAME.openai.azure.com/"
-  },
-  "options_models_providers_placeholders_baseUrl_openrouter": {
-    "message": "OpenRouter ベース URL（任意、既定は https://openrouter.ai/api/v1）"
-  },
-  "options_models_providers_placeholders_baseUrl_llama": {
-    "message": "Llama API ベース URL（既定は https://api.llama.com/v1）"
-  },
-  "options_models_providers_placeholders_baseUrl_ollama": {
-    "message": "Ollama ベース URL"
-  },
-  "options_models_providers_placeholders_azureDeployment": {
-    "message": "Azure モデル名を入力（例: gpt-4o, gpt-4o-mini）"
-  },
-  "options_models_providers_placeholders_azureApiVersion": {
-    "message": "例: 2024-02-15-preview"
-  },
-  "options_models_providers_deployment_desc": {
-    "message": "モデル名を入力し、Enter または Space で設定します。デプロイ名は OpenAI のモデル名（例: gpt-4o）と一致させると互換性が高くなります。"
-  },
-  "options_models_providers_models_instructions": {
-    "message": "入力後、Enter または Space で追加します。"
-  },
-  "options_models_providers_models_openrouter_empty": {
-    "message": "モデルが選択されていません。必要であればモデル名を手動で追加してください。"
-  },
-  "options_models_providers_ollama_reminder": {
-    "message": "Ollama サーバーには環境変数の設定が必要です。"
-  },
-  "options_models_providers_ollama_learnMore": {
-    "message": "詳細を見る"
-  },
-  "options_models_providers_errors_spacesNotAllowed": {
-    "message": "プロバイダー名にスペースは使えません。代わりにアンダースコアなどを使用してください。"
-  },
-  "options_models_providers_errors_baseUrlRequired": {
-    "message": "$PROVIDER$ のベース URL が必要です。入力してください。",
-    "placeholders": {
-      "provider": {
-        "content": "$1",
-        "example": "Custom OpenAI"
-      }
-    }
   },
   "options_firewall_header": {
     "message": "ファイアウォール"
@@ -1347,148 +1164,6 @@
   "feedback_dialog_fail": {
     "message": "フィードバックの送信に失敗しました"
   },
-  "notion_sync_button": {
-    "message": "Notion に同期"
-  },
-  "notion_sync_success": {
-    "message": "Notion への同期に成功しました"
-  },
-  "notion_sync_error": {
-    "message": "Notion への同期に失敗しました: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "notion_sync_notConfigured": {
-    "message": "Notion 連携が未設定です。設定でセットアップしてください。"
-  },
-  "notion_settings_header": {
-    "message": "Notion 連携"
-  },
-  "notion_settings_desc": {
-    "message": "チャットメッセージとスクレイパーデータを Notion のデータベースに同期します"
-  },
-  "notion_settings_enable": {
-    "message": "Notion 同期を有効化"
-  },
-  "notion_settings_enable_desc": {
-    "message": "Notion ワークスペースへのメッセージ同期を許可"
-  },
-  "notion_settings_token": {
-    "message": "統合トークン"
-  },
-  "notion_settings_token_desc": {
-    "message": "Notion 統合トークン（notion.so/my-integrations で作成）"
-  },
-  "notion_settings_token_placeholder": {
-    "message": "secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_database": {
-    "message": "データベース ID"
-  },
-  "notion_settings_database_desc": {
-    "message": "メッセージを同期する Notion データベースの ID"
-  },
-  "notion_settings_database_placeholder": {
-    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_test": {
-    "message": "接続テスト"
-  },
-  "notion_settings_testing": {
-    "message": "テスト中..."
-  },
-  "notion_settings_test_success": {
-    "message": "接続に成功しました！"
-  },
-  "notion_settings_test_error": {
-    "message": "接続に失敗しました: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "notion_settings_instructions_title": {
-    "message": "クイックセットアップ（2ステップ）"
-  },
-  "notion_settings_instructions_step1": {
-    "message": "1. notion.so/my-integrations で統合を作成"
-  },
-  "notion_settings_instructions_step2": {
-    "message": "2. 統合トークンをコピーして上に貼り付けてください"
-  },
-  "notion_settings_auto_setup_title": {
-    "message": "✨ 自動データベース設定"
-  },
-  "notion_settings_auto_setup_desc": {
-    "message": "手動でデータベースを作成する必要はありません。初回同期時に、必要なプロパティを設定したデータベースが Notion ワークスペースに自動作成されます。"
-  },
-  "notion_settings_optional_title": {
-    "message": "💡 任意: 親ページ"
-  },
-  "notion_settings_optional_desc": {
-    "message": "特定のページ配下にデータベースを作成したい場合は、親ページ ID を指定してください。指定しない場合はワークスペースのルートに作成されます。"
-  },
-  "notion_command_syncing": {
-    "message": "Notion に会話を同期中..."
-  },
-  "notion_command_success": {
-    "message": "Notion に $COUNT$ 件のメッセージを同期しました",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "notion_command_partial": {
-    "message": "$SUCCESS$ 件を同期、$FAILED$ 件が失敗",
-    "placeholders": {
-      "success": {
-        "content": "$1",
-        "example": "3"
-      },
-      "failed": {
-        "content": "$2",
-        "example": "2"
-      }
-    }
-  },
-  "notion_command_error": {
-    "message": "Notion への同期に失敗しました: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Not configured"
-      }
-    }
-  },
-  "scraper_notion_save": {
-    "message": "Notion に保存"
-  },
-  "scraper_notion_syncing": {
-    "message": "Notion に同期中..."
-  },
-  "scraper_notion_success": {
-    "message": "Notion に保存しました"
-  },
-  "scraper_notion_error": {
-    "message": "Notion への保存に失敗しました: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "scraper_notion_notConfigured": {
-    "message": "Notion 連携が設定されていません"
-  },
   "metrics_executionTime": {
     "message": "実行時間"
   },
@@ -1513,29 +1188,5 @@
         "example": "ネットワークエラー"
       }
     }
-  },
-  "logseq_command_error": {
-    "message": "Logseq への同期に失敗しました: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "API接続に失敗しました"
-      }
-    }
-  },
-  "logseq_command_success": {
-    "message": "Logseq に $COUNT$ 件のメッセージを正常に同期しました",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "logseq_command_syncing": {
-    "message": "Logseq に会話を同期中..."
-  },
-  "logseq_sync_notConfigured": {
-    "message": "Logseq 統合が設定されていません。統合設定で API URL と認証トークンを設定してください。"
   }
 }

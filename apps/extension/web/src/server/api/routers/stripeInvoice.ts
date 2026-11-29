@@ -18,7 +18,7 @@ export async function saveInvoice({
   invoiceUrl,
   invoicePdf,
   metadata,
-  db,
+  db
 }: {
   userId: string;
   stripeInvoiceId: string;
@@ -47,7 +47,11 @@ export async function saveInvoice({
       .then((rows: any[]) => rows[0]);
 
     if (existingInvoice) {
-      return { success: true, message: "Invoice already exists", id: existingInvoice.id };
+      return {
+        success: true,
+        message: "Invoice already exists",
+        id: existingInvoice.id
+      };
     }
 
     // Create new invoice record
@@ -64,7 +68,7 @@ export async function saveInvoice({
       paymentMethod: paymentMethod,
       invoiceUrl: invoiceUrl,
       invoicePdf: invoicePdf,
-      metadata: metadata,
+      metadata: metadata
     });
 
     return { success: true, message: "Invoice saved successfully" };
@@ -72,7 +76,7 @@ export async function saveInvoice({
     console.error("Error saving invoice:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
-      message: `Error saving invoice: ${error instanceof Error ? error.message : String(error)}`,
+      message: `Error saving invoice: ${error instanceof Error ? error.message : String(error)}`
     });
   }
 }
@@ -80,7 +84,13 @@ export async function saveInvoice({
 /**
  * Get user's invoice records
  */
-export async function getUserInvoices({ userId, db }: { userId: string; db: any }) {
+export async function getUserInvoices({
+  userId,
+  db
+}: {
+  userId: string;
+  db: any;
+}) {
   try {
     // Import invoice table
     const { invoices } = await import("@/server/db/schema/premium");
@@ -97,7 +107,7 @@ export async function getUserInvoices({ userId, db }: { userId: string; db: any 
     console.error("Error fetching user invoices:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
-      message: `Error fetching invoices: ${error instanceof Error ? error.message : String(error)}`,
+      message: `Error fetching invoices: ${error instanceof Error ? error.message : String(error)}`
     });
   }
 }

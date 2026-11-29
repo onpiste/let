@@ -7,7 +7,10 @@ type I18nValue = {
 };
 
 function translate(key: MessageKey, substitutions?: string | string[]) {
-  const messages = getMessageFromLocale(t.devLocale) as Record<string, I18nValue>;
+  const messages = getMessageFromLocale(t.devLocale) as Record<
+    string,
+    I18nValue
+  >;
   const value = messages[key];
   let message = value?.message ?? "";
   /**
@@ -29,7 +32,10 @@ function translate(key: MessageKey, substitutions?: string | string[]) {
     return message;
   }
   if (Array.isArray(substitutions)) {
-    return substitutions.reduce((acc, cur, idx) => acc.replace(`$${idx + 1}`, cur), message);
+    return substitutions.reduce(
+      (acc, cur, idx) => acc.replace(`$${idx + 1}`, cur),
+      message
+    );
   }
   return message.replace(/\$(\d+)/, substitutions);
 }

@@ -44,9 +44,23 @@ export function getMessageFromLocale(locale: string) {
 }
 
 export const defaultLocale = (() => {
-  const locales = ["ar", "bn", "en", "es", "fr", "hi", "ja", "pt_BR", "ru", "zh_CN", "zh_TW"];
+  const locales = [
+    "ar",
+    "bn",
+    "en",
+    "es",
+    "fr",
+    "hi",
+    "ja",
+    "pt_BR",
+    "ru",
+    "zh_CN",
+    "zh_TW"
+  ];
   const firstLocale = locales[0];
-  const defaultLocale = Intl.DateTimeFormat().resolvedOptions().locale.replace("-", "_");
+  const defaultLocale = Intl.DateTimeFormat()
+    .resolvedOptions()
+    .locale.replace("-", "_");
   if (locales.includes(defaultLocale)) {
     return defaultLocale;
   }

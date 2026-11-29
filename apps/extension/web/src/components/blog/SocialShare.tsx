@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, Link } from "lucide-react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BRAND_CONFIG } from "@/config/brand.config";
+import { Check, Link } from "lucide-react";
+import { useState } from "react";
 
 // Custom solid icon components
 const XIcon = ({ className }: { className?: string }) => (
@@ -39,20 +39,20 @@ export function SocialShareSidebar({ title, url }: SocialShareProps) {
       url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}&via=${BRAND_CONFIG.social.twitter.handle}`,
       icon: XIcon,
       label: "Share on X",
-      color: "hover:bg-gray-50 hover:text-gray-900",
+      color: "hover:bg-gray-50 hover:text-gray-900"
     },
     linkedin: {
       url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
       icon: LinkedinIcon,
       label: "Share on LinkedIn",
-      color: "hover:bg-blue-50 hover:text-blue-700",
+      color: "hover:bg-blue-50 hover:text-blue-700"
     },
     facebook: {
       url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
       icon: FacebookIcon,
       label: "Share on Facebook",
-      color: "hover:bg-blue-50 hover:text-blue-600",
-    },
+      color: "hover:bg-blue-50 hover:text-blue-600"
+    }
   };
 
   const handleShare = (platform: keyof typeof shareData) => {
@@ -71,7 +71,7 @@ export function SocialShareSidebar({ title, url }: SocialShareProps) {
 
   return (
     <div className="sticky top-24">
-      <div className="flex flex-col gap-4 mt-8">
+      <div className="mt-8 flex flex-col gap-4">
         {Object.entries(shareData).map(([platform, data]) => {
           const Icon = data.icon;
           return (
@@ -79,10 +79,10 @@ export function SocialShareSidebar({ title, url }: SocialShareProps) {
               key={platform}
               variant="outline"
               onClick={() => handleShare(platform as keyof typeof shareData)}
-              className={`w-10 h-10 rounded-lg transition-colors ${data.color} text-muted-foreground border-gray-200 hover:border-gray-300`}
+              className={`h-10 w-10 rounded-lg transition-colors ${data.color} border-gray-200 text-muted-foreground hover:border-gray-300`}
               title={data.label}
             >
-              <Icon className="w-5 h-5" />
+              <Icon className="h-5 w-5" />
             </Button>
           );
         })}
@@ -90,10 +90,14 @@ export function SocialShareSidebar({ title, url }: SocialShareProps) {
         <Button
           variant="outline"
           onClick={handleCopyLink}
-          className="w-10 h-10 rounded-lg transition-colors hover:bg-gray-50 hover:text-gray-700 text-muted-foreground border-gray-200 hover:border-gray-300"
+          className="h-10 w-10 rounded-lg border-gray-200 text-muted-foreground transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-700"
           title="Copy link"
         >
-          {copied ? <Check className="w-5 h-5 text-green-600" /> : <Link className="w-5 h-5" />}
+          {copied ? (
+            <Check className="h-5 w-5 text-green-600" />
+          ) : (
+            <Link className="h-5 w-5" />
+          )}
         </Button>
       </div>
     </div>
@@ -109,20 +113,20 @@ export function SocialShareFooter({ title, url }: SocialShareProps) {
       url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}&via=${BRAND_CONFIG.social.twitter.handle}`,
       icon: XIcon,
       label: "Share on X",
-      color: "hover:bg-gray-50 hover:text-gray-900",
+      color: "hover:bg-gray-50 hover:text-gray-900"
     },
     linkedin: {
       url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
       icon: LinkedinIcon,
       label: "Share on LinkedIn",
-      color: "hover:bg-blue-50 hover:text-blue-700",
+      color: "hover:bg-blue-50 hover:text-blue-700"
     },
     facebook: {
       url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
       icon: FacebookIcon,
       label: "Share on Facebook",
-      color: "hover:bg-blue-50 hover:text-blue-600",
-    },
+      color: "hover:bg-blue-50 hover:text-blue-600"
+    }
   };
 
   const handleShare = (platform: keyof typeof shareData) => {
@@ -140,8 +144,10 @@ export function SocialShareFooter({ title, url }: SocialShareProps) {
   };
 
   return (
-    <div className="mt-8 pt-6 border-t border-border lg:hidden">
-      <div className="text-sm font-medium text-muted-foreground mb-4">Share this article</div>
+    <div className="mt-8 border-t border-border pt-6 lg:hidden">
+      <div className="mb-4 text-sm font-medium text-muted-foreground">
+        Share this article
+      </div>
       <div className="flex items-center gap-4">
         {Object.entries(shareData).map(([platform, data]) => {
           const Icon = data.icon;
@@ -151,10 +157,10 @@ export function SocialShareFooter({ title, url }: SocialShareProps) {
               variant="outline"
               size="sm"
               onClick={() => handleShare(platform as keyof typeof shareData)}
-              className={`p-3 h-auto rounded-full transition-colors ${data.color} text-muted-foreground hover:border-primary/20`}
+              className={`h-auto rounded-full p-3 transition-colors ${data.color} text-muted-foreground hover:border-primary/20`}
               title={data.label}
             >
-              <Icon className="w-5 h-5" />
+              <Icon className="h-5 w-5" />
             </Button>
           );
         })}
@@ -163,10 +169,14 @@ export function SocialShareFooter({ title, url }: SocialShareProps) {
           variant="outline"
           size="sm"
           onClick={handleCopyLink}
-          className="p-3 h-auto rounded-full transition-colors hover:bg-gray-50 hover:text-gray-700 text-muted-foreground hover:border-primary/20"
+          className="h-auto rounded-full p-3 text-muted-foreground transition-colors hover:border-primary/20 hover:bg-gray-50 hover:text-gray-700"
           title="Copy link"
         >
-          {copied ? <Check className="w-5 h-5 text-green-600" /> : <Link className="w-5 h-5" />}
+          {copied ? (
+            <Check className="h-5 w-5 text-green-600" />
+          ) : (
+            <Link className="h-5 w-5" />
+          )}
         </Button>
       </div>
     </div>

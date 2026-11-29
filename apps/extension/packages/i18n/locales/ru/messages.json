@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "Автоматизируйте веб‑процессы мгновенно. Эффективная многоагентная ИИ‑система Onpiste справляется со сложными задачами."
+    "message": "Автоматизируйте веб‑процессы мгновенно. Эффективная многоагентная ИИ‑система Cot справляется со сложными задачами."
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Onpiste: ваш собственный браузерный копилот"
+    "message": "Cot: ваш собственный браузерный копилот"
   },
   "errors_unknown": {
     "message": "Произошла неизвестная ошибка"
@@ -53,7 +53,7 @@
     "message": "Назад к чату"
   },
   "welcome_title": {
-    "message": "Добро пожаловать в Onpiste!"
+    "message": "Добро пожаловать в Cot!"
   },
   "welcome_instruction": {
     "message": "Чтобы начать, настройте API‑ключи на странице настроек."
@@ -152,7 +152,7 @@
     "message": "Редактировать сниппет"
   },
   "options_customCommands_commandPlaceholder": {
-    "message": "например, /summary"
+    "message": "например, @translate"
   },
   "options_customCommands_descriptionPlaceholder": {
     "message": "Краткое описание того, что делает эта команда"
@@ -277,9 +277,6 @@
   "chat_stt_processingFailed": {
     "message": "Не удалось обработать запись речи"
   },
-  "chat_stt_model_notFound": {
-    "message": "Не настроена модель распознавания речи или это не модель Gemini. Настройте модель Gemini в настройках."
-  },
   "chat_stt_recognitionFailed": {
     "message": "Распознавание речи не удалось"
   },
@@ -299,7 +296,7 @@
     "message": "Включить голосовой ввод"
   },
   "permissions_microphone_description": {
-    "message": "Onpiste требуется доступ к микрофону для преобразования речи в текст."
+    "message": "Cot требуется доступ к микрофону для преобразования речи в текст."
   },
   "permissions_microphone_grantButton": {
     "message": "Предоставить доступ к микрофону"
@@ -343,35 +340,8 @@
   "options_tabs_notion": {
     "message": "Notion"
   },
-  "options_tabs_integrations": {
-    "message": "Интеграции"
-  },
   "options_tabs_snippets": {
     "message": "Сниппеты"
-  },
-  "options_tabs_help": {
-    "message": "Помощь"
-  },
-  "integrations_header": {
-    "message": "Интеграции"
-  },
-  "integrations_description": {
-    "message": "Подключайте и настраивайте сторонние сервисы для расширения функциональности"
-  },
-  "integrations_notion_description": {
-    "message": "Синхронизация разговоров и данных со страницами Notion"
-  },
-  "integrations_more_coming": {
-    "message": "Скоро появятся новые интеграции..."
-  },
-  "notion_settings_parent_page": {
-    "message": "ID родительской страницы"
-  },
-  "notion_settings_parent_page_desc": {
-    "message": "ID страницы Notion, где будут создаваться новые страницы. Оставьте пустым, чтобы создавать в корне рабочего пространства."
-  },
-  "notion_settings_parent_page_placeholder": {
-    "message": "например, a1b2c3d4e5f6..."
   },
   "options_general_header": {
     "message": "Общие"
@@ -483,159 +453,6 @@
   },
   "options_general_domainPrompts_empty": {
     "message": "Промпты для доменов не настроены"
-  },
-  "options_models_providers_header": {
-    "message": "Провайдеры LLM"
-  },
-  "options_models_providers_optional": {
-    "message": "Необязательно"
-  },
-  "options_models_providers_optional_desc": {
-    "message": "После аутентификации можно использовать провайдера по умолчанию без настройки пользовательских провайдеров."
-  },
-  "options_models_providers_notConfigured": {
-    "message": "Провайдеры не настроены. Добавьте провайдера, чтобы начать."
-  },
-  "options_models_providers_btnCancel": {
-    "message": "Отмена"
-  },
-  "options_models_providers_btnSave": {
-    "message": "Сохранить"
-  },
-  "options_models_providers_btnDelete": {
-    "message": "Удалить"
-  },
-  "options_models_providers_setupInstructions": {
-    "message": "Введите API‑ключ и нажмите «Сохранить», чтобы настроить."
-  },
-  "options_models_providers_custom_name": {
-    "message": "Имя"
-  },
-  "options_models_providers_custom_name_desc": {
-    "message": "Имя провайдера (пробелы не допускаются при сохранении)"
-  },
-  "options_models_providers_custom_name_placeholder": {
-    "message": "Имя провайдера"
-  },
-  "options_models_providers_apiKey": {
-    "message": "API‑ключ"
-  },
-  "options_models_providers_apiKey_placeholder_optional": {
-    "message": "API‑ключ (необязательно)"
-  },
-  "options_models_providers_apiKey_placeholder_required": {
-    "message": "API‑ключ (обязательно)"
-  },
-  "options_models_providers_apiKey_placeholder_ollama": {
-    "message": "API‑ключ (оставьте пустым для Ollama)"
-  },
-  "options_models_providers_apiKey_hide": {
-    "message": "Скрыть API‑ключ"
-  },
-  "options_models_providers_apiKey_show": {
-    "message": "Показать API‑ключ"
-  },
-  "options_models_selection_header": {
-    "message": "Выбор модели"
-  },
-  "options_models_speechToText_header": {
-    "message": "Модель преобразования речи в текст"
-  },
-  "options_models_agents_navigator": {
-    "message": "Навигация по сайтам и выполнение действий"
-  },
-  "options_models_agents_planner": {
-    "message": "Разрабатывает и уточняет стратегии выполнения задач"
-  },
-  "options_models_agents_summary": {
-    "message": "Генерирует подробные резюме содержания веб‑страниц"
-  },
-  "options_models_labels_model": {
-    "message": "Модель"
-  },
-  "options_models_labels_temperature": {
-    "message": "Температура"
-  },
-  "options_models_labels_topP": {
-    "message": "Top P"
-  },
-  "options_models_labels_reasoning": {
-    "message": "Рассуждение"
-  },
-  "options_models_stt_desc": {
-    "message": "Настройте модель Gemini, используемую для преобразования речи в текст при использовании микрофона."
-  },
-  "options_models_chooseModel": {
-    "message": "Выбрать модель"
-  },
-  "options_models_addNewProvider": {
-    "message": "Добавить нового провайдера"
-  },
-  "options_models_providers_openaiCompatible": {
-    "message": "Провайдер API, совместимый с OpenAI"
-  },
-  "options_models_providers_baseUrl": {
-    "message": "Базовый URL"
-  },
-  "options_models_providers_endpoint": {
-    "message": "Эндпоинт"
-  },
-  "options_models_providers_deployment": {
-    "message": "Развертывание"
-  },
-  "options_models_providers_apiVersion": {
-    "message": "Версия API"
-  },
-  "options_models_providers_models": {
-    "message": "Модели"
-  },
-  "options_models_providers_placeholders_baseUrl_custom": {
-    "message": "Требуется совместимый с OpenAI API‑эндпоинт"
-  },
-  "options_models_providers_placeholders_baseUrl_azure": {
-    "message": "https://YOUR_RESOURCE_NAME.openai.azure.com/"
-  },
-  "options_models_providers_placeholders_baseUrl_openrouter": {
-    "message": "Базовый URL OpenRouter (необязательно, по умолчанию https://openrouter.ai/api/v1)"
-  },
-  "options_models_providers_placeholders_baseUrl_llama": {
-    "message": "Базовый URL Llama API (по умолчанию https://api.llama.com/v1)"
-  },
-  "options_models_providers_placeholders_baseUrl_ollama": {
-    "message": "Базовый URL Ollama"
-  },
-  "options_models_providers_placeholders_azureDeployment": {
-    "message": "Введите имя модели Azure (например, gpt-4o, gpt-4o-mini)"
-  },
-  "options_models_providers_placeholders_azureApiVersion": {
-    "message": "например, 2024-02-15-preview"
-  },
-  "options_models_providers_deployment_desc": {
-    "message": "Введите имя модели и нажмите Enter или пробел, чтобы применить. Имя развертывания должно совпадать с именем модели OpenAI (например, gpt-4o) для лучшей совместимости."
-  },
-  "options_models_providers_models_instructions": {
-    "message": "Введите и нажмите Enter или пробел, чтобы добавить."
-  },
-  "options_models_providers_models_openrouter_empty": {
-    "message": "Модели не выбраны. При необходимости добавьте имена моделей вручную."
-  },
-  "options_models_providers_ollama_reminder": {
-    "message": "Для сервера Ollama необходимо установить переменную окружения."
-  },
-  "options_models_providers_ollama_learnMore": {
-    "message": "Узнать больше"
-  },
-  "options_models_providers_errors_spacesNotAllowed": {
-    "message": "Пробелы не допускаются в именах провайдеров. Используйте подчёркивание или другие символы."
-  },
-  "options_models_providers_errors_baseUrlRequired": {
-    "message": "Для $PROVIDER$ требуется базовый URL. Пожалуйста, введите его.",
-    "placeholders": {
-      "provider": {
-        "content": "$1",
-        "example": "Custom OpenAI"
-      }
-    }
   },
   "options_firewall_header": {
     "message": "Файрвол"
@@ -1347,148 +1164,6 @@
   "feedback_dialog_fail": {
     "message": "Не удалось отправить отзыв"
   },
-  "notion_sync_button": {
-    "message": "Синхронизировать с Notion"
-  },
-  "notion_sync_success": {
-    "message": "Успешно синхронизировано с Notion"
-  },
-  "notion_sync_error": {
-    "message": "Не удалось синхронизировать с Notion: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "notion_sync_notConfigured": {
-    "message": "Интеграция Notion не настроена. Настройте её в разделе настроек."
-  },
-  "notion_settings_header": {
-    "message": "Интеграция Notion"
-  },
-  "notion_settings_desc": {
-    "message": "Синхронизируйте сообщения чата и данные скрейпера с базами Notion"
-  },
-  "notion_settings_enable": {
-    "message": "Включить синхронизацию с Notion"
-  },
-  "notion_settings_enable_desc": {
-    "message": "Разрешить синхронизацию сообщений с вашим рабочим пространством Notion"
-  },
-  "notion_settings_token": {
-    "message": "Токен интеграции"
-  },
-  "notion_settings_token_desc": {
-    "message": "Токен интеграции Notion (создайте его на notion.so/my-integrations)"
-  },
-  "notion_settings_token_placeholder": {
-    "message": "secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_database": {
-    "message": "ID базы данных"
-  },
-  "notion_settings_database_desc": {
-    "message": "ID вашей базы данных Notion, куда будут синхронизироваться сообщения"
-  },
-  "notion_settings_database_placeholder": {
-    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_test": {
-    "message": "Проверить подключение"
-  },
-  "notion_settings_testing": {
-    "message": "Проверка..."
-  },
-  "notion_settings_test_success": {
-    "message": "Подключение успешно!"
-  },
-  "notion_settings_test_error": {
-    "message": "Ошибка подключения: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "notion_settings_instructions_title": {
-    "message": "Быстрая настройка (2 шага)"
-  },
-  "notion_settings_instructions_step1": {
-    "message": "1. Создайте интеграцию на notion.so/my-integrations"
-  },
-  "notion_settings_instructions_step2": {
-    "message": "2. Скопируйте токен интеграции и вставьте его выше"
-  },
-  "notion_settings_auto_setup_title": {
-    "message": "✨ Автоматическая настройка базы данных"
-  },
-  "notion_settings_auto_setup_desc": {
-    "message": "Не нужно вручную создавать базу данных! При первой синхронизации данных в рабочем пространстве Notion будет автоматически создана база данных со всеми необходимыми свойствами."
-  },
-  "notion_settings_optional_title": {
-    "message": "💡 Необязательно: родительская страница"
-  },
-  "notion_settings_optional_desc": {
-    "message": "Если вы хотите разместить базу данных под определённой страницей, укажите ID родительской страницы. Иначе она будет создана в корне рабочего пространства."
-  },
-  "notion_command_syncing": {
-    "message": "Синхронизация разговора с Notion..."
-  },
-  "notion_command_success": {
-    "message": "Успешно синхронизировано $COUNT$ сообщений в Notion",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "notion_command_partial": {
-    "message": "Синхронизировано $SUCCESS$ сообщений, $FAILED$ не удалось",
-    "placeholders": {
-      "success": {
-        "content": "$1",
-        "example": "3"
-      },
-      "failed": {
-        "content": "$2",
-        "example": "2"
-      }
-    }
-  },
-  "notion_command_error": {
-    "message": "Не удалось синхронизировать с Notion: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Not configured"
-      }
-    }
-  },
-  "scraper_notion_save": {
-    "message": "Сохранить в Notion"
-  },
-  "scraper_notion_syncing": {
-    "message": "Синхронизация с Notion..."
-  },
-  "scraper_notion_success": {
-    "message": "Успешно сохранено в Notion"
-  },
-  "scraper_notion_error": {
-    "message": "Не удалось сохранить в Notion: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "scraper_notion_notConfigured": {
-    "message": "Интеграция Notion не настроена"
-  },
   "metrics_executionTime": {
     "message": "Время выполнения"
   },
@@ -1513,29 +1188,5 @@
         "example": "Ошибка сети"
       }
     }
-  },
-  "logseq_command_error": {
-    "message": "Не удалось синхронизировать с Logseq: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Сбой подключения к API"
-      }
-    }
-  },
-  "logseq_command_success": {
-    "message": "Успешно синхронизировано $COUNT$ сообщений с Logseq",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "logseq_command_syncing": {
-    "message": "Синхронизация беседы с Logseq..."
-  },
-  "logseq_sync_notConfigured": {
-    "message": "Интеграция с Logseq не настроена. Пожалуйста, настройте URL API и токен аутентификации в Интеграциях."
   }
 }

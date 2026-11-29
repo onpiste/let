@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "वेब वर्कफ़्लो को तुरंत स्वचालित करें। Onpiste की कुशल मल्टी-एजेंट AI प्रणाली जटिल कार्यों को संभालती है।"
+    "message": "वेब वर्कफ़्लो को तुरंत स्वचालित करें। Cot की कुशल मल्टी-एजेंट AI प्रणाली जटिल कार्यों को संभालती है।"
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Onpiste: आपका अपना ब्राउज़र कोपायलट"
+    "message": "Cot: आपका अपना ब्राउज़र कोपायलट"
   },
   "errors_unknown": {
     "message": "अज्ञात त्रुटि हुई"
@@ -38,7 +38,7 @@
     "message": "चैट पर वापस जाएं"
   },
   "welcome_title": {
-    "message": "Onpiste में आपका स्वागत है!"
+    "message": "Cot में आपका स्वागत है!"
   },
   "welcome_instruction": {
     "message": "शुरू करने के लिए, कृपया सेटिंग्स पेज में अपनी API keys कॉन्फ़िगर करें।"
@@ -137,7 +137,7 @@
     "message": "स्निपेट संपादित करें"
   },
   "options_customCommands_commandPlaceholder": {
-    "message": "उदा., /summary"
+    "message": "उदा., @translate"
   },
   "options_customCommands_descriptionPlaceholder": {
     "message": "यह कमांड क्या करता है इसका संक्षिप्त विवरण"
@@ -262,9 +262,6 @@
   "chat_stt_processingFailed": {
     "message": "भाषण रिकॉर्डिंग प्रसंस्करण में विफल"
   },
-  "chat_stt_model_notFound": {
-    "message": "कोई speech-to-text मॉडल कॉन्फ़िगर नहीं है या यह Gemini मॉडल नहीं है। कृपया सेटिंग्स में Gemini मॉडल कॉन्फ़िगर करें।"
-  },
   "chat_stt_recognitionFailed": {
     "message": "भाषण पहचान विफल"
   },
@@ -284,7 +281,7 @@
     "message": "वॉयस इनपुट सक्षम करें"
   },
   "permissions_microphone_description": {
-    "message": "आपके भाषण को टेक्स्ट में बदलने के लिए Onpiste को माइक्रोफ़ोन एक्सेस की आवश्यकता है।"
+    "message": "आपके भाषण को टेक्स्ट में बदलने के लिए Cot को माइक्रोफ़ोन एक्सेस की आवश्यकता है।"
   },
   "permissions_microphone_grantButton": {
     "message": "माइक्रोफ़ोन अनुमति प्रदान करें"
@@ -328,35 +325,8 @@
   "options_tabs_notion": {
     "message": "Notion"
   },
-  "options_tabs_integrations": {
-    "message": "एकीकरण"
-  },
   "options_tabs_snippets": {
     "message": "स्निपेट्स"
-  },
-  "options_tabs_help": {
-    "message": "मदद"
-  },
-  "integrations_header": {
-    "message": "एकीकरण"
-  },
-  "integrations_description": {
-    "message": "कार्यक्षमता विस्तारित करने के लिए तृतीय-पक्ष सेवाओं को कनेक्ट और कॉन्फ़िगर करें"
-  },
-  "integrations_notion_description": {
-    "message": "बातचीत और डेटा को Notion पेजों के साथ सिंक करें"
-  },
-  "integrations_more_coming": {
-    "message": "अधिक एकीकरण जल्द आ रहे हैं..."
-  },
-  "notion_settings_parent_page": {
-    "message": "पैरेंट पेज ID"
-  },
-  "notion_settings_parent_page_desc": {
-    "message": "Notion पेज की ID जहाँ नए पेज बनाए जाएंगे। कार्यक्षेत्र रूट में बनाने के लिए खाली छोड़ दें।"
-  },
-  "notion_settings_parent_page_placeholder": {
-    "message": "उदा., a1b2c3d4e5f6..."
   },
   "options_general_header": {
     "message": "सामान्य"
@@ -468,159 +438,6 @@
   },
   "options_general_domainPrompts_empty": {
     "message": "कोई डोमेन-विशिष्ट prompts कॉन्फ़िगर नहीं हैं"
-  },
-  "options_models_providers_header": {
-    "message": "LLM प्रदाता"
-  },
-  "options_models_providers_optional": {
-    "message": "वैकल्पिक"
-  },
-  "options_models_providers_optional_desc": {
-    "message": "प्रमाणित होने पर, आप कस्टम प्रदाताओं को कॉन्फ़िगर किए बिना डिफ़ॉल्ट प्रदाता का उपयोग कर सकते हैं।"
-  },
-  "options_models_providers_notConfigured": {
-    "message": "अभी तक कोई प्रदाता कॉन्फ़िगर नहीं किया गया है। शुरू करने के लिए एक प्रदाता जोड़ें।"
-  },
-  "options_models_providers_btnCancel": {
-    "message": "रद्द करें"
-  },
-  "options_models_providers_btnSave": {
-    "message": "सहेजें"
-  },
-  "options_models_providers_btnDelete": {
-    "message": "हटाएँ"
-  },
-  "options_models_providers_setupInstructions": {
-    "message": "अपनी API key दर्ज करें और इसे सेट अप करने के लिए सहेजें पर क्लिक करें।"
-  },
-  "options_models_providers_custom_name": {
-    "message": "नाम"
-  },
-  "options_models_providers_custom_name_desc": {
-    "message": "प्रदाता नाम (सहेजते समय रिक्त स्थान की अनुमति नहीं है)"
-  },
-  "options_models_providers_custom_name_placeholder": {
-    "message": "प्रदाता नाम"
-  },
-  "options_models_providers_apiKey": {
-    "message": "API कुंजी"
-  },
-  "options_models_providers_apiKey_placeholder_optional": {
-    "message": "API कुंजी (वैकल्पिक)"
-  },
-  "options_models_providers_apiKey_placeholder_required": {
-    "message": "API कुंजी (आवश्यक)"
-  },
-  "options_models_providers_apiKey_placeholder_ollama": {
-    "message": "API कुंजी (Ollama के लिए खाली छोड़ दें)"
-  },
-  "options_models_providers_apiKey_hide": {
-    "message": "API कुंजी छिपाएं"
-  },
-  "options_models_providers_apiKey_show": {
-    "message": "API कुंजी दिखाएं"
-  },
-  "options_models_selection_header": {
-    "message": "मॉडल चयन"
-  },
-  "options_models_speechToText_header": {
-    "message": "वाणी-से-पाठ मॉडल"
-  },
-  "options_models_agents_navigator": {
-    "message": "वेबसाइटों को नेविगेट करता है और क्रियाएं करता है"
-  },
-  "options_models_agents_planner": {
-    "message": "कार्यों को पूरा करने के लिए रणनीतियाँ विकसित और परिष्कृत करता है"
-  },
-  "options_models_agents_summary": {
-    "message": "वेब पेज सामग्री के व्यापक सारांश उत्पन्न करता है"
-  },
-  "options_models_labels_model": {
-    "message": "मॉडल"
-  },
-  "options_models_labels_temperature": {
-    "message": "तापमान"
-  },
-  "options_models_labels_topP": {
-    "message": "टॉप P"
-  },
-  "options_models_labels_reasoning": {
-    "message": "तर्क"
-  },
-  "options_models_stt_desc": {
-    "message": "माइक्रोफ़ोन सुविधा का उपयोग करते समय भाषण को टेक्स्ट में बदलने के लिए उपयोग किए जाने वाले Gemini मॉडल को कॉन्फ़िगर करें।"
-  },
-  "options_models_chooseModel": {
-    "message": "मॉडल चुनें"
-  },
-  "options_models_addNewProvider": {
-    "message": "नया प्रदाता जोड़ें"
-  },
-  "options_models_providers_openaiCompatible": {
-    "message": "OpenAI-संगत API प्रदाता"
-  },
-  "options_models_providers_baseUrl": {
-    "message": "बेस URL"
-  },
-  "options_models_providers_endpoint": {
-    "message": "एंडपॉइंट"
-  },
-  "options_models_providers_deployment": {
-    "message": "डिप्लॉयमेंट"
-  },
-  "options_models_providers_apiVersion": {
-    "message": "API संस्करण"
-  },
-  "options_models_providers_models": {
-    "message": "मॉडल"
-  },
-  "options_models_providers_placeholders_baseUrl_custom": {
-    "message": "आवश्यक OpenAI-संगत API एंडपॉइंट"
-  },
-  "options_models_providers_placeholders_baseUrl_azure": {
-    "message": "https://YOUR_RESOURCE_NAME.openai.azure.com/"
-  },
-  "options_models_providers_placeholders_baseUrl_openrouter": {
-    "message": "OpenRouter बेस URL (वैकल्पिक, डिफ़ॉल्ट https://openrouter.ai/api/v1)"
-  },
-  "options_models_providers_placeholders_baseUrl_llama": {
-    "message": "Llama API बेस URL (डिफ़ॉल्ट https://api.llama.com/v1)"
-  },
-  "options_models_providers_placeholders_baseUrl_ollama": {
-    "message": "Ollama बेस URL"
-  },
-  "options_models_providers_placeholders_azureDeployment": {
-    "message": "Azure मॉडल नाम दर्ज करें (उदा. gpt-4o, gpt-4o-mini)"
-  },
-  "options_models_providers_placeholders_azureApiVersion": {
-    "message": "उदा., 2024-02-15-preview"
-  },
-  "options_models_providers_deployment_desc": {
-    "message": "मॉडल नाम टाइप करें और सेट करने के लिए Enter या Space दबाएं। Deployment नाम OpenAI मॉडल नाम (उदा., gpt-4o) से मेल खाना चाहिए सर्वोत्तम अनुकूलता के लिए।"
-  },
-  "options_models_providers_models_instructions": {
-    "message": "टाइप करें और जोड़ने के लिए Enter या Space दबाएं।"
-  },
-  "options_models_providers_models_openrouter_empty": {
-    "message": "कोई मॉडल चयनित नहीं। यदि आवश्यक हो तो मैन्युअल रूप से मॉडल नाम जोड़ें।"
-  },
-  "options_models_providers_ollama_reminder": {
-    "message": "Ollama सर्वर के लिए एनवायरनमेंट वेरिएबल सेट होना आवश्यक है।"
-  },
-  "options_models_providers_ollama_learnMore": {
-    "message": "अधिक जानें"
-  },
-  "options_models_providers_errors_spacesNotAllowed": {
-    "message": "प्रदाता नामों में रिक्त स्थान की अनुमति नहीं है। कृपया इसके बजाय अंडरस्कोर या अन्य वर्णों का उपयोग करें।"
-  },
-  "options_models_providers_errors_baseUrlRequired": {
-    "message": "$PROVIDER$ के लिए बेस URL आवश्यक है। कृपया इसे दर्ज करें।",
-    "placeholders": {
-      "provider": {
-        "content": "$1",
-        "example": "Custom OpenAI"
-      }
-    }
   },
   "options_firewall_header": {
     "message": "फ़ायरवॉल"
@@ -1332,148 +1149,6 @@
   "feedback_dialog_fail": {
     "message": "प्रतिक्रिया सबमिट करने में विफल"
   },
-  "notion_sync_button": {
-    "message": "Notion के साथ सिंक करें"
-  },
-  "notion_sync_success": {
-    "message": "Notion के साथ सफलतापूर्वक सिंक किया गया"
-  },
-  "notion_sync_error": {
-    "message": "Notion के साथ सिंक करने में विफल: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "notion_sync_notConfigured": {
-    "message": "Notion एकीकरण कॉन्फ़िगर नहीं है। कृपया इसे सेटिंग्स में सेट अप करें।"
-  },
-  "notion_settings_header": {
-    "message": "Notion एकीकरण"
-  },
-  "notion_settings_desc": {
-    "message": "अपने चैट संदेशों और scraper डेटा को Notion डेटाबेस के साथ सिंक करें"
-  },
-  "notion_settings_enable": {
-    "message": "Notion सिंक सक्षम करें"
-  },
-  "notion_settings_enable_desc": {
-    "message": "अपनी Notion कार्यक्षेत्र में संदेश सिंक करने की अनुमति दें"
-  },
-  "notion_settings_token": {
-    "message": "एकीकरण Token"
-  },
-  "notion_settings_token_desc": {
-    "message": "आपका Notion एकीकरण token (notion.so/my-integrations पर एक बनाएं)"
-  },
-  "notion_settings_token_placeholder": {
-    "message": "secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_database": {
-    "message": "डेटाबेस ID"
-  },
-  "notion_settings_database_desc": {
-    "message": "आपके Notion डेटाबेस की ID जहाँ संदेश सिंक किए जाएंगे"
-  },
-  "notion_settings_database_placeholder": {
-    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_test": {
-    "message": "कनेक्शन परीक्षण करें"
-  },
-  "notion_settings_testing": {
-    "message": "परीक्षण किया जा रहा है..."
-  },
-  "notion_settings_test_success": {
-    "message": "कनेक्शन सफल!"
-  },
-  "notion_settings_test_error": {
-    "message": "कनेक्शन विफल: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "notion_settings_instructions_title": {
-    "message": "त्वरित सेटअप (2 चरण)"
-  },
-  "notion_settings_instructions_step1": {
-    "message": "1. notion.so/my-integrations पर एक एकीकरण बनाएं"
-  },
-  "notion_settings_instructions_step2": {
-    "message": "2. एकीकरण token कॉपी करें और इसे ऊपर पेस्ट करें"
-  },
-  "notion_settings_auto_setup_title": {
-    "message": "✨ स्वचालित डेटाबेस सेटअप"
-  },
-  "notion_settings_auto_setup_desc": {
-    "message": "मैन्युअल रूप से डेटाबेस बनाने की आवश्यकता नहीं! जब आप पहली बार डेटा सिंक करते हैं, तो आपकी Notion कार्यक्षेत्र में सभी आवश्यक गुणों के साथ एक डेटाबेस स्वचालित रूप से बनाया जाएगा।"
-  },
-  "notion_settings_optional_title": {
-    "message": "💡 वैकल्पिक: पैरेंट पेज"
-  },
-  "notion_settings_optional_desc": {
-    "message": "यदि आप डेटाबेस को किसी विशिष्ट पेज के अंतर्गत व्यवस्थित करना चाहते हैं, तो आप एक पैरेंट पेज ID प्रदान कर सकते हैं। अन्यथा, यह आपके कार्यक्षेत्र रूट में बनाया जाएगा।"
-  },
-  "notion_command_syncing": {
-    "message": "Notion के साथ बातचीत सिंक की जा रही है..."
-  },
-  "notion_command_success": {
-    "message": "Notion के साथ $COUNT$ संदेश सफलतापूर्वक सिंक किए गए",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "notion_command_partial": {
-    "message": "$SUCCESS$ संदेश सिंक किए गए, $FAILED$ विफल",
-    "placeholders": {
-      "success": {
-        "content": "$1",
-        "example": "3"
-      },
-      "failed": {
-        "content": "$2",
-        "example": "2"
-      }
-    }
-  },
-  "notion_command_error": {
-    "message": "Notion के साथ सिंक करने में विफल: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Not configured"
-      }
-    }
-  },
-  "scraper_notion_save": {
-    "message": "Notion में सहेजें"
-  },
-  "scraper_notion_syncing": {
-    "message": "Notion के साथ सिंक किया जा रहा है..."
-  },
-  "scraper_notion_success": {
-    "message": "Notion में सफलतापूर्वक सहेजा गया"
-  },
-  "scraper_notion_error": {
-    "message": "Notion में सहेजने में विफल: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "scraper_notion_notConfigured": {
-    "message": "Notion एकीकरण कॉन्फ़िगर नहीं है"
-  },
   "metrics_executionTime": {
     "message": "निष्पादन समय"
   },
@@ -1513,29 +1188,5 @@
         "example": "नेटवर्क त्रुटि"
       }
     }
-  },
-  "logseq_command_error": {
-    "message": "Logseq के साथ सिंक करने में विफल: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "API कनेक्शन विफल"
-      }
-    }
-  },
-  "logseq_command_success": {
-    "message": "Logseq में $COUNT$ संदेश सफलतापूर्वक सिंक किए गए",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "logseq_command_syncing": {
-    "message": "Logseq के साथ बातचीत सिंक हो रही है..."
-  },
-  "logseq_sync_notConfigured": {
-    "message": "Logseq एकीकरण कॉन्फ़िगर नहीं है। कृपया इंटीग्रेशन में API URL और ऑथ टोकन सेट करें।"
   }
 }

@@ -35,7 +35,11 @@
         "@type": "WebPage",
         "@id": "https://onpiste.work/blogs/31-browser-control-plane-architecture"
       },
-      "keywords": ["browser control plane", "web automation architecture", "browser orchestration"],
+      "keywords": [
+        "browser control plane",
+        "web automation architecture",
+        "browser orchestration"
+      ],
       "isAccessibleForFree": true
     }
   ]

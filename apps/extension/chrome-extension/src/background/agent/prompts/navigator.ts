@@ -5,7 +5,12 @@
  */
 
 import type { AgentContext } from "@src/background/agent/types";
-import { createSystemMessage, type HumanMessage, type SystemMessage } from "../messages/types";
+
+import {
+  createSystemMessage,
+  type HumanMessage,
+  type SystemMessage
+} from "../messages/types";
 import { BasePrompt } from "./base";
 import { navigatorSystemPromptTemplate } from "./templates/navigator";
 

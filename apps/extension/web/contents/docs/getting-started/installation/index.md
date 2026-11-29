@@ -49,9 +49,11 @@ After installation:
 ## Upgrading
 
 ### Chrome Web Store Version
+
 Updates are automatic. Chrome will update the extension in the background.
 
 ### Manual Installation
+
 1. Download the latest `onpiste.zip` from GitHub
 2. Unzip and replace your existing OnPiste files
 3. Go to `chrome://extensions/`
@@ -60,16 +62,19 @@ Updates are automatic. Chrome will update the extension in the background.
 ## Troubleshooting
 
 ### Extension doesn't appear
+
 - Make sure you're using Chrome or Edge
 - Check that the extension is enabled in `chrome://extensions/`
 - Try restarting your browser
 
 ### Side panel not opening
+
 - Click the OnPiste toolbar icon
 - Right-click the icon and select "Open Side Panel"
 - Check browser permissions
 
 ### API keys not saving
+
 - Make sure you have a stable internet connection
 - Try disabling and re-enabling the extension
 - Check browser console for errors

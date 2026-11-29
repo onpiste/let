@@ -73,7 +73,10 @@ function extractFrontmatter(content: string): Partial<BlogFrontmatter> {
 }
 
 // Generate Schema.org Article structure
-function generateArticleSchema(slug: string, frontmatter: Partial<BlogFrontmatter>): object {
+function generateArticleSchema(
+  slug: string,
+  frontmatter: Partial<BlogFrontmatter>
+): object {
   const baseUrl = "https://onpiste.work";
   const blogUrl = `${baseUrl}/blogs/${slug}`;
   const datePublished = frontmatter.date
@@ -99,20 +102,20 @@ function generateArticleSchema(slug: string, frontmatter: Partial<BlogFrontmatte
                 ? frontmatter.cover
                 : `${baseUrl}${frontmatter.cover}`,
               width: 1200,
-              height: 630,
+              height: 630
             }
           : {
               "@type": "ImageObject",
               url: `${baseUrl}/static/nano-ai.jpg`,
               width: 1200,
-              height: 630,
+              height: 630
             },
         datePublished,
         dateModified,
         author: {
           "@type": "Organization",
           name: "OnPiste Team",
-          url: baseUrl,
+          url: baseUrl
         },
         publisher: {
           "@type": "Organization",
@@ -122,17 +125,17 @@ function generateArticleSchema(slug: string, frontmatter: Partial<BlogFrontmatte
             "@type": "ImageObject",
             url: `${baseUrl}/logo.png`,
             width: 600,
-            height: 60,
-          },
+            height: 60
+          }
         },
         mainEntityOfPage: {
           "@type": "WebPage",
-          "@id": blogUrl,
+          "@id": blogUrl
         },
         keywords: frontmatter.keywords || [],
-        isAccessibleForFree: true,
-      },
-    ],
+        isAccessibleForFree: true
+      }
+    ]
   };
 }
 
@@ -177,7 +180,9 @@ async function checkAndGenerateAllSchemas(): Promise<void> {
   // Read all blog files
   const files = await fs.readdir(blogsDir);
   const blogFiles = files.filter(
-    (file) => (file.endsWith(".md") || file.endsWith(".mdx")) && file.match(/^[0-9]{2}-/),
+    (file) =>
+      (file.endsWith(".md") || file.endsWith(".mdx")) &&
+      file.match(/^[0-9]{2}-/)
   );
 
   let _missingCount = 0;

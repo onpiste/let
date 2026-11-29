@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "即时高效自动化网页工作流。Onpiste的多智能体AI系统高效处理复杂任务 - 只需输入你的需求。"
+    "message": "即时高效自动化网页工作流。Cot的多智能体AI系统高效处理复杂任务 - 只需输入你的需求。"
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Onpiste: AI网页代理与自动化"
+    "message": "Cot: AI网页代理与自动化"
   },
   "errors_unknown": {
     "message": "发生未知错误"
@@ -53,7 +53,7 @@
     "message": "返回聊天"
   },
   "welcome_title": {
-    "message": "欢迎使用Onpiste！"
+    "message": "欢迎使用Cot！"
   },
   "welcome_instruction": {
     "message": "要开始使用，请在设置页面配置您的API密钥。"
@@ -193,9 +193,6 @@
   "chat_stt_processingFailed": {
     "message": "语音录音处理失败"
   },
-  "chat_stt_model_notFound": {
-    "message": "未配置语音转文本模型或不是Gemini模型。请在设置中配置Gemini模型。"
-  },
   "chat_stt_recognitionFailed": {
     "message": "语音识别失败"
   },
@@ -215,7 +212,7 @@
     "message": "启用语音输入"
   },
   "permissions_microphone_description": {
-    "message": "Onpiste需要麦克风访问权限来将您的语音转换为文本。"
+    "message": "Cot需要麦克风访问权限来将您的语音转换为文本。"
   },
   "permissions_microphone_grantButton": {
     "message": "授予麦克风权限"
@@ -259,35 +256,8 @@
   "options_tabs_notion": {
     "message": "Notion"
   },
-  "options_tabs_integrations": {
-    "message": "集成服务"
-  },
   "options_tabs_snippets": {
     "message": "代码片段"
-  },
-  "options_tabs_help": {
-    "message": "帮助"
-  },
-  "integrations_header": {
-    "message": "集成服务"
-  },
-  "integrations_description": {
-    "message": "连接和配置第三方服务以扩展功能"
-  },
-  "integrations_notion_description": {
-    "message": "将对话和数据同步到 Notion 页面"
-  },
-  "integrations_more_coming": {
-    "message": "更多集成服务即将推出..."
-  },
-  "notion_settings_parent_page": {
-    "message": "父页面 ID"
-  },
-  "notion_settings_parent_page_desc": {
-    "message": "新页面将在此 Notion 页面下创建。留空将在工作区根目录创建。"
-  },
-  "notion_settings_parent_page_placeholder": {
-    "message": "例如：a1b2c3d4e5f6..."
   },
   "options_general_header": {
     "message": "常规"
@@ -344,7 +314,10 @@
     "message": "默认输出语言"
   },
   "options_general_defaultOutputLanguage_desc": {
-    "message": "选择AI响应和摘要的默认语言"
+    "message": "页面总结、Ask 模式和 Snippets 的回答使用此语言。"
+  },
+  "options_general_defaultOutputLanguage_auto": {
+    "message": "自动（与提问语言一致）"
   },
   "options_general_homePageUrl": {
     "message": "Default Start Page"
@@ -366,6 +339,12 @@
   },
   "options_general_enableBuiltInAI_desc": {
     "message": "在询问模式和自定义指令中使用Chrome的内置Nano AI，而不是配置的LLM提供商"
+  },
+  "options_general_autoSummary": {
+    "message": "自动总结页面"
+  },
+  "options_general_autoSummary_desc": {
+    "message": "打开侧边栏、切换标签页或页面加载完成时，Cot 会在聊天中总结当前页面。30 分钟内总结过的页面会跳过。"
   },
   "options_general_customSummaryPrompt": {
     "message": "默认摘要提示词"
@@ -399,156 +378,6 @@
   },
   "options_general_domainPrompts_empty": {
     "message": "未配置特定域名提示词"
-  },
-  "options_models_providers_header": {
-    "message": "LLM提供商"
-  },
-  "options_models_providers_optional": {
-    "message": "可选"
-  },
-  "options_models_providers_optional_desc": {
-    "message": "当已认证时，您可以使用默认提供商，无需配置自定义提供商。"
-  },
-  "options_models_providers_notConfigured": {
-    "message": "尚未配置提供商。添加提供商以开始使用。"
-  },
-  "options_models_providers_btnCancel": {
-    "message": "取消"
-  },
-  "options_models_providers_btnSave": {
-    "message": "保存"
-  },
-  "options_models_providers_btnDelete": {
-    "message": "删除"
-  },
-  "options_models_providers_setupInstructions": {
-    "message": "输入您的API密钥并点击保存以设置。"
-  },
-  "options_models_providers_custom_name": {
-    "message": "名称"
-  },
-  "options_models_providers_custom_name_desc": {
-    "message": "提供商名称（保存时不允许空格）"
-  },
-  "options_models_providers_custom_name_placeholder": {
-    "message": "提供商名称"
-  },
-  "options_models_providers_apiKey": {
-    "message": "API密钥"
-  },
-  "options_models_providers_apiKey_placeholder_optional": {
-    "message": "API密钥（可选）"
-  },
-  "options_models_providers_apiKey_placeholder_required": {
-    "message": "API密钥（必需）"
-  },
-  "options_models_providers_apiKey_placeholder_ollama": {
-    "message": "API密钥（Ollama留空）"
-  },
-  "options_models_providers_apiKey_hide": {
-    "message": "隐藏API密钥"
-  },
-  "options_models_providers_apiKey_show": {
-    "message": "显示API密钥"
-  },
-  "options_models_selection_header": {
-    "message": "模型选择"
-  },
-  "options_models_speechToText_header": {
-    "message": "语音转文本模型"
-  },
-  "options_models_agents_navigator": {
-    "message": "导航网站并执行操作"
-  },
-  "options_models_agents_planner": {
-    "message": "制定和完善完成任务策略"
-  },
-  "options_models_labels_model": {
-    "message": "模型"
-  },
-  "options_models_labels_temperature": {
-    "message": "温度"
-  },
-  "options_models_labels_topP": {
-    "message": "Top P（核采样）"
-  },
-  "options_models_labels_reasoning": {
-    "message": "推理"
-  },
-  "options_models_stt_desc": {
-    "message": "配置使用麦克风功能时将语音转换为文本的Gemini模型。"
-  },
-  "options_models_chooseModel": {
-    "message": "选择模型"
-  },
-  "options_models_addNewProvider": {
-    "message": "添加新提供商"
-  },
-  "options_models_providers_openaiCompatible": {
-    "message": "OpenAI兼容API提供商"
-  },
-  "options_models_providers_baseUrl": {
-    "message": "基础URL"
-  },
-  "options_models_providers_endpoint": {
-    "message": "端点"
-  },
-  "options_models_providers_deployment": {
-    "message": "部署"
-  },
-  "options_models_providers_apiVersion": {
-    "message": "API版本"
-  },
-  "options_models_providers_models": {
-    "message": "模型"
-  },
-  "options_models_providers_placeholders_baseUrl_custom": {
-    "message": "必需的OpenAI兼容API端点"
-  },
-  "options_models_providers_placeholders_baseUrl_azure": {
-    "message": "https://YOUR_RESOURCE_NAME.openai.azure.com/"
-  },
-  "options_models_providers_placeholders_baseUrl_openrouter": {
-    "message": "OpenRouter基础URL（可选，默认为https://openrouter.ai/api/v1）"
-  },
-  "options_models_providers_placeholders_baseUrl_llama": {
-    "message": "Llama API基础URL（默认为https://api.llama.com/v1）"
-  },
-  "options_models_providers_placeholders_baseUrl_ollama": {
-    "message": "Ollama基础URL"
-  },
-  "options_models_providers_placeholders_azureDeployment": {
-    "message": "输入Azure模型名称（如gpt-4o, gpt-4o-mini）"
-  },
-  "options_models_providers_placeholders_azureApiVersion": {
-    "message": "例如：2024-02-15-preview"
-  },
-  "options_models_providers_deployment_desc": {
-    "message": "输入模型名称并按Enter或Space设置。部署名称应匹配OpenAI模型名称（如gpt-4o）以获得最佳兼容性。"
-  },
-  "options_models_providers_models_instructions": {
-    "message": "输入并按Enter或Space添加。"
-  },
-  "options_models_providers_models_openrouter_empty": {
-    "message": "未选择模型。如需要，请手动添加模型名称。"
-  },
-  "options_models_providers_ollama_reminder": {
-    "message": "Ollama服务器的环境变量必须设置。"
-  },
-  "options_models_providers_ollama_learnMore": {
-    "message": "了解更多"
-  },
-  "options_models_providers_errors_spacesNotAllowed": {
-    "message": "提供商名称中不允许空格。请使用下划线或其他字符。"
-  },
-  "options_models_providers_errors_baseUrlRequired": {
-    "message": "$PROVIDER$需要基础URL。请输入。",
-    "placeholders": {
-      "provider": {
-        "content": "$1",
-        "example": "Custom OpenAI"
-      }
-    }
   },
   "options_firewall_header": {
     "message": "防火墙"
@@ -1260,148 +1089,6 @@
   "feedback_dialog_fail": {
     "message": "提交反馈失败"
   },
-  "notion_sync_button": {
-    "message": "同步到 Notion"
-  },
-  "notion_sync_success": {
-    "message": "成功同步到 Notion"
-  },
-  "notion_sync_error": {
-    "message": "同步到 Notion 失败：$ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "无效令牌"
-      }
-    }
-  },
-  "notion_sync_notConfigured": {
-    "message": "Notion 集成未配置。请在设置中进行配置。"
-  },
-  "notion_settings_header": {
-    "message": "Notion 集成"
-  },
-  "notion_settings_desc": {
-    "message": "将您的聊天消息和爬取数据同步到 Notion 数据库"
-  },
-  "notion_settings_enable": {
-    "message": "启用 Notion 同步"
-  },
-  "notion_settings_enable_desc": {
-    "message": "允许将消息同步到您的 Notion 工作区"
-  },
-  "notion_settings_token": {
-    "message": "集成令牌"
-  },
-  "notion_settings_token_desc": {
-    "message": "您的 Notion 集成令牌（在 notion.so/my-integrations 创建）"
-  },
-  "notion_settings_token_placeholder": {
-    "message": "secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_database": {
-    "message": "数据库 ID"
-  },
-  "notion_settings_database_desc": {
-    "message": "消息将同步到的 Notion 数据库 ID"
-  },
-  "notion_settings_database_placeholder": {
-    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_test": {
-    "message": "测试连接"
-  },
-  "notion_settings_testing": {
-    "message": "测试中..."
-  },
-  "notion_settings_test_success": {
-    "message": "连接成功！"
-  },
-  "notion_settings_test_error": {
-    "message": "连接失败：$ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "无效令牌"
-      }
-    }
-  },
-  "notion_settings_instructions_title": {
-    "message": "快速设置（2 步）"
-  },
-  "notion_settings_instructions_step1": {
-    "message": "1. 在 notion.so/my-integrations 创建集成"
-  },
-  "notion_settings_instructions_step2": {
-    "message": "2. 复制集成令牌并粘贴到上方"
-  },
-  "notion_settings_auto_setup_title": {
-    "message": "✨ 自动创建数据库"
-  },
-  "notion_settings_auto_setup_desc": {
-    "message": "无需手动创建数据库！首次同步数据时，系统将自动在您的 Notion 工作区中创建数据库，并配置好所有必需的属性。"
-  },
-  "notion_settings_optional_title": {
-    "message": "💡 可选：父页面"
-  },
-  "notion_settings_optional_desc": {
-    "message": "如果您想将数据库组织在特定页面下，可以提供父页面 ID。否则，数据库将在您的工作区根目录中创建。"
-  },
-  "notion_command_syncing": {
-    "message": "正在将对话同步到 Notion..."
-  },
-  "notion_command_success": {
-    "message": "成功同步 $COUNT$ 条消息到 Notion",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "notion_command_partial": {
-    "message": "已同步 $SUCCESS$ 条消息，$FAILED$ 条失败",
-    "placeholders": {
-      "success": {
-        "content": "$1",
-        "example": "3"
-      },
-      "failed": {
-        "content": "$2",
-        "example": "2"
-      }
-    }
-  },
-  "notion_command_error": {
-    "message": "同步到 Notion 失败：$ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "未配置"
-      }
-    }
-  },
-  "scraper_notion_save": {
-    "message": "保存到 Notion"
-  },
-  "scraper_notion_syncing": {
-    "message": "正在同步到 Notion..."
-  },
-  "scraper_notion_success": {
-    "message": "成功保存到 Notion"
-  },
-  "scraper_notion_error": {
-    "message": "保存到 Notion 失败：$ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "无效令牌"
-      }
-    }
-  },
-  "scraper_notion_notConfigured": {
-    "message": "Notion 集成未配置"
-  },
   "chat_commands_noMatch": {
     "message": "未找到匹配的命令"
   },
@@ -1442,7 +1129,7 @@
     "message": "代码片段"
   },
   "options_customCommands_commandPlaceholder": {
-    "message": "例如：/summary"
+    "message": "例如：@translate"
   },
   "options_customCommands_delete": {
     "message": "删除"
@@ -1498,9 +1185,6 @@
   "options_customCommands_title": {
     "message": "代码片段"
   },
-  "options_models_agents_summary": {
-    "message": "生成网页内容的全面摘要"
-  },
   "integration_sync_error": {
     "message": "同步到 $SERVICE$ 失败：$ERROR$",
     "placeholders": {
@@ -1513,29 +1197,5 @@
         "example": "网络错误"
       }
     }
-  },
-  "logseq_command_error": {
-    "message": "同步到 Logseq 失败：$ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "API 连接失败"
-      }
-    }
-  },
-  "logseq_command_success": {
-    "message": "成功同步 $COUNT$ 条消息到 Logseq",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "logseq_command_syncing": {
-    "message": "正在同步对话到 Logseq..."
-  },
-  "logseq_sync_notConfigured": {
-    "message": "Logseq 集成未配置。请在集成设置中配置 API URL 和认证令牌。"
   }
 }

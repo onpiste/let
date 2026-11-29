@@ -1,9 +1,10 @@
-import { createLogger } from "@onpiste/logger";
-import { eq } from "drizzle-orm";
-import { type NextRequest, NextResponse } from "next/server";
 import { verifyExtensionToken } from "@/lib/extensionAuth";
 import { getRequestDB } from "@/server/db";
 import { users } from "@/server/db/schema";
+import { eq } from "drizzle-orm";
+import { type NextRequest, NextResponse } from "next/server";
+
+import { createLogger } from "@cot/extension-logger";
 
 const logger = createLogger("extension-config:api");
 
@@ -27,8 +28,8 @@ async function authenticateExtensionUser(req: NextRequest) {
     return {
       error: NextResponse.json(
         { error: "Missing or invalid authorization header" },
-        { status: 401 },
-      ),
+        { status: 401 }
+      )
     };
   }
 
@@ -36,7 +37,12 @@ async function authenticateExtensionUser(req: NextRequest) {
   const extensionUser = await verifyExtensionToken(token);
 
   if (!extensionUser) {
-    return { error: NextResponse.json({ error: "Invalid or expired token" }, { status: 401 }) };
+    return {
+      error: NextResponse.json(
+        { error: "Invalid or expired token" },
+        { status: 401 }
+      )
+    };
   }
 
   return { extensionUser };
@@ -63,14 +69,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ success: true, config });
   } catch (error) {
     logger.error(
-      `Error in extension config GET API: ${error instanceof Error ? error.message : String(error)}`,
+      `Error in extension config GET API: ${error instanceof Error ? error.message : String(error)}`
     );
     return NextResponse.json(
       {
         error: "Internal server error",
-        message: error instanceof Error ? error.message : String(error),
+        message: error instanceof Error ? error.message : String(error)
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
@@ -83,14 +89,20 @@ export async function POST(req: NextRequest) {
       return auth.error;
     }
 
-    const payload = (await req.json()) as unknown;
+    const payload = await req.json();
     if (!isConfigPayload(payload)) {
-      return NextResponse.json({ error: "Invalid payload: missing config field" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid payload: missing config field" },
+        { status: 400 }
+      );
     }
 
     const configJson = normalizeConfig(payload.config);
     if (new TextEncoder().encode(configJson).length > MAX_CONFIG_BYTES) {
-      return NextResponse.json({ error: "Config payload too large" }, { status: 413 });
+      return NextResponse.json(
+        { error: "Config payload too large" },
+        { status: 413 }
+      );
     }
 
     const timestamp = new Date();
@@ -99,21 +111,21 @@ export async function POST(req: NextRequest) {
       .update(users)
       .set({
         extensionConfig: configJson,
-        updatedAt: timestamp,
+        updatedAt: timestamp
       })
       .where(eq(users.id, auth.extensionUser.userId));
 
     return NextResponse.json({ success: true });
   } catch (error) {
     logger.error(
-      `Error in extension config POST API: ${error instanceof Error ? error.message : String(error)}`,
+      `Error in extension config POST API: ${error instanceof Error ? error.message : String(error)}`
     );
     return NextResponse.json(
       {
         error: "Internal server error",
-        message: error instanceof Error ? error.message : String(error),
+        message: error instanceof Error ? error.message : String(error)
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

@@ -1,9 +1,4 @@
 {
-  "extends": "@onpiste/tsconfig/utils",
-  "compilerOptions": {
-    "baseUrl": ".",
-    "outDir": "dist",
-    "types": ["chrome", "node"]
-  },
+  "extends": "@cot/tsconfig/extension.json",
   "include": ["index.ts", "lib"]
 }

@@ -31,7 +31,7 @@ export interface ToolCall {
 /**
  * Parsed tool call with arguments already parsed
  */
-export interface ParsedToolCall {
+interface ParsedToolCall {
   id: string;
   name: string;
   arguments: Record<string, unknown>;
@@ -50,17 +50,17 @@ export interface TokenUsage {
  * Message types for OpenAI chat completions
  */
 export type ChatMessage = OpenAI.ChatCompletionMessageParam;
-export type SystemMessage = OpenAI.ChatCompletionSystemMessageParam;
-export type UserMessage = OpenAI.ChatCompletionUserMessageParam;
-export type AssistantMessage = OpenAI.ChatCompletionAssistantMessageParam;
-export type ToolMessage = OpenAI.ChatCompletionToolMessageParam;
+type SystemMessage = OpenAI.ChatCompletionSystemMessageParam;
+type UserMessage = OpenAI.ChatCompletionUserMessageParam;
+type AssistantMessage = OpenAI.ChatCompletionAssistantMessageParam;
+type ToolMessage = OpenAI.ChatCompletionToolMessageParam;
 
 /**
  * Content part types for multimodal messages
  */
-export type ContentPart = OpenAI.ChatCompletionContentPart;
-export type TextContentPart = OpenAI.ChatCompletionContentPartText;
-export type ImageContentPart = OpenAI.ChatCompletionContentPartImage;
+type ContentPart = OpenAI.ChatCompletionContentPart;
+type TextContentPart = OpenAI.ChatCompletionContentPartText;
+type ImageContentPart = OpenAI.ChatCompletionContentPartImage;
 
 /**
  * Chat completion response
@@ -78,7 +78,11 @@ export interface ChatCompletionResult {
 export interface ChatCompletionOptions {
   messages: ChatMessage[];
   tools?: OpenAITool[];
-  toolChoice?: "auto" | "none" | "required" | { type: "function"; function: { name: string } };
+  toolChoice?:
+    | "auto"
+    | "none"
+    | "required"
+    | { type: "function"; function: { name: string } };
   temperature?: number;
   topP?: number;
   maxTokens?: number;
@@ -102,7 +106,7 @@ export interface OpenAIClientConfig {
 /**
  * Result from streaming chat completion
  */
-export interface StreamingChatResult {
+interface StreamingChatResult {
   content: string;
   toolCalls: ToolCall[];
   tokenUsage: TokenUsage | undefined;

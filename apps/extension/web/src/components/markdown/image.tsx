@@ -18,22 +18,24 @@ export default function Image({
   width = 900,
   height = 350,
   className,
-  title,
+  title
 }: ImageProps) {
   if (!src) {
     return null;
   }
 
   // Convert string to number if needed
-  const numWidth = typeof width === "string" ? Number.parseInt(width, 10) : width;
-  const numHeight = typeof height === "string" ? Number.parseInt(height, 10) : height;
+  const numWidth =
+    typeof width === "string" ? Number.parseInt(width, 10) : width;
+  const numHeight =
+    typeof height === "string" ? Number.parseInt(height, 10) : height;
 
   return (
     <NextImage
       src={src}
       alt={alt}
-      width={numWidth as NextImageProps["width"]}
-      height={numHeight as NextImageProps["height"]}
+      width={numWidth}
+      height={numHeight}
       quality={40}
       className={className}
       title={title}

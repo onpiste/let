@@ -14,6 +14,7 @@ OnPiste uses a sophisticated multi-agent architecture where specialized AI agent
 **Role**: Web Interaction Handler
 
 The Navigator is responsible for all direct interactions with web pages:
+
 - **Clicking** buttons, links, and elements
 - **Typing** into input fields and text areas
 - **Scrolling** to find elements
@@ -21,6 +22,7 @@ The Navigator is responsible for all direct interactions with web pages:
 - **Navigating** between pages
 
 **Recommended Models**:
+
 - Claude Haiku 3.5 (fast, cost-effective)
 - Gemini 2.5 Flash (very fast, cheap)
 - GPT-4o-mini (good balance)
@@ -30,6 +32,7 @@ The Navigator is responsible for all direct interactions with web pages:
 **Role**: Strategy & Decision Making
 
 The Planner creates and adjusts high-level strategies:
+
 - **Analyzes** task requirements
 - **Creates** step-by-step plans
 - **Adapts** when obstacles are encountered
@@ -37,6 +40,7 @@ The Planner creates and adjusts high-level strategies:
 - **Validates** if tasks are on track
 
 **Recommended Models**:
+
 - Claude Sonnet 4 (best reasoning)
 - GPT-4o (strong performance)
 - Claude Haiku (cost-effective alternative)
@@ -46,6 +50,7 @@ The Planner creates and adjusts high-level strategies:
 **Role**: Quality Assurance
 
 The Validator ensures tasks complete successfully:
+
 - **Verifies** task completion
 - **Checks** for errors
 - **Confirms** data accuracy
@@ -213,14 +218,17 @@ Validator:
 ### Choose the Right Models
 
 **Performance Priority**:
+
 - Planner: Claude Sonnet 4 (superior reasoning)
 - Navigator: Claude Haiku 3.5 (fast execution)
 
 **Cost Priority**:
+
 - Planner: GPT-4o or Claude Haiku
 - Navigator: Gemini Flash or GPT-4o-mini
 
 **Privacy Priority** (Local):
+
 - Both: Qwen3-30B via Ollama (runs offline)
 
 ### Model Configuration Tips
@@ -235,14 +243,16 @@ Validator:
 When using Ollama or local models:
 
 **❌ Vague Prompts**:
+
 ```
 "Get me some speakers"
 ```
 
 **✅ Specific Prompts**:
+
 ```
-"Go to Amazon.com, search for 'portable bluetooth speakers', 
-apply price filter $0-$50, and extract the top 5 products 
+"Go to Amazon.com, search for 'portable bluetooth speakers',
+apply price filter $0-$50, and extract the top 5 products
 with their names, prices, and ratings"
 ```
 
@@ -295,12 +305,14 @@ This transparency helps you understand what's happening and intervene if needed.
 ## Limitations & Considerations
 
 ### What Agents Handle Well:
+
 - ✅ Standard web navigation
 - ✅ Data extraction
 - ✅ Text input and interaction
 - ✅ Multi-step workflows
 
 ### What Can Be Challenging:
+
 - ❌ Heavy JavaScript SPAs
 - ❌ CAPTCHAs (requires manual intervention)
 - ❌ Sites with aggressive anti-bot measures
@@ -320,4 +332,3 @@ Planned improvements to the multi-agent system:
 - [LLM Configuration](/docs/features/llm-configuration)
 - [Task Automation](/docs/features/task-automation)
 - [Quick Start Guide](/docs/getting-started/quick-start-guide)
-

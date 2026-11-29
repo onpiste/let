@@ -124,6 +124,7 @@ You build complexity gradually through conversation.
 ### Filtering and Sorting
 
 **After seeing results:**
+
 - "Show me only items under $50"
 - "Sort by rating, highest first"
 - "Filter to products with free shipping"
@@ -132,6 +133,7 @@ You build complexity gradually through conversation.
 ### Formatting Changes
 
 **After reviewing output:**
+
 - "Convert prices to numbers without currency symbols"
 - "Format dates as YYYY-MM-DD"
 - "Make the table wider, show more columns"
@@ -140,6 +142,7 @@ You build complexity gradually through conversation.
 ### Additional Information
 
 **After initial extraction:**
+
 - "Add product images to the results"
 - "Include customer review counts"
 - "Show me the product URLs too"
@@ -148,6 +151,7 @@ You build complexity gradually through conversation.
 ### Corrections
 
 **When something's wrong:**
+
 - "That's not the right price, extract the actual selling price"
 - "Skip the accessories, only show the main products"
 - "The dates are wrong, use the publication date not the update date"
@@ -155,6 +159,7 @@ You build complexity gradually through conversation.
 ### Comparisons
 
 **Across different results:**
+
 - "Compare these prices with what we found on eBay"
 - "Show me which products appear in both lists"
 - "What's the price difference between Amazon and Best Buy?"
@@ -164,6 +169,7 @@ You build complexity gradually through conversation.
 ### Research and Analysis
 
 **Conversation flow:**
+
 1. "Extract all job postings from LinkedIn for 'Data Scientist'"
 2. "Filter to remote positions only"
 3. "Show me salary ranges if available"
@@ -175,6 +181,7 @@ Each step builds on the previous, creating a comprehensive analysis through conv
 ### Data Quality Improvement
 
 **Conversation flow:**
+
 1. "Scrape product data from this page"
 2. "I see some prices are missing, can you retry those?"
 3. "Some product names are truncated, get the full names"
@@ -186,6 +193,7 @@ Interactive refinement ensures high-quality data.
 ### Exploratory Analysis
 
 **Conversation flow:**
+
 1. "Get all news headlines from today"
 2. "Which topics appear most frequently?"
 3. "Show me articles about AI specifically"
@@ -199,24 +207,31 @@ You explore data naturally through questions.
 Follow-up questions work through:
 
 ### Context Preservation
+
 The [conversation history system](/blogs/08-conversation-history-context) maintains context about:
+
 - What data was extracted
 - What filters were applied
 - What format was used
 - What decisions were made
 
 ### Reference Resolution
+
 When you say "those products" or "the same data," the AI resolves what you're referring to from conversation history.
 
 ### Incremental Processing
+
 Instead of re-running everything, follow-ups often:
+
 - Apply filters to existing data
 - Transform data formats
 - Add additional information
 - Combine multiple results
 
 ### Natural Language Understanding
+
 The AI understands various ways to express the same request:
+
 - "Filter those" = "Show me only..."
 - "Sort by price" = "Order by cost"
 - "Remove duplicates" = "Deduplicate"
@@ -224,58 +239,75 @@ The AI understands various ways to express the same request:
 ## Best Practices
 
 ### Start Broad, Then Narrow
+
 Begin with a general request, then refine:
+
 1. "Extract all products"
 2. "Filter to under $100"
 3. "Sort by rating"
 4. "Show top 5"
 
 ### Be Specific About Changes
+
 Clear requests get better results:
+
 - ✅ "Sort by price, lowest first"
 - ❌ "Sort them differently"
 
 ### Use References Naturally
+
 Reference previous results naturally:
+
 - "Filter those results"
 - "Add more details to the products we found"
 - "Compare with the Amazon prices"
 
 ### Iterate Until Satisfied
+
 Don't settle for "good enough." Keep refining:
+
 - "That's better, but can you also include..."
 - "Almost there, just remove the..."
 - "Perfect, now export it"
 
 ### Review Before Finalizing
+
 Before exporting or finalizing, review the refined results to ensure they meet your needs.
 
 ## Advantages Over One-Shot Automation
 
 ### Better Results
+
 Iterative refinement produces better outcomes than trying to specify everything upfront.
 
 ### Natural Workflow
+
 Follow-up questions match how humans actually work—we refine and adjust as we go.
 
 ### Learning Opportunity
+
 You learn what works by seeing results and adjusting, rather than guessing upfront.
 
 ### Error Recovery
+
 If something's wrong, you can fix it with a follow-up rather than starting completely over.
 
 ### Efficiency
+
 Small adjustments are faster than re-running entire tasks.
 
 ## Limitations
 
 ### Context Window Limits
+
 Very long conversations might exceed AI context limits, though good tools handle this gracefully.
 
 ### Complex References
+
 Extremely complex references ("the third item from the second list we created yesterday") might be ambiguous.
 
 ### Performance
+
 Some follow-ups require re-processing data, which takes time. But this is usually faster than starting over.
 
 ## The Conversational Future
@@ -347,13 +379,12 @@ Explore complementary automation features:
 
 ---
 
-*Make automation a conversation. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and refine your results through interactive follow-up questions.*
+_Make automation a conversation. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and refine your results through interactive follow-up questions._
 
-*For more AI automation insights, follow us on [Twitter/X](https://x.com/use_onpiste) or visit [www.aicmag.com](https://www.aicmag.com) for tutorials and use cases.*
+_For more AI automation insights, follow us on [Twitter/X](https://x.com/use_onpiste) or visit [www.aicmag.com](https://www.aicmag.com) for tutorials and use cases._
 
 ### External Resources
 
 - [Conversational AI Design Patterns](https://www.nngroup.com/articles/conversational-ai/) - UX principles for conversational interfaces
 - [Iterative Design Process](https://www.interaction-design.org/literature/topics/iterative-design) - Understanding iterative refinement methodology
 - [Natural Language Processing Advances](https://arxiv.org/abs/2005.14165) - GPT-3 and follow-up query understanding
-

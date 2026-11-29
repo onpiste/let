@@ -1,4 +1,5 @@
-import { createLogger } from "@onpiste/logger";
+import { createLogger } from "@cot/extension-logger";
+
 import type BrowserContext from "../browser/context.js";
 import type { RpcHandler, RpcRequest, RpcResponse } from "./host-manager";
 
@@ -14,7 +15,9 @@ export class NavigateHandler {
   /**
    * Handle a navigate_to RPC method call
    */
-  public handleNavigateTo: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleNavigateTo: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== NAVIGATE HANDLER CALLED ===");
     this.logger.debug("Received navigate_to RPC call:", request);
 
@@ -23,14 +26,15 @@ export class NavigateHandler {
       const { url } = params;
 
       if (!url || typeof url !== "string") {
-        const error = "Invalid navigate_to request: url is required and must be a string";
+        const error =
+          "Invalid navigate_to request: url is required and must be a string";
         this.logger.error(error);
         return {
           id: request.id,
           error: {
             code: -32602,
-            message: error,
-          },
+            message: error
+          }
         };
       }
 
@@ -43,8 +47,8 @@ export class NavigateHandler {
         result: {
           success: true,
           message: `Successfully navigated to ${url}`,
-          url: url,
-        },
+          url: url
+        }
       };
     } catch (error) {
       this.logger.error("Error during navigation:", error);
@@ -52,8 +56,8 @@ export class NavigateHandler {
         id: request.id,
         error: {
           code: -32603,
-          message: error instanceof Error ? error.message : String(error),
-        },
+          message: error instanceof Error ? error.message : String(error)
+        }
       };
     }
   };

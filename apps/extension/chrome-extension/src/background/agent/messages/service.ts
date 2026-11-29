@@ -4,9 +4,17 @@
  * This version uses native message types instead of LangChain.
  */
 
-import { createLogger } from "@onpiste/logger";
-import { filterExternalContent, wrapUserRequest } from "@src/background/agent/messages/utils";
-import { MessageHistory, MessageMetadata } from "@src/background/agent/messages/views";
+import {
+  filterExternalContent,
+  wrapUserRequest
+} from "@src/background/agent/messages/utils";
+import {
+  MessageHistory,
+  MessageMetadata
+} from "@src/background/agent/messages/views";
+
+import { createLogger } from "@cot/extension-logger";
+
 import {
   createAIMessage,
   createHumanMessage,
@@ -14,7 +22,7 @@ import {
   type HumanMessage,
   type Message,
   type SystemMessage,
-  type ToolCallMessage,
+  type ToolCallMessage
 } from "./types";
 
 const logger = createLogger("MessageManager");
@@ -37,7 +45,7 @@ export class MessageManagerSettings {
       messageContext?: string;
       sensitiveData?: Record<string, string>;
       availableFilePaths?: string[];
-    } = {},
+    } = {}
   ) {
     if (options.maxInputTokens !== undefined) {
       this.maxInputTokens = options.maxInputTokens;
@@ -102,21 +110,23 @@ export default class MessageManager {
   public initTaskMessages(
     systemMessage: SystemMessage,
     task: string,
-    messageContext?: string,
+    messageContext?: string
   ): void {
     // Add system message
     this.addMessageWithTokens(systemMessage, "init");
 
     // Add context message if provided
     if (messageContext && messageContext.length > 0) {
-      const contextMessage = createHumanMessage(`Context for the task: ${messageContext}`);
+      const contextMessage = createHumanMessage(
+        `Context for the task: ${messageContext}`
+      );
       this.addMessageWithTokens(contextMessage, "init");
     }
 
     // Add replay context if this is a replay execution
     if (this.replayContext && this.replayContext.length > 0) {
       const replayMessage = createHumanMessage(
-        `This is a replay of a previous task execution. Use the following historical context as guidance:\n\n${this.replayContext}`,
+        `This is a replay of a previous task execution. Use the following historical context as guidance:\n\n${this.replayContext}`
       );
       this.addMessageWithTokens(replayMessage, "init");
     }
@@ -128,7 +138,7 @@ export default class MessageManager {
     if (this.settings.sensitiveData) {
       const info = `Here are placeholders for sensitive data: ${Object.keys(this.settings.sensitiveData)}`;
       const infoMessage = createHumanMessage(
-        `${info}\nTo use them, write <secret>the placeholder name</secret>`,
+        `${info}\nTo use them, write <secret>the placeholder name</secret>`
       );
       this.addMessageWithTokens(infoMessage, "init");
     }
@@ -160,12 +170,12 @@ export default class MessageManager {
                 `Looking at reported structure of the current page, I can see the item '[127]<h3 iPhone/>' 
               in the content. I think this button will lead to more information and potentially prices 
               for iPhones. I'll click on the link to 'iPhone' at index [127] using the 'click_element' 
-              tool and hope to see prices on the next page.`.trim(),
+              tool and hope to see prices on the next page.`.trim()
             },
-            action: [{ click_element: { index: 127 } }],
-          }),
-        },
-      },
+            action: [{ click_element: { index: 127 } }]
+          })
+        }
+      }
     ];
 
     const exampleToolCall = createAIMessage("", toolCalls);
@@ -173,13 +183,18 @@ export default class MessageManager {
     this.addToolMessage("Browser started", toolCallId, "init");
 
     // Add history start marker
-    const historyStartMessage = createHumanMessage("[Your task history memory starts here]");
+    const historyStartMessage = createHumanMessage(
+      "[Your task history memory starts here]"
+    );
     this.addMessageWithTokens(historyStartMessage);
 
     // Add available file paths if provided
-    if (this.settings.availableFilePaths && this.settings.availableFilePaths.length > 0) {
+    if (
+      this.settings.availableFilePaths &&
+      this.settings.availableFilePaths.length > 0
+    ) {
       const filepathsMsg = createHumanMessage(
-        `Here are file paths you can use: ${this.settings.availableFilePaths}`,
+        `Here are file paths you can use: ${this.settings.availableFilePaths}`
       );
       this.addMessageWithTokens(filepathsMsg, "init");
     }
@@ -257,9 +272,9 @@ export default class MessageManager {
         type: "function",
         function: {
           name: "AgentOutput",
-          arguments: JSON.stringify(modelOutput),
-        },
-      },
+          arguments: JSON.stringify(modelOutput)
+        }
+      }
     ];
 
     const msg = createAIMessage("tool call", toolCalls);
@@ -283,7 +298,7 @@ export default class MessageManager {
         if (!m.message) {
           console.error(
             `[MessageManager] Filtering out message with undefined message property:`,
-            m,
+            m
           );
           return false;
         }
@@ -299,8 +314,13 @@ export default class MessageManager {
       if (m.message) {
         logger.debug(`${m.message.role} - Token count: ${m.metadata.tokens}`);
       } else {
-        console.error(`[MessageManager] Found message with undefined message property:`, m);
-        logger.debug(`Message with undefined message property - Token count: ${m.metadata.tokens}`);
+        console.error(
+          `[MessageManager] Found message with undefined message property:`,
+          m
+        );
+        logger.debug(
+          `Message with undefined message property - Token count: ${m.metadata.tokens}`
+        );
       }
     }
 
@@ -317,7 +337,7 @@ export default class MessageManager {
   public addMessageWithTokens(
     message: Message,
     messageType?: string | null,
-    position?: number,
+    position?: number
   ): void {
     let filteredMessage = message;
     // filter out sensitive data if provided
@@ -326,7 +346,10 @@ export default class MessageManager {
     }
 
     const tokenCount = this._countTokens(filteredMessage);
-    const metadata: MessageMetadata = new MessageMetadata(tokenCount, messageType);
+    const metadata: MessageMetadata = new MessageMetadata(
+      tokenCount,
+      messageType
+    );
     this.history.addMessage(filteredMessage, metadata, position);
   }
 
@@ -372,7 +395,7 @@ export default class MessageManager {
       });
     }
 
-    return filteredMessage as Message;
+    return filteredMessage;
   }
 
   /**
@@ -440,7 +463,7 @@ export default class MessageManager {
           lastMsg.metadata.tokens -= this.settings.imageTokens;
           this.history.totalTokens -= this.settings.imageTokens;
           logger.debug(
-            `Removed image with ${this.settings.imageTokens} tokens - total tokens now: ${this.history.totalTokens}/${this.settings.maxInputTokens}`,
+            `Removed image with ${this.settings.imageTokens} tokens - total tokens now: ${this.history.totalTokens}/${this.settings.maxInputTokens}`
           );
           return false;
         }
@@ -462,14 +485,14 @@ export default class MessageManager {
     const proportionToRemove = diff / lastMsg.metadata.tokens;
     if (proportionToRemove > 0.99) {
       throw new Error(
-        `Max token limit reached - history is too long - reduce the system prompt or task. proportion_to_remove: ${proportionToRemove}`,
+        `Max token limit reached - history is too long - reduce the system prompt or task. proportion_to_remove: ${proportionToRemove}`
       );
     }
     logger.debug(
-      `Removing ${(proportionToRemove * 100).toFixed(2)}% of the last message (${(proportionToRemove * lastMsg.metadata.tokens).toFixed(2)} / ${lastMsg.metadata.tokens.toFixed(2)} tokens)`,
+      `Removing ${(proportionToRemove * 100).toFixed(2)}% of the last message (${(proportionToRemove * lastMsg.metadata.tokens).toFixed(2)} / ${lastMsg.metadata.tokens.toFixed(2)} tokens)`
     );
 
-    const content = lastMsg.message.content as string;
+    const content = lastMsg.message.content;
     const charactersToRemove = Math.floor(content.length * proportionToRemove);
     const newContent = content.slice(0, -charactersToRemove);
 
@@ -482,7 +505,7 @@ export default class MessageManager {
 
     const finalMsg = this.history.messages[this.history.messages.length - 1];
     logger.debug(
-      `Added message with ${finalMsg.metadata.tokens} tokens - total tokens now: ${this.history.totalTokens}/${this.settings.maxInputTokens} - total messages: ${this.history.messages.length}`,
+      `Added message with ${finalMsg.metadata.tokens} tokens - total tokens now: ${this.history.totalTokens}/${this.settings.maxInputTokens} - total messages: ${this.history.messages.length}`
     );
   }
 
@@ -492,7 +515,11 @@ export default class MessageManager {
    * @param toolCallId - The tool call id of the tool message, if not provided, a new tool call id will be generated
    * @param messageType - The type of the tool message
    */
-  public addToolMessage(content: string, toolCallId?: number, messageType?: string | null): void {
+  public addToolMessage(
+    content: string,
+    toolCallId?: number,
+    messageType?: string | null
+  ): void {
     const id = toolCallId ?? this.nextToolId();
     const msg = createToolMessage(content, String(id));
     this.addMessageWithTokens(msg, messageType);

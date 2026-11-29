@@ -1,5 +1,3 @@
-import { notFound } from "next/navigation";
-
 import DocsBreadcrumb from "@/components/docs-breadcrumb";
 import Pagination from "@/components/pagination";
 import Toc from "@/components/toc";
@@ -7,6 +5,7 @@ import { Typography } from "@/components/typography";
 import { BRAND_CONFIG } from "@/config/brand.config";
 import { getDocsForSlug } from "@/lib/content";
 import { page_routes } from "@/lib/routes-config";
+import { notFound } from "next/navigation";
 
 // Docs pages are statically generated at build time
 // so they don't need edge runtime and can use Node.js APIs during build
@@ -30,14 +29,14 @@ export default async function DocsPage({ params }: PageProps) {
       "@type": "ListItem",
       position: 1,
       name: "Home",
-      item: BRAND_CONFIG.url.base,
+      item: BRAND_CONFIG.url.base
     },
     {
       "@type": "ListItem",
       position: 2,
       name: "Documentation",
-      item: `${BRAND_CONFIG.url.base}/docs`,
-    },
+      item: `${BRAND_CONFIG.url.base}/docs`
+    }
   ];
 
   // Add intermediate breadcrumb items for nested paths
@@ -46,15 +45,16 @@ export default async function DocsPage({ params }: PageProps) {
     breadcrumbItems.push({
       "@type": "ListItem",
       position: 3 + index,
-      name: segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, " "),
-      item: `${BRAND_CONFIG.url.base}/docs/${path}`,
+      name:
+        segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, " "),
+      item: `${BRAND_CONFIG.url.base}/docs/${path}`
     });
   });
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: breadcrumbItems,
+    itemListElement: breadcrumbItems
   };
 
   return (
@@ -67,8 +67,8 @@ export default async function DocsPage({ params }: PageProps) {
         <div className="flex-[3] pt-10">
           <DocsBreadcrumb paths={slug} />
           <Typography>
-            <h1 className="text-3xl -mt-2">{res.frontmatter.title}</h1>
-            <p className="-mt-4 text-muted-foreground text-[16.5px]">
+            <h1 className="-mt-2 text-3xl">{res.frontmatter.title}</h1>
+            <p className="-mt-4 text-[16.5px] text-muted-foreground">
               {res.frontmatter.description}
             </p>
             <div>{res.content}</div>
@@ -100,28 +100,28 @@ export async function generateMetadata({ params }: PageProps) {
       "AI agents tutorial",
       "Chrome extension docs",
       "web automation how-to",
-      frontmatter.title,
+      frontmatter.title
     ],
     alternates: {
-      canonical: url,
+      canonical: url
     },
     openGraph: {
       title: `${frontmatter.title} | ${BRAND_CONFIG.name} Documentation`,
       description: frontmatter.description,
       url: url,
       type: "article",
-      siteName: BRAND_CONFIG.name,
+      siteName: BRAND_CONFIG.name
     },
     twitter: {
       card: "summary",
       title: `${frontmatter.title} | ${BRAND_CONFIG.name} Documentation`,
-      description: frontmatter.description,
-    },
+      description: frontmatter.description
+    }
   };
 }
 
 export function generateStaticParams() {
   return page_routes.map((item) => ({
-    slug: item.href.split("/").slice(1),
+    slug: item.href.split("/").slice(1)
   }));
 }

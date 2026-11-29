@@ -31,6 +31,7 @@ Imagine having your own personal ChatGPT—but instead of just chatting, it can 
 This is not science fiction. This guide will walk you through building exactly that: a production-ready, open-source browser automation system powered by AI.
 
 **What you'll learn:**
+
 - Chrome extension architecture (Manifest V3)
 - Multi-agent AI system design
 - LLM integration (OpenAI, Anthropic, local models)
@@ -39,6 +40,7 @@ This is not science fiction. This guide will walk you through building exactly t
 
 **What you'll build:**
 A fully functional Chrome extension that:
+
 - Accepts natural language commands
 - Plans execution strategies with AI
 - Executes browser actions autonomously
@@ -73,6 +75,7 @@ Let's build it.
 **Product Name:** BrowserGPT (example name)
 
 **Core Features:**
+
 - Natural language browser control
 - Multi-agent execution system
 - Support for multiple LLM providers
@@ -113,26 +116,31 @@ Let's build it.
 ### Technology Stack
 
 **Core:**
+
 - TypeScript (strict mode)
 - Chrome Extension Manifest V3
 - Vite (build tool)
 - pnpm (package manager)
 
 **UI:**
+
 - React 18
 - Tailwind CSS
 - Radix UI (accessible components)
 
 **Agent System:**
+
 - Custom multi-agent framework
 - Zod (schema validation)
 - LLM provider abstraction
 
 **Testing:**
+
 - Vitest (unit tests)
 - Playwright (E2E tests)
 
 **Build & Deploy:**
+
 - Turbo (monorepo)
 - GitHub Actions (CI/CD)
 - Chrome Web Store (distribution)
@@ -210,18 +218,16 @@ pnpm install
 
 ```typescript
 // packages/extension/vite.config.ts
-import { defineConfig } from 'vite';
-import { crx } from '@crxjs/vite-plugin';
-import manifest from './manifest.json';
+import { defineConfig } from "vite";
+import { crx } from "@crxjs/vite-plugin";
+import manifest from "./manifest.json";
 
 export default defineConfig({
-  plugins: [
-    crx({ manifest })
-  ],
+  plugins: [crx({ manifest })],
   build: {
     rollupOptions: {
       input: {
-        'side-panel': 'src/side-panel/index.html'
+        "side-panel": "src/side-panel/index.html"
       }
     }
   }
@@ -240,17 +246,9 @@ export default defineConfig({
   "version": "1.0.0",
   "description": "AI-powered browser automation",
 
-  "permissions": [
-    "activeTab",
-    "scripting",
-    "storage",
-    "tabs",
-    "sidePanel"
-  ],
+  "permissions": ["activeTab", "scripting", "storage", "tabs", "sidePanel"],
 
-  "host_permissions": [
-    "<all_urls>"
-  ],
+  "host_permissions": ["<all_urls>"],
 
   "background": {
     "service_worker": "src/background/index.ts",
@@ -291,12 +289,12 @@ export default defineConfig({
 
 ```typescript
 // packages/extension/src/background/index.ts
-import { Executor } from './agent/executor';
-import { MessageRouter } from './messaging/router';
+import { Executor } from "./agent/executor";
+import { MessageRouter } from "./messaging/router";
 
 // Initialize on install
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('BrowserGPT installed');
+  console.log("BrowserGPT installed");
   initializeStorage();
 });
 
@@ -311,8 +309,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 // Initialize storage
 async function initializeStorage() {
   const defaults = {
-    llmProvider: 'openai',
-    llmApiKey: '',
+    llmProvider: "openai",
+    llmApiKey: "",
     maxSteps: 100,
     useVision: false
   };
@@ -320,12 +318,15 @@ async function initializeStorage() {
   const existing = await chrome.storage.local.get(Object.keys(defaults));
 
   // Only set defaults for missing keys
-  const toSet = Object.entries(defaults).reduce((acc, [key, value]) => {
-    if (!(key in existing)) {
-      acc[key] = value;
-    }
-    return acc;
-  }, {} as Record<string, any>);
+  const toSet = Object.entries(defaults).reduce(
+    (acc, [key, value]) => {
+      if (!(key in existing)) {
+        acc[key] = value;
+      }
+      return acc;
+    },
+    {} as Record<string, any>
+  );
 
   if (Object.keys(toSet).length > 0) {
     await chrome.storage.local.set(toSet);
@@ -337,7 +338,7 @@ async function initializeStorage() {
 
 ```typescript
 // packages/extension/src/background/messaging/router.ts
-import type { Message, MessageHandler } from './types';
+import type { Message, MessageHandler } from "./types";
 
 export class MessageRouter {
   private handlers = new Map<string, MessageHandler>();
@@ -348,17 +349,21 @@ export class MessageRouter {
 
   private registerHandlers() {
     // Register all message handlers
-    this.register('execute_task', this.handleExecuteTask.bind(this));
-    this.register('cancel_task', this.handleCancelTask.bind(this));
-    this.register('get_config', this.handleGetConfig.bind(this));
-    this.register('set_config', this.handleSetConfig.bind(this));
+    this.register("execute_task", this.handleExecuteTask.bind(this));
+    this.register("cancel_task", this.handleCancelTask.bind(this));
+    this.register("get_config", this.handleGetConfig.bind(this));
+    this.register("set_config", this.handleSetConfig.bind(this));
   }
 
   register(type: string, handler: MessageHandler) {
     this.handlers.set(type, handler);
   }
 
-  async route(message: Message, sender: chrome.runtime.MessageSender, sendResponse: (response: any) => void) {
+  async route(
+    message: Message,
+    sender: chrome.runtime.MessageSender,
+    sendResponse: (response: any) => void
+  ) {
     const handler = this.handlers.get(message.type);
 
     if (!handler) {
@@ -373,12 +378,15 @@ export class MessageRouter {
       console.error(`Error handling ${message.type}:`, error);
       sendResponse({
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   }
 
-  private async handleExecuteTask(payload: { task: string }, sender: chrome.runtime.MessageSender) {
+  private async handleExecuteTask(
+    payload: { task: string },
+    sender: chrome.runtime.MessageSender
+  ) {
     const executor = new Executor();
     const result = await executor.execute(payload.task);
     return result;
@@ -406,8 +414,8 @@ export class MessageRouter {
 
 ```typescript
 // packages/extension/src/background/agent/base.ts
-import type { AgentContext, AgentResult } from './types';
-import { LLMProvider } from '../llm/provider';
+import type { AgentContext, AgentResult } from "./types";
+import { LLMProvider } from "../llm/provider";
 
 export abstract class BaseAgent {
   protected llm: LLMProvider;
@@ -450,15 +458,18 @@ export abstract class BaseAgent {
    */
   protected buildPrompt(template: string): string {
     return template
-      .replace('{{task}}', this.context.task)
-      .replace('{{history}}', this.formatHistory())
-      .replace('{{page}}', this.context.browserContext.currentPage);
+      .replace("{{task}}", this.context.task)
+      .replace("{{history}}", this.formatHistory())
+      .replace("{{page}}", this.context.browserContext.currentPage);
   }
 
   protected formatHistory(): string {
     return this.context.actionResults
-      .map((result, i) => `${i + 1}. ${result.action}: ${result.success ? '✓' : '✗'}`)
-      .join('\n');
+      .map(
+        (result, i) =>
+          `${i + 1}. ${result.action}: ${result.success ? "✓" : "✗"}`
+      )
+      .join("\n");
   }
 }
 ```
@@ -467,13 +478,20 @@ export abstract class BaseAgent {
 
 ```typescript
 // packages/extension/src/background/agent/agents/navigator.ts
-import { BaseAgent } from '../base';
-import { z } from 'zod';
-import type { AgentResult } from '../types';
+import { BaseAgent } from "../base";
+import { z } from "zod";
+import type { AgentResult } from "../types";
 
 // Action schema
 const ActionSchema = z.object({
-  type: z.enum(['go_to_url', 'click_element', 'input_text', 'scroll', 'extract_data', 'done']),
+  type: z.enum([
+    "go_to_url",
+    "click_element",
+    "input_text",
+    "scroll",
+    "extract_data",
+    "done"
+  ]),
   target: z.string().optional(),
   value: z.string().optional(),
   reasoning: z.string()
@@ -503,7 +521,7 @@ export class NavigatorAgent extends BaseAgent {
       results.push(result);
 
       // Stop if action failed critically
-      if (!result.success && action.type !== 'extract_data') {
+      if (!result.success && action.type !== "extract_data") {
         break;
       }
     }
@@ -558,28 +576,32 @@ If the task is complete, set done: true.
 
     try {
       switch (type) {
-        case 'go_to_url':
+        case "go_to_url":
           await this.context.browserContext.navigate(target!);
           return { success: true, action: `Navigated to ${target}` };
 
-        case 'click_element':
+        case "click_element":
           await this.context.browserContext.click(target!);
           return { success: true, action: `Clicked ${target}` };
 
-        case 'input_text':
+        case "input_text":
           await this.context.browserContext.type(target!, value!);
           return { success: true, action: `Typed into ${target}` };
 
-        case 'scroll':
+        case "scroll":
           await this.context.browserContext.scroll(target!);
           return { success: true, action: `Scrolled ${target}` };
 
-        case 'extract_data':
+        case "extract_data":
           const data = await this.context.browserContext.extractData(target!);
-          return { success: true, action: `Extracted data from ${target}`, data };
+          return {
+            success: true,
+            action: `Extracted data from ${target}`,
+            data
+          };
 
-        case 'done':
-          return { success: true, action: 'Task marked complete' };
+        case "done":
+          return { success: true, action: "Task marked complete" };
 
         default:
           return { success: false, action: `Unknown action type: ${type}` };
@@ -588,7 +610,7 @@ If the task is complete, set done: true.
       return {
         success: false,
         action: `Failed to ${type}`,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: error instanceof Error ? error.message : "Unknown error"
       };
     }
   }
@@ -599,8 +621,8 @@ If the task is complete, set done: true.
 
 ```typescript
 // packages/extension/src/background/agent/agents/planner.ts
-import { BaseAgent } from '../base';
-import { z } from 'zod';
+import { BaseAgent } from "../base";
+import { z } from "zod";
 
 const PlannerResponseSchema = z.object({
   done: z.boolean(),
@@ -667,13 +689,16 @@ Or if complete:
 
 ```typescript
 // packages/extension/src/background/agent/executor.ts
-import { NavigatorAgent } from './agents/navigator';
-import { PlannerAgent } from './agents/planner';
-import { BrowserContext } from '../browser/context';
-import type { AgentContext, ExecutionResult } from './types';
+import { NavigatorAgent } from "./agents/navigator";
+import { PlannerAgent } from "./agents/planner";
+import { BrowserContext } from "../browser/context";
+import type { AgentContext, ExecutionResult } from "./types";
 
 export class Executor {
-  async execute(task: string, options: ExecutionOptions = {}): Promise<ExecutionResult> {
+  async execute(
+    task: string,
+    options: ExecutionOptions = {}
+  ): Promise<ExecutionResult> {
     // Initialize context
     const browserContext = new BrowserContext();
     const context: AgentContext = {
@@ -688,14 +713,14 @@ export class Executor {
 
     // Create agents
     const navigator = new NavigatorAgent(context, {
-      provider: options.llmProvider ?? 'openai',
-      model: options.navigatorModel ?? 'gpt-4o-mini',
+      provider: options.llmProvider ?? "openai",
+      model: options.navigatorModel ?? "gpt-4o-mini",
       apiKey: options.apiKey
     });
 
     const planner = new PlannerAgent(context, {
-      provider: options.llmProvider ?? 'openai',
-      model: options.plannerModel ?? 'gpt-4o',
+      provider: options.llmProvider ?? "openai",
+      model: options.plannerModel ?? "gpt-4o",
       apiKey: options.apiKey
     });
 
@@ -730,9 +755,8 @@ export class Executor {
         }
 
         context.step++;
-
       } catch (error) {
-        console.error('Execution error:', error);
+        console.error("Execution error:", error);
 
         // Attempt recovery
         const recovered = await this.attemptRecovery(context, error);
@@ -784,7 +808,10 @@ export class BrowserContext {
       }
     }
 
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true
+    });
     if (tab?.id) {
       this.tabId = tab.id;
       return tab.id;
@@ -841,10 +868,13 @@ export class BrowserContext {
       target: { tabId },
       func: (sel: string, value: string) => {
         const element = document.querySelector(sel);
-        if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+        if (
+          element instanceof HTMLInputElement ||
+          element instanceof HTMLTextAreaElement
+        ) {
           element.value = value;
-          element.dispatchEvent(new Event('input', { bubbles: true }));
-          element.dispatchEvent(new Event('change', { bubbles: true }));
+          element.dispatchEvent(new Event("input", { bubbles: true }));
+          element.dispatchEvent(new Event("change", { bubbles: true }));
         } else {
           throw new Error(`Input element not found: ${sel}`);
         }
@@ -856,15 +886,15 @@ export class BrowserContext {
   /**
    * Scroll page or to element
    */
-  async scroll(target: 'up' | 'down' | string): Promise<void> {
+  async scroll(target: "up" | "down" | string): Promise<void> {
     const tabId = await this.getOrCreateTab();
 
-    if (target === 'up' || target === 'down') {
-      const amount = target === 'down' ? 500 : -500;
+    if (target === "up" || target === "down") {
+      const amount = target === "down" ? 500 : -500;
       await chrome.scripting.executeScript({
         target: { tabId },
         func: (pixels: number) => {
-          window.scrollBy({ top: pixels, behavior: 'smooth' });
+          window.scrollBy({ top: pixels, behavior: "smooth" });
         },
         args: [amount]
       });
@@ -874,7 +904,7 @@ export class BrowserContext {
         target: { tabId },
         func: (sel: string) => {
           const element = document.querySelector(sel);
-          element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          element?.scrollIntoView({ behavior: "smooth", block: "center" });
         },
         args: [target]
       });
@@ -893,11 +923,11 @@ export class BrowserContext {
       target: { tabId },
       func: (sel: string) => {
         const elements = document.querySelectorAll(sel);
-        return Array.from(elements).map(el => ({
+        return Array.from(elements).map((el) => ({
           text: el.textContent?.trim(),
           html: el.innerHTML,
           attributes: Object.fromEntries(
-            Array.from(el.attributes).map(attr => [attr.name, attr.value])
+            Array.from(el.attributes).map((attr) => [attr.name, attr.value])
           )
         }));
       },
@@ -917,10 +947,18 @@ export class BrowserContext {
       target: { tabId },
       func: () => {
         // Extract semantic structure
-        const headings = Array.from(document.querySelectorAll('h1, h2, h3')).map(h => h.textContent?.trim());
-        const links = Array.from(document.querySelectorAll('a')).map(a => a.textContent?.trim()).filter(Boolean);
-        const buttons = Array.from(document.querySelectorAll('button')).map(b => b.textContent?.trim()).filter(Boolean);
-        const inputs = Array.from(document.querySelectorAll('input')).map(i => i.getAttribute('placeholder') || i.getAttribute('name')).filter(Boolean);
+        const headings = Array.from(
+          document.querySelectorAll("h1, h2, h3")
+        ).map((h) => h.textContent?.trim());
+        const links = Array.from(document.querySelectorAll("a"))
+          .map((a) => a.textContent?.trim())
+          .filter(Boolean);
+        const buttons = Array.from(document.querySelectorAll("button"))
+          .map((b) => b.textContent?.trim())
+          .filter(Boolean);
+        const inputs = Array.from(document.querySelectorAll("input"))
+          .map((i) => i.getAttribute("placeholder") || i.getAttribute("name"))
+          .filter(Boolean);
 
         return {
           headings,
@@ -938,7 +976,7 @@ export class BrowserContext {
    * Get current URL
    */
   get url(): string {
-    return this.currentUrl ?? '';
+    return this.currentUrl ?? "";
   }
 
   private currentUrl?: string;
@@ -949,7 +987,7 @@ export class BrowserContext {
         updatedTabId: number,
         changeInfo: chrome.tabs.TabChangeInfo
       ) => {
-        if (updatedTabId === tabId && changeInfo.status === 'complete') {
+        if (updatedTabId === tabId && changeInfo.status === "complete") {
           chrome.tabs.onUpdated.removeListener(listener);
           resolve();
         }
@@ -966,7 +1004,7 @@ export class BrowserContext {
   }
 
   private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
 ```
@@ -990,33 +1028,39 @@ export interface GenerateOptions {
 export class UniversalLLMProvider implements LLMProvider {
   constructor(private config: ProviderConfig) {}
 
-  async generate(prompt: string, options: GenerateOptions = {}): Promise<string> {
+  async generate(
+    prompt: string,
+    options: GenerateOptions = {}
+  ): Promise<string> {
     switch (this.config.provider) {
-      case 'openai':
+      case "openai":
         return await this.generateOpenAI(prompt, options);
-      case 'anthropic':
+      case "anthropic":
         return await this.generateAnthropic(prompt, options);
-      case 'google':
+      case "google":
         return await this.generateGoogle(prompt, options);
-      case 'groq':
+      case "groq":
         return await this.generateGroq(prompt, options);
-      case 'ollama':
+      case "ollama":
         return await this.generateOllama(prompt, options);
       default:
         throw new Error(`Unsupported provider: ${this.config.provider}`);
     }
   }
 
-  private async generateOpenAI(prompt: string, options: GenerateOptions): Promise<string> {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
+  private async generateOpenAI(
+    prompt: string,
+    options: GenerateOptions
+  ): Promise<string> {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.config.apiKey}`
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${this.config.apiKey}`
       },
       body: JSON.stringify({
         model: this.config.model,
-        messages: [{ role: 'user', content: prompt }],
+        messages: [{ role: "user", content: prompt }],
         temperature: options.temperature ?? 0.7,
         max_tokens: options.maxTokens ?? 4096,
         stop: options.stopSequences
@@ -1024,24 +1068,29 @@ export class UniversalLLMProvider implements LLMProvider {
     });
 
     if (!response.ok) {
-      throw new Error(`OpenAI API error: ${response.status} ${response.statusText}`);
+      throw new Error(
+        `OpenAI API error: ${response.status} ${response.statusText}`
+      );
     }
 
     const data = await response.json();
     return data.choices[0].message.content;
   }
 
-  private async generateAnthropic(prompt: string, options: GenerateOptions): Promise<string> {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
+  private async generateAnthropic(
+    prompt: string,
+    options: GenerateOptions
+  ): Promise<string> {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': this.config.apiKey,
-        'anthropic-version': '2023-06-01'
+        "Content-Type": "application/json",
+        "x-api-key": this.config.apiKey,
+        "anthropic-version": "2023-06-01"
       },
       body: JSON.stringify({
         model: this.config.model,
-        messages: [{ role: 'user', content: prompt }],
+        messages: [{ role: "user", content: prompt }],
         temperature: options.temperature ?? 0.7,
         max_tokens: options.maxTokens ?? 4096
       })
@@ -1055,12 +1104,15 @@ export class UniversalLLMProvider implements LLMProvider {
     return data.content[0].text;
   }
 
-  private async generateGoogle(prompt: string, options: GenerateOptions): Promise<string> {
+  private async generateGoogle(
+    prompt: string,
+    options: GenerateOptions
+  ): Promise<string> {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.config.model}:generateContent?key=${this.config.apiKey}`;
 
     const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
@@ -1258,21 +1310,18 @@ function MessageBubble({ message }: { message: Message }) {
 // packages/extension/src/side-panel/lib/messaging.ts
 export async function sendMessage(type: string, payload: any): Promise<any> {
   return new Promise((resolve, reject) => {
-    chrome.runtime.sendMessage(
-      { type, payload },
-      (response) => {
-        if (chrome.runtime.lastError) {
-          reject(new Error(chrome.runtime.lastError.message));
-          return;
-        }
-
-        if (response.success) {
-          resolve(response);
-        } else {
-          reject(new Error(response.error));
-        }
+    chrome.runtime.sendMessage({ type, payload }, (response) => {
+      if (chrome.runtime.lastError) {
+        reject(new Error(chrome.runtime.lastError.message));
+        return;
       }
-    );
+
+      if (response.success) {
+        resolve(response);
+      } else {
+        reject(new Error(response.error));
+      }
+    });
   });
 }
 ```
@@ -1289,16 +1338,16 @@ export class ErrorRecoverySystem {
     const category = this.categorizeError(error);
 
     switch (category) {
-      case 'network':
+      case "network":
         return await this.recoverFromNetwork(error, context);
 
-      case 'element_not_found':
+      case "element_not_found":
         return await this.recoverFromMissingElement(error, context);
 
-      case 'permission_denied':
+      case "permission_denied":
         return await this.recoverFromPermission(error, context);
 
-      case 'rate_limit':
+      case "rate_limit":
         return await this.recoverFromRateLimit(error, context);
 
       default:
@@ -1307,26 +1356,35 @@ export class ErrorRecoverySystem {
   }
 
   private categorizeError(error: Error): string {
-    if (error.message.includes('fetch') || error.message.includes('network')) {
-      return 'network';
+    if (error.message.includes("fetch") || error.message.includes("network")) {
+      return "network";
     }
 
-    if (error.message.includes('not found') || error.message.includes('querySelector')) {
-      return 'element_not_found';
+    if (
+      error.message.includes("not found") ||
+      error.message.includes("querySelector")
+    ) {
+      return "element_not_found";
     }
 
-    if (error.message.includes('permission') || error.message.includes('denied')) {
-      return 'permission_denied';
+    if (
+      error.message.includes("permission") ||
+      error.message.includes("denied")
+    ) {
+      return "permission_denied";
     }
 
-    if (error.message.includes('rate limit') || error.message.includes('429')) {
-      return 'rate_limit';
+    if (error.message.includes("rate limit") || error.message.includes("429")) {
+      return "rate_limit";
     }
 
-    return 'unknown';
+    return "unknown";
   }
 
-  private async recoverFromNetwork(error: Error, context: AgentContext): Promise<boolean> {
+  private async recoverFromNetwork(
+    error: Error,
+    context: AgentContext
+  ): Promise<boolean> {
     // Retry with exponential backoff
     for (let attempt = 1; attempt <= 3; attempt++) {
       await this.delay(Math.pow(2, attempt) * 1000);
@@ -1343,7 +1401,10 @@ export class ErrorRecoverySystem {
     return false;
   }
 
-  private async recoverFromMissingElement(error: Error, context: AgentContext): Promise<boolean> {
+  private async recoverFromMissingElement(
+    error: Error,
+    context: AgentContext
+  ): Promise<boolean> {
     // Try alternative selectors or ask Navigator to find element differently
     // For now, just wait and retry
     await this.delay(2000);
@@ -1356,14 +1417,17 @@ export class ErrorRecoverySystem {
     }
   }
 
-  private async recoverFromRateLimit(error: Error, context: AgentContext): Promise<boolean> {
+  private async recoverFromRateLimit(
+    error: Error,
+    context: AgentContext
+  ): Promise<boolean> {
     // Wait before retrying
     await this.delay(60000); // 1 minute
     return true;
   }
 
   private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
 ```
@@ -1374,49 +1438,49 @@ export class ErrorRecoverySystem {
 
 ```typescript
 // packages/extension/src/background/agent/__tests__/navigator.test.ts
-import { describe, it, expect, vi } from 'vitest';
-import { NavigatorAgent } from '../agents/navigator';
+import { describe, it, expect, vi } from "vitest";
+import { NavigatorAgent } from "../agents/navigator";
 
-describe('NavigatorAgent', () => {
-  it('generates valid actions from prompt', async () => {
+describe("NavigatorAgent", () => {
+  it("generates valid actions from prompt", async () => {
     const mockContext = createMockContext();
     const navigator = new NavigatorAgent(mockContext, testConfig);
 
     const result = await navigator.execute();
 
-    expect(result).toHaveProperty('actions');
+    expect(result).toHaveProperty("actions");
     expect(result.actions).toBeInstanceOf(Array);
     expect(result.actions.length).toBeGreaterThan(0);
     expect(result.actions.length).toBeLessThanOrEqual(10);
   });
 
-  it('handles click actions correctly', async () => {
+  it("handles click actions correctly", async () => {
     const mockContext = createMockContext();
     const navigator = new NavigatorAgent(mockContext, testConfig);
 
-    vi.spyOn(mockContext.browserContext, 'click').mockResolvedValue();
+    vi.spyOn(mockContext.browserContext, "click").mockResolvedValue();
 
     await navigator.executeAction({
-      type: 'click_element',
-      target: '#button',
-      reasoning: 'Test click'
+      type: "click_element",
+      target: "#button",
+      reasoning: "Test click"
     });
 
-    expect(mockContext.browserContext.click).toHaveBeenCalledWith('#button');
+    expect(mockContext.browserContext.click).toHaveBeenCalledWith("#button");
   });
 });
 
 function createMockContext(): AgentContext {
   return {
-    task: 'Test task',
+    task: "Test task",
     browserContext: {
       navigate: vi.fn(),
       click: vi.fn(),
       type: vi.fn(),
       scroll: vi.fn(),
       extractData: vi.fn(),
-      getAccessibility: vi.fn(() => Promise.resolve('mock accessibility tree')),
-      url: 'https://example.com'
+      getAccessibility: vi.fn(() => Promise.resolve("mock accessibility tree")),
+      url: "https://example.com"
     },
     actionResults: [],
     step: 0,
@@ -1431,35 +1495,42 @@ function createMockContext(): AgentContext {
 
 ```typescript
 // e2e/basic-automation.spec.ts
-import { test, expect } from '@playwright/test';
-import path from 'path';
+import { test, expect } from "@playwright/test";
+import path from "path";
 
-test.describe('BrowserGPT Extension', () => {
+test.describe("BrowserGPT Extension", () => {
   test.use({
     headless: false,
     args: [
-      `--disable-extensions-except=${path.join(__dirname, '../dist')}`,
-      `--load-extension=${path.join(__dirname, '../dist')}`
+      `--disable-extensions-except=${path.join(__dirname, "../dist")}`,
+      `--load-extension=${path.join(__dirname, "../dist")}`
     ]
   });
 
-  test('successfully automates Google search', async ({ page, context }) => {
+  test("successfully automates Google search", async ({ page, context }) => {
     // Open side panel
     const [sidePanelPage] = await Promise.all([
-      context.waitForEvent('page'),
+      context.waitForEvent("page"),
       page.click('[data-testid="extension-action"]')
     ]);
 
     // Enter task
-    await sidePanelPage.fill('[data-testid="task-input"]', 'Search for "web automation" on Google');
+    await sidePanelPage.fill(
+      '[data-testid="task-input"]',
+      'Search for "web automation" on Google'
+    );
     await sidePanelPage.click('[data-testid="submit-button"]');
 
     // Wait for execution
-    await sidePanelPage.waitForSelector('[data-testid="result-message"]', { timeout: 30000 });
+    await sidePanelPage.waitForSelector('[data-testid="result-message"]', {
+      timeout: 30000
+    });
 
     // Verify result
-    const result = await sidePanelPage.textContent('[data-testid="result-message"]');
-    expect(result).toContain('Found search results');
+    const result = await sidePanelPage.textContent(
+      '[data-testid="result-message"]'
+    );
+    expect(result).toContain("Found search results");
   });
 });
 ```
@@ -1490,20 +1561,13 @@ pnpm zip
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": [
-    "activeTab",
-    "scripting",
-    "storage",
-    "tabs",
-    "sidePanel"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ]
+  "permissions": ["activeTab", "scripting", "storage", "tabs", "sidePanel"],
+  "host_permissions": ["<all_urls>"]
 }
 ```
 
 **Required assets:**
+
 - Icon (128x128, 48x48, 16x16)
 - Screenshots (1280x800, minimum 1)
 - Promotional image (440x280)
@@ -1652,11 +1716,11 @@ class CachedLLMProvider implements LLMProvider {
 class SmartModelSelector {
   selectModel(task: string, complexity: number): string {
     if (complexity < 0.3) {
-      return 'gpt-4o-mini'; // Cheap, fast
+      return "gpt-4o-mini"; // Cheap, fast
     } else if (complexity < 0.7) {
-      return 'gpt-4o'; // Balanced
+      return "gpt-4o"; // Balanced
     } else {
-      return 'claude-sonnet-4'; // Premium reasoning
+      return "claude-sonnet-4"; // Premium reasoning
     }
   }
 
@@ -1664,8 +1728,10 @@ class SmartModelSelector {
     // Heuristics:
     // - Multi-step tasks = high complexity
     // - Simple extraction = low complexity
-    const keywords = ['compare', 'analyze', 'research', 'multiple'];
-    const score = keywords.filter(k => task.toLowerCase().includes(k)).length / keywords.length;
+    const keywords = ["compare", "analyze", "research", "multiple"];
+    const score =
+      keywords.filter((k) => task.toLowerCase().includes(k)).length /
+      keywords.length;
     return score;
   }
 }
@@ -1677,7 +1743,7 @@ class SmartModelSelector {
 // Add telemetry
 class Telemetry {
   trackExecution(result: ExecutionResult) {
-    chrome.storage.local.get('metrics', (data) => {
+    chrome.storage.local.get("metrics", (data) => {
       const metrics = data.metrics || {
         totalExecutions: 0,
         successfulExecutions: 0,
@@ -1720,6 +1786,7 @@ You've just built a production-ready, open-source ChatGPT alternative that actua
 ✅ Distribution-ready package
 
 **Next steps:**
+
 1. **Customize** for your specific use cases
 2. **Add** domain-specific agents (e.g., e-commerce, testing, data extraction)
 3. **Extend** with additional LLM providers
@@ -1727,6 +1794,7 @@ You've just built a production-ready, open-source ChatGPT alternative that actua
 5. **Contribute** to the open-source community
 
 **Resources:**
+
 - [Full source code](https://github.com/onpiste/onpiste)
 - [Chrome Extension docs](https://developer.chrome.com/docs/extensions/)
 - [OpenAI API](https://platform.openai.com/docs)
@@ -1746,4 +1814,4 @@ You've just built a production-ready, open-source ChatGPT alternative that actua
 
 ---
 
-*Ready to build your own? Clone the [starter template](https://github.com/onpiste/starter) and start coding.*
+_Ready to build your own? Clone the [starter template](https://github.com/onpiste/starter) and start coding._

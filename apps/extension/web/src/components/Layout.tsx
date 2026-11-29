@@ -1,14 +1,18 @@
 // components/Layout.tsx
 "use client";
 
-import { PanelLeft } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
-import { SidebarVisibilityProvider, useSidebarVisibility } from "@/contexts/sidebar";
+import {
+  SidebarVisibilityProvider,
+  useSidebarVisibility
+} from "@/contexts/sidebar";
 // Removed imports for deleted features
 import { useIsMobile } from "@/hooks/use-mobile";
+import { PanelLeft } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { usePathname, useRouter } from "next/navigation";
+import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
+
 import GoogleOneTap from "./auth/GoogleOneTap";
 import { Footer } from "./navigation/Footer";
 import { GlobalNav } from "./navigation/GlobalNav";
@@ -32,7 +36,8 @@ function MobileSidebarTrigger() {
   }
 
   // Show on dashboard and settings pages
-  const shouldShowOnAppPages = pathname === "/dashboard" || pathname === "/settings";
+  const shouldShowOnAppPages =
+    pathname === "/dashboard" || pathname === "/settings";
 
   if (!shouldShowOnAppPages) {
     return null;
@@ -42,7 +47,7 @@ function MobileSidebarTrigger() {
     <Button
       variant="outline"
       size="icon"
-      className="fixed top-4 left-4 z-50 h-10 w-10 shadow-none bg-white hover:bg-gray-50 md:hidden"
+      className="fixed top-4 left-4 z-50 h-10 w-10 bg-white shadow-none hover:bg-gray-50 md:hidden"
       onClick={toggleSidebar}
       aria-label="Open sidebar"
     >
@@ -93,9 +98,12 @@ function InnerLayout({ children }: LayoutProps) {
     // Pre-determine layout type based on path to avoid content overlap
     if (isAppPage) {
       return (
-        <SidebarProvider defaultOpen={true} className="h-screen overflow-hidden">
+        <SidebarProvider
+          defaultOpen={true}
+          className="h-screen overflow-hidden"
+        >
           <NavSidebar />
-          <main className="flex-1 overflow-auto min-w-0">{children}</main>
+          <main className="min-w-0 flex-1 overflow-auto">{children}</main>
         </SidebarProvider>
       );
     }
@@ -115,9 +123,12 @@ function InnerLayout({ children }: LayoutProps) {
     // For app pages, show sidebar layout during loading (assuming user is logged in)
     if (isAppPage) {
       return (
-        <SidebarProvider defaultOpen={true} className="h-screen overflow-hidden">
+        <SidebarProvider
+          defaultOpen={true}
+          className="h-screen overflow-hidden"
+        >
           {showSidebar && <NavSidebar />}
-          <main className="flex-1 overflow-auto min-w-0">{children}</main>
+          <main className="min-w-0 flex-1 overflow-auto">{children}</main>
         </SidebarProvider>
       );
     }
@@ -144,7 +155,7 @@ function InnerLayout({ children }: LayoutProps) {
             <NavSidebar />
           </div>
         )}
-        <main className="flex-1 overflow-auto min-w-0 relative">
+        <main className="relative min-w-0 flex-1 overflow-auto">
           <MobileSidebarTrigger />
           {children}
         </main>
@@ -156,7 +167,10 @@ function InnerLayout({ children }: LayoutProps) {
   return (
     <>
       {shouldShowOneTap && (
-        <GoogleOneTap onSuccess={handleOneTapSuccess} onError={handleOneTapError} />
+        <GoogleOneTap
+          onSuccess={handleOneTapSuccess}
+          onError={handleOneTapError}
+        />
       )}
       <GlobalNav />
       <main>{children}</main>

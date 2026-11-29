@@ -30,10 +30,14 @@ export class MessageHistory {
   messages: ManagedMessage[] = [];
   totalTokens = 0;
 
-  addMessage(message: Message, metadata: MessageMetadata, position?: number): void {
+  addMessage(
+    message: Message,
+    metadata: MessageMetadata,
+    position?: number
+  ): void {
     const managedMessage: ManagedMessage = {
       message,
-      metadata,
+      metadata
     };
 
     if (position === undefined) {

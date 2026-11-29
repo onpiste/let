@@ -10,6 +10,6 @@ export function watchPublicPlugin(): PluginOption {
       for (const file of files) {
         this.addWatchFile(file);
       }
-    },
+    }
   };
 }

@@ -3,5 +3,3 @@ declare global {
     interface ProcessEnv extends CloudflareEnv {}
   }
 }
-
-export type {};

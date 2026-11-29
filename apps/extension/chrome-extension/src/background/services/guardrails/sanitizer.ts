@@ -2,7 +2,8 @@
  * Content sanitizer for removing malicious patterns from untrusted content
  */
 
-import { createLogger } from "@onpiste/logger";
+import { createLogger } from "@cot/extension-logger";
+
 import { getPatterns } from "./patterns";
 import type { SanitizationResult, ThreatType } from "./types";
 
@@ -15,16 +16,21 @@ const logger = createLogger("SecuritySanitizer");
  * @returns Sanitization result with cleaned content and detected threats
  * @throws Error if pattern processing fails
  */
-export function sanitizeContent(content: string | undefined, strict = false): SanitizationResult {
+export function sanitizeContent(
+  content: string | undefined,
+  strict = false
+): SanitizationResult {
   if (!content || content.trim() === "") {
     return {
       sanitized: "",
       threats: [],
-      modified: false,
+      modified: false
     };
   }
 
-  let sanitized = content.normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g, "");
+  let sanitized = content
+    .normalize("NFKC")
+    .replace(/[\u200B-\u200D\uFEFF]/g, "");
   const detectedThreats = new Set<ThreatType>();
   let wasModified = false;
 
@@ -37,7 +43,10 @@ export function sanitizeContent(content: string | undefined, strict = false): Sa
       const originalLength = sanitized.length;
 
       // Create fresh regex instance to avoid state pollution
-      const regex = new RegExp(securityPattern.pattern.source, securityPattern.pattern.flags);
+      const regex = new RegExp(
+        securityPattern.pattern.source,
+        securityPattern.pattern.flags
+      );
 
       // Check if pattern matches
       if (regex.test(sanitized)) {
@@ -46,16 +55,21 @@ export function sanitizeContent(content: string | undefined, strict = false): Sa
         // Create another fresh instance for replacement
         const replacementRegex = new RegExp(
           securityPattern.pattern.source,
-          securityPattern.pattern.flags,
+          securityPattern.pattern.flags
         );
 
         // Apply replacement
-        sanitized = sanitized.replace(replacementRegex, securityPattern.replacement || "");
+        sanitized = sanitized.replace(
+          replacementRegex,
+          securityPattern.replacement || ""
+        );
 
         // Track if content was modified
         if (sanitized.length !== originalLength) {
           wasModified = true;
-          logger.debug(`Sanitized ${securityPattern.type}: ${securityPattern.description}`);
+          logger.debug(
+            `Sanitized ${securityPattern.type}: ${securityPattern.description}`
+          );
         }
       }
     } catch (error) {
@@ -78,7 +92,7 @@ export function sanitizeContent(content: string | undefined, strict = false): Sa
   return {
     sanitized,
     threats: Array.from(detectedThreats),
-    modified: wasModified,
+    modified: wasModified
   };
 }
 
@@ -100,11 +114,16 @@ export function detectThreats(content: string, strict = false): ThreatType[] {
   for (const securityPattern of patterns) {
     try {
       // Create fresh regex instance to avoid state pollution
-      const regex = new RegExp(securityPattern.pattern.source, securityPattern.pattern.flags);
+      const regex = new RegExp(
+        securityPattern.pattern.source,
+        securityPattern.pattern.flags
+      );
 
       if (regex.test(content)) {
         detectedThreats.add(securityPattern.type);
-        logger.debug(`Threat detected: ${securityPattern.type} - ${securityPattern.description}`);
+        logger.debug(
+          `Threat detected: ${securityPattern.type} - ${securityPattern.description}`
+        );
       }
     } catch (error) {
       logger.error(`Error testing pattern ${securityPattern.type}:`, error);

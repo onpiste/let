@@ -69,6 +69,7 @@ prices = soup.find_all('span', class_='product-price')
 ```
 
 **Limitations:**
+
 - Brittle selectors that break with minor HTML changes
 - Manual mapping required for each website
 - No adaptation to structure variations
@@ -85,19 +86,21 @@ const browser = await puppeteer.launch();
 const page = await browser.newPage();
 await page.goto(url);
 const data = await page.evaluate(() => {
-  return Array.from(document.querySelectorAll('.product')).map(el => ({
-    name: el.querySelector('.name').textContent,
-    price: el.querySelector('.price').textContent
+  return Array.from(document.querySelectorAll(".product")).map((el) => ({
+    name: el.querySelector(".name").textContent,
+    price: el.querySelector(".price").textContent
   }));
 });
 ```
 
 **Improvements:**
+
 - JavaScript rendering support
 - User interaction simulation
 - Access to dynamically loaded content
 
 **Persistent Challenges:**
+
 - Still requires manual selector mapping
 - Detection by sophisticated anti-bot systems
 - Resource-intensive at scale
@@ -122,6 +125,7 @@ const result = await scraper.extract({
 ```
 
 **Breakthrough Capabilities:**
+
 - Semantic understanding of web content
 - Adaptation to structural changes
 - Natural language instructions
@@ -224,20 +228,27 @@ This architecture enables intelligent scraping that adapts to changes, handles v
 AI models identify page elements based on semantic meaning rather than brittle selectors:
 
 **Traditional Approach:**
+
 ```javascript
-const price = document.querySelector('.product-detail__price-current');
+const price = document.querySelector(".product-detail__price-current");
 ```
 
 **AI Semantic Approach:**
+
 ```typescript
 const price = await semanticDetector.findElement({
-  type: 'price',
-  context: 'product',
-  characteristics: ['monetary value', 'prominently displayed', 'near product title']
+  type: "price",
+  context: "product",
+  characteristics: [
+    "monetary value",
+    "prominently displayed",
+    "near product title"
+  ]
 });
 ```
 
 The AI model understands what constitutes a "price" across different website designs, identifying it through patterns like:
+
 - Currency symbols ($, €, £)
 - Numerical formatting (decimals, thousand separators)
 - Contextual proximity to product information
@@ -250,7 +261,10 @@ AI models extract meaning from unstructured content:
 
 ```typescript
 interface ContentExtractor {
-  extractStructuredData(content: string, schema: Schema): Promise<StructuredData>;
+  extractStructuredData(
+    content: string,
+    schema: Schema
+  ): Promise<StructuredData>;
   inferRelationships(elements: Element[]): Relationship[];
   normalizeData(raw: RawData): NormalizedData;
 }
@@ -258,12 +272,15 @@ interface ContentExtractor {
 // Example usage
 const extractor = new AIContentExtractor();
 const products = await extractor.extractStructuredData(pageContent, {
-  type: 'product',
+  type: "product",
   fields: {
-    name: { type: 'string', required: true },
-    price: { type: 'currency', required: true },
-    rating: { type: 'number', min: 0, max: 5 },
-    availability: { type: 'enum', values: ['in-stock', 'out-of-stock', 'pre-order'] }
+    name: { type: "string", required: true },
+    price: { type: "currency", required: true },
+    rating: { type: "number", min: 0, max: 5 },
+    availability: {
+      type: "enum",
+      values: ["in-stock", "out-of-stock", "pre-order"]
+    }
   }
 });
 ```
@@ -280,7 +297,7 @@ class AdaptiveSelectorEngine {
 
     // Score each candidate
     const scored = await Promise.all(
-      candidates.map(async selector => ({
+      candidates.map(async (selector) => ({
         selector,
         score: await this.scoreSelector(selector, description)
       }))
@@ -291,7 +308,9 @@ class AdaptiveSelectorEngine {
     return document.querySelector(best.selector);
   }
 
-  private async generateSelectorCandidates(description: ElementDescription): Promise<string[]> {
+  private async generateSelectorCandidates(
+    description: ElementDescription
+  ): Promise<string[]> {
     return [
       this.generateSemanticSelector(description),
       this.generateVisualSelector(description),
@@ -316,7 +335,7 @@ interface PatternRecognizer {
 
 // Automatically detects product grids, article lists, etc.
 const patterns = await patternRecognizer.detectRepeatingStructures(document);
-const productList = patterns.find(p => p.type === 'product-grid');
+const productList = patterns.find((p) => p.type === "product-grid");
 const products = await patternRecognizer.identifyListItems(productList);
 ```
 
@@ -340,13 +359,13 @@ const model = new MLScraperModel();
 
 await model.train([
   {
-    url: 'https://example.com/product/1',
+    url: "https://example.com/product/1",
     annotations: {
-      productName: { selector: 'h1.product-title', value: 'Example Product' },
-      price: { selector: 'span.price', value: '$29.99' },
-      rating: { selector: 'div.rating', value: '4.5' }
+      productName: { selector: "h1.product-title", value: "Example Product" },
+      price: { selector: "span.price", value: "$29.99" },
+      rating: { selector: "div.rating", value: "4.5" }
     }
-  },
+  }
   // More training examples...
 ]);
 
@@ -447,7 +466,9 @@ const screenshot = await page.screenshot();
 const buttons = await detector.detectButtons(screenshot);
 
 // Click button by visual characteristics
-const loginButton = buttons.find(b => b.label === 'Login' || b.color === 'primary');
+const loginButton = buttons.find(
+  (b) => b.label === "Login" || b.color === "primary"
+);
 await page.click(loginButton.center);
 ```
 
@@ -467,8 +488,8 @@ const ocr = new OCRExtractor();
 const productImage = await page.screenshot({ clip: productBounds });
 const textBlocks = await ocr.extractText(productImage);
 
-const productInfo = textBlocks.find(block =>
-  block.confidence > 0.9 && block.contains(/\$\d+/)
+const productInfo = textBlocks.find(
+  (block) => block.confidence > 0.9 && block.contains(/\$\d+/)
 );
 ```
 
@@ -506,7 +527,7 @@ interface VisualMatcher {
 
 // Identify "Add to Cart" button across different pages
 const matcher = new VisualMatcher();
-const referenceButton = await page.$('button.add-to-cart');
+const referenceButton = await page.$("button.add-to-cart");
 const fingerprint = await matcher.computeVisualFingerprint(referenceButton);
 
 // On different product page
@@ -601,7 +622,7 @@ const contextual = new ContextualExtractor();
 const priceData = await contextual.extractWithContext(priceElement, 200);
 
 // Validates price is actually for the product, not shipping cost
-if (priceData.context.nearbyText.includes('shipping')) {
+if (priceData.context.nearbyText.includes("shipping")) {
   continue; // Skip shipping price
 }
 ```
@@ -616,12 +637,12 @@ Different agents handle specific aspects of the scraping process:
 
 ```typescript
 interface ScrapingAgent {
-  role: 'navigator' | 'extractor' | 'validator' | 'coordinator';
+  role: "navigator" | "extractor" | "validator" | "coordinator";
   execute(task: Task, context: Context): Promise<Result>;
 }
 
 class NavigatorAgent implements ScrapingAgent {
-  role = 'navigator' as const;
+  role = "navigator" as const;
 
   async execute(task: NavigationTask): Promise<NavigationResult> {
     // Handle page navigation, pagination, form filling
@@ -633,7 +654,7 @@ class NavigatorAgent implements ScrapingAgent {
 }
 
 class ExtractorAgent implements ScrapingAgent {
-  role = 'extractor' as const;
+  role = "extractor" as const;
 
   async execute(task: ExtractionTask): Promise<ExtractionResult> {
     // Specialized extraction logic
@@ -644,7 +665,7 @@ class ExtractorAgent implements ScrapingAgent {
 }
 
 class ValidatorAgent implements ScrapingAgent {
-  role = 'validator' as const;
+  role = "validator" as const;
 
   async execute(task: ValidationTask): Promise<ValidationResult> {
     // Data quality checking
@@ -686,7 +707,7 @@ class MultiAgentScraper {
   }
 
   private selectAgent(taskType: TaskType): ScrapingAgent {
-    return this.agents.find(a => a.role === this.roleForTask(taskType));
+    return this.agents.find((a) => a.role === this.roleForTask(taskType));
   }
 }
 ```
@@ -699,7 +720,10 @@ Agents handle failures through collaborative problem-solving:
 interface ErrorRecoveryStrategy {
   diagnose(error: Error, context: Context): Diagnosis;
   selectRecoveryAgent(diagnosis: Diagnosis): ScrapingAgent;
-  attemptRecovery(agent: ScrapingAgent, diagnosis: Diagnosis): Promise<Recovery>;
+  attemptRecovery(
+    agent: ScrapingAgent,
+    diagnosis: Diagnosis
+  ): Promise<Recovery>;
 }
 
 // When navigator agent encounters CAPTCHA
@@ -713,7 +737,7 @@ const recoveryAgent = recoveryStrategy.selectRecoveryAgent(diagnosis);
 const recovery = await recoveryAgent.attemptRecovery(diagnosis);
 if (recovery.success) {
   // Continue with extraction agent
-  const extractor = this.selectAgent('extractor');
+  const extractor = this.selectAgent("extractor");
   await extractor.execute(extractionTask, context);
 }
 ```
@@ -740,7 +764,7 @@ class BiometricSimulator implements HumanBehaviorSimulator {
     const path = this.bezierCurve(start, end);
 
     // Add human-like imprecision
-    return path.map(point => ({
+    return path.map((point) => ({
       x: point.x + this.randomJitter(),
       y: point.y + this.randomJitter(),
       timestamp: this.humanTimestamp()
@@ -748,7 +772,7 @@ class BiometricSimulator implements HumanBehaviorSimulator {
   }
 
   simulateKeyboardTyping(text: string): KeystrokePattern {
-    return text.split('').map((char, i) => ({
+    return text.split("").map((char, i) => ({
       key: char,
       delay: this.humanTypingDelay(i, char),
       pressure: this.randomPressure(),
@@ -787,8 +811,11 @@ class AdaptiveFingerprintManager implements FingerprintManager {
   // Ensure consistency within session
   private ensureConsistency(fingerprint: BrowserFingerprint): void {
     // User agent and platform must match
-    if (fingerprint.userAgent.includes('Mac') && fingerprint.platform !== 'MacIntel') {
-      fingerprint.platform = 'MacIntel';
+    if (
+      fingerprint.userAgent.includes("Mac") &&
+      fingerprint.platform !== "MacIntel"
+    ) {
+      fingerprint.platform = "MacIntel";
     }
 
     // Screen resolution should match hardware capabilities
@@ -854,9 +881,9 @@ interface TLSManager {
 // Ensure TLS fingerprint matches user agent
 const tlsManager = new TLSManager();
 const config = tlsManager.configureTLS({
-  browser: 'Chrome',
-  version: '121.0',
-  os: 'Windows 10'
+  browser: "Chrome",
+  version: "121.0",
+  os: "Windows 10"
 });
 
 // Resulting TLS configuration matches Chrome 121 exactly
@@ -881,7 +908,7 @@ class SmartProxyManager implements ProxyManager {
     const candidates = await this.filterProxies(criteria);
 
     // Prefer proxies with successful recent history
-    const scored = candidates.map(p => ({
+    const scored = candidates.map((p) => ({
       proxy: p,
       score: this.scoreProxy(p, criteria)
     }));
@@ -891,10 +918,10 @@ class SmartProxyManager implements ProxyManager {
 
   async rotateProxy(reason: RotationReason): Promise<Proxy> {
     // Intelligent rotation based on failure reason
-    if (reason.type === 'rate-limit') {
+    if (reason.type === "rate-limit") {
       // Get proxy from different subnet
       return this.getProxy({ excludeSubnet: currentProxy.subnet });
-    } else if (reason.type === 'blocked') {
+    } else if (reason.type === "blocked") {
       // Retire proxy and get completely different one
       this.retireProxy(currentProxy, reason.details);
       return this.getProxy({ excludeProvider: currentProxy.provider });
@@ -961,7 +988,7 @@ const monitor = new NetworkMonitor(page);
 
 const dataPromise = monitor.waitForResponse(/api\/products\/\d+/);
 
-await page.click('.load-more');
+await page.click(".load-more");
 
 const response = await dataPromise;
 const productData = await response.json();
@@ -1040,7 +1067,7 @@ interface ShadowDOMNavigator {
 // Find elements across shadow DOM boundaries
 const navigator = new ShadowDOMNavigator();
 
-const elements = await navigator.findInShadowDOM('.product-name', 5);
+const elements = await navigator.findInShadowDOM(".product-name", 5);
 // Searches through up to 5 levels of shadow DOM
 
 for (const element of elements) {
@@ -1065,7 +1092,7 @@ const wsCapture = new WebSocketCapture(page);
 
 const proxy = wsCapture.interceptWebSocket(/wss:\/\/.*\/prices/);
 
-proxy.on('message', (message) => {
+proxy.on("message", (message) => {
   const priceUpdate = JSON.parse(message.data);
   priceHistory.push({
     timestamp: Date.now(),
@@ -1088,14 +1115,14 @@ AI ensures extracted data meets quality standards and identifies anomalies.
 Define and enforce strict data schemas:
 
 ```typescript
-import { z } from 'zod';
+import { z } from "zod";
 
 const ProductSchema = z.object({
   name: z.string().min(1).max(200),
   price: z.number().positive(),
-  currency: z.enum(['USD', 'EUR', 'GBP', 'JPY']),
+  currency: z.enum(["USD", "EUR", "GBP", "JPY"]),
   rating: z.number().min(0).max(5).optional(),
-  availability: z.enum(['in-stock', 'out-of-stock', 'pre-order']),
+  availability: z.enum(["in-stock", "out-of-stock", "pre-order"]),
   url: z.string().url(),
   imageUrl: z.string().url().optional()
 });
@@ -1112,7 +1139,10 @@ const result = validator.validate(extractedData, ProductSchema);
 
 if (!result.success) {
   // AI suggests corrections
-  const suggestions = validator.suggestCorrections(extractedData, result.errors);
+  const suggestions = validator.suggestCorrections(
+    extractedData,
+    result.errors
+  );
   const corrected = await this.applySuggestions(extractedData, suggestions);
 
   // Re-validate
@@ -1133,7 +1163,7 @@ interface AnomalyDetector {
 
 class MLAnomalyDetector implements AnomalyDetector {
   detectOutliers(data: Data[], field: string): Outlier[] {
-    const values = data.map(d => d[field]);
+    const values = data.map((d) => d[field]);
     const stats = this.calculateStats(values);
 
     return data
@@ -1142,8 +1172,8 @@ class MLAnomalyDetector implements AnomalyDetector {
         index,
         score: this.outlierScore(item[field], stats)
       }))
-      .filter(o => o.score > this.threshold)
-      .map(o => ({
+      .filter((o) => o.score > this.threshold)
+      .map((o) => ({
         item: o.item,
         field,
         reason: `Value ${o.item[field]} deviates significantly from mean ${stats.mean}`
@@ -1155,10 +1185,10 @@ class MLAnomalyDetector implements AnomalyDetector {
     const formats = this.inferFormats(data);
 
     return data
-      .filter(item => !this.matchesExpectedFormat(item, formats))
-      .map(item => ({
+      .filter((item) => !this.matchesExpectedFormat(item, formats))
+      .map((item) => ({
         item,
-        reason: 'Format differs from majority pattern',
+        reason: "Format differs from majority pattern",
         suggestion: this.suggestFormatCorrection(item, formats)
       }));
   }
@@ -1275,7 +1305,7 @@ interface ComplianceChecker {
 
 class EthicalScrapingGuard implements ComplianceChecker {
   async checkRobotsTxt(url: string): Promise<RobotsDirective> {
-    const robotsUrl = new URL('/robots.txt', url).href;
+    const robotsUrl = new URL("/robots.txt", url).href;
     const robots = await this.fetchAndParse(robotsUrl);
 
     return {
@@ -1307,8 +1337,8 @@ class EthicalScrapingGuard implements ComplianceChecker {
     ];
 
     return {
-      compliant: checks.every(c => c.passed),
-      issues: checks.filter(c => !c.passed),
+      compliant: checks.every((c) => c.passed),
+      issues: checks.filter((c) => !c.passed),
       recommendations: this.generateRecommendations(checks)
     };
   }
@@ -1329,7 +1359,7 @@ interface PrivacyProtection {
 
 class PrivacyGuard implements PrivacyProtection {
   anonymizeData(data: Data[]): AnonymizedData[] {
-    return data.map(item => {
+    return data.map((item) => {
       const anonymized = { ...item };
 
       // Remove or hash personal identifiers
@@ -1357,7 +1387,7 @@ class PrivacyGuard implements PrivacyProtection {
       this.creditCardDetector
     ];
 
-    return detectors.flatMap(detector => detector.find(text));
+    return detectors.flatMap((detector) => detector.find(text));
   }
 }
 ```
@@ -1377,7 +1407,7 @@ class PrivacyGuard implements PrivacyProtection {
 
 ```typescript
 const ethicalScraper = new EthicalScraper({
-  userAgent: 'ResearchBot/1.0 (+https://example.com/bot)',
+  userAgent: "ResearchBot/1.0 (+https://example.com/bot)",
   respectRobotsTxt: true,
   rateLimit: {
     requestsPerSecond: 1,
@@ -1422,9 +1452,7 @@ class OptimizedConcurrentScraper implements ConcurrentScraper {
       const domainQueue = new PQueue({ concurrency: domainLimit });
 
       for (const url of domainUrls) {
-        queue.add(() =>
-          domainQueue.add(() => this.scrapeOne(url))
-        );
+        queue.add(() => domainQueue.add(() => this.scrapeOne(url)));
       }
     }
 
@@ -1461,7 +1489,7 @@ class AdaptiveCacheStrategy implements CacheStrategy {
     }
 
     // Update cache statistics for adaptive TTL
-    this.updateCacheStats(key, 'hit');
+    this.updateCacheStats(key, "hit");
 
     return cached;
   }
@@ -1498,7 +1526,7 @@ class BrowserPool implements ResourceManager {
 
   async manageBrowserInstances(count: number): Promise<Browser> {
     // Reuse existing browsers when possible
-    const available = this.browsers.find(b => !b.busy);
+    const available = this.browsers.find((b) => !b.busy);
 
     if (available) {
       return available;
@@ -1519,14 +1547,14 @@ class BrowserPool implements ResourceManager {
     return await puppeteer.launch({
       headless: true,
       args: [
-        '--disable-dev-shm-usage',
-        '--disable-setuid-sandbox',
-        '--no-sandbox',
-        '--disable-gpu',
-        '--disable-software-rasterizer',
-        '--disable-extensions',
-        '--disable-images', // Don't load images unless needed
-        '--disable-javascript-harmony', // Reduce memory
+        "--disable-dev-shm-usage",
+        "--disable-setuid-sandbox",
+        "--no-sandbox",
+        "--disable-gpu",
+        "--disable-software-rasterizer",
+        "--disable-extensions",
+        "--disable-images", // Don't load images unless needed
+        "--disable-javascript-harmony" // Reduce memory
       ]
     });
   }
@@ -1538,7 +1566,7 @@ class BrowserPool implements ResourceManager {
     for (const browser of this.browsers) {
       if (Date.now() - browser.lastUsed > idleTime) {
         await browser.close();
-        this.browsers = this.browsers.filter(b => b !== browser);
+        this.browsers = this.browsers.filter((b) => b !== browser);
       }
     }
 
@@ -1569,7 +1597,7 @@ interface NetworkOptimizer {
 
 class ScrapingNetworkOptimizer implements NetworkOptimizer {
   blockUnnecessaryResources(types: ResourceType[]): void {
-    page.on('request', (request) => {
+    page.on("request", (request) => {
       // Block images, fonts, stylesheets if not needed for extraction
       if (types.includes(request.resourceType())) {
         request.abort();
@@ -1582,10 +1610,10 @@ class ScrapingNetworkOptimizer implements NetworkOptimizer {
   optimizeHeaders(headers: Headers): Headers {
     return {
       ...headers,
-      'Accept-Encoding': 'gzip, deflate, br', // Enable compression
-      'Accept': 'text/html,application/json', // Only accept needed types
-      'Connection': 'keep-alive', // Reuse connections
-      'Cache-Control': 'max-age=3600' // Allow caching
+      "Accept-Encoding": "gzip, deflate, br", // Enable compression
+      Accept: "text/html,application/json", // Only accept needed types
+      Connection: "keep-alive", // Reuse connections
+      "Cache-Control": "max-age=3600" // Allow caching
     };
   }
 }
@@ -1613,7 +1641,8 @@ class AIPriceMonitor implements PriceMonitor {
     for (const product of products) {
       const result = await scraper.extract({
         url: product.url,
-        instruction: "Extract current price, original price, discount percentage, and availability",
+        instruction:
+          "Extract current price, original price, discount percentage, and availability",
         schema: PriceSchema
       });
 
@@ -1639,11 +1668,11 @@ class AIPriceMonitor implements PriceMonitor {
     const baseline = await this.getBaselinePrice(30); // 30 day average
 
     return recent
-      .filter(price => {
+      .filter((price) => {
         const change = Math.abs(price.value - baseline) / baseline;
         return change > 0.05; // 5% threshold
       })
-      .map(price => ({
+      .map((price) => ({
         product: price.productId,
         previous: baseline,
         current: price.value,
@@ -1672,7 +1701,7 @@ class AIContentAggregator implements ContentAggregator {
 
     // Scrape all sources concurrently
     const results = await Promise.all(
-      sources.map(source =>
+      sources.map((source) =>
         scraper.extract({
           url: source.url,
           instruction: source.extractionTemplate,
@@ -1682,17 +1711,17 @@ class AIContentAggregator implements ContentAggregator {
     );
 
     // Flatten and deduplicate
-    const flattened = results.flatMap(r => r.data);
+    const flattened = results.flatMap((r) => r.data);
     const deduplicated = this.deduplicateContent(flattened);
 
     // Enrich with additional data
     const enriched = await Promise.all(
-      deduplicated.map(item => this.enrichContent(item))
+      deduplicated.map((item) => this.enrichContent(item))
     );
 
     return {
       content: enriched,
-      sources: sources.map(s => s.name),
+      sources: sources.map((s) => s.name),
       timestamp: Date.now(),
       count: enriched.length
     };
@@ -1749,7 +1778,7 @@ class AILeadGenerator implements LeadGenerator {
     const scorer = new LeadScoringModel();
 
     return Promise.all(
-      leads.map(async lead => {
+      leads.map(async (lead) => {
         const enriched = await this.enrichLeadData(lead);
         const score = await scorer.score(enriched);
 
@@ -1793,9 +1822,9 @@ Modern AI scraping leverages specialized tools and frameworks.
 
 ```typescript
 // Example: Building with modern tools
-import { chromium } from 'playwright';
-import { z } from 'zod';
-import { Pipeline } from 'transformers';
+import { chromium } from "playwright";
+import { z } from "zod";
+import { Pipeline } from "transformers";
 
 class ModernAIScraper {
   private browser: Browser;
@@ -1803,7 +1832,7 @@ class ModernAIScraper {
 
   async initialize() {
     this.browser = await chromium.launch();
-    this.nlp = await pipeline('text-classification');
+    this.nlp = await pipeline("text-classification");
   }
 
   async scrape(url: string, instruction: string) {
@@ -1846,7 +1875,7 @@ const visionScraper = new VisionTransformerScraper();
 
 const result = await visionScraper.extract({
   url: targetUrl,
-  query: "Find all product cards and extract their details",
+  query: "Find all product cards and extract their details"
   // Model understands visual layout without DOM analysis
 });
 ```
@@ -1946,7 +1975,7 @@ class ProductionScrapingMonitor implements ScrapingMonitor {
     // Check thresholds
     if (metrics.successRate < 0.95) {
       this.alertOnAnomaly({
-        type: 'low-success-rate',
+        type: "low-success-rate",
         value: metrics.successRate,
         threshold: 0.95
       });
@@ -1962,7 +1991,10 @@ Robust error handling is critical:
 ```typescript
 interface ErrorHandler {
   handleError(error: Error, context: Context): Promise<Recovery>;
-  implementRetry(operation: Operation, strategy: RetryStrategy): Promise<Result>;
+  implementRetry(
+    operation: Operation,
+    strategy: RetryStrategy
+  ): Promise<Result>;
   escalateFailure(failure: PersistentFailure): Promise<void>;
 }
 
@@ -1973,13 +2005,13 @@ class ResilientErrorHandler implements ErrorHandler {
 
     // Select recovery strategy
     switch (classification.type) {
-      case 'network':
+      case "network":
         return this.handleNetworkError(error, context);
-      case 'parsing':
+      case "parsing":
         return this.handleParsingError(error, context);
-      case 'rate-limit':
+      case "rate-limit":
         return this.handleRateLimitError(error, context);
-      case 'anti-bot':
+      case "anti-bot":
         return this.handleAntiBotError(error, context);
       default:
         return this.handleUnknownError(error, context);
@@ -2017,14 +2049,14 @@ class ResilientErrorHandler implements ErrorHandler {
 Comprehensive testing ensures reliability:
 
 ```typescript
-describe('AI Web Scraper', () => {
-  describe('Data Extraction', () => {
-    it('should extract product data correctly', async () => {
+describe("AI Web Scraper", () => {
+  describe("Data Extraction", () => {
+    it("should extract product data correctly", async () => {
       const scraper = new AIWebScraper();
 
       const result = await scraper.extract({
-        url: 'https://test.example.com/product',
-        instruction: 'Extract product name and price',
+        url: "https://test.example.com/product",
+        instruction: "Extract product name and price",
         schema: ProductSchema
       });
 
@@ -2034,25 +2066,26 @@ describe('AI Web Scraper', () => {
       });
     });
 
-    it('should handle missing data gracefully', async () => {
+    it("should handle missing data gracefully", async () => {
       // Test with incomplete page
       const result = await scraper.extract({
         url: mockPageWithMissingPrice,
-        instruction: 'Extract product details',
+        instruction: "Extract product details",
         schema: ProductSchema
       });
 
-      expect(result.warnings).toContain('price field missing');
+      expect(result.warnings).toContain("price field missing");
     });
   });
 
-  describe('Anti-Bot Handling', () => {
-    it('should adapt fingerprint on detection', async () => {
+  describe("Anti-Bot Handling", () => {
+    it("should adapt fingerprint on detection", async () => {
       const mockDetected = new BotDetectedError();
 
-      await expect(
-        scraper.handleError(mockDetected)
-      ).resolves.toHaveProperty('fingerprintRotated', true);
+      await expect(scraper.handleError(mockDetected)).resolves.toHaveProperty(
+        "fingerprintRotated",
+        true
+      );
     });
   });
 });
@@ -2108,6 +2141,7 @@ class ProductScraper {
 **Q: Is AI web scraping legal?**
 
 A: The legality of web scraping depends on multiple factors including jurisdiction, data type, and intended use. Generally, scraping publicly available data for personal or research purposes is legal in most jurisdictions following the hiQ Labs v. LinkedIn precedent. However, you must:
+
 - Respect website Terms of Service
 - Avoid scraping personal data without consent (GDPR/CCPA compliance)
 - Honor robots.txt directives
@@ -2123,6 +2157,7 @@ A: Traditional scraping relies on brittle CSS selectors and HTML structure parsi
 **Q: What are the best practices for avoiding bot detection?**
 
 A: Modern bot detection is sophisticated, but AI-powered techniques can maintain scraping effectiveness:
+
 - Use browser automation (Puppeteer/Playwright) instead of HTTP requests
 - Implement realistic behavioral biometrics (mouse movements, typing patterns)
 - Rotate browser fingerprints intelligently
@@ -2136,6 +2171,7 @@ See our guide on [browser automation techniques](/blogs/02-natural-language-auto
 **Q: How can I ensure scraped data quality?**
 
 A: Implement multi-layered quality assurance:
+
 - Define strict data schemas with validation (Zod, JSON Schema)
 - Use ML-based anomaly detection to identify outliers
 - Implement completeness checks to catch missing fields
@@ -2147,6 +2183,7 @@ A: Implement multi-layered quality assurance:
 **Q: What's the typical cost of AI web scraping at scale?**
 
 A: Costs vary significantly based on scale and approach:
+
 - **Self-hosted open-source**: Primarily infrastructure costs ($50-500/month for modest scale)
 - **Proxy services**: $500-5000/month depending on volume and proxy type
 - **Managed scraping platforms**: $0.01-0.10 per successful extraction
@@ -2157,6 +2194,7 @@ Factor in development time, maintenance, and potential legal costs when comparin
 **Q: How do I handle websites with CAPTCHAs?**
 
 A: Several strategies exist:
+
 - **Prevention**: Use high-quality residential proxies and realistic behavior to avoid triggering CAPTCHAs
 - **Human solving**: Integrate CAPTCHA solving services (2Captcha, Anti-Captcha)
 - **AI solving**: Use specialized ML models for common CAPTCHA types (proceed with caution regarding legality)
@@ -2167,6 +2205,7 @@ Note that circumventing CAPTCHAs may violate Terms of Service. Evaluate legal im
 **Q: Can AI scraping handle JavaScript-heavy single-page applications?**
 
 A: Yes, AI scraping excels at JavaScript-heavy sites through:
+
 - Real browser automation that executes JavaScript
 - Intelligent wait strategies that detect when content loads
 - Network monitoring to intercept API calls
@@ -2178,6 +2217,7 @@ Modern AI scrapers using Playwright or Puppeteer handle SPAs more effectively th
 **Q: How often should I update my scraping logic?**
 
 A: AI scraping reduces maintenance burden significantly, but monitoring is still essential:
+
 - **Automated checks**: Daily automated tests to detect breakage
 - **Quality monitoring**: Continuous monitoring of extraction success rates
 - **Adaptive systems**: AI scrapers often self-heal, but verify corrections
@@ -2189,6 +2229,7 @@ Set up alerts for success rate drops below 95% to catch issues proactively.
 **Q: What privacy considerations apply to AI web scraping?**
 
 A: Privacy-first scraping requires:
+
 - **Data minimization**: Only collect data necessary for your purpose
 - **Personal data protection**: Avoid or anonymize personal information
 - **Retention policies**: Delete data when no longer needed
@@ -2201,6 +2242,7 @@ Our [privacy-first automation architecture guide](/blogs/04-privacy-first-automa
 **Q: How does web scraping relate to API usage?**
 
 A: APIs are generally preferable when available:
+
 - **Use APIs when possible**: Faster, more reliable, explicitly permitted
 - **Scraping as fallback**: When APIs don't exist or lack needed data
 - **Complementary approach**: Use APIs for structured data, scraping for unstructured content
@@ -2211,6 +2253,7 @@ Always check for official APIs before implementing scraping solutions.
 **Q: What are the main challenges in 2026 for AI web scraping?**
 
 A: Current challenges include:
+
 - **Advanced bot detection**: ML-based detection systems that adapt to scraper behavior
 - **Dynamic content protection**: More sophisticated content obfuscation
 - **Legal complexity**: Evolving regulations around data collection
@@ -2286,4 +2329,4 @@ Continue exploring AI-powered browser automation:
 
 ---
 
-*Master modern AI web scraping with [Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) - natural language browser automation that brings intelligent scraping to everyone.*
+_Master modern AI web scraping with [Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) - natural language browser automation that brings intelligent scraping to everyone._

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { ChatPage } from "@cot/chat/chat/chat-page";
 import { emailIdFromPath, inboxPath, type User } from "@cot/shared";
 
 import { fetchCurrentUser, signOut as requestSignOut } from "./lib/auth";
-import { ChatPage } from "./pages/chat/chat-page";
 import { InboxPage } from "./pages/inbox/inbox-page";
 import { SettingsPage } from "./pages/settings/settings-page";
 import { SignInPage } from "./pages/sign-in-page";

@@ -6,13 +6,19 @@
  * for complex multi-step browser tasks.
  */
 
-import { createLogger } from "@onpiste/logger";
 import { z } from "zod";
+
+import { createLogger } from "@cot/extension-logger";
+
 import { Actors, ExecutionState } from "../event/types";
 import { type Message } from "../messages/types";
 import { filterExternalContent } from "../messages/utils";
 import type { AgentOutput } from "../types";
-import { BaseAgent, type BaseAgentOptions, type ExtraAgentOptions } from "./base";
+import {
+  BaseAgent,
+  type BaseAgentOptions,
+  type ExtraAgentOptions
+} from "./base";
 import {
   ChatModelAuthError,
   ChatModelBadRequestError,
@@ -22,7 +28,7 @@ import {
   isBadRequestError,
   isForbiddenError,
   LLM_FORBIDDEN_ERROR_MESSAGE,
-  RequestCancelledError,
+  RequestCancelledError
 } from "./errors";
 
 const logger = createLogger("PlannerAgent");
@@ -43,7 +49,7 @@ export const plannerOutputSchema = z.object({
         return false;
       }
       throw new Error("Invalid boolean string");
-    }),
+    })
   ]),
   next_steps: z.string(),
   final_answer: z.string(),
@@ -58,8 +64,8 @@ export const plannerOutputSchema = z.object({
         return false;
       }
       throw new Error("Invalid boolean string");
-    }),
-  ]),
+    })
+  ])
 });
 
 export type PlannerOutput = z.infer<typeof plannerOutputSchema>;
@@ -67,8 +73,14 @@ export type PlannerOutput = z.infer<typeof plannerOutputSchema>;
 /**
  * PlannerAgent using OpenAI SDK
  */
-export class PlannerAgent extends BaseAgent<typeof plannerOutputSchema, PlannerOutput> {
-  constructor(options: BaseAgentOptions, extraOptions?: Partial<ExtraAgentOptions>) {
+export class PlannerAgent extends BaseAgent<
+  typeof plannerOutputSchema,
+  PlannerOutput
+> {
+  constructor(
+    options: BaseAgentOptions,
+    extraOptions?: Partial<ExtraAgentOptions>
+  ) {
     super(plannerOutputSchema, options, { ...extraOptions, id: "planner" });
   }
 
@@ -77,7 +89,11 @@ export class PlannerAgent extends BaseAgent<typeof plannerOutputSchema, PlannerO
    */
   async execute(): Promise<AgentOutput<PlannerOutput>> {
     try {
-      this.context.emitEvent(Actors.PLANNER, ExecutionState.STEP_START, "Planning...");
+      this.context.emitEvent(
+        Actors.PLANNER,
+        ExecutionState.STEP_START,
+        "Planning..."
+      );
 
       // Get all messages from the message manager
       const nativeMessages = this.context.messageManager.getMessages();
@@ -85,7 +101,7 @@ export class PlannerAgent extends BaseAgent<typeof plannerOutputSchema, PlannerO
       // Use full message history except the first one (system message)
       const plannerMessages: Message[] = [
         this.prompt.getSystemMessage(),
-        ...nativeMessages.slice(1),
+        ...nativeMessages.slice(1)
       ];
 
       // Legacy logic kept for rollback reference:
@@ -134,7 +150,7 @@ export class PlannerAgent extends BaseAgent<typeof plannerOutputSchema, PlannerO
         challenges: modelOutput.challenges,
         next_steps: modelOutput.next_steps,
         reasoning: modelOutput.reasoning,
-        final_answer: modelOutput.final_answer,
+        final_answer: modelOutput.final_answer
       });
 
       logger.info(`[TRACE:${this.context.traceId}] PLANNER_RESULT`, {
@@ -145,7 +161,7 @@ export class PlannerAgent extends BaseAgent<typeof plannerOutputSchema, PlannerO
         next_steps: modelOutput.next_steps,
         reasoning: modelOutput.reasoning,
         final_answer: modelOutput.final_answer,
-        tokenUsage: this.context.lastTokenUsage,
+        tokenUsage: this.context.lastTokenUsage
       });
 
       // Clean the model output
@@ -161,29 +177,34 @@ export class PlannerAgent extends BaseAgent<typeof plannerOutputSchema, PlannerO
         challenges,
         reasoning,
         final_answer,
-        next_steps,
+        next_steps
       };
 
       // Emit different events based on task completion status
       if (cleanedPlan.done) {
         // Final answer: use STEP_OK
-        this.context.emitEvent(Actors.PLANNER, ExecutionState.STEP_OK, cleanedPlan.final_answer);
+        this.context.emitEvent(
+          Actors.PLANNER,
+          ExecutionState.STEP_OK,
+          cleanedPlan.final_answer
+        );
       } else {
         // Intermediate steps: use STEP_THINKING
         this.context.emitEvent(
           Actors.PLANNER,
           ExecutionState.STEP_THINKING,
-          cleanedPlan.next_steps,
+          cleanedPlan.next_steps
         );
       }
 
       return {
         id: this.id,
         result: cleanedPlan,
-        tokenUsage: this.context.lastTokenUsage,
+        tokenUsage: this.context.lastTokenUsage
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
 
       // Check error types
       if (isAuthenticationError(error)) {
@@ -200,13 +221,13 @@ export class PlannerAgent extends BaseAgent<typeof plannerOutputSchema, PlannerO
       this.context.emitEvent(
         Actors.PLANNER,
         ExecutionState.STEP_FAIL,
-        `Planning failed: ${errorMessage}`,
+        `Planning failed: ${errorMessage}`
       );
 
       return {
         id: this.id,
         error: errorMessage,
-        tokenUsage: this.context.lastTokenUsage,
+        tokenUsage: this.context.lastTokenUsage
       };
     }
   }

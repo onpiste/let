@@ -35,7 +35,12 @@
         "@type": "WebPage",
         "@id": "https://onpiste.work/blogs/32-open-source-web-agents-2026"
       },
-      "keywords": ["open source web agents", "browser automation", "ai agents", "browser-use"],
+      "keywords": [
+        "open source web agents",
+        "browser automation",
+        "ai agents",
+        "browser-use"
+      ],
       "isAccessibleForFree": true
     }
   ]

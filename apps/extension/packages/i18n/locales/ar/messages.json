@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "أتمت سير العمل على الويب فوراً. يتعامل نظام Onpiste متعدد الوكلاء الفعال مع المهام المعقدة."
+    "message": "أتمت سير العمل على الويب فوراً. يتعامل نظام Cot متعدد الوكلاء الفعال مع المهام المعقدة."
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Onpiste: مساعد متصفحك الخاص"
+    "message": "Cot: مساعد متصفحك الخاص"
   },
   "errors_unknown": {
     "message": "حدث خطأ غير معروف"
@@ -38,7 +38,7 @@
     "message": "العودة إلى المحادثة"
   },
   "welcome_title": {
-    "message": "مرحباً بك في Onpiste!"
+    "message": "مرحباً بك في Cot!"
   },
   "welcome_instruction": {
     "message": "للبدء، يرجى تكوين مفاتيح API الخاصة بك في صفحة الإعدادات."
@@ -137,7 +137,7 @@
     "message": "تعديل المقتطف"
   },
   "options_customCommands_commandPlaceholder": {
-    "message": "مثال: /summary"
+    "message": "مثال: @translate"
   },
   "options_customCommands_descriptionPlaceholder": {
     "message": "وصف موجز لما يفعله هذا الأمر"
@@ -262,9 +262,6 @@
   "chat_stt_processingFailed": {
     "message": "فشلت معالجة تسجيل الكلام"
   },
-  "chat_stt_model_notFound": {
-    "message": "لم يتم تكوين نموذج تحويل الكلام إلى نص أو ليس نموذج Gemini. يرجى تكوين نموذج Gemini في الإعدادات."
-  },
   "chat_stt_recognitionFailed": {
     "message": "فشل التعرف على الكلام"
   },
@@ -284,7 +281,7 @@
     "message": "تمكين الإدخال الصوتي"
   },
   "permissions_microphone_description": {
-    "message": "يحتاج Onpiste إلى الوصول إلى الميكروفون لتحويل كلامك إلى نص."
+    "message": "يحتاج Cot إلى الوصول إلى الميكروفون لتحويل كلامك إلى نص."
   },
   "permissions_microphone_grantButton": {
     "message": "منح إذن الميكروفون"
@@ -328,35 +325,8 @@
   "options_tabs_notion": {
     "message": "Notion"
   },
-  "options_tabs_integrations": {
-    "message": "التكاملات"
-  },
   "options_tabs_snippets": {
     "message": "المقتطفات"
-  },
-  "options_tabs_help": {
-    "message": "مساعدة"
-  },
-  "integrations_header": {
-    "message": "التكاملات"
-  },
-  "integrations_description": {
-    "message": "اتصل وتكوين خدمات الطرف الثالث لتوسيع الوظائف"
-  },
-  "integrations_notion_description": {
-    "message": "مزامنة المحادثات والبيانات مع صفحات Notion"
-  },
-  "integrations_more_coming": {
-    "message": "المزيد من التكاملات قريباً..."
-  },
-  "notion_settings_parent_page": {
-    "message": "معرّف الصفحة الأصل"
-  },
-  "notion_settings_parent_page_desc": {
-    "message": "معرّف صفحة Notion حيث سيتم إنشاء صفحات جديدة. اتركه فارغاً للإنشاء في جذر مساحة العمل."
-  },
-  "notion_settings_parent_page_placeholder": {
-    "message": "مثال: a1b2c3d4e5f6..."
   },
   "options_general_header": {
     "message": "عام"
@@ -468,159 +438,6 @@
   },
   "options_general_domainPrompts_empty": {
     "message": "لم يتم تكوين أي prompts خاصة بالنطاق"
-  },
-  "options_models_providers_header": {
-    "message": "موفرو LLM"
-  },
-  "options_models_providers_optional": {
-    "message": "اختياري"
-  },
-  "options_models_providers_optional_desc": {
-    "message": "عند المصادقة، يمكنك استخدام الموفر الافتراضي بدون تكوين موفرين مخصصين."
-  },
-  "options_models_providers_notConfigured": {
-    "message": "لم يتم تكوين أي موفرين بعد. أضف موفراً للبدء."
-  },
-  "options_models_providers_btnCancel": {
-    "message": "إلغاء"
-  },
-  "options_models_providers_btnSave": {
-    "message": "حفظ"
-  },
-  "options_models_providers_btnDelete": {
-    "message": "حذف"
-  },
-  "options_models_providers_setupInstructions": {
-    "message": "أدخل مفتاح API الخاص بك وانقر فوق حفظ لإعداده."
-  },
-  "options_models_providers_custom_name": {
-    "message": "الاسم"
-  },
-  "options_models_providers_custom_name_desc": {
-    "message": "اسم الموفر (المسافات غير مسموح بها عند الحفظ)"
-  },
-  "options_models_providers_custom_name_placeholder": {
-    "message": "اسم الموفر"
-  },
-  "options_models_providers_apiKey": {
-    "message": "مفتاح API"
-  },
-  "options_models_providers_apiKey_placeholder_optional": {
-    "message": "مفتاح API (اختياري)"
-  },
-  "options_models_providers_apiKey_placeholder_required": {
-    "message": "مفتاح API (مطلوب)"
-  },
-  "options_models_providers_apiKey_placeholder_ollama": {
-    "message": "مفتاح API (اتركه فارغاً لـ Ollama)"
-  },
-  "options_models_providers_apiKey_hide": {
-    "message": "إخفاء مفتاح API"
-  },
-  "options_models_providers_apiKey_show": {
-    "message": "إظهار مفتاح API"
-  },
-  "options_models_selection_header": {
-    "message": "اختيار النموذج"
-  },
-  "options_models_speechToText_header": {
-    "message": "نموذج تحويل الكلام إلى نص"
-  },
-  "options_models_agents_navigator": {
-    "message": "يتنقل في مواقع الويب ويقوم بإجراءات"
-  },
-  "options_models_agents_planner": {
-    "message": "يطور ويحسن الاستراتيجيات لإكمال المهام"
-  },
-  "options_models_agents_summary": {
-    "message": "يولد ملخصات شاملة لمحتوى صفحات الويب"
-  },
-  "options_models_labels_model": {
-    "message": "النموذج"
-  },
-  "options_models_labels_temperature": {
-    "message": "درجة الحرارة"
-  },
-  "options_models_labels_topP": {
-    "message": "Top P (أعلى احتمال)"
-  },
-  "options_models_labels_reasoning": {
-    "message": "الاستدلال"
-  },
-  "options_models_stt_desc": {
-    "message": "تكوين نموذج Gemini المستخدم لتحويل الكلام إلى نص عند استخدام ميزة الميكروفون."
-  },
-  "options_models_chooseModel": {
-    "message": "اختر النموذج"
-  },
-  "options_models_addNewProvider": {
-    "message": "إضافة موفر جديد"
-  },
-  "options_models_providers_openaiCompatible": {
-    "message": "موفر API متوافق مع OpenAI"
-  },
-  "options_models_providers_baseUrl": {
-    "message": "عنوان URL الأساسي"
-  },
-  "options_models_providers_endpoint": {
-    "message": "نقطة النهاية"
-  },
-  "options_models_providers_deployment": {
-    "message": "النشر"
-  },
-  "options_models_providers_apiVersion": {
-    "message": "إصدار API"
-  },
-  "options_models_providers_models": {
-    "message": "النماذج"
-  },
-  "options_models_providers_placeholders_baseUrl_custom": {
-    "message": "يلزم إدخال نقطة نهاية API متوافقة مع OpenAI"
-  },
-  "options_models_providers_placeholders_baseUrl_azure": {
-    "message": "https://YOUR_RESOURCE_NAME.openai.azure.com/"
-  },
-  "options_models_providers_placeholders_baseUrl_openrouter": {
-    "message": "عنوان URL الأساسي لـ OpenRouter (اختياري، الافتراضي https://openrouter.ai/api/v1)"
-  },
-  "options_models_providers_placeholders_baseUrl_llama": {
-    "message": "عنوان URL الأساسي لـ Llama API (الافتراضي https://api.llama.com/v1)"
-  },
-  "options_models_providers_placeholders_baseUrl_ollama": {
-    "message": "عنوان URL الأساسي لـ Ollama"
-  },
-  "options_models_providers_placeholders_azureDeployment": {
-    "message": "أدخل اسم نموذج Azure (مثال: gpt-4o، gpt-4o-mini)"
-  },
-  "options_models_providers_placeholders_azureApiVersion": {
-    "message": "مثال: 2024-02-15-preview"
-  },
-  "options_models_providers_deployment_desc": {
-    "message": "اكتب اسم النموذج واضغط Enter أو Space للتعيين. يجب أن يتطابق اسم Deployment مع اسم نموذج OpenAI (مثل gpt-4o) للحصول على أفضل توافق."
-  },
-  "options_models_providers_models_instructions": {
-    "message": "اكتب واضغط Enter أو Space للإضافة."
-  },
-  "options_models_providers_models_openrouter_empty": {
-    "message": "لم يتم تحديد نماذج. أضف أسماء النماذج يدوياً إذا لزم الأمر."
-  },
-  "options_models_providers_ollama_reminder": {
-    "message": "يجب تعيين environment variable لخادم Ollama."
-  },
-  "options_models_providers_ollama_learnMore": {
-    "message": "معرفة المزيد"
-  },
-  "options_models_providers_errors_spacesNotAllowed": {
-    "message": "المسافات غير مسموح بها في أسماء الموفرين. يرجى استخدام الشرطة السفلية أو أحرف أخرى بدلاً من ذلك."
-  },
-  "options_models_providers_errors_baseUrlRequired": {
-    "message": "عنوان URL الأساسي مطلوب لـ $PROVIDER$. يرجى إدخاله.",
-    "placeholders": {
-      "provider": {
-        "content": "$1",
-        "example": "Custom OpenAI"
-      }
-    }
   },
   "options_firewall_header": {
     "message": "جدار الحماية"
@@ -1332,148 +1149,6 @@
   "feedback_dialog_fail": {
     "message": "فشل إرسال الملاحظات"
   },
-  "notion_sync_button": {
-    "message": "المزامنة مع Notion"
-  },
-  "notion_sync_success": {
-    "message": "تمت المزامنة مع Notion بنجاح"
-  },
-  "notion_sync_error": {
-    "message": "فشلت المزامنة مع Notion: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "notion_sync_notConfigured": {
-    "message": "لم يتم تكوين تكامل Notion. يرجى إعداده في الإعدادات."
-  },
-  "notion_settings_header": {
-    "message": "تكامل Notion"
-  },
-  "notion_settings_desc": {
-    "message": "مزامنة رسائل المحادثة وبيانات scraper مع قواعد بيانات Notion"
-  },
-  "notion_settings_enable": {
-    "message": "تمكين مزامنة Notion"
-  },
-  "notion_settings_enable_desc": {
-    "message": "السماح بمزامنة الرسائل مع مساحة عمل Notion الخاصة بك"
-  },
-  "notion_settings_token": {
-    "message": "رمز التكامل"
-  },
-  "notion_settings_token_desc": {
-    "message": "رمز تكامل Notion الخاص بك (أنشئ واحداً في notion.so/my-integrations)"
-  },
-  "notion_settings_token_placeholder": {
-    "message": "secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_database": {
-    "message": "معرّف قاعدة البيانات"
-  },
-  "notion_settings_database_desc": {
-    "message": "معرّف قاعدة بيانات Notion الخاصة بك حيث سيتم مزامنة الرسائل"
-  },
-  "notion_settings_database_placeholder": {
-    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_test": {
-    "message": "اختبار الاتصال"
-  },
-  "notion_settings_testing": {
-    "message": "جارٍ الاختبار..."
-  },
-  "notion_settings_test_success": {
-    "message": "نجح الاتصال!"
-  },
-  "notion_settings_test_error": {
-    "message": "فشل الاتصال: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "notion_settings_instructions_title": {
-    "message": "الإعداد السريع (خطوتان)"
-  },
-  "notion_settings_instructions_step1": {
-    "message": "1. أنشئ تكاملاً في notion.so/my-integrations"
-  },
-  "notion_settings_instructions_step2": {
-    "message": "2. انسخ رمز التكامل والصقه أعلاه"
-  },
-  "notion_settings_auto_setup_title": {
-    "message": "✨ إعداد قاعدة البيانات التلقائي"
-  },
-  "notion_settings_auto_setup_desc": {
-    "message": "لا حاجة لإنشاء قاعدة بيانات يدوياً! عندما تقوم بمزامنة البيانات لأول مرة، سيتم إنشاء قاعدة بيانات تلقائياً في مساحة عمل Notion الخاصة بك مع تكوين جميع الخصائص المطلوبة."
-  },
-  "notion_settings_optional_title": {
-    "message": "💡 اختياري: الصفحة الأصل"
-  },
-  "notion_settings_optional_desc": {
-    "message": "إذا كنت ترغب في تنظيم قاعدة البيانات تحت صفحة محددة، يمكنك توفير معرّف الصفحة الأصل. وإلا، سيتم إنشاؤها في جذر مساحة العمل الخاصة بك."
-  },
-  "notion_command_syncing": {
-    "message": "مزامنة المحادثة مع Notion..."
-  },
-  "notion_command_success": {
-    "message": "تمت مزامنة $COUNT$ رسالة (رسائل) بنجاح مع Notion",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "notion_command_partial": {
-    "message": "تمت مزامنة $SUCCESS$ رسالة (رسائل)، فشلت $FAILED$",
-    "placeholders": {
-      "success": {
-        "content": "$1",
-        "example": "3"
-      },
-      "failed": {
-        "content": "$2",
-        "example": "2"
-      }
-    }
-  },
-  "notion_command_error": {
-    "message": "فشلت المزامنة مع Notion: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Not configured"
-      }
-    }
-  },
-  "scraper_notion_save": {
-    "message": "الحفظ في Notion"
-  },
-  "scraper_notion_syncing": {
-    "message": "المزامنة مع Notion..."
-  },
-  "scraper_notion_success": {
-    "message": "تم الحفظ بنجاح في Notion"
-  },
-  "scraper_notion_error": {
-    "message": "فشل الحفظ في Notion: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "scraper_notion_notConfigured": {
-    "message": "لم يتم تكوين تكامل Notion"
-  },
   "metrics_executionTime": {
     "message": "وقت التنفيذ"
   },
@@ -1513,29 +1188,5 @@
         "example": "خطأ في الشبكة"
       }
     }
-  },
-  "logseq_command_error": {
-    "message": "فشل المزامنة مع Logseq: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "فشل اتصال API"
-      }
-    }
-  },
-  "logseq_command_success": {
-    "message": "تمت مزامنة $COUNT$ رسالة بنجاح إلى Logseq",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "logseq_command_syncing": {
-    "message": "جارٍ مزامنة المحادثة إلى Logseq..."
-  },
-  "logseq_sync_notConfigured": {
-    "message": "تكامل Logseq غير مكوّن. يرجى إعداد عنوان URL لواجهة برمجة التطبيقات ورمز المصادقة في التكاملات."
   }
 }

@@ -22,7 +22,7 @@ export function formatDate(dateStr: string): string {
     weekday: "long",
     year: "numeric",
     month: "long",
-    day: "numeric",
+    day: "numeric"
   };
 
   return date.toLocaleDateString("en-US", options);

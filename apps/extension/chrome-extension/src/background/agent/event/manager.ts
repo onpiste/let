@@ -1,4 +1,5 @@
-import { createLogger } from "@onpiste/logger";
+import { createLogger } from "@cot/extension-logger";
+
 import type { AgentEvent, EventCallback, EventType } from "./types";
 
 const logger = createLogger("event-manager");
@@ -27,7 +28,7 @@ export class EventManager {
       if (callbacks) {
         this._subscribers.set(
           eventType,
-          callbacks.filter((cb) => cb !== callback),
+          callbacks.filter((cb) => cb !== callback)
         );
       }
     }
@@ -43,7 +44,9 @@ export class EventManager {
     const callbacks = this._subscribers.get(event.type);
     if (callbacks) {
       try {
-        await Promise.all(callbacks.map(async (callback) => await callback(event)));
+        await Promise.all(
+          callbacks.map(async (callback) => await callback(event))
+        );
       } catch (error) {
         logger.error("Error executing event callbacks:", error);
       }

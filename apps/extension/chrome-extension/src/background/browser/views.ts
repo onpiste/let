@@ -1,7 +1,7 @@
 import type { DOMHistoryElement } from "./dom/history/view";
 import type { DOMState } from "./dom/views";
 
-export interface BrowserContextWindowSize {
+interface BrowserContextWindowSize {
   width: number;
   height: number;
 }
@@ -89,7 +89,7 @@ export const DEFAULT_BROWSER_CONTEXT_CONFIG: BrowserContextConfig = {
   deniedUrls: [],
   includeDynamicAttributes: true,
   homePageUrl: "about:blank",
-  displayHighlights: true,
+  displayHighlights: true
 };
 
 export interface PageState extends DOMState {
@@ -120,7 +120,10 @@ export class BrowserStateHistory {
   // screenshot is too large to store in the history
   // screenshot: string | null;
 
-  constructor(state: BrowserState, interactedElements?: (DOMHistoryElement | null)[]) {
+  constructor(
+    state: BrowserState,
+    interactedElements?: (DOMHistoryElement | null)[]
+  ) {
     this.url = state.url;
     this.title = state.title;
     this.interactedElements = interactedElements ?? [];
@@ -128,7 +131,7 @@ export class BrowserStateHistory {
   }
 }
 
-export class BrowserError extends Error {
+class BrowserError extends Error {
   /**
    * Base class for all browser errors
    */

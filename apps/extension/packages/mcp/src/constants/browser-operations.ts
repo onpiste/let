@@ -7,7 +7,7 @@
 
 // Core browser operation names
 export const BROWSER_OPERATIONS = {
-  // Core onpiste operations
+  // Core extension operations
   RUN_TASK: "run_task",
   NAVIGATE_TO: "navigate_to",
 
@@ -48,8 +48,9 @@ export const BROWSER_OPERATIONS = {
 
   // Custom operations
   SCREENSHOT: "browser_screenshot",
-  GET_CONSOLE_LOGS: "browser_get_console_logs",
+  GET_CONSOLE_LOGS: "browser_get_console_logs"
 } as const;
 
 // Type definitions
-export type BrowserOperation = (typeof BROWSER_OPERATIONS)[keyof typeof BROWSER_OPERATIONS];
+type BrowserOperation =
+  (typeof BROWSER_OPERATIONS)[keyof typeof BROWSER_OPERATIONS];

@@ -11,7 +11,7 @@ import type { Resource } from "@/resources/resource";
 import { createServerWithTools } from "@/server";
 import * as common from "@/tools/common";
 import * as custom from "@/tools/custom";
-import * as onpiste from "@/tools/nanobrowser";
+import * as cot from "@/tools/run-task";
 import * as snapshot from "@/tools/snapshot";
 import type { Tool } from "@/tools/tool";
 
@@ -42,13 +42,13 @@ const commonTools: Tool[] = [
   common.closeTab, // Close tab
   common.getTabs, // Get tab information
   common.getUrl, // Get current URL
-  common.getTitle, // Get current page title
+  common.getTitle // Get current page title
 ];
 
 // Custom tools for debugging and media
 const customTools: Tool[] = [
   custom.getConsoleLogs, // Get console logs
-  custom.screenshot, // Take screenshots
+  custom.screenshot // Take screenshots
 ];
 
 // Snapshot-based tools (with automatic snapshots)
@@ -62,31 +62,31 @@ const snapshotTools: Tool[] = [
   snapshot.snapshot, // Pure snapshot tool
   snapshot.click, // Click with snapshot
   snapshot.type, // Type with snapshot
-  snapshot.selectOption, // Select option with snapshot
+  snapshot.selectOption // Select option with snapshot
 ];
 
-// Onpiste tools - primary functionality
-const onpisteTools: Tool[] = [
-  onpiste.runTask, // Primary onpiste capability
-  onpiste.navigateToUrl, // Enhanced navigation
+// Cot tools - primary functionality
+const cotTools: Tool[] = [
+  cot.runTask, // Primary capability
+  cot.navigateToUrl // Enhanced navigation
 ];
 
-// Combined tools with onpiste as priority, then snapshot tools, then common tools, then custom tools
+// Combined tools with the Cot ones as priority, then snapshot tools, then common tools, then custom tools
 const allTools: Tool[] = [
-  ...onpisteTools, // Onpiste tools first (highest priority)
+  ...cotTools, // Cot tools first (highest priority)
   ...snapshotTools, // Snapshot-based tools (high priority for AI interaction)
   ...commonTools, // Common browser automation tools
-  ...customTools, // Custom debugging and media tools
+  ...customTools // Custom debugging and media tools
 ];
 
 const resources: Resource[] = [new BrowserStateResource()];
 
 async function createServer(): Promise<Server> {
   return createServerWithTools({
-    name: "onpiste-mcp-server",
+    name: "cot-mcp-server",
     version: packageJSON.version,
     tools: allTools,
-    resources,
+    resources
   });
 }
 

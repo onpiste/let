@@ -1,13 +1,13 @@
 "use client";
 
-import { PlayIcon } from "@radix-ui/react-icons";
-import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
-import { useEffect, useState } from "react";
 // import ReactPlayer from "react-player/vimeo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { BRAND_CONFIG } from "@/config/brand.config";
+import { PlayIcon } from "@radix-ui/react-icons";
+import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 
 const HeroSection = () => {
   const [_hasMounted, setHasMounted] = useState(false);
@@ -18,28 +18,32 @@ const HeroSection = () => {
   }, []);
 
   return (
-    <div className="shixin w-full max-w-7xl mx-auto flex flex-col px-4 py-10">
+    <div className="shixin mx-auto flex w-full max-w-7xl flex-col px-4 py-10">
       {/* Hero Section - Left/Right Layout */}
-      <div className="flex flex-col md:flex-row gap-8 md:gap-12 items-center md:items-center mb-16 mt-0 md:mt-16">
+      <div className="mt-0 mb-16 flex flex-col items-center gap-8 md:mt-16 md:flex-row md:items-center md:gap-12">
         {/* Right Side - Image */}
         <div className="flex-shrink-0">
           <Image
             src="/static/poster.webp"
             alt="OnPiste AI Understanding (No Selectors) One-click Info Extraction Workflow Integration Integrate with Notions and more. vs OpenAI Atlas ,Perplexity Comet and Traditional:Automa, UiPath"
             width={600}
-            className="rounded-lg h-auto"
+            className="h-auto rounded-lg"
             height={450}
           />
         </div>
         {/* Left Side - Title and Buttons */}
-        <div className="flex flex-col gap-12 items-center md:items-start text-center md:text-left flex-1">
-          <h1 className="flex flex-col text-4xl md:text-4xl xl:text-5xl leading-tight justify-center md:gap-2 xl:gap-4">
-            <span className="text-primary">Automate web workflows instantly</span>
+        <div className="flex flex-1 flex-col items-center gap-12 text-center md:items-start md:text-left">
+          <h1 className="flex flex-col justify-center text-4xl leading-tight md:gap-2 md:text-4xl xl:gap-4 xl:text-5xl">
+            <span className="text-primary">
+              Automate web workflows instantly
+            </span>
           </h1>
-          <div className="flex gap-2 items-center justify-center md:justify-start">
+          <div className="flex items-center justify-center gap-2 md:justify-start">
             <Button
-              className="h-12 w-fit rounded-full bg-black text-white text-base font-semibold px-6 pr-3 gap-3 shadow-[0_8px_24px_rgba(0,0,0,0.25)] transition-all hover:bg-black/90 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-black/60"
-              onClick={() => window.open(BRAND_CONFIG.url.chromeExtension, "_blank")}
+              className="h-12 w-fit gap-3 rounded-full bg-black px-6 pr-3 text-base font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)] transition-all hover:-translate-y-0.5 hover:bg-black/90 focus-visible:ring-2 focus-visible:ring-black/60"
+              onClick={() =>
+                window.open(BRAND_CONFIG.url.chromeExtension, "_blank")
+              }
             >
               <span>Install Extension</span>
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-black">
@@ -50,12 +54,12 @@ const HeroSection = () => {
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
               <DialogTrigger asChild>
                 <Button className="w-fit rounded-md" variant="ghost">
-                  <span className=" text-base font-semibold">Watch Demo</span>
+                  <span className="text-base font-semibold">Watch Demo</span>
                   <PlayIcon />
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-5xl lg:max-w-7xl p-0 border-0 bg-black data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 rounded-lg overflow-hidden">
-                <div className="aspect-video relative">
+              <DialogContent className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 max-w-5xl overflow-hidden rounded-lg border-0 bg-black p-0 lg:max-w-7xl">
+                <div className="relative aspect-video">
                   <Image
                     src="/static/transparent.png"
                     alt="Video cover"

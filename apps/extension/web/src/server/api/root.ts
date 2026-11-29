@@ -9,7 +9,7 @@ import { createTRPCRouter } from "./trpc";
  */
 export const appRouter = createTRPCRouter({
   payment: paymentRouter,
-  user: userRouter,
+  user: userRouter
 });
 
 // export type definition of API

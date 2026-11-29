@@ -14,7 +14,10 @@
           "@type": "ImageObject",
           "url": "https://github.com/onpiste.png"
         },
-        "sameAs": ["https://x.com/use_onpiste", "https://github.com/onpiste-dev"]
+        "sameAs": [
+          "https://x.com/use_onpiste",
+          "https://github.com/onpiste-dev"
+        ]
       },
       "publisher": {
         "@type": "Organization",

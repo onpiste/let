@@ -137,7 +137,9 @@ Each request builds on the previous one, refining the output without starting ov
 Context-aware automation relies on several technical components:
 
 ### Conversation History Storage
+
 Your automation tool maintains a history of:
+
 - User requests
 - AI actions taken
 - Results produced
@@ -146,19 +148,25 @@ Your automation tool maintains a history of:
 This history persists across sessions (or you can choose to clear it).
 
 ### Context Window Management
+
 AI models have limited "memory" (context windows). Good automation tools:
+
 - Keep recent conversations in active memory
 - Summarize older conversations for reference
 - Prioritize relevant context over irrelevant history
 
 ### Reference Resolution
+
 When you say "those products" or "the same thing," the AI resolves these references by:
+
 - Looking back through conversation history
 - Identifying what you're referring to
 - Applying the reference correctly
 
 ### Session Management
+
 Conversations are organized into sessions:
+
 - Each session maintains its own context
 - You can start new sessions for unrelated tasks
 - You can return to previous sessions to continue work
@@ -168,6 +176,7 @@ Conversations are organized into sessions:
 ### Research Project
 
 **Session flow:**
+
 1. "Research competitors in the project management space"
 2. "Now get pricing information for each one"
 3. "Compare their feature lists"
@@ -178,6 +187,7 @@ Each step builds on the previous, creating a comprehensive research document wit
 ### Data Collection Workflow
 
 **Session flow:**
+
 1. "Extract all job listings from LinkedIn for 'Product Manager'"
 2. "Filter to only remote positions"
 3. "Now get the same data from Indeed"
@@ -189,6 +199,7 @@ The AI maintains context about what "job listings" means, what filters were appl
 ### Iterative Analysis
 
 **Session flow:**
+
 1. "Analyze this webpage and extract key points"
 2. "Go deeper on point 3"
 3. "Compare point 3 with what we found earlier about competitors"
@@ -199,19 +210,25 @@ The AI remembers previous analyses and can compare across them.
 ## Benefits of Context-Aware Automation
 
 ### Efficiency Gains
+
 You don't repeat information. "Do the same thing but for X" works instead of re-explaining everything.
 
 ### Natural Conversation Flow
+
 Automation feels like talking to a colleague who remembers what you discussed, not a robot that forgets everything.
 
 ### Complex Multi-Step Projects
+
 You can break large projects into manageable steps, with each step building on previous work.
 
 ### Error Recovery
+
 If something goes wrong, you can reference what worked before: "Try the same approach we used for Amazon but for eBay instead."
 
 ### Learning and Adaptation
+
 The AI learns your preferences over time:
+
 - You always want prices formatted a certain way
 - You prefer certain data sources
 - You have specific filtering criteria
@@ -219,7 +236,9 @@ The AI learns your preferences over time:
 ## Managing Context
 
 ### Starting Fresh Sessions
+
 Sometimes you want to start clean:
+
 - New, unrelated projects
 - Testing different approaches
 - Avoiding confusion from old context
@@ -227,13 +246,17 @@ Sometimes you want to start clean:
 Good tools let you start new sessions easily.
 
 ### Reviewing History
+
 You can review past conversations to:
+
 - Remember what you did before
 - Copy successful approaches
 - Understand what went wrong
 
 ### Context Limits
+
 Very long conversations might exceed context windows. Tools handle this by:
+
 - Summarizing older parts
 - Focusing on recent context
 - Letting you reference specific past sessions
@@ -241,22 +264,28 @@ Very long conversations might exceed context windows. Tools handle this by:
 ## Best Practices
 
 ### Be Explicit When Context Changes
+
 If you're switching topics, say so: "Now let's work on something different: extract weather data"
 
 ### Reference Previous Results Clearly
+
 "Filter those results" works, but "Filter the Amazon products we found earlier" is clearer if context is ambiguous.
 
 ### Build Complexity Gradually
+
 Start with simple requests, then refine:
+
 1. "Extract products"
 2. "Filter by price"
 3. "Sort by rating"
 4. "Export top 5"
 
 ### Review Context When Needed
+
 If the AI seems confused, check the conversation history—it might have lost track of what you're referring to.
 
 ### Use Sessions Strategically
+
 Group related tasks in the same session, start new sessions for unrelated work.
 
 ## The Future of Context
@@ -328,13 +357,12 @@ Explore more AI automation capabilities:
 
 ---
 
-*Build on your automation work. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and experience context-aware automation that remembers your previous tasks.*
+_Build on your automation work. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and experience context-aware automation that remembers your previous tasks._
 
-*For more AI automation insights, follow us on [Twitter/X](https://x.com/use_onpiste) or visit [www.aicmag.com](https://www.aicmag.com) for tutorials and use cases.*
+_For more AI automation insights, follow us on [Twitter/X](https://x.com/use_onpiste) or visit [www.aicmag.com](https://www.aicmag.com) for tutorials and use cases._
 
 ### External Resources
 
 - [OpenAI GPT-4 Context Windows](https://platform.openai.com/docs/guides/gpt) - Understanding AI context window limitations
 - [Anthropic Claude Context Management](https://www.anthropic.com/product) - Best practices for managing long conversations
 - [Chrome Extension Message Passing](https://developer.chrome.com/docs/extensions/mv3/messaging/) - Technical implementation of context storage
-

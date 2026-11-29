@@ -1,12 +1,19 @@
-import { ArrowLeftIcon } from "lucide-react";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { SocialShareFooter, SocialShareSidebar } from "@/components/blog/SocialShare";
+import {
+  SocialShareFooter,
+  SocialShareSidebar
+} from "@/components/blog/SocialShare";
 import { Typography } from "@/components/typography";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { BRAND_CONFIG } from "@/config/brand.config";
-import { type Author, getAllBlogStaticPaths, getBlogForSlug } from "@/lib/content";
+import {
+  type Author,
+  getAllBlogStaticPaths,
+  getBlogForSlug
+} from "@/lib/content";
+import { ArrowLeftIcon } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -18,7 +25,7 @@ export async function generateMetadata({ params }: PageProps) {
   if (!res) {
     return {
       title: "Blog Post Not Found",
-      description: "The requested blog post could not be found.",
+      description: "The requested blog post could not be found."
     };
   }
   const { frontmatter } = res;
@@ -31,9 +38,11 @@ export async function generateMetadata({ params }: PageProps) {
       "Chrome Extension",
       "Web Scraping",
       "Productivity Tools",
-      "Multi-Agent System",
+      "Multi-Agent System"
     ],
-    authors: (frontmatter.authors || []).map((author) => ({ name: author.username })),
+    authors: (frontmatter.authors || []).map((author) => ({
+      name: author.username
+    })),
     openGraph: {
       title: frontmatter.title,
       description: frontmatter.description,
@@ -46,20 +55,20 @@ export async function generateMetadata({ params }: PageProps) {
             url: frontmatter.cover,
             width: 1200,
             height: 630,
-            alt: frontmatter.title,
-          },
-        ],
-      }),
+            alt: frontmatter.title
+          }
+        ]
+      })
     },
     twitter: {
       card: "summary_large_image",
       title: frontmatter.title,
       description: frontmatter.description,
-      ...(frontmatter.cover && { images: [frontmatter.cover] }),
+      ...(frontmatter.cover && { images: [frontmatter.cover] })
     },
     alternates: {
-      canonical: `/blogs/${slug}`,
-    },
+      canonical: `/blogs/${slug}`
+    }
   };
 }
 
@@ -102,20 +111,20 @@ export default async function BlogPage({ params }: PageProps) {
           author: res.frontmatter.authors?.map((author: Author) => ({
             "@type": "Person",
             name: author.username,
-            url: author.handleUrl,
+            url: author.handleUrl
           })),
           publisher: {
             "@type": "Organization",
             name: "OnPiste",
             logo: {
               "@type": "ImageObject",
-              url: "https://onpiste.work/static/Onpiste.svg",
-            },
+              url: "https://onpiste.work/static/Onpiste.svg"
+            }
           },
           mainEntityOfPage: {
             "@type": "WebPage",
-            "@id": currentUrl,
-          },
+            "@id": currentUrl
+          }
         },
         {
           "@type": "BreadcrumbList",
@@ -124,23 +133,23 @@ export default async function BlogPage({ params }: PageProps) {
               "@type": "ListItem",
               position: 1,
               name: "Home",
-              item: BRAND_CONFIG.url.base,
+              item: BRAND_CONFIG.url.base
             },
             {
               "@type": "ListItem",
               position: 2,
               name: "Blog",
-              item: `${BRAND_CONFIG.url.base}/blogs`,
+              item: `${BRAND_CONFIG.url.base}/blogs`
             },
             {
               "@type": "ListItem",
               position: 3,
               name: res.frontmatter.title,
-              item: currentUrl,
-            },
-          ],
-        },
-      ],
+              item: currentUrl
+            }
+          ]
+        }
+      ]
     };
   }
 
@@ -151,22 +160,22 @@ export default async function BlogPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaJsonLd) }}
       />
-      <div className="flex gap-8 flex-1">
+      <div className="flex flex-1 gap-8">
         {/* Left side share buttons - desktop display */}
         <div className="hidden lg:block lg:w-[80px]">
           <SocialShareSidebar title={res.frontmatter.title} url={currentUrl} />
         </div>
 
         {/* Main content area */}
-        <div className="flex-1 lg:w-[60%] sm:[95%] md:[75%] mx-auto">
+        <div className="sm:[95%] md:[75%] mx-auto flex-1 lg:w-[60%]">
           <Link
             className={buttonVariants({
               variant: "link",
-              className: "!mx-0 !px-0 mb-7 !-ml-1 ",
+              className: "!mx-0 !px-0 mb-7 !-ml-1 "
             })}
             href="/blogs"
           >
-            <ArrowLeftIcon className="w-4 h-4 mr-1.5" /> Back to blog
+            <ArrowLeftIcon className="mr-1.5 h-4 w-4" /> Back to blog
           </Link>
           <div className="!w-full">
             <Typography>
@@ -184,17 +193,25 @@ export default async function BlogPage({ params }: PageProps) {
 
 function _Authors({ authors }: { authors?: Author[] }) {
   return (
-    <div className="flex items-center gap-8 flex-wrap">
+    <div className="flex flex-wrap items-center gap-8">
       {(authors || []).map((author) => {
         return (
-          <Link href={author.handleUrl} className="flex items-center gap-2" key={author.username}>
-            <Avatar className="w-10 h-10">
+          <Link
+            href={author.handleUrl}
+            className="flex items-center gap-2"
+            key={author.username}
+          >
+            <Avatar className="h-10 w-10">
               <AvatarImage src={author.avatar} />
-              <AvatarFallback>{author.username.slice(0, 2).toUpperCase()}</AvatarFallback>
+              <AvatarFallback>
+                {author.username.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
             </Avatar>
             <div className="">
               <p className="text-sm font-medium">{author.username}</p>
-              <p className="font-code text-[13px] text-muted-foreground">@{author.handle}</p>
+              <p className="font-code text-[13px] text-muted-foreground">
+                @{author.handle}
+              </p>
             </div>
           </Link>
         );

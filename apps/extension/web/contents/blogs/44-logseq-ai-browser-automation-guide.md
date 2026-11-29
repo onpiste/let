@@ -85,7 +85,7 @@ Here's what a typical research session looks like for a Logseq power user today:
 
 The bottleneck isn't thinking—it's the mechanical transfer of information from browser to graph. An AI agent can compress steps 1–6 into a single natural language command:
 
-> *"Research the latest developments in Logseq plugins from the community forum and their GitHub discussions. Summarize the top 5 most-discussed features and format the output as Logseq blocks with proper backlinks to [[Logseq]], [[PKM]], and [[Tools]]."*
+> _"Research the latest developments in Logseq plugins from the community forum and their GitHub discussions. Summarize the top 5 most-discussed features and format the output as Logseq blocks with proper backlinks to [[Logseq]], [[PKM]], and [[Tools]]."_
 
 ---
 
@@ -110,8 +110,9 @@ The result lands in your clipboard, a local file, or directly in a Logseq page v
 **Use case**: Every morning, compile the latest news on your key topics into a Logseq daily note.
 
 **How it works**:
+
 1. Configure a list of sources (newsletters, blogs, forums, RSS feeds)
-2. Run the agent with a prompt like: *"Check these 8 sources for new content published in the last 24 hours on [topic]. Summarize each article in 3 bullet points and format as Logseq blocks."*
+2. Run the agent with a prompt like: _"Check these 8 sources for new content published in the last 24 hours on [topic]. Summarize each article in 3 bullet points and format as Logseq blocks."_
 3. The agent visits each source, identifies new content, extracts summaries
 4. Output is formatted as:
 
@@ -135,7 +136,8 @@ The result lands in your clipboard, a local file, or directly in a Logseq page v
 **Use case**: Monitor competitor product pages, pricing, and feature announcements without manual checking.
 
 **Agent prompt**:
-> *"Visit [competitor website], check their pricing page and changelog. Compare with what I have in [[Competitor/ProductName]]. Note any changes to pricing tiers, new features, or removed features."*
+
+> _"Visit [competitor website], check their pricing page and changelog. Compare with what I have in [[Competitor/ProductName]]. Note any changes to pricing tiers, new features, or removed features."_
 
 The agent navigates to each competitor site, extracts structured data, and formats a diff-style output you can paste into Logseq:
 
@@ -157,9 +159,11 @@ The agent navigates to each competitor site, extracts structured data, and forma
 **Use case**: Researchers who track arXiv, Semantic Scholar, or academic journals need structured summaries that fit into their literature review graph.
 
 **Agent prompt**:
-> *"Go to arXiv and find the 3 most-cited papers published this week on transformer architectures. For each paper, extract: title, authors, abstract summary, key contributions, and methodology. Format as Logseq properties."*
+
+> _"Go to arXiv and find the 3 most-cited papers published this week on transformer architectures. For each paper, extract: title, authors, abstract summary, key contributions, and methodology. Format as Logseq properties."_
 
 Output format:
+
 ```
 - [[Paper/Attention Is All You Need 2026]]
   - title:: Attention Is All You Need: Revisited
@@ -184,7 +188,8 @@ This format integrates directly with Logseq's property system, making papers que
 **Use case**: Tech knowledge workers who use HN and Reddit as signal sources want to capture high-signal threads without drowning in the feed.
 
 **Agent prompt**:
-> *"Check the top 5 Hacker News posts tagged 'Ask HN' from today. For posts with more than 100 comments, summarize the top 3 consensus opinions from the comment thread. Format for Logseq."*
+
+> _"Check the top 5 Hacker News posts tagged 'Ask HN' from today. For posts with more than 100 comments, summarize the top 3 consensus opinions from the comment thread. Format for Logseq."_
 
 This is a multi-step task that would take 30+ minutes manually—the agent handles it in 3–4 minutes:
 
@@ -206,7 +211,8 @@ This is a multi-step task that would take 30+ minutes manually—the agent handl
 **Use case**: Professionals tracking a specific job market, technology adoption, or salary trends over time.
 
 **Agent prompt**:
-> *"Search LinkedIn Jobs and Glassdoor for senior data engineer roles posted this week. Extract salary ranges, required skills, and company names. Identify the top 5 most-requested skills and compare with [[Job Market/Data Engineering/2025]]."*
+
+> _"Search LinkedIn Jobs and Glassdoor for senior data engineer roles posted this week. Extract salary ranges, required skills, and company names. Identify the top 5 most-requested skills and compare with [[Job Market/Data Engineering/2025]]."_
 
 Output feeds directly into a Logseq career research graph with timestamped trend data.
 
@@ -247,7 +253,7 @@ With this configured, the agent can write directly to your Logseq graph without 
 
 Open the Onpiste side panel and type:
 
-> *"Go to the Logseq Discord and find the 3 most active discussion threads from this week. Summarize each thread in 5 bullet points using Logseq block format with [[backlinks]]."*
+> _"Go to the Logseq Discord and find the 3 most active discussion threads from this week. Summarize each thread in 5 bullet points using Logseq block format with [[backlinks]]."_
 
 Watch the agent navigate, read, and structure the output in real time.
 
@@ -258,6 +264,7 @@ Watch the agent navigate, read, and structure the output in real time.
 To get output that drops cleanly into Logseq, be explicit in your prompts about the format you need:
 
 ### Hierarchical Blocks
+
 ```
 - Parent block
   - Child block
@@ -265,6 +272,7 @@ To get output that drops cleanly into Logseq, be explicit in your prompts about 
 ```
 
 ### Page Properties
+
 ```
 - title:: My Page
 - tags:: #research #AI
@@ -272,10 +280,13 @@ To get output that drops cleanly into Logseq, be explicit in your prompts about 
 ```
 
 ### Block References
-Use `[[PageName]]` in your prompt: *"Use [[backlinks]] for any tools, people, or concepts mentioned."*
+
+Use `[[PageName]]` in your prompt: _"Use [[backlinks]] for any tools, people, or concepts mentioned."_
 
 ### Embeds and Queries
+
 For advanced users, you can ask the agent to generate Datalog query blocks:
+
 ```
 #+BEGIN_QUERY
 {:title "Papers from this week"
@@ -308,16 +319,17 @@ For maximum privacy: run `ollama serve` locally and configure Onpiste to use `ll
 
 Both tools benefit from AI browser automation, but there are structural differences worth noting:
 
-| Feature | Logseq | Obsidian |
-|---|---|---|
-| **Block structure** | Outliner (every line is a block) | Markdown documents |
-| **AI output format** | Hierarchical bullet blocks | Standard Markdown |
-| **Properties system** | Native `key:: value` syntax | YAML frontmatter |
-| **HTTP API** | Built-in (enable in settings) | Requires Local REST API plugin |
-| **Query system** | Datalog (powerful, complex) | Dataview plugin (SQL-like) |
-| **Graph visualization** | Built-in | Built-in |
+| Feature                 | Logseq                           | Obsidian                       |
+| ----------------------- | -------------------------------- | ------------------------------ |
+| **Block structure**     | Outliner (every line is a block) | Markdown documents             |
+| **AI output format**    | Hierarchical bullet blocks       | Standard Markdown              |
+| **Properties system**   | Native `key:: value` syntax      | YAML frontmatter               |
+| **HTTP API**            | Built-in (enable in settings)    | Requires Local REST API plugin |
+| **Query system**        | Datalog (powerful, complex)      | Dataview plugin (SQL-like)     |
+| **Graph visualization** | Built-in                         | Built-in                       |
 
 **For AI automation, Logseq has a slight edge** because:
+
 - The block-based structure maps naturally to AI output (bullet points → blocks)
 - The built-in HTTP API makes direct injection simpler
 - Datalog queries can surface AI-captured content in dashboards
@@ -334,7 +346,7 @@ Yes. The agent can output formatted text to your clipboard or a local text file,
 
 **Q: Will the AI format output correctly for Logseq's outliner?**
 
-With explicit prompting, yes. Tell the agent: *"Format the output as Logseq blocks using 2-space indentation for hierarchy, [[double brackets]] for backlinks, and `property:: value` syntax for metadata."* Modern models follow these instructions reliably.
+With explicit prompting, yes. Tell the agent: _"Format the output as Logseq blocks using 2-space indentation for hierarchy, [[double brackets]] for backlinks, and `property:: value` syntax for metadata."_ Modern models follow these instructions reliably.
 
 **Q: How many pages/sources can the agent research in one session?**
 
@@ -360,4 +372,4 @@ The combination of Logseq's local-first philosophy and Onpiste's privacy-preserv
 
 ---
 
-*Related posts: [MCP Browser Automation for Developers](/blogs/10-mcp-integration) · [Building a Second Brain with AI Agents](/blogs/02-natural-language-automation) · [Privacy-First Browser Automation](/blogs/04-privacy-first-automation)*
+_Related posts: [MCP Browser Automation for Developers](/blogs/10-mcp-integration) · [Building a Second Brain with AI Agents](/blogs/02-natural-language-automation) · [Privacy-First Browser Automation](/blogs/04-privacy-first-automation)_

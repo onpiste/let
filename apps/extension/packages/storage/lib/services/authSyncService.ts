@@ -1,310 +1,169 @@
-import { createLogger } from "@onpiste/logger";
+import { createLogger } from "@cot/extension-logger";
+import { PLAN_TYPES } from "@cot/extension-shared/lib/utils/planConfig";
+import {
+  NATIVE_AUTH_PARAMS,
+  type NativeTokenRequest,
+  type NativeTokenResponse,
+  type User
+} from "@cot/shared";
+
 import { extensionAuthStore } from "../auth/extensionAuth";
 import type { UserProfile } from "../auth/types";
-import { API_URL } from "../constants";
-import { initializeTRPCClient } from "../trpc/client";
+import { COT_ROUTES } from "../constants";
 
 const SYNC_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes
-const TOKEN_EXPIRY_DAYS = 30;
 const logger = createLogger("AuthSyncService");
 
+function base64Url(bytes: Uint8Array) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+/** RFC 7636 verifier and S256 challenge. */
+async function pkcePair() {
+  const verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)));
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(verifier)
+  );
+  return { verifier, challenge: base64Url(new Uint8Array(digest)) };
+}
+
+/**
+ * Cot accounts have no plans or credits: the user's own Cot model and keys
+ * decide what they can use. MAX keeps the extension's quota checks out of
+ * the way.
+ */
+function toProfile(user: User): UserProfile {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    image: user.picture,
+    planType: PLAN_TYPES.MAX,
+    monthlyCredits: 0,
+    usedCredits: 0,
+    storageUsed: 0,
+    subscriptionStatus: null,
+    planEndDate: null
+  };
+}
+
+/**
+ * Signs the extension in to Cot with the native-app flow (NATIVE_AUTH_PARAMS
+ * in @cot/shared): Google sign-in in a chrome.identity window, redirected to
+ * this extension's chromiumapp.org URL with a one-time code, which is traded
+ * with the PKCE verifier for a 30-day bearer token.
+ */
 export class AuthSyncService {
   // `NodeJS.Timeout` does not exist in a Chrome extension context.
-  // Use `number | null` for timer handles. See:
-  // https://developer.mozilla.org/en-US/docs/Web/API/setInterval
-  // https://github.com/DefinitelyTyped/DefinitelyTyped/issues/45177
   private syncIntervalId: number | null = null;
 
-  /**
-   * Initiate login flow by opening login page in new tab
-   * This should be called from the background script
-   */
-  async initiateLogin(): Promise<{
-    success: boolean;
-    token?: string;
-    error?: string;
-    message?: string;
-  }> {
+  /** Runs the whole sign-in; call it from the background script. */
+  async initiateLogin(): Promise<{ success: boolean; error?: string }> {
     try {
-      const extensionId = chrome.runtime.id;
-      const loginUrl = `${API_URL}/login?extension=true&extensionId=${extensionId}`;
+      const { verifier, challenge } = await pkcePair();
+      const redirectUri = chrome.identity.getRedirectURL("callback");
+      const loginUrl = new URL(COT_ROUTES.login);
+      loginUrl.searchParams.set(NATIVE_AUTH_PARAMS.redirectUri, redirectUri);
+      loginUrl.searchParams.set(NATIVE_AUTH_PARAMS.codeChallenge, challenge);
 
-      logger.info("opening login page", {
-        extensionId,
-        loginUrl,
+      logger.info("opening Cot sign-in", { redirectUri });
+      const finalUrl = await chrome.identity.launchWebAuthFlow({
+        url: loginUrl.toString(),
+        interactive: true
       });
+      const code = finalUrl
+        ? new URL(finalUrl).searchParams.get(NATIVE_AUTH_PARAMS.code)
+        : null;
+      if (!code) throw new Error("Sign-in was cancelled.");
 
-      // Open login page in new tab
-      await chrome.tabs.create({
-        url: loginUrl,
-        active: true,
+      const body: NativeTokenRequest = { code, codeVerifier: verifier };
+      const response = await fetch(COT_ROUTES.token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
       });
-
-      // Return success immediately - the actual token processing
-      // will be handled by the external message listener in authHandler
-      return {
-        success: true,
-        message: "Login page opened successfully",
-      };
-    } catch (error) {
-      console.error("[AuthSyncService] Login error:", error);
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "Unknown error",
-      };
-    }
-  }
-
-  /**
-   * Process login success token from external message
-   */
-  async processLoginSuccess(
-    token: string,
-    tokenExpiry?: number,
-  ): Promise<{
-    success: boolean;
-    error?: string;
-  }> {
-    try {
-      // Save the token and fetch user profile
-      const expiry = tokenExpiry || Date.now() + TOKEN_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
-      logger.info("processing login success", {
-        hasToken: !!token,
-        hasTokenExpiry: typeof tokenExpiry === "number",
-        effectiveExpiry: expiry,
+      if (!response.ok) {
+        throw new Error(`Sign-in failed (${response.status}).`);
+      }
+      // Trust boundary: Cot's /auth/token response (NativeTokenResponse).
+      const data = (await response.json()) as NativeTokenResponse;
+      await extensionAuthStore.saveAuth({
+        token: data.token,
+        tokenExpiry: data.expiresAt * 1000
       });
-      await extensionAuthStore.saveAuth({ token, tokenExpiry: expiry });
-      await this.fetchUserProfile();
-
-      // Start periodic sync
+      await extensionAuthStore.saveUserProfile(toProfile(data.user));
       this.startPeriodicSync();
-      logger.info("login success processed");
-
+      logger.info("signed in to Cot");
       return { success: true };
     } catch (error) {
-      console.error("[AuthSyncService] Error processing login success:", error);
+      logger.warn("sign-in did not complete", { error: String(error) });
       return {
         success: false,
-        error: "Failed to process login success",
+        error: error instanceof Error ? error.message : String(error)
       };
     }
   }
 
-  /**
-   * Fetch user profile from API using tRPC client
-   */
+  /** Refreshes the profile from AUTH_ROUTES.me; signs out on 401. */
   async fetchUserProfile(): Promise<UserProfile | null> {
+    const token = await extensionAuthStore.getToken();
+    if (!token) return null;
     try {
-      const token = await extensionAuthStore.getToken();
-      if (!token) {
-        logger.warn("fetchUserProfile aborted because no valid token is available");
-        throw new Error("No valid token available");
-      }
-
-      logger.info("fetching user profile");
-      // Initialize or update the tRPC client
-      const trpcClient = initializeTRPCClient(API_URL, token);
-
-      try {
-        // Call the API using the tRPC client
-        const userData = await (trpcClient as any).user.getExtensionUserInfo.query();
-        // Use a more appropriate logging method
-        if (typeof chrome !== "undefined" && chrome.runtime) {
-          chrome.runtime.sendMessage({
-            type: "LOG",
-            level: "info",
-            message: "[AuthSyncService] Fetching user profile data",
-            data: userData,
-          });
-        }
-
-        if (userData) {
-          logger.info("fetched user profile successfully", {
-            userId: userData.id,
-            email: userData.email,
-            planType: userData.planType,
-            subscriptionStatus: userData.subscriptionStatus,
-          });
-          const userProfile: UserProfile = {
-            id: userData.id,
-            name: userData.name,
-            email: userData.email,
-            image: userData.image || null,
-            planType: userData.planType,
-            usedCredits: userData.usedCredits,
-            storageUsed: userData.storageUsed,
-            monthlyCredits: userData.monthlyCredits,
-            subscriptionStatus: userData.subscriptionStatus,
-            planEndDate: userData.planEndDate,
-          };
-          await extensionAuthStore.saveUserProfile(userProfile);
-          return userProfile;
-        }
-
+      const response = await fetch(COT_ROUTES.me, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.status === 401) {
+        // Cot tokens can't be refreshed; the user signs in again.
+        logger.warn("Cot token rejected, signing out");
+        await this.logout();
         return null;
-      } catch (trpcError: any) {
-        // Handle tRPC errors
-        if (trpcError?.data?.code === "UNAUTHORIZED" || trpcError?.status === 401) {
-          logger.warn("profile request unauthorized, attempting token refresh", {
-            code: trpcError?.data?.code,
-            status: trpcError?.status,
-          });
-          // Token expired, try to refresh
-          const refreshed = await this.refreshToken();
-          if (refreshed) {
-            // Retry with new token
-            return await this.fetchUserProfile();
-          }
-          // Refresh failed, clear auth state
-          console.error("[AuthSyncService] Token refresh failed, authentication required");
-          throw new Error(
-            "Authentication failed. Please log in again. Token refresh was unsuccessful.",
-          );
-        }
-        // Re-throw other errors
-        console.error("[AuthSyncService] Profile fetch error:", trpcError);
-        throw trpcError;
       }
+      if (!response.ok) return await extensionAuthStore.getUserProfile();
+      // Trust boundary: Cot's /auth/me response.
+      const profile = toProfile((await response.json()) as User);
+      await extensionAuthStore.saveUserProfile(profile);
+      return profile;
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
-      console.error("[AuthSyncService] Profile fetch error:", errorMessage, error);
-
-      // If it's an authentication error, ensure we clear auth state
-      if (
-        errorMessage.includes("Authentication failed") ||
-        errorMessage.includes("No valid token")
-      ) {
-        // Auth state will be cleared by refreshToken if it fails
-        return null;
-      }
-
-      // For other errors, return null but don't clear auth
-      return null;
+      // Offline or Cot unreachable: keep the profile we have.
+      logger.warn("profile refresh failed", { error: String(error) });
+      return await extensionAuthStore.getUserProfile();
     }
   }
 
-  /**
-   * Refresh authentication token using the refresh endpoint
-   * This allows tokens expired within grace period to be refreshed without re-login
-   */
-  async refreshToken(): Promise<boolean> {
-    try {
-      const currentData = await extensionAuthStore.get();
-      const oldToken = currentData.token;
-
-      if (!oldToken) {
-        logger.warn("refreshToken skipped because no token is available");
-        return false;
-      }
-
-      logger.info("refreshing auth token");
-      // Call refresh endpoint
-      const response = await fetch(`${API_URL}/api/auth/extension/refresh-token`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${oldToken}`,
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        console.error(`[AuthSyncService] Token refresh failed: ${response.status}`, errorData);
-        logger.warn("token refresh failed", {
-          status: response.status,
-        });
-        // If refresh fails, clear auth and require re-login
-        await extensionAuthStore.clearAuth();
-        return false;
-      }
-
-      const data = (await response.json()) as {
-        success: boolean;
-        token?: string;
-        tokenExpiry?: number;
-      };
-
-      if (data.success && data.token && data.tokenExpiry) {
-        // Save new token
-        await extensionAuthStore.saveAuth({
-          token: data.token,
-          tokenExpiry: data.tokenExpiry,
-        });
-        logger.info("token refreshed successfully", {
-          tokenExpiry: data.tokenExpiry,
-        });
-        return true;
-      }
-
-      // Refresh failed, clear auth
-      logger.warn("token refresh response was missing required fields", {
-        success: data.success,
-        hasToken: !!data.token,
-        hasTokenExpiry: !!data.tokenExpiry,
-      });
-      await extensionAuthStore.clearAuth();
-      return false;
-    } catch (error) {
-      console.error("[AuthSyncService] Token refresh error:", error);
-      // On error, clear auth to require re-login
-      await extensionAuthStore.clearAuth();
-      return false;
-    }
-  }
-
-  /**
-   * Logout - clear all auth data
-   */
   async logout(): Promise<void> {
     logger.info("logging out and clearing auth state");
     this.stopPeriodicSync();
     await extensionAuthStore.clearAuth();
   }
 
-  /**
-   * Start periodic profile sync
-   */
   startPeriodicSync(): void {
-    // Clear existing interval if any
     this.stopPeriodicSync();
-
-    // Sync immediately
-    logger.info("starting periodic profile sync", {
-      intervalMs: SYNC_INTERVAL_MS,
-    });
-    this.fetchUserProfile().catch(console.error);
-
-    // Set up periodic sync
+    void this.fetchUserProfile();
     this.syncIntervalId = setInterval(() => {
-      this.fetchUserProfile().catch(console.error);
+      void this.fetchUserProfile();
     }, SYNC_INTERVAL_MS) as unknown as number;
   }
 
-  /**
-   * Stop periodic profile sync
-   */
   stopPeriodicSync(): void {
     if (this.syncIntervalId) {
       clearInterval(this.syncIntervalId);
       this.syncIntervalId = null;
-      logger.info("stopped periodic profile sync");
     }
   }
 
-  /**
-   * Check if user is authenticated
-   */
   async isAuthenticated(): Promise<boolean> {
     return await extensionAuthStore.isTokenValid();
   }
 
-  /**
-   * Get current user profile
-   */
   async getCurrentUser(): Promise<UserProfile | null> {
     return await extensionAuthStore.getUserProfile();
   }
 }
 
-// Export singleton instance
 export const authSyncService = new AuthSyncService();

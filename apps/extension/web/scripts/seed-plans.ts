@@ -2,6 +2,7 @@ import { execSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+
 import { intro, outro, spinner } from "@clack/prompts";
 
 const cliArgs = process.argv.slice(2);
@@ -31,7 +32,7 @@ function checkPlansTable() {
 
   try {
     const result = executeCommand(
-      `pnpm exec wrangler d1 execute ${dbName} ${wranglerRemoteFlags} --command="SELECT COUNT(*) as count FROM plan"`,
+      `pnpm exec wrangler d1 execute ${dbName} ${wranglerRemoteFlags} --command="SELECT COUNT(*) as count FROM plan"`
     );
 
     if (typeof result === "object" && result.error) {
@@ -47,11 +48,15 @@ function checkPlansTable() {
     const count = countMatch?.[1] ? Number.parseInt(countMatch[1], 10) : 0;
 
     if (count > 0) {
-      checkSpinner.stop(`Plans table already has ${count} records. No changes needed.`);
+      checkSpinner.stop(
+        `Plans table already has ${count} records. No changes needed.`
+      );
       return false;
     }
 
-    checkSpinner.stop("Plans table is empty. Will proceed with initialization.");
+    checkSpinner.stop(
+      "Plans table is empty. Will proceed with initialization."
+    );
     return true;
   } catch (error) {
     checkSpinner.stop("Error checking plans table.");
@@ -110,7 +115,7 @@ VALUES (
 
     // Execute SQL file
     const result = executeCommand(
-      `pnpm exec wrangler d1 execute ${dbName} ${wranglerRemoteFlags} --file=${sqlFilePath}`,
+      `pnpm exec wrangler d1 execute ${dbName} ${wranglerRemoteFlags} --file=${sqlFilePath}`
     );
 
     // Delete temporary SQL file
@@ -124,7 +129,7 @@ VALUES (
 
     // Verify data has been inserted
     const verifyResult = executeCommand(
-      `pnpm exec wrangler d1 execute ${dbName} ${wranglerRemoteFlags} --command="SELECT * FROM plan"`,
+      `pnpm exec wrangler d1 execute ${dbName} ${wranglerRemoteFlags} --command="SELECT * FROM plan"`
     );
 
     if (typeof verifyResult === "object" && verifyResult.error) {
@@ -136,7 +141,9 @@ VALUES (
     // Extract number of inserted records from output
     const outputStr = verifyResult as string;
     // Simple calculation of table rows (subtract header and separator lines)
-    const tableLines = outputStr.split("\n").filter((line) => line.trim().startsWith("|"));
+    const tableLines = outputStr
+      .split("\n")
+      .filter((line) => line.trim().startsWith("|"));
     // Subtract header and separator lines (usually first 2 lines)
     const count = tableLines.length > 2 ? tableLines.length - 2 : 0;
 

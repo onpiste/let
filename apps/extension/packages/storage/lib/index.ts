@@ -23,19 +23,18 @@ export {
   type ChatSession,
   type ChatSessionMetadata,
   type Message,
-  type TaskMetrics,
+  type TaskMetrics
 } from "./chat/types";
 
 // =============================================================================
 // Constants - Application-wide constants
 // =============================================================================
-export { API_URL, APP_ROUTES, HTTP_HEADERS } from "./constants";
-
-// =============================================================================
-// Profile - User profile management
-// =============================================================================
-export type { LocalUserProfile, UserStorage } from "./profile/user";
-export { DEFAULT_USER_PROFILE, userStore } from "./profile/user";
+export {
+  API_URL,
+  APP_ROUTES,
+  AUTO_SUMMARY_PROMPT,
+  HTTP_HEADERS
+} from "./constants";
 
 // =============================================================================
 // Prompt - Favorite prompts management (from unified storage)
@@ -43,7 +42,7 @@ export { DEFAULT_USER_PROFILE, userStore } from "./profile/user";
 export type {
   FavoritePrompt,
   FavoritePromptsStorage,
-  FavoritesStorage,
+  FavoritesStorage
 } from "./unified/appSettings";
 export { default as favoritesStorage } from "./unified/appSettings";
 
@@ -53,116 +52,53 @@ export { default as favoritesStorage } from "./unified/appSettings";
 
 // Auth Sync Service
 export { AuthSyncService, authSyncService } from "./services/authSyncService";
-export type { CustomCommand } from "./services/customCommandService";
-// Custom Command Service
-export { CustomCommandService } from "./services/customCommandService";
 export {
   ExtensionConfigSyncService,
-  extensionConfigSyncService,
+  extensionConfigSyncService
 } from "./services/extensionConfigSyncService";
-export type { FeedbackPayload, FeedbackResponse } from "./services/feedbackService";
-// Feedback Service
-export { submitGeneralFeedback, submitMessageFeedback } from "./services/feedbackService";
-// Gateway Service
-export { GatewayService, gatewayService } from "./services/gatewayService";
-export type { LogseqSyncResult } from "./services/logseqService";
-// Logseq Service
-export { LogseqService } from "./services/logseqService";
-// Model Configuration Service
+// Cot: the user's model
 export {
-  ModelConfigurationService,
-  modelConfigurationService,
-} from "./services/modelConfigurationService";
-export type { NanoAiParams, NanoAiSession } from "./services/nanoAiService";
-// Nano AI Service
-export { NanoAiService, nanoAiService } from "./services/nanoAiService";
-export type { NotionSyncResult, ScraperTableData } from "./services/notion";
-// Notion Service
-export { NotionService } from "./services/notion";
-// Summary Service
-export { SummaryService, summaryService } from "./services/summaryService";
+  COT_MODEL_NAME,
+  type CotModelConfig,
+  cotModelConfig,
+  type CotModelRole
+} from "./services/cotModel";
 export type {
   CurrentUsage,
   LimitCheckResult,
   UsageLimits,
-  UsagePrecheck,
+  UsagePrecheck
 } from "./services/usageLimitsService";
 // Usage Limits Service
-export { UsageLimitsService, usageLimitsService } from "./services/usageLimitsService";
+export {
+  UsageLimitsService,
+  usageLimitsService
+} from "./services/usageLimitsService";
 // Usage Sync Service
-export { UsageSyncService, usageSyncService } from "./services/usageSyncService";
-// Summary Prompts Utils
-export { getDefaultSummaryPrompt } from "./utils/summaryPrompts";
+export {
+  UsageSyncService,
+  usageSyncService
+} from "./services/usageSyncService";
 
 // =============================================================================
-// Settings - Configuration settings for various features
-// =============================================================================
-
-// Agent Models Settings
-export type { AgentModelRecord, AgentModelStorage, ModelConfig } from "./settings/agentModels";
-export { agentModelStore } from "./settings/agentModels";
-// LLM Providers Settings
-export type { LLMKeyRecord, LLMProviderStorage, ProviderConfig } from "./settings/llmProviders";
-export {
-  GATEWAY_PROVIDER_ID,
-  getDefaultAgentModelParams,
-  getDefaultDisplayNameFromProviderId,
-  getDefaultProviderConfig,
-  getProviderTypeByProviderId,
-  isSystemProvider,
-  llmProviderStore,
-} from "./settings/llmProviders";
-// Speech to Text Settings
-export type {
-  SpeechToTextModelConfig,
-  SpeechToTextRecord,
-  SpeechToTextStorage,
-} from "./settings/speechToText";
-export { speechToTextModelStore } from "./settings/speechToText";
-// Settings Types (enums and constants)
-export {
-  AgentNameEnum,
-  llmProviderModelNames,
-  llmProviderParameters,
-  ProviderTypeEnum,
-  UseCaseEnum,
-} from "./settings/types";
-// =============================================================================
-// TRPC - TRPC client for API communication
-// =============================================================================
-export { createTRPCClient, initializeTRPCClient, trpcClient, updateTRPCToken } from "./trpc/client";
-// Analytics Settings (from unified storage)
 // Firewall Settings (from unified storage)
 // General Settings (from unified storage)
-// Notion Settings (from unified storage)
 export type {
-  AnalyticsSettingsConfig,
-  AnalyticsSettingsStorage,
   CustomCommand as GeneralCustomCommand,
   DomainPrompt,
   FirewallConfig,
   FirewallStorage,
   GeneralSettingsConfig,
-  LogseqSettingsConfig,
-  LogseqSettingsStorage,
-  NotionSettingsConfig,
-  NotionSettingsStorage,
   SupportedLanguageCode,
   SupportedUILanguageCode,
-  UnifiedAppSettings,
+  UnifiedAppSettings
 } from "./unified/appSettings";
 export {
-  analyticsSettingsStore,
   appSettingsStore,
-  DEFAULT_ANALYTICS_SETTINGS,
   DEFAULT_FIREWALL_SETTINGS,
   DEFAULT_GENERAL_SETTINGS,
-  DEFAULT_LOGSEQ_SETTINGS,
-  DEFAULT_NOTION_SETTINGS,
   firewallStore,
   generalSettingsStore,
-  logseqSettingsStore,
-  notionSettingsStore,
   SUPPORTED_LANGUAGES,
-  SUPPORTED_UI_LANGUAGES,
+  SUPPORTED_UI_LANGUAGES
 } from "./unified/appSettings";

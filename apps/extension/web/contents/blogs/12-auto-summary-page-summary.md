@@ -58,6 +58,7 @@ Studies show that professionals spend an average of 2.5 hours daily reading work
 The web is vast. Articles are long. Documentation is dense. Research papers are impenetrable.
 
 You need to:
+
 - Quickly understand what a page is about
 - Extract key points without reading everything
 - Compare information across multiple sources
@@ -81,6 +82,7 @@ All in seconds, not minutes.
 ### Content Extraction
 
 The AI first extracts the meaningful content:
+
 - Main article text (not navigation, ads, or footers)
 - Headings and structure
 - Lists and bullet points
@@ -90,6 +92,7 @@ The AI first extracts the meaningful content:
 ### Understanding and Analysis
 
 Then it processes the content:
+
 - Identifies main themes
 - Extracts important facts
 - Recognizes key arguments or points
@@ -98,6 +101,7 @@ Then it processes the content:
 ### Summarization
 
 Finally, it produces:
+
 - Concise summary (typically 3-5 paragraphs)
 - Bullet points of key information
 - Structured data extraction
@@ -110,12 +114,14 @@ Finally, it produces:
 **Scenario:** You're researching a topic and have 20 articles to review
 
 **Without summarization:**
+
 - Read each article (15-30 minutes each)
 - Take notes manually
 - Compare information across sources
 - **Total time: 5-10 hours**
 
 **With auto-summary:**
+
 - Open each article
 - Click "Summarize"
 - Read 30-second summary
@@ -129,6 +135,7 @@ You cover 10x more sources in the same time.
 **Scenario:** Stay informed about daily news without reading every article
 
 **Workflow:**
+
 1. Open news site
 2. Summarize each headline article
 3. Read summaries to understand what's happening
@@ -141,6 +148,7 @@ You stay informed without information overload.
 **Scenario:** Understanding API documentation or technical guides
 
 **Workflow:**
+
 1. Navigate to documentation page
 2. Get AI summary of key concepts
 3. Understand structure and main points
@@ -153,6 +161,7 @@ Faster onboarding to new technologies.
 **Scenario:** Understanding competitor features and positioning
 
 **Workflow:**
+
 1. Visit competitor websites
 2. Summarize key pages (features, pricing, about)
 3. Extract structured information
@@ -165,6 +174,7 @@ Quick competitive intelligence without manual reading.
 **Scenario:** Reviewing research papers and studies
 
 **Workflow:**
+
 1. Open research paper
 2. Get summary of methodology, findings, conclusions
 3. Decide if full read is worth it
@@ -177,6 +187,7 @@ Efficient literature review process.
 ### Structured Output
 
 Good summaries organize information:
+
 - **Overview:** High-level summary
 - **Key Points:** Bullet list of important information
 - **Details:** Specific facts and figures
@@ -185,6 +196,7 @@ Good summaries organize information:
 ### Context Awareness
 
 The AI understands:
+
 - What type of page it is (article, documentation, product page)
 - What information is most important
 - How to structure the summary appropriately
@@ -192,6 +204,7 @@ The AI understands:
 ### Multi-Language Support
 
 Summarize pages in:
+
 - English
 - Chinese
 - Spanish
@@ -200,6 +213,7 @@ Summarize pages in:
 ### Customization
 
 Some tools let you specify:
+
 - Summary length (brief vs. detailed)
 - Focus areas ("summarize focusing on pricing information")
 - Output format (paragraphs, bullets, structured data)
@@ -209,17 +223,20 @@ Some tools let you specify:
 Page summarization uses:
 
 ### Content Extraction
+
 - Removes navigation, ads, and boilerplate
 - Identifies main content areas
 - Preserves structure (headings, lists, tables)
 
 ### AI Processing
+
 - Large language models analyze content
 - Identify main themes and key points
 - Extract structured information
 - Generate concise summaries
 
 ### Privacy Considerations
+
 - With [local-first tools](/blogs/04-privacy-first-automation), summarization happens in your browser
 - Content never leaves your machine
 - No external servers see what you're reading
@@ -227,27 +244,35 @@ Page summarization uses:
 ## Best Practices
 
 ### Use for Initial Understanding
+
 Summaries are great for:
+
 - Getting the gist quickly
 - Deciding if full read is worth it
 - Extracting key facts
 - Comparing multiple sources
 
 ### Don't Rely Solely on Summaries
+
 For important decisions:
+
 - Read full content when it matters
 - Use summaries as a starting point
 - Verify critical information
 - Understand nuance requires full context
 
 ### Combine with Other Tools
+
 Use summarization alongside:
+
 - Full-text reading for important content
 - Note-taking for your own synthesis
 - Bookmarking for later deep dives
 
 ### Customize for Your Needs
+
 Adjust summary focus:
+
 - "Summarize focusing on technical details"
 - "Give me the business implications"
 - "Extract all data and statistics"
@@ -255,15 +280,19 @@ Adjust summary focus:
 ## Limitations
 
 ### Nuance Loss
+
 Summaries condense information, which can lose nuance, context, and subtle arguments.
 
 ### Bias Potential
+
 AI summarization might emphasize certain aspects over others based on training.
 
 ### Accuracy
+
 While generally accurate, summaries might occasionally miss important details or misinterpret content.
 
 ### Complex Content
+
 Very technical, mathematical, or domain-specific content might be summarized less effectively.
 
 ## The Future of Page Summarization
@@ -339,13 +368,12 @@ Enhance your AI-powered browsing experience:
 
 ---
 
-*Understand any webpage in seconds. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and get instant AI-powered summaries of any content you're reading.*
+_Understand any webpage in seconds. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and get instant AI-powered summaries of any content you're reading._
 
-*For more AI automation insights, follow us on [Twitter/X](https://x.com/use_onpiste) or visit [www.aicmag.com](https://www.aicmag.com) for tutorials and use cases.*
+_For more AI automation insights, follow us on [Twitter/X](https://x.com/use_onpiste) or visit [www.aicmag.com](https://www.aicmag.com) for tutorials and use cases._
 
 ### External Resources
 
 - [Google's BERT for Summarization](https://ai.googleblog.com/2020/01/towards-conversational-semantic-search.html) - Understanding AI summarization technology
 - [OpenAI GPT-4 Content Understanding](https://openai.com/research/gpt-4) - Advanced language model capabilities
 - [Mozilla Readability Project](https://github.com/mozilla/readability) - Open-source content extraction algorithms
-

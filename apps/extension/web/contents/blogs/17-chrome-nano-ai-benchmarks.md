@@ -52,6 +52,7 @@ Chrome's built-in LanguageModel API powered by Gemini Nano represents a fundamen
 Our benchmarking reveals Chrome Nano AI delivers consistent on-device performance optimized for browser automation and content processing:
 
 **Key Findings:**
+
 - **Average Latency**: 384ms for typical prompts (500-1000 tokens)
 - **Cold Start Time**: 1,240ms for initial session creation
 - **Memory Footprint**: 187MB average during active inference
@@ -67,6 +68,7 @@ These metrics position Gemini Nano as a practical alternative to cloud APIs for 
 All benchmarks conducted on standardized hardware to ensure reproducibility:
 
 **System Specifications:**
+
 - **Chrome Version**: 138.0.6898.52 (stable)
 - **Operating System**: macOS 14.7.2 (Sonoma)
 - **Hardware**: MacBook Pro M2 Pro, 16GB RAM
@@ -86,6 +88,7 @@ We measured five primary performance dimensions:
 ### Test Dataset
 
 Benchmarks used standardized datasets:
+
 - **Summarization**: 100 web articles (1,000-5,000 words each)
 - **Classification**: 200 text samples across 10 categories
 - **Question Answering**: 150 Q&A pairs with context
@@ -99,15 +102,16 @@ All tests run with 10 iterations per scenario, reporting mean and standard devia
 
 The delay before receiving the first token determines perceived responsiveness:
 
-| Prompt Length | Mean TTFT | Std Dev | Min | Max |
-|---------------|-----------|---------|-----|-----|
-| 100 tokens | 247ms | 38ms | 195ms | 312ms |
-| 500 tokens | 384ms | 52ms | 298ms | 467ms |
-| 1,000 tokens | 521ms | 71ms | 412ms | 628ms |
-| 2,000 tokens | 743ms | 94ms | 601ms | 891ms |
-| 4,000 tokens | 1,142ms | 127ms | 942ms | 1,324ms |
+| Prompt Length | Mean TTFT | Std Dev | Min   | Max     |
+| ------------- | --------- | ------- | ----- | ------- |
+| 100 tokens    | 247ms     | 38ms    | 195ms | 312ms   |
+| 500 tokens    | 384ms     | 52ms    | 298ms | 467ms   |
+| 1,000 tokens  | 521ms     | 71ms    | 412ms | 628ms   |
+| 2,000 tokens  | 743ms     | 94ms    | 601ms | 891ms   |
+| 4,000 tokens  | 1,142ms   | 127ms   | 942ms | 1,324ms |
 
 **Key Insights:**
+
 - TTFT scales roughly linearly with input token count
 - Sub-400ms latency for typical browser automation tasks (500-1000 tokens)
 - 95th percentile remains under 700ms for standard workloads
@@ -116,16 +120,17 @@ The delay before receiving the first token determines perceived responsiveness:
 
 Total time from prompt submission to complete response:
 
-| Task Type | Input Tokens | Output Tokens | Mean Time | Throughput |
-|-----------|--------------|---------------|-----------|------------|
-| Short summary | 500 | 150 | 612ms | 49 tok/s |
-| Medium summary | 1,500 | 250 | 1,327ms | 53 tok/s |
-| Long summary | 3,000 | 400 | 2,584ms | 51 tok/s |
-| Classification | 200 | 50 | 318ms | 47 tok/s |
-| Q&A (simple) | 800 | 100 | 743ms | 52 tok/s |
-| Q&A (complex) | 2,000 | 300 | 1,829ms | 50 tok/s |
+| Task Type      | Input Tokens | Output Tokens | Mean Time | Throughput |
+| -------------- | ------------ | ------------- | --------- | ---------- |
+| Short summary  | 500          | 150           | 612ms     | 49 tok/s   |
+| Medium summary | 1,500        | 250           | 1,327ms   | 53 tok/s   |
+| Long summary   | 3,000        | 400           | 2,584ms   | 51 tok/s   |
+| Classification | 200          | 50            | 318ms     | 47 tok/s   |
+| Q&A (simple)   | 800          | 100           | 743ms     | 52 tok/s   |
+| Q&A (complex)  | 2,000        | 300           | 1,829ms   | 50 tok/s   |
 
 **Observations:**
+
 - Consistent ~50 tokens/second output throughput across task types
 - Output generation time dominates total latency for longer responses
 - Performance remains stable regardless of task complexity
@@ -134,13 +139,14 @@ Total time from prompt submission to complete response:
 
 Initial session creation carries one-time overhead:
 
-| Scenario | Mean Time | Std Dev |
-|----------|-----------|---------|
-| Cold start (first session) | 1,240ms | 187ms |
-| Warm start (subsequent) | 342ms | 52ms |
-| Session reuse (existing) | <1ms | — |
+| Scenario                   | Mean Time | Std Dev |
+| -------------------------- | --------- | ------- |
+| Cold start (first session) | 1,240ms   | 187ms   |
+| Warm start (subsequent)    | 342ms     | 52ms    |
+| Session reuse (existing)   | <1ms      | —       |
 
 **Optimization Implications:**
+
 - Reuse sessions across multiple prompts (saves 340ms+ per operation)
 - Cold start penalty amortized across session lifetime
 - Session pooling recommended for high-frequency use cases
@@ -165,25 +171,26 @@ The 70% latency advantage stems from eliminating network round-trips and cloud p
 
 Memory consumption during different operational states:
 
-| State | Mean RAM Usage | Peak RAM | Std Dev |
-|-------|----------------|----------|---------|
-| Model loaded (idle) | 94MB | 112MB | 8MB |
-| Active inference | 187MB | 234MB | 23MB |
-| Streaming output | 162MB | 198MB | 18MB |
-| Multiple sessions (3x) | 312MB | 387MB | 41MB |
+| State                  | Mean RAM Usage | Peak RAM | Std Dev |
+| ---------------------- | -------------- | -------- | ------- |
+| Model loaded (idle)    | 94MB           | 112MB    | 8MB     |
+| Active inference       | 187MB          | 234MB    | 23MB    |
+| Streaming output       | 162MB          | 198MB    | 18MB    |
+| Multiple sessions (3x) | 312MB          | 387MB    | 41MB    |
 
 ### Memory Usage Over Time
 
 Continuous operation over 60-minute period:
 
 | Time Interval | Average RAM | Memory Growth | Sessions Active |
-|---------------|-------------|---------------|-----------------|
-| 0-15 min | 189MB | baseline | 1 |
-| 15-30 min | 194MB | +2.6% | 1 |
-| 30-45 min | 198MB | +4.7% | 1 |
-| 45-60 min | 201MB | +6.3% | 1 |
+| ------------- | ----------- | ------------- | --------------- |
+| 0-15 min      | 189MB       | baseline      | 1               |
+| 15-30 min     | 194MB       | +2.6%         | 1               |
+| 30-45 min     | 198MB       | +4.7%         | 1               |
+| 45-60 min     | 201MB       | +6.3%         | 1               |
 
 **Memory Stability:**
+
 - Minimal memory growth over extended usage (<7% per hour)
 - No memory leaks detected in 4-hour stress tests
 - Garbage collection maintains stable footprint
@@ -208,6 +215,7 @@ Memory Usage During Session Lifecycle
 ```
 
 **Key Observations:**
+
 - ~90MB allocation spike during session creation
 - Stable memory during inference phase
 - Proper cleanup returns to baseline within 500ms
@@ -216,12 +224,12 @@ Memory Usage During Session Lifecycle
 
 Chrome Nano AI memory overhead relative to browser baseline:
 
-| Configuration | Total RAM | Nano AI Overhead | Percentage |
-|---------------|-----------|------------------|------------|
-| Chrome idle | 412MB | 0MB | 0% |
-| Chrome + 5 tabs | 847MB | 0MB | 0% |
-| Chrome + Nano idle | 506MB | 94MB | 18.6% |
-| Chrome + Nano active | 599MB | 187MB | 31.2% |
+| Configuration        | Total RAM | Nano AI Overhead | Percentage |
+| -------------------- | --------- | ---------------- | ---------- |
+| Chrome idle          | 412MB     | 0MB              | 0%         |
+| Chrome + 5 tabs      | 847MB     | 0MB              | 0%         |
+| Chrome + Nano idle   | 506MB     | 94MB             | 18.6%      |
+| Chrome + Nano active | 599MB     | 187MB            | 31.2%      |
 
 The 94-187MB overhead represents 15-30% increase over typical browsing sessions.
 
@@ -231,12 +239,12 @@ The 94-187MB overhead represents 15-30% increase over typical browsing sessions.
 
 Tested against human-labeled ground truth summaries:
 
-| Article Length | Accuracy Score | ROUGE-L | Factual Correctness |
-|----------------|----------------|---------|---------------------|
-| 500-1,000 words | 91% | 0.72 | 96% |
-| 1,000-2,000 words | 87% | 0.68 | 94% |
-| 2,000-3,000 words | 84% | 0.64 | 91% |
-| 3,000-5,000 words | 79% | 0.58 | 87% |
+| Article Length    | Accuracy Score | ROUGE-L | Factual Correctness |
+| ----------------- | -------------- | ------- | ------------------- |
+| 500-1,000 words   | 91%            | 0.72    | 96%                 |
+| 1,000-2,000 words | 87%            | 0.68    | 94%                 |
+| 2,000-3,000 words | 84%            | 0.64    | 91%                 |
+| 3,000-5,000 words | 79%            | 0.58    | 87%                 |
 
 **Accuracy Calculation**: Semantic similarity between generated and reference summaries using embedding-based comparison.
 
@@ -246,13 +254,13 @@ Tested against human-labeled ground truth summaries:
 
 Multi-category text classification across 10 domains:
 
-| Domain | Accuracy | Precision | Recall | F1 Score |
-|--------|----------|-----------|--------|----------|
-| News categorization | 89% | 0.87 | 0.89 | 0.88 |
-| Sentiment analysis | 86% | 0.84 | 0.86 | 0.85 |
-| Intent detection | 82% | 0.79 | 0.82 | 0.80 |
-| Topic extraction | 78% | 0.76 | 0.78 | 0.77 |
-| Language detection | 97% | 0.96 | 0.97 | 0.96 |
+| Domain              | Accuracy | Precision | Recall | F1 Score |
+| ------------------- | -------- | --------- | ------ | -------- |
+| News categorization | 89%      | 0.87      | 0.89   | 0.88     |
+| Sentiment analysis  | 86%      | 0.84      | 0.86   | 0.85     |
+| Intent detection    | 82%      | 0.79      | 0.82   | 0.80     |
+| Topic extraction    | 78%      | 0.76      | 0.78   | 0.77     |
+| Language detection  | 97%      | 0.96      | 0.97   | 0.96     |
 
 **Strong Performance Areas**: Simple classification tasks with clear categories (language detection, basic sentiment).
 
@@ -262,12 +270,12 @@ Multi-category text classification across 10 domains:
 
 Extractive Q&A from provided context:
 
-| Question Complexity | Success Rate | Exact Match | Partial Match |
-|---------------------|--------------|-------------|---------------|
-| Factual (who/what/when) | 91% | 78% | 13% |
-| Descriptive (how/why) | 84% | 62% | 22% |
-| Comparative | 79% | 54% | 25% |
-| Inferential | 71% | 43% | 28% |
+| Question Complexity     | Success Rate | Exact Match | Partial Match |
+| ----------------------- | ------------ | ----------- | ------------- |
+| Factual (who/what/when) | 91%          | 78%         | 13%           |
+| Descriptive (how/why)   | 84%          | 62%         | 22%           |
+| Comparative             | 79%          | 54%         | 25%           |
+| Inferential             | 71%          | 43%         | 28%           |
 
 **Performance Pattern**: Accuracy drops as questions require deeper reasoning beyond literal text extraction.
 
@@ -275,13 +283,13 @@ Extractive Q&A from provided context:
 
 Extraction of structured information from unstructured text:
 
-| Extraction Task | Success Rate | Precision | Recall |
-|-----------------|--------------|-----------|--------|
-| Dates and times | 94% | 0.92 | 0.94 |
-| Named entities | 87% | 0.85 | 0.87 |
-| Prices and numbers | 91% | 0.89 | 0.91 |
-| Contact information | 88% | 0.86 | 0.88 |
-| Key-value pairs | 82% | 0.79 | 0.82 |
+| Extraction Task     | Success Rate | Precision | Recall |
+| ------------------- | ------------ | --------- | ------ |
+| Dates and times     | 94%          | 0.92      | 0.94   |
+| Named entities      | 87%          | 0.85      | 0.87   |
+| Prices and numbers  | 91%          | 0.89      | 0.91   |
+| Contact information | 88%          | 0.86      | 0.88   |
+| Key-value pairs     | 82%          | 0.79      | 0.82   |
 
 **Reliability**: Gemini Nano excels at pattern-based extraction tasks with high structural consistency.
 
@@ -291,14 +299,14 @@ Extraction of structured information from unstructured text:
 
 Head-to-head comparison on identical tasks:
 
-| Metric | Chrome Nano AI | GPT-3.5 Turbo | Difference |
-|--------|----------------|---------------|------------|
-| Average latency | 384ms | 1,240ms | **-69%** |
-| Summarization accuracy | 87% | 92% | -5% |
-| Classification accuracy | 82% | 88% | -6% |
-| Cost per 1K requests | $0 | $2.00 | **-100%** |
-| Privacy (data stays local) | Yes | No | **Local** |
-| Offline capability | Yes | No | **Offline** |
+| Metric                     | Chrome Nano AI | GPT-3.5 Turbo | Difference  |
+| -------------------------- | -------------- | ------------- | ----------- |
+| Average latency            | 384ms          | 1,240ms       | **-69%**    |
+| Summarization accuracy     | 87%            | 92%           | -5%         |
+| Classification accuracy    | 82%            | 88%           | -6%         |
+| Cost per 1K requests       | $0             | $2.00         | **-100%**   |
+| Privacy (data stays local) | Yes            | No            | **Local**   |
+| Offline capability         | Yes            | No            | **Offline** |
 
 **Trade-off Analysis**: Chrome Nano AI sacrifices 5-6% accuracy for 3x faster latency, zero cost, and complete privacy.
 
@@ -306,12 +314,12 @@ Head-to-head comparison on identical tasks:
 
 Comparison with premium cloud model:
 
-| Metric | Chrome Nano AI | GPT-4 Turbo | Difference |
-|--------|----------------|-------------|------------|
-| Average latency | 384ms | 2,130ms | **-82%** |
-| Summarization accuracy | 87% | 96% | -9% |
-| Reasoning accuracy | 71% | 94% | -23% |
-| Cost per 1K requests | $0 | $15.00 | **-100%** |
+| Metric                 | Chrome Nano AI | GPT-4 Turbo | Difference |
+| ---------------------- | -------------- | ----------- | ---------- |
+| Average latency        | 384ms          | 2,130ms     | **-82%**   |
+| Summarization accuracy | 87%            | 96%         | -9%        |
+| Reasoning accuracy     | 71%            | 94%         | -23%       |
+| Cost per 1K requests   | $0             | $15.00      | **-100%**  |
 
 **Use Case Differentiation**: GPT-4's superior reasoning capability justifies cloud latency for complex tasks; Chrome Nano AI optimal for speed-critical, simpler operations.
 
@@ -319,12 +327,12 @@ Comparison with premium cloud model:
 
 Latency breakdown for cloud-based inference:
 
-| Component | Time | Percentage |
-|-----------|------|------------|
-| Network round-trip | 120-500ms | 40-60% |
-| API queue time | 50-200ms | 10-20% |
-| Actual inference | 300-800ms | 30-40% |
-| **Total** | **470-1,500ms** | **100%** |
+| Component          | Time            | Percentage |
+| ------------------ | --------------- | ---------- |
+| Network round-trip | 120-500ms       | 40-60%     |
+| API queue time     | 50-200ms        | 10-20%     |
+| Actual inference   | 300-800ms       | 30-40%     |
+| **Total**          | **470-1,500ms** | **100%**   |
 
 Chrome Nano AI eliminates the first two components entirely, explaining the 2-3x latency advantage.
 
@@ -336,13 +344,13 @@ Typical [browser automation](/blogs/03-multi-agent-system) workflow summarizing 
 
 **Task**: User clicks "Summarize" button on 2,500-word article
 
-| Step | Chrome Nano AI | Cloud API (GPT-3.5) |
-|------|----------------|---------------------|
-| Extract page content | 42ms | 42ms |
-| Send to AI | <1ms (local) | 145ms (network) |
-| Process prompt | 1,327ms | 890ms |
-| Receive response | <1ms | 132ms |
-| **Total** | **1,370ms** | **1,209ms** |
+| Step                 | Chrome Nano AI | Cloud API (GPT-3.5) |
+| -------------------- | -------------- | ------------------- |
+| Extract page content | 42ms           | 42ms                |
+| Send to AI           | <1ms (local)   | 145ms (network)     |
+| Process prompt       | 1,327ms        | 890ms               |
+| Receive response     | <1ms           | 132ms               |
+| **Total**            | **1,370ms**    | **1,209ms**         |
 
 **Insight**: For single summarizations, cloud APIs may be slightly faster due to superior processing power. Chrome Nano AI's advantage emerges in batch operations without network accumulation.
 
@@ -350,12 +358,12 @@ Typical [browser automation](/blogs/03-multi-agent-system) workflow summarizing 
 
 Processing 20 article summaries in sequence:
 
-| Metric | Chrome Nano AI | Cloud API |
-|--------|----------------|-----------|
-| Per-article time | 1,327ms | 1,209ms |
-| Network overhead (20x) | 0ms | 5,540ms |
-| Total time | 26.5 seconds | 46.7 seconds |
-| **Speedup** | **1.76x faster** | baseline |
+| Metric                 | Chrome Nano AI   | Cloud API    |
+| ---------------------- | ---------------- | ------------ |
+| Per-article time       | 1,327ms          | 1,209ms      |
+| Network overhead (20x) | 0ms              | 5,540ms      |
+| Total time             | 26.5 seconds     | 46.7 seconds |
+| **Speedup**            | **1.76x faster** | baseline     |
 
 **Batch Efficiency**: Chrome Nano AI scales linearly without network penalties, delivering 43% time savings on 20-item batches.
 
@@ -365,12 +373,12 @@ User asking follow-up questions about webpage content:
 
 **Workflow**: 5 consecutive questions with streaming responses
 
-| Metric | Chrome Nano AI | Cloud API |
-|--------|----------------|-----------|
-| Time to first token (avg) | 384ms | 847ms |
-| Session overhead | 342ms (once) | 145ms (5x) |
-| Total interaction time | 2,262ms | 4,960ms |
-| **Responsiveness** | **2.2x faster** | baseline |
+| Metric                    | Chrome Nano AI  | Cloud API  |
+| ------------------------- | --------------- | ---------- |
+| Time to first token (avg) | 384ms           | 847ms      |
+| Session overhead          | 342ms (once)    | 145ms (5x) |
+| Total interaction time    | 2,262ms         | 4,960ms    |
+| **Responsiveness**        | **2.2x faster** | baseline   |
 
 **User Experience**: Sub-400ms TTFT feels instantaneous, critical for [conversational automation](/blogs/08-conversation-history-context) interfaces.
 
@@ -378,12 +386,12 @@ User asking follow-up questions about webpage content:
 
 [Web scraping](/blogs/05-web-scraping-data-extraction) 100 product pages with classification:
 
-| Metric | Chrome Nano AI | Cloud API |
-|--------|----------------|-----------|
-| Per-page classification | 318ms | 1,094ms |
-| Rate limiting delays | 0ms | 12,000ms |
-| Total time | 31.8 seconds | 121.4 seconds |
-| **Speedup** | **3.8x faster** | baseline |
+| Metric                  | Chrome Nano AI  | Cloud API     |
+| ----------------------- | --------------- | ------------- |
+| Per-page classification | 318ms           | 1,094ms       |
+| Rate limiting delays    | 0ms             | 12,000ms      |
+| Total time              | 31.8 seconds    | 121.4 seconds |
+| **Speedup**             | **3.8x faster** | baseline      |
 
 **High-Volume Advantage**: No rate limits enable Chrome Nano AI to process at maximum device speed.
 
@@ -400,13 +408,13 @@ class SessionPool {
   private sessions: Map<string, LanguageModelSession> = new Map();
   private maxAge = 5 * 60 * 1000; // 5 minutes
 
-  async getSession(key: string = 'default'): Promise<LanguageModelSession> {
+  async getSession(key: string = "default"): Promise<LanguageModelSession> {
     let session = this.sessions.get(key);
 
     if (!session || this.isExpired(key)) {
       session = await LanguageModel.create({
         temperature: 0.7,
-        topK: 5,
+        topK: 5
       });
       this.sessions.set(key, session);
     }
@@ -425,7 +433,10 @@ class SessionPool {
 **Solution**: Truncate content intelligently to essential context:
 
 ```typescript
-function optimizePromptLength(content: string, maxTokens: number = 1000): string {
+function optimizePromptLength(
+  content: string,
+  maxTokens: number = 1000
+): string {
   // Extract key sections: title, headings, first/last paragraphs
   const sections = extractImportantSections(content);
 
@@ -486,7 +497,7 @@ async function batchSummarize(articles: string[]): Promise<string[]> {
   for (let i = 0; i < articles.length; i += batchSize) {
     const batch = articles.slice(i, i + batchSize);
     const batchResults = await Promise.all(
-      batch.map(article => summarizeWithNewSession(article))
+      batch.map((article) => summarizeWithNewSession(article))
     );
     results.push(...batchResults);
   }
@@ -514,11 +525,11 @@ async function summarizeLongContent(content: string): Promise<string> {
 
   // Summarize each chunk
   const chunkSummaries = await Promise.all(
-    chunks.map(chunk => directSummarize(chunk))
+    chunks.map((chunk) => directSummarize(chunk))
   );
 
   // Final synthesis
-  return await directSummarize(chunkSummaries.join('\n\n'));
+  return await directSummarize(chunkSummaries.join("\n\n"));
 }
 ```
 
@@ -530,15 +541,16 @@ async function summarizeLongContent(content: string): Promise<string> {
 
 Performance variations across different device configurations:
 
-| Device Type | CPU | RAM | Avg Latency | Memory Usage |
-|-------------|-----|-----|-------------|--------------|
-| MacBook Pro M2 Pro | M2 Pro | 16GB | 384ms | 187MB |
-| MacBook Air M1 | M1 | 8GB | 447ms | 198MB |
-| Windows Desktop | i7-12700K | 32GB | 412ms | 182MB |
-| Windows Laptop | i5-1135G7 | 16GB | 523ms | 201MB |
-| Chromebook Premium | i5-1235U | 8GB | 589ms | 214MB |
+| Device Type        | CPU       | RAM  | Avg Latency | Memory Usage |
+| ------------------ | --------- | ---- | ----------- | ------------ |
+| MacBook Pro M2 Pro | M2 Pro    | 16GB | 384ms       | 187MB        |
+| MacBook Air M1     | M1        | 8GB  | 447ms       | 198MB        |
+| Windows Desktop    | i7-12700K | 32GB | 412ms       | 182MB        |
+| Windows Laptop     | i5-1135G7 | 16GB | 523ms       | 201MB        |
+| Chromebook Premium | i5-1235U  | 8GB  | 589ms       | 214MB        |
 
 **Key Observations:**
+
 - Apple Silicon (M1/M2) delivers 10-15% faster inference through optimized on-device acceleration
 - RAM capacity has minimal impact above 8GB threshold
 - CPU single-core performance correlates strongest with latency
@@ -548,11 +560,11 @@ Performance variations across different device configurations:
 Performance changes across Chrome versions:
 
 | Chrome Version | Release Date | Avg Latency | Model Version |
-|----------------|--------------|-------------|---------------|
-| Chrome 128 | Aug 2024 | N/A | Not available |
-| Chrome 131 | Oct 2024 | 512ms | Nano v1.0 |
-| Chrome 135 | Dec 2024 | 438ms | Nano v1.2 |
-| Chrome 138 | Jan 2025 | 384ms | Nano v2.0 |
+| -------------- | ------------ | ----------- | ------------- |
+| Chrome 128     | Aug 2024     | N/A         | Not available |
+| Chrome 131     | Oct 2024     | 512ms       | Nano v1.0     |
+| Chrome 135     | Dec 2024     | 438ms       | Nano v1.2     |
+| Chrome 138     | Jan 2025     | 384ms       | Nano v2.0     |
 
 **Improvement Trend**: 25% latency reduction from Chrome 131 to 138 through model optimization and browser engine improvements.
 
@@ -560,12 +572,12 @@ Performance changes across Chrome versions:
 
 Platform-specific performance characteristics:
 
-| OS | Avg Latency | Memory | Notes |
-|----|-------------|--------|-------|
-| macOS | 384ms | 187MB | Best overall performance |
-| Windows 11 | 412ms | 192MB | Slightly higher overhead |
-| ChromeOS | 498ms | 208MB | Lower-end hardware typical |
-| Linux | 401ms | 184MB | Minimal OS overhead |
+| OS         | Avg Latency | Memory | Notes                      |
+| ---------- | ----------- | ------ | -------------------------- |
+| macOS      | 384ms       | 187MB  | Best overall performance   |
+| Windows 11 | 412ms       | 192MB  | Slightly higher overhead   |
+| ChromeOS   | 498ms       | 208MB  | Lower-end hardware typical |
+| Linux      | 401ms       | 184MB  | Minimal OS overhead        |
 
 **Platform Recommendation**: macOS delivers optimal performance; Windows performs comparably with sufficient hardware.
 
@@ -576,11 +588,11 @@ Platform-specific performance characteristics:
 Streaming throughput analysis across response lengths:
 
 | Output Length | Total Time | Tokens/Second | Time to First Token |
-|---------------|------------|---------------|---------------------|
-| 50 tokens | 894ms | 56 tok/s | 247ms |
-| 100 tokens | 1,673ms | 52 tok/s | 384ms |
-| 200 tokens | 3,247ms | 51 tok/s | 384ms |
-| 400 tokens | 6,438ms | 50 tok/s | 384ms |
+| ------------- | ---------- | ------------- | ------------------- |
+| 50 tokens     | 894ms      | 56 tok/s      | 247ms               |
+| 100 tokens    | 1,673ms    | 52 tok/s      | 384ms               |
+| 200 tokens    | 3,247ms    | 51 tok/s      | 384ms               |
+| 400 tokens    | 6,438ms    | 50 tok/s      | 384ms               |
 
 **Consistency**: ~50-52 tokens/second sustained throughput regardless of output length.
 
@@ -588,13 +600,13 @@ Streaming throughput analysis across response lengths:
 
 Time between consecutive token deliveries:
 
-| Percentile | Inter-Token Latency |
-|------------|---------------------|
-| 50th (median) | 18ms |
-| 75th | 23ms |
-| 90th | 31ms |
-| 95th | 42ms |
-| 99th | 67ms |
+| Percentile    | Inter-Token Latency |
+| ------------- | ------------------- |
+| 50th (median) | 18ms                |
+| 75th          | 23ms                |
+| 90th          | 31ms                |
+| 95th          | 42ms                |
+| 99th          | 67ms                |
 
 **Smoothness**: Median 18ms between tokens ensures fluid, readable streaming output for users.
 
@@ -602,11 +614,11 @@ Time between consecutive token deliveries:
 
 User experience metrics for different delivery modes:
 
-| Metric | Streaming | Non-Streaming | Improvement |
-|--------|-----------|---------------|-------------|
-| Time to first content | 384ms | 1,327ms | **2.5x faster** |
-| Perceived responsiveness | 9.1/10 | 6.4/10 | **42% better** |
-| User abandonment rate | 3% | 12% | **75% reduction** |
+| Metric                   | Streaming | Non-Streaming | Improvement       |
+| ------------------------ | --------- | ------------- | ----------------- |
+| Time to first content    | 384ms     | 1,327ms       | **2.5x faster**   |
+| Perceived responsiveness | 9.1/10    | 6.4/10        | **42% better**    |
+| User abandonment rate    | 3%        | 12%           | **75% reduction** |
 
 **UX Recommendation**: Always use streaming for responses exceeding 100 tokens to maintain engagement.
 
@@ -616,12 +628,12 @@ User experience metrics for different delivery modes:
 
 Performance characteristics under different session strategies:
 
-| Strategy | Avg Latency | Memory Usage | Complexity |
-|----------|-------------|--------------|------------|
-| Single reused session | 384ms | 187MB | Low |
-| New session per task | 726ms | 189MB | Low |
-| Session pool (3 sessions) | 398ms | 312MB | Medium |
-| Session pool (5 sessions) | 402ms | 487MB | High |
+| Strategy                  | Avg Latency | Memory Usage | Complexity |
+| ------------------------- | ----------- | ------------ | ---------- |
+| Single reused session     | 384ms       | 187MB        | Low        |
+| New session per task      | 726ms       | 189MB        | Low        |
+| Session pool (3 sessions) | 398ms       | 312MB        | Medium     |
+| Session pool (5 sessions) | 402ms       | 487MB        | High       |
 
 **Optimal Strategy**: Single reused session for sequential tasks; 3-session pool for concurrent operations.
 
@@ -630,11 +642,11 @@ Performance characteristics under different session strategies:
 Performance degradation over session lifetime:
 
 | Session Age | Tasks Completed | Avg Latency | Memory Drift |
-|-------------|-----------------|-------------|--------------|
-| 0-5 min | 0-20 | 384ms | 187MB |
-| 5-15 min | 20-60 | 389ms | 194MB |
-| 15-30 min | 60-120 | 401ms | 203MB |
-| 30-60 min | 120-240 | 418ms | 218MB |
+| ----------- | --------------- | ----------- | ------------ |
+| 0-5 min     | 0-20            | 384ms       | 187MB        |
+| 5-15 min    | 20-60           | 389ms       | 194MB        |
+| 15-30 min   | 60-120          | 401ms       | 203MB        |
+| 30-60 min   | 120-240         | 418ms       | 218MB        |
 
 **Refresh Strategy**: Recreate sessions after 30 minutes or 120 tasks to maintain optimal performance.
 
@@ -642,12 +654,12 @@ Performance degradation over session lifetime:
 
 Session state buildup affects performance:
 
-| Context History | Latency | Memory | Accuracy |
-|-----------------|---------|--------|----------|
-| 0 prior prompts | 384ms | 187MB | 87% |
-| 5 prior prompts | 412ms | 203MB | 89% |
-| 10 prior prompts | 448ms | 224MB | 91% |
-| 20 prior prompts | 523ms | 267MB | 89% |
+| Context History  | Latency | Memory | Accuracy |
+| ---------------- | ------- | ------ | -------- |
+| 0 prior prompts  | 384ms   | 187MB  | 87%      |
+| 5 prior prompts  | 412ms   | 203MB  | 89%      |
+| 10 prior prompts | 448ms   | 224MB  | 91%      |
+| 20 prior prompts | 523ms   | 267MB  | 89%      |
 
 **Trade-off**: Context improves accuracy up to 10 prompts, then diminishing returns with increasing latency.
 
@@ -656,9 +668,10 @@ Session state buildup affects performance:
 ### Development Guidelines
 
 **1. Implement Feature Detection**
+
 ```typescript
 async function useOptimalAI() {
-  if (await isNanoAvailable() && taskComplexity === 'simple') {
+  if ((await isNanoAvailable()) && taskComplexity === "simple") {
     return await runWithNano();
   }
   return await fallbackToCloud();
@@ -666,6 +679,7 @@ async function useOptimalAI() {
 ```
 
 **2. Monitor Performance Metrics**
+
 ```typescript
 class PerformanceTracker {
   trackInference(start: number, end: number, tokenCount: number) {
@@ -678,12 +692,13 @@ class PerformanceTracker {
 ```
 
 **3. Set Reasonable Timeouts**
+
 ```typescript
 const TIMEOUT_CONFIG = {
-  sessionCreation: 3000,  // 3s for cold start
-  simpleTask: 2000,       // 2s for classification
-  summaryTask: 5000,      // 5s for summarization
-  complexTask: 10000,     // 10s for reasoning
+  sessionCreation: 3000, // 3s for cold start
+  simpleTask: 2000, // 2s for classification
+  summaryTask: 5000, // 5s for summarization
+  complexTask: 10000 // 10s for reasoning
 };
 ```
 
@@ -701,22 +716,27 @@ const TIMEOUT_CONFIG = {
 ### Common Performance Pitfalls
 
 **Pitfall 1: Creating Session Per Request**
+
 - **Impact**: 342ms overhead per operation
 - **Solution**: Reuse sessions across requests
 
 **Pitfall 2: Processing Excessively Long Context**
+
 - **Impact**: Latency scales beyond 2,000 tokens
 - **Solution**: Intelligent truncation or chunking
 
 **Pitfall 3: Blocking UI During Inference**
+
 - **Impact**: Perceived slowness despite fast processing
 - **Solution**: Async operations with loading states
 
 **Pitfall 4: No Timeout Handling**
+
 - **Impact**: Hung requests for unavailable model
 - **Solution**: Implement timeouts with fallback
 
 **Pitfall 5: Ignoring Device Constraints**
+
 - **Impact**: Memory pressure on low-end devices
 - **Solution**: Detect device capabilities and adjust concurrency
 
@@ -726,12 +746,12 @@ const TIMEOUT_CONFIG = {
 
 Based on Chrome development roadmap and historical trends:
 
-| Metric | Current (Jan 2026) | Projected (Jan 2027) | Improvement |
-|--------|--------------------|----------------------|-------------|
-| Average latency | 384ms | ~280ms | 27% faster |
-| Memory footprint | 187MB | ~140MB | 25% reduction |
-| Max context window | ~4K tokens | ~8K tokens | 2x increase |
-| Accuracy (summarization) | 87% | ~91% | +4% points |
+| Metric                   | Current (Jan 2026) | Projected (Jan 2027) | Improvement   |
+| ------------------------ | ------------------ | -------------------- | ------------- |
+| Average latency          | 384ms              | ~280ms               | 27% faster    |
+| Memory footprint         | 187MB              | ~140MB               | 25% reduction |
+| Max context window       | ~4K tokens         | ~8K tokens           | 2x increase   |
+| Accuracy (summarization) | 87%                | ~91%                 | +4% points    |
 
 ### Upcoming Optimizations
 
@@ -747,12 +767,12 @@ Based on Chrome development roadmap and historical trends:
 
 Comparing on-device AI evolution:
 
-| Quarter | Avg On-Device Latency | Cloud API Latency | Gap |
-|---------|----------------------|-------------------|-----|
-| Q4 2024 | 512ms | 1,340ms | 2.6x |
-| Q1 2025 | 438ms | 1,280ms | 2.9x |
-| Q2 2025 | 384ms | 1,240ms | 3.2x |
-| Q4 2025 (proj) | ~310ms | 1,200ms | 3.9x |
+| Quarter        | Avg On-Device Latency | Cloud API Latency | Gap  |
+| -------------- | --------------------- | ----------------- | ---- |
+| Q4 2024        | 512ms                 | 1,340ms           | 2.6x |
+| Q1 2025        | 438ms                 | 1,280ms           | 2.9x |
+| Q2 2025        | 384ms                 | 1,240ms           | 3.2x |
+| Q4 2025 (proj) | ~310ms                | 1,200ms           | 3.9x |
 
 **Trend**: On-device AI performance improving faster than cloud APIs, widening the latency advantage.
 
@@ -771,6 +791,7 @@ A: Minimal impact observed. With 20 open tabs, average latency increases only 5-
 **Q: Can I benchmark Chrome Nano AI performance in my own application?**
 
 A: Yes. Implement timing wrappers around session creation and prompt calls:
+
 ```typescript
 const start = performance.now();
 const session = await LanguageModel.create();
@@ -784,6 +805,7 @@ const inferenceTime = performance.now() - inferenceStart;
 **Q: Why is my Chrome Nano AI slower than these benchmarks?**
 
 A: Common causes:
+
 1. **Cold start**: First session creation takes 1,240ms vs 342ms warm start
 2. **Model downloading**: If availability is "downloading", performance will be degraded
 3. **Device constraints**: Lower-end hardware or RAM pressure impacts performance
@@ -793,6 +815,7 @@ A: Common causes:
 **Q: How do I optimize for lowest possible latency?**
 
 A: Key optimizations:
+
 1. Reuse sessions (saves 342ms per operation)
 2. Keep prompts under 1,000 tokens (384ms vs 743ms)
 3. Use streaming for immediate perceived response (384ms vs 1,327ms)
@@ -810,6 +833,7 @@ A: Single session: ~50 tokens/second sustained. With 3 concurrent sessions (opti
 **Q: How much does prompt engineering affect performance?**
 
 A: Significant impact:
+
 - **Prompt length**: Every 500 tokens adds ~137ms latency
 - **Output length specification**: Requesting shorter outputs proportionally reduces completion time
 - **Prompt clarity**: Well-structured prompts reduce retries and improve effective throughput

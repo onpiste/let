@@ -1,5 +1,6 @@
-import { createLogger } from "@onpiste/logger";
 import { jsonrepair } from "jsonrepair";
+
+import { createLogger } from "@cot/extension-logger";
 
 // import { zodToOpenAISchema } from 'zod-to-openai-schema';
 
@@ -15,7 +16,7 @@ export function repairJsonString(actionString: string): string {
     const repairedJson = jsonrepair(actionString.trim());
     logger.info("Successfully repaired JSON string", {
       original: actionString,
-      repaired: repairedJson,
+      repaired: repairedJson
     });
     return repairedJson;
   } catch (error) {
@@ -23,7 +24,7 @@ export function repairJsonString(actionString: string): string {
     const errorMessage = error instanceof Error ? error.message : String(error);
     logger.warning("jsonrepair failed to fix JSON string", {
       original: actionString,
-      error: errorMessage,
+      error: errorMessage
     });
     return actionString.trim();
   }

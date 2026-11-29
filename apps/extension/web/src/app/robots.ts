@@ -1,5 +1,5 @@
-import type { MetadataRoute } from "next";
 import { BRAND_CONFIG } from "@/config/brand.config";
+import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,13 +7,19 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/*", "/dashboard/*", "/settings/*", "/_next/*", "/login/*"],
+        disallow: [
+          "/api/*",
+          "/dashboard/*",
+          "/settings/*",
+          "/_next/*",
+          "/login/*"
+        ]
       },
       {
         userAgent: "GPTBot",
-        disallow: ["/"],
-      },
+        disallow: ["/"]
+      }
     ],
-    sitemap: `${BRAND_CONFIG.url.base}/sitemap.xml`,
+    sitemap: `${BRAND_CONFIG.url.base}/sitemap.xml`
   };
 }

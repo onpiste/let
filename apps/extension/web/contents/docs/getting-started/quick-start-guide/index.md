@@ -39,6 +39,7 @@ Go to news.ycombinator.com and get the top 5 stories
 ```
 
 **What happens:**
+
 1. The Planner creates a strategy
 2. The Navigator opens the website
 3. Agents extract the information
@@ -47,16 +48,19 @@ Go to news.ycombinator.com and get the top 5 stories
 ## Step 3: Try More Complex Tasks
 
 ### Research Task
+
 ```
 Search for "best wireless headphones 2025" on Google and summarize the top 3 results
 ```
 
 ### Product Comparison
+
 ```
 Go to Amazon and find portable Bluetooth speakers under $50 with at least 10 hours battery life
 ```
 
 ### Data Input
+
 ```
 Enter "best laptops 2025" in the search box and click search
 ```
@@ -66,16 +70,19 @@ Enter "best laptops 2025" in the search box and click search
 ### Side Panel Components
 
 **Chat Area**
+
 - Type your commands here
 - View agent responses and progress
 - Ask follow-up questions
 
 **Status Indicators**
+
 - 🟢 Active: Agents are working
 - 🟡 Waiting: Processing or awaiting input
 - 🔴 Error: Something went wrong
 
 **Agent Activity**
+
 - See which agent is currently active
 - View real-time progress updates
 - Monitor decision-making process
@@ -83,11 +90,13 @@ Enter "best laptops 2025" in the search box and click search
 ### Settings Panel
 
 **LLM Configuration**
+
 - Add/edit API keys
 - Select models for each agent
 - Test connectivity
 
 **General Settings**
+
 - Adjust automation speed
 - Enable/disable features
 - Manage conversation history
@@ -95,39 +104,48 @@ Enter "best laptops 2025" in the search box and click search
 ## Best Practices
 
 ### 1. Be Specific
+
 ❌ "Find a speaker"
 ✅ "Find portable Bluetooth speakers on Amazon under $50 with at least 10-hour battery life"
 
 ### 2. Break Down Complex Tasks
+
 Instead of one mega-task, use follow-up questions:
+
 1. "Go to Product Hunt and find today's top product"
 2. "Tell me more about its features"
 3. "Visit their website and get pricing information"
 
 ### 3. Use Natural Language
+
 Write as if you're talking to a human assistant. OnPiste understands context and nuance.
 
 ### 4. Check Agent Progress
+
 Watch the status updates to understand what the agents are doing and when they might need guidance.
 
 ## Common Tasks
 
 ### Web Research
+
 ```
 Research [topic] and provide key points from the top 3 sources
 ```
 
 ### Price Monitoring
+
 ```
 Check the price of [product] on [website] and let me know if it's under [amount]
 ```
 
 ### Data Extraction
+
 ```
 Go to [website] and extract all email addresses from the contact page
 ```
 
 ### Text Input Automation
+
 ```
 Enter [text] in the search field and submit
 ```
@@ -137,19 +155,23 @@ Enter [text] in the search field and submit
 ### Model Selection
 
 **Best Performance**
+
 - Planner: Claude Sonnet 4
 - Navigator: Claude Haiku 3.5
 
 **Cost-Effective**
+
 - Planner: GPT-4o or Claude Haiku
 - Navigator: Gemini 2.5 Flash or GPT-4o-mini
 
 **Zero Cost (Local)**
+
 - Both: Qwen3-30B or Falcon3 10B via Ollama
 
 ### Tips for Local Models
 
 When using Ollama or local models:
+
 - Use more specific, cleaner prompts
 - Avoid high-level ambiguous commands
 - Break tasks into clear, detailed steps
@@ -158,16 +180,19 @@ When using Ollama or local models:
 ## Troubleshooting
 
 ### Task Failed
+
 - Check if API keys are valid
 - Try a simpler version of the task
 - Check console for error messages
 
 ### Slow Performance
+
 - Use faster models for the Navigator
 - Break complex tasks into smaller steps
 - Check your internet connection
 
 ### Wrong Results
+
 - Be more specific in your prompt
 - Add constraints and context
 - Use follow-up questions to refine

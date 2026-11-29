@@ -1,16 +1,22 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { LabelList, Pie, PieChart } from "recharts";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
+} from "@/components/ui/card";
 import {
   type ChartConfig,
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
-  ChartTooltipContent,
+  ChartTooltipContent
 } from "@/components/ui/chart";
+import { motion } from "framer-motion";
+import { LabelList, Pie, PieChart } from "recharts";
 
 interface UsageByType {
   type: "summary" | "ask" | "agent" | "scrape";
@@ -27,7 +33,7 @@ const typeLabels: Record<"summary" | "ask" | "agent" | "scrape", string> = {
   summary: "Summary",
   ask: "Ask",
   agent: "Agent",
-  scrape: "Scrape",
+  scrape: "Scrape"
 };
 
 export function UsageTypeChart({ data }: UsageTypeChartProps) {
@@ -44,7 +50,7 @@ export function UsageTypeChart({ data }: UsageTypeChartProps) {
     tasks: item.taskCount,
     tokens: item.totalTokens,
     avgTokens: item.avgTokens,
-    fill: `var(--color-${item.type})`,
+    fill: `var(--color-${item.type})`
   }));
 
   // Chart configuration for shadcn chart
@@ -52,20 +58,20 @@ export function UsageTypeChart({ data }: UsageTypeChartProps) {
   const chartConfig = {
     summary: {
       label: typeLabels.summary,
-      color: "var(--chart-1)",
+      color: "var(--chart-1)"
     },
     ask: {
       label: typeLabels.ask,
-      color: "var(--chart-2)",
+      color: "var(--chart-2)"
     },
     agent: {
       label: typeLabels.agent,
-      color: "var(--chart-3)",
+      color: "var(--chart-3)"
     },
     scrape: {
       label: typeLabels.scrape,
-      color: "var(--chart-4)",
-    },
+      color: "var(--chart-4)"
+    }
   } satisfies ChartConfig;
 
   return (
@@ -87,7 +93,7 @@ export function UsageTypeChart({ data }: UsageTypeChartProps) {
           {totalTasks > 0 ? (
             <ChartContainer
               config={chartConfig}
-              className="[&_.recharts-text]:fill-foreground mx-auto aspect-square max-h-[280px]"
+              className="mx-auto aspect-square max-h-[280px] [&_.recharts-text]:fill-foreground"
             >
               <PieChart>
                 <ChartTooltip
@@ -101,16 +107,18 @@ export function UsageTypeChart({ data }: UsageTypeChartProps) {
                             <div className="font-medium">{data.name}</div>
                             <div className="text-sm text-muted-foreground">
                               Tasks:{" "}
-                              <span className="text-foreground font-medium">{data.tasks}</span>
+                              <span className="font-medium text-foreground">
+                                {data.tasks}
+                              </span>
                             </div>
                             <div className="text-sm text-muted-foreground">
                               Tokens:{" "}
-                              <span className="text-foreground font-medium">
+                              <span className="font-medium text-foreground">
                                 {data.tokens.toLocaleString()}
                               </span>
                             </div>
                           </div>,
-                          null,
+                          null
                         ];
                       }}
                     />
@@ -131,7 +139,9 @@ export function UsageTypeChart({ data }: UsageTypeChartProps) {
                     fontSize={12}
                     formatter={(value: string) => {
                       const item = chartData.find((d) => d.name === value);
-                      const percent = item ? ((item.value / totalTasks) * 100).toFixed(0) : "0";
+                      const percent = item
+                        ? ((item.value / totalTasks) * 100).toFixed(0)
+                        : "0";
                       return `${value}: ${percent}%`;
                     }}
                   />
@@ -140,8 +150,8 @@ export function UsageTypeChart({ data }: UsageTypeChartProps) {
               </PieChart>
             </ChartContainer>
           ) : (
-            <div className="flex items-center justify-center h-[280px] text-muted-foreground">
-              <div className="text-center space-y-2">
+            <div className="flex h-[280px] items-center justify-center text-muted-foreground">
+              <div className="space-y-2 text-center">
                 <p className="text-lg">📊</p>
                 <p>Your usage statistics will appear here</p>
               </div>

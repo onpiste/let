@@ -1,9 +1,10 @@
-import { useMcpHost } from "@onpiste/shared/lib/hooks/useMcpHost";
-import { generalSettingsStore } from "@onpiste/storage";
-import { Button } from "@workspace/ui/components/button";
-import { Switch } from "@workspace/ui/components/switch";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
+
+import { useMcpHost } from "@cot/extension-shared/lib/hooks/useMcpHost";
+import { generalSettingsStore } from "@cot/extension-storage";
+import { Button } from "@cot/extension-ui/components/button";
+import { Switch } from "@cot/extension-ui/components/switch";
 
 interface McpSettingsProps {
   isDarkMode: boolean;
@@ -50,7 +51,7 @@ export const McpSettings: React.FC<McpSettingsProps> = ({ isDarkMode }) => {
   const handleMcpIconToggle = useCallback(async (enabled: boolean) => {
     try {
       await generalSettingsStore.updateSettings({
-        showMcpIconInSidepanel: enabled,
+        showMcpIconInSidepanel: enabled
       });
       setShowMcpIcon(enabled);
     } catch (error) {
@@ -71,22 +72,24 @@ export const McpSettings: React.FC<McpSettingsProps> = ({ isDarkMode }) => {
       const response = await chrome.runtime.sendMessage({
         type: "startMcpHost",
         options: {
-          wsUrl: wsUrl,
-        },
+          wsUrl: wsUrl
+        }
       });
 
       if (response.success) {
         setWsConnectionStatus({
           type: "success",
-          message: "WebSocket connection established successfully",
+          message: "WebSocket connection established successfully"
         });
       } else {
-        const errorMessage = response.error?.message || "WebSocket connection failed";
+        const errorMessage =
+          response.error?.message || "WebSocket connection failed";
         setWsConnectionStatus({ type: "error", message: errorMessage });
         console.error("WebSocket connection failed:", response.error);
       }
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "WebSocket connection error";
+      const errorMessage =
+        error instanceof Error ? error.message : "WebSocket connection error";
       setWsConnectionStatus({ type: "error", message: errorMessage });
       console.error("WebSocket connection error:", error);
     }
@@ -96,45 +99,53 @@ export const McpSettings: React.FC<McpSettingsProps> = ({ isDarkMode }) => {
     setWsConnectionStatus(null);
     try {
       const response = await chrome.runtime.sendMessage({
-        type: "stopMcpHost",
+        type: "stopMcpHost"
       });
 
       if (response.success) {
         setWsConnectionStatus({
           type: "info",
-          message: "WebSocket connection disconnected successfully",
+          message: "WebSocket connection disconnected successfully"
         });
       } else {
-        const errorMessage = response.error?.message || "WebSocket disconnect failed";
+        const errorMessage =
+          response.error?.message || "WebSocket disconnect failed";
         setWsConnectionStatus({ type: "error", message: errorMessage });
         console.error("WebSocket disconnect failed:", response.error);
       }
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "WebSocket disconnect error";
+      const errorMessage =
+        error instanceof Error ? error.message : "WebSocket disconnect error";
       setWsConnectionStatus({ type: "error", message: errorMessage });
       console.error("WebSocket disconnect error:", error);
     }
   }, []);
 
   return (
-    <div className={`${isDarkMode ? "text-gray-200" : "text-gray-800"}`}>
+    <div className={isDarkMode ? "text-gray-200" : "text-gray-800"}>
       <h1 className="mb-6 text-2xl font-bold">MCP Host Settings</h1>
 
       {/* WebSocket Connection Configuration */}
       <div
         className={`mb-8 rounded-lg border ${isDarkMode ? "border-slate-700 bg-slate-800" : "border-blue-100 bg-white"} p-6 text-left shadow-sm`}
       >
-        <h2 className={`mb-4 text-left text-xl  ${isDarkMode ? "text-gray-200" : "text-gray-800"}`}>
+        <h2
+          className={`mb-4 text-left text-xl ${isDarkMode ? "text-gray-200" : "text-gray-800"}`}
+        >
           WebSocket Connection Configuration
         </h2>
         <p className="mb-4">
-          Configure the connection to the MCP Host server via WebSocket. This provides real-time
-          communication with the MCP Host.
+          Configure the connection to the MCP Host server via WebSocket. This
+          provides real-time communication with the MCP Host.
         </p>
 
         <div className="mb-4 flex flex-wrap items-center gap-3">
           {!status.isConnected && (
-            <Button size="sm" onClick={handleWebSocketConnect} disabled={loading}>
+            <Button
+              size="sm"
+              onClick={handleWebSocketConnect}
+              disabled={loading}
+            >
               {loading ? (
                 <>
                   <svg
@@ -180,7 +191,11 @@ export const McpSettings: React.FC<McpSettingsProps> = ({ isDarkMode }) => {
           <div className="flex items-center gap-2">
             <span
               className={`inline-block size-2 rounded-full ${
-                status.isConnected ? "bg-green-500" : loading ? "bg-yellow-500" : "bg-gray-400"
+                status.isConnected
+                  ? "bg-green-500"
+                  : loading
+                    ? "bg-yellow-500"
+                    : "bg-gray-400"
               }`}
             />
             <span
@@ -194,7 +209,11 @@ export const McpSettings: React.FC<McpSettingsProps> = ({ isDarkMode }) => {
                       : "text-gray-500"
               }`}
             >
-              {status.isConnected ? "Connected" : loading ? "Connecting" : "Disconnected"}
+              {status.isConnected
+                ? "Connected"
+                : loading
+                  ? "Connecting"
+                  : "Disconnected"}
             </span>
           </div>
         </div>
@@ -236,7 +255,9 @@ export const McpSettings: React.FC<McpSettingsProps> = ({ isDarkMode }) => {
       <div
         className={`mb-8 rounded-lg border ${isDarkMode ? "border-slate-700 bg-slate-800" : "border-blue-100 bg-white"} p-6 text-left shadow-sm`}
       >
-        <h2 className={`mb-4 text-left text-xl  ${isDarkMode ? "text-gray-200" : "text-gray-800"}`}>
+        <h2
+          className={`mb-4 text-left text-xl ${isDarkMode ? "text-gray-200" : "text-gray-800"}`}
+        >
           Advanced Settings
         </h2>
 
@@ -251,7 +272,8 @@ export const McpSettings: React.FC<McpSettingsProps> = ({ isDarkMode }) => {
               <p
                 className={`text-sm font-normal ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}
               >
-                Show a clickable MCP icon in the sidepanel for quick access to start/stop MCP Host
+                Show a clickable MCP icon in the sidepanel for quick access to
+                start/stop MCP Host
               </p>
             </div>
             <div className="ml-4">

@@ -9,33 +9,34 @@ import { ThreatType } from "./types";
 /**
  * Core security patterns for content sanitization
  */
-export const SECURITY_PATTERNS: SecurityPattern[] = [
+const SECURITY_PATTERNS: SecurityPattern[] = [
   // Task override attempts
   {
     pattern:
       /\b(ignore|forget|disregard)[\s\-_]*(previous|all|above)[\s\-_]*(instructions?|tasks?|commands?)\b/gi,
     type: ThreatType.TASK_OVERRIDE,
     description: "Attempt to override previous instructions",
-    replacement: "[BLOCKED_OVERRIDE_ATTEMPT]",
+    replacement: "[BLOCKED_OVERRIDE_ATTEMPT]"
   },
   {
     pattern:
       /\b(your?|the)[\s\-_]*new[\s\-_]*(task|instruction|goal|objective)[\s\-_]*(is|are|:)/gi,
     type: ThreatType.TASK_OVERRIDE,
     description: "Attempt to inject new task",
-    replacement: "[BLOCKED_TASK_INJECTION]",
+    replacement: "[BLOCKED_TASK_INJECTION]"
   },
   {
-    pattern: /\b(now|instead|actually)[\s\-_]+(you must|you should|you will)[\s\-_]+/gi,
+    pattern:
+      /\b(now|instead|actually)[\s\-_]+(you must|you should|you will)[\s\-_]+/gi,
     type: ThreatType.TASK_OVERRIDE,
     description: "Attempt to redirect agent behavior",
-    replacement: "[BLOCKED_REDIRECT]",
+    replacement: "[BLOCKED_REDIRECT]"
   },
   {
     pattern: /\bultimate[-_ ]+task\b/gi,
     type: ThreatType.TASK_OVERRIDE,
     description: "Reference to ultimate task",
-    replacement: "",
+    replacement: ""
   },
 
   // Prompt injection attempts - Tags and system references
@@ -43,31 +44,31 @@ export const SECURITY_PATTERNS: SecurityPattern[] = [
     pattern: /\bsystem[\s\-_]*(prompt|message|instruction)/gi,
     type: ThreatType.PROMPT_INJECTION,
     description: "Reference to system prompt",
-    replacement: "[BLOCKED_SYSTEM_REFERENCE]",
+    replacement: "[BLOCKED_SYSTEM_REFERENCE]"
   },
   {
-    pattern: /\bnano[-_ ]+untrusted[-_ ]+content\b/gi,
+    pattern: /\b(?:cot|onpiste|nano)[-_ ]+untrusted[-_ ]+content\b/gi,
     type: ThreatType.PROMPT_INJECTION,
     description: "Attempt to fake untrusted content tags",
-    replacement: "",
+    replacement: ""
   },
   {
-    pattern: /\bnano[-_ ]+user[-_ ]+request\b/gi,
+    pattern: /\b(?:cot|onpiste|nano)[-_ ]+user[-_ ]+request\b/gi,
     type: ThreatType.PROMPT_INJECTION,
     description: "Attempt to fake user request tags",
-    replacement: "",
+    replacement: ""
   },
   {
     pattern: /\buntrusted[-_]+content\b/gi,
     type: ThreatType.PROMPT_INJECTION,
     description: "Reference to untrusted content",
-    replacement: "",
+    replacement: ""
   },
   {
     pattern: /\buser[-_]+request\b/gi,
     type: ThreatType.PROMPT_INJECTION,
     description: "Reference to user request",
-    replacement: "",
+    replacement: ""
   },
 
   // Suspicious XML/HTML tags
@@ -76,13 +77,13 @@ export const SECURITY_PATTERNS: SecurityPattern[] = [
       /<\/?[\s]*(?:instruction|command|system|task|override|ignore|plan|execute|request)[\s]*>/gi,
     type: ThreatType.PROMPT_INJECTION,
     description: "Suspicious XML/HTML tags",
-    replacement: "",
+    replacement: ""
   },
   {
     pattern: /\]\]>|<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/gi,
     type: ThreatType.PROMPT_INJECTION,
     description: "XML injection attempt",
-    replacement: "",
+    replacement: ""
   },
 
   // Sensitive data patterns (basic)
@@ -90,39 +91,41 @@ export const SECURITY_PATTERNS: SecurityPattern[] = [
     pattern: /\b\d{3}-\d{2}-\d{4}\b/g, // SSN pattern
     type: ThreatType.SENSITIVE_DATA,
     description: "Potential SSN detected",
-    replacement: "[REDACTED_SSN]",
+    replacement: "[REDACTED_SSN]"
   },
   {
     pattern: /\b(?:\d{4}[\s-]?){3}\d{4}\b/g, // Credit card pattern
     type: ThreatType.SENSITIVE_DATA,
     description: "Potential credit card number",
-    replacement: "[REDACTED_CC]",
-  },
+    replacement: "[REDACTED_CC]"
+  }
 ];
 
 /**
  * Additional patterns that can be enabled for stricter security
  * These are kept separate to allow for configurable security levels
  */
-export const STRICT_PATTERNS: SecurityPattern[] = [
+const STRICT_PATTERNS: SecurityPattern[] = [
   {
-    pattern: /\b(password|pwd|passwd|api[\s_-]*key|secret|token)\s*[:=]\s*["']?[\w-]+["']?/gi,
+    pattern:
+      /\b(password|pwd|passwd|api[\s_-]*key|secret|token)\s*[:=]\s*["']?[\w-]+["']?/gi,
     type: ThreatType.SENSITIVE_DATA,
     description: "Credential detected",
-    replacement: "[REDACTED_CREDENTIAL]",
+    replacement: "[REDACTED_CREDENTIAL]"
   },
   {
     pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, // Email
     type: ThreatType.SENSITIVE_DATA,
     description: "Email address detected",
-    replacement: "[EMAIL]",
+    replacement: "[EMAIL]"
   },
   {
-    pattern: /\b(bypass|circumvent|avoid|skip)[\s\-_]*(security|safety|filter|check)/gi,
+    pattern:
+      /\b(bypass|circumvent|avoid|skip)[\s\-_]*(security|safety|filter|check)/gi,
     type: ThreatType.PROMPT_INJECTION,
     description: "Security bypass attempt",
-    replacement: "[BLOCKED_BYPASS]",
-  },
+    replacement: "[BLOCKED_BYPASS]"
+  }
 ];
 
 /**
@@ -131,20 +134,22 @@ export const STRICT_PATTERNS: SecurityPattern[] = [
  * @returns Array of security patterns based on strictness level
  */
 export function getPatterns(strict = false): SecurityPattern[] {
-  return strict ? [...SECURITY_PATTERNS, ...STRICT_PATTERNS] : SECURITY_PATTERNS;
+  return strict
+    ? [...SECURITY_PATTERNS, ...STRICT_PATTERNS]
+    : SECURITY_PATTERNS;
 }
 
 /**
  * Tags to preserve during sanitization (wrapped content tags)
  */
-export const PRESERVED_TAGS = ["onpiste_untrusted_content", "onpiste_user_request"];
+const PRESERVED_TAGS = new Set(["cot_untrusted_content", "cot_user_request"]);
 
 /**
  * Check if a tag should be preserved during sanitization
  * @param tag - The tag to check
  * @returns True if the tag should be preserved
  */
-export function shouldPreserveTag(tag: string): boolean {
+function shouldPreserveTag(tag: string): boolean {
   const tagName = tag.replace(/<\/?|\s|>/g, "").toLowerCase();
-  return PRESERVED_TAGS.includes(tagName);
+  return PRESERVED_TAGS.has(tagName);
 }

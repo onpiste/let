@@ -14,7 +14,7 @@ export enum McpErrorCode {
   STOP_FAILED = "MCP_STOP_FAILED",
 
   // Other generic errors
-  UNKNOWN = "MCP_UNKNOWN_ERROR",
+  UNKNOWN = "MCP_UNKNOWN_ERROR"
 }
 
 /**
@@ -33,6 +33,10 @@ export interface McpError {
  * @param details Optional additional details about the error
  * @returns Structured McpError object
  */
-export function createMcpError(code: McpErrorCode, message: string, details?: unknown): McpError {
+export function createMcpError(
+  code: McpErrorCode,
+  message: string,
+  details?: unknown
+): McpError {
   return { code, message, details };
 }

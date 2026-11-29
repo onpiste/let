@@ -19,6 +19,10 @@
     "**/env.d.ts",
     "**/dist/**",
     "**/.wrangler/**",
-    "package-lock.json"
+    "package-lock.json",
+    "**/.next/**",
+    "**/.open-next/**",
+    "apps/extension/packages/hmr/build/**",
+    "apps/extension/web/src/lib/generated-content.json"
   ]
 }

@@ -1,4 +1,4 @@
-// Internal types for onpiste MCP server
+// Internal types for the Cot extension's MCP server
 export interface BrowserState {
   currentTab?: {
     id: number;
@@ -19,31 +19,35 @@ export interface BrowserState {
   timestamp: number;
 }
 
-export interface RpcRequest {
+interface RpcRequest {
   id?: string;
   method: string;
   params?: any;
 }
 
-export interface RpcResponse {
+interface RpcResponse {
   id?: string;
   result?: any;
   error?: any;
 }
 
-export type RpcRequestOptions = Record<string, any>;
+type RpcRequestOptions = Record<string, any>;
 
-export interface Resource {
+interface Resource {
   uri: string;
   name: string;
   mimeType: string;
   description: string;
-  read(): Promise<{ contents: Array<{ uri: string; mimeType: string; text: string }> }>;
+  read(): Promise<{
+    contents: Array<{ uri: string; mimeType: string; text: string }>;
+  }>;
 }
 
-export interface Tool<Args = any> {
+interface Tool<Args = any> {
   name: string;
   description: string;
   inputSchema: Record<string, any>;
-  execute: (args: Args) => Promise<import("@modelcontextprotocol/sdk/types.js").CallToolResult>;
+  execute: (
+    args: Args
+  ) => Promise<import("@modelcontextprotocol/sdk/types.js").CallToolResult>;
 }

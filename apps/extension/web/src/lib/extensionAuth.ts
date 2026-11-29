@@ -1,5 +1,5 @@
-import { decodeJwt, jwtVerify, SignJWT } from "jose";
 import { env } from "@/env.mjs";
+import { decodeJwt, jwtVerify, SignJWT } from "jose";
 
 const JWT_SECRET = new TextEncoder().encode(env.AUTH_SECRET);
 const TOKEN_EXPIRY_DAYS = 30;
@@ -24,7 +24,7 @@ export async function generateExtensionToken(payload: {
 
   const token = await new SignJWT({
     userId: payload.userId,
-    email: payload.email,
+    email: payload.email
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt(now)
@@ -37,19 +37,23 @@ export async function generateExtensionToken(payload: {
 /**
  * Verify and decode a JWT token from the extension
  */
-export async function verifyExtensionToken(token: string): Promise<ExtensionJWTPayload | null> {
+export async function verifyExtensionToken(
+  token: string
+): Promise<ExtensionJWTPayload | null> {
   try {
     // Validate token format before attempting verification
     // JWT should have 3 parts separated by dots
     if (!token || typeof token !== "string") {
-      console.error("Token verification failed: Invalid token type or empty token");
+      console.error(
+        "Token verification failed: Invalid token type or empty token"
+      );
       return null;
     }
 
     const parts = token.split(".");
     if (parts.length !== 3) {
       console.error(
-        `Token verification failed: Invalid JWT format. Expected 3 parts, got ${parts.length}`,
+        `Token verification failed: Invalid JWT format. Expected 3 parts, got ${parts.length}`
       );
       return null;
     }
@@ -61,7 +65,7 @@ export async function verifyExtensionToken(token: string): Promise<ExtensionJWTP
     }
 
     const { payload } = await jwtVerify(token, JWT_SECRET, {
-      algorithms: ["HS256"],
+      algorithms: ["HS256"]
     });
 
     return payload as unknown as ExtensionJWTPayload;
@@ -81,7 +85,7 @@ export async function canRefreshToken(token: string): Promise<boolean> {
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET, {
       algorithms: ["HS256"],
-      clockTolerance: REFRESH_GRACE_PERIOD_DAYS * 24 * 60 * 60,
+      clockTolerance: REFRESH_GRACE_PERIOD_DAYS * 24 * 60 * 60
     });
 
     const now = Math.floor(Date.now() / 1000);
@@ -116,7 +120,9 @@ function _validateExtensionOrigin(origin: string | null): boolean {
 /**
  * Extract token from Authorization header
  */
-export function extractTokenFromHeader(authHeader: string | null): string | null {
+export function extractTokenFromHeader(
+  authHeader: string | null
+): string | null {
   if (!authHeader?.startsWith("Bearer ")) {
     return null;
   }
@@ -129,7 +135,9 @@ export function extractTokenFromHeader(authHeader: string | null): string | null
  * Extract token from X-Onpiste-Auth-Token custom header
  * Used for gateway authentication to avoid conflicts with LLM provider headers
  */
-export function extractTokenFromCustomHeader(customHeader: string | null): string | null {
+export function extractTokenFromCustomHeader(
+  customHeader: string | null
+): string | null {
   if (!customHeader?.startsWith("Bearer ")) {
     return null;
   }

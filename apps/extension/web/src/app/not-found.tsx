@@ -7,7 +7,7 @@ export default function NotFound() {
           <style
             dangerouslySetInnerHTML={{
               __html:
-                "body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}",
+                "body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}"
             }}
           />
           <h1 className="next-error-h1" style={styles.h1}>
@@ -31,11 +31,11 @@ const styles = {
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "center"
   },
 
   desc: {
-    display: "inline-block",
+    display: "inline-block"
   },
 
   h1: {
@@ -45,13 +45,13 @@ const styles = {
     fontSize: 24,
     fontWeight: 500,
     verticalAlign: "top",
-    lineHeight: "49px",
+    lineHeight: "49px"
   },
 
   h2: {
     fontSize: 14,
     fontWeight: 400,
     lineHeight: "49px",
-    margin: 0,
-  },
+    margin: 0
+  }
 } as const;

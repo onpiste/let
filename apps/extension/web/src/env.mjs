@@ -19,11 +19,11 @@ export const env = createEnv({
       // Since NextAuth.js automatically uses the VERCEL_URL if present.
       (str) => process.env.VERCEL_URL ?? str,
       // VERCEL_URL doesn't include `https` so it cant be validated as a URL
-      process.env.VERCEL ? z.string().min(1) : z.string().url(),
+      process.env.VERCEL ? z.string().min(1) : z.string().url()
     ),
     // Add `.min(1) on ID and SECRET if you want to make sure they're not empty
     // Legacy BASIC plan price IDs (kept for backward compatibility with existing subscriptions)
-   
+
     PRO_MONTHLY_PRICE_ID: z.string(),
     PRO_YEARLY_PRICE_ID: z.string(),
     MAX_MONTHLY_PRICE_ID: z.string(),
@@ -32,9 +32,9 @@ export const env = createEnv({
     FLEXCREDIT_PRO_PRICE_ID: z.string(),
     STRIPE_SECRET_KEY: z.string(),
     STRIPE_WEBHOOK_SECRET: z.string(),
-    HOST_NAME: z.string(),
+    HOST_NAME: z.string()
     // COVERAGE_LAMBDA_URL: z.string().url(),
-    // SANITY_PROJECT_ID: z.string(), 
+    // SANITY_PROJECT_ID: z.string(),
     // SANITY_DATASET: z.string(),
     // SANITY_API_VERSION: z.string().default("2023-05-03"),
   },
@@ -47,7 +47,7 @@ export const env = createEnv({
     // NEXT_PUBLIC_CLIENTVAR: z.string().min(1),
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string(),
     NEXT_PUBLIC_DOMAIN: z.string(),
-    NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.string(),
+    NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.string()
   },
   /*
    * Due to how Next.js bundles environment variables on Edge and Client,
@@ -71,7 +71,8 @@ export const env = createEnv({
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     HOST_NAME: process.env.HOST_NAME,
-    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
 
     NEXT_PUBLIC_DOMAIN: process.env.NEXT_PUBLIC_DOMAIN,
     // COVERAGE_LAMBDA_URL: process.env.COVERAGE_LAMBDA_URL,
@@ -82,6 +83,6 @@ export const env = createEnv({
     NEXT_PUBLIC_SANITY_PROJECT_ID: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
     NEXT_PUBLIC_SANITY_DATASET: process.env.NEXT_PUBLIC_SANITY_DATASET,
     FLEXCREDIT_BASIC_PRICE_ID: process.env.FLEXCREDIT_BASIC_PRICE_ID,
-    FLEXCREDIT_PRO_PRICE_ID: process.env.FLEXCREDIT_PRO_PRICE_ID,
-  },
+    FLEXCREDIT_PRO_PRICE_ID: process.env.FLEXCREDIT_PRO_PRICE_ID
+  }
 });

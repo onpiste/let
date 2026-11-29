@@ -1,8 +1,9 @@
-import { t } from "@onpiste/i18n";
-import { firewallStore } from "@onpiste/storage";
-import { Button } from "@workspace/ui/components/button";
-import { Switch } from "@workspace/ui/components/switch";
 import { useCallback, useEffect, useState } from "react";
+
+import { t } from "@cot/extension-i18n";
+import { firewallStore } from "@cot/extension-storage";
+import { Button } from "@cot/extension-ui/components/button";
+import { Switch } from "@cot/extension-ui/components/switch";
 
 interface FirewallSettingsProps {
   isDarkMode: boolean;
@@ -87,7 +88,7 @@ export const FirewallSettings = ({ isDarkMode }: FirewallSettingsProps) => {
             </div>
           </div>
 
-          <div className="mb-6 mt-10 flex items-center justify-between">
+          <div className="mt-10 mb-6 flex items-center justify-between">
             <div className="flex space-x-2">
               <Button
                 size="sm"
@@ -140,7 +141,9 @@ export const FirewallSettings = ({ isDarkMode }: FirewallSettingsProps) => {
                         isDarkMode ? "bg-slate-700" : "bg-gray-100"
                       }`}
                     >
-                      <span className={`text-sm ${isDarkMode ? "text-gray-200" : "text-gray-700"}`}>
+                      <span
+                        className={`text-sm ${isDarkMode ? "text-gray-200" : "text-gray-700"}`}
+                      >
                         {url}
                       </span>
                       <Button
@@ -170,7 +173,9 @@ export const FirewallSettings = ({ isDarkMode }: FirewallSettingsProps) => {
                       isDarkMode ? "bg-slate-700" : "bg-gray-100"
                     }`}
                   >
-                    <span className={`text-sm ${isDarkMode ? "text-gray-200" : "text-gray-700"}`}>
+                    <span
+                      className={`text-sm ${isDarkMode ? "text-gray-200" : "text-gray-700"}`}
+                    >
                       {url}
                     </span>
                     <Button

@@ -71,6 +71,11 @@ Cot is meant to be forked and changed. The usual first steps:
      user's own API key don't count.
    - `MAX_REMINDERS` (default 50): scheduled reminders per assistant.
 
+   **OpenAI-compatible route.** `LLM_BASE_PATH` (`/chat/llm/v1`) serves
+   Chat Completions on each user's own model, with their bearer token as the
+   API key. The browser extension uses it; build the extension with
+   `VITE_COT_URL` set to your domain (see `apps/extension/README.md`).
+
    **Web search and Deep Research.** Every user, whatever model they chat
    with, gets `searchWeb` (Google Search grounding) and `deepResearch`
    (Gemini's Deep Research agent, which runs for several minutes and posts
@@ -294,6 +299,10 @@ apps/server/               # @cot/server — Cloudflare Worker
 apps/mobile/               # native SwiftUI iOS app (XcodeGen, not a Bun workspace)
   project.yml              #   bundle id, server URL, URL scheme
   Cot/                     #   Core (auth, socket), Chat, Settings
+apps/extension/            # @cot/extension — Chrome side panel: summary, ask, scraper, browser agents
+  chrome-extension/        #   manifest + background service worker (agents, DOM, browser actions)
+  pages/                   #   side panel and options page
+  packages/                #   storage (Cot sign-in, model, transcription), ui, i18n, logger, mcp
 apps/web/                  # @cot/web — React client (its Vite build also bundles the Worker)
   src/app.tsx              #   session state and page switching
   src/pages/chat/          #   chat page and its components

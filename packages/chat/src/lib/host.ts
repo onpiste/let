@@ -1,0 +1,40 @@
+import type { UIMessage } from "ai";
+import type { ReactNode } from "react";
+
+/** A user message as it goes to the server. */
+export type OutgoingMessage = {
+  parts: UIMessage["parts"];
+  /** Merged into the message's metadata (e.g. pageAsk from @cot/shared). */
+  metadata?: Record<string, unknown>;
+};
+
+/** A `/name` shortcut typed in the composer (the slash menu). */
+export type SlashCommand = {
+  /** Typed after the slash: lowercase, no spaces. */
+  name: string;
+  description: string;
+  /** Picking it leaves `/name ` in the box for the text it runs with. */
+  takesInput?: boolean;
+  /** `input` is what followed `/name`, trimmed (may be empty). */
+  run: (input: string) => void;
+};
+
+/**
+ * What a host page adds to the chat. The web app adds nothing; the
+ * extension's side panel adds its page bar (Ask mode, summary, snippets)
+ * and the page text that goes with a message.
+ */
+export type ChatHost = {
+  /** One-click starters shown before the built-in ones in an empty chat. */
+  actions: { label: string; run: () => void }[];
+  /** The slash menu's shortcuts; none on the web app yet. */
+  commands?: SlashCommand[];
+  /** Shown above the composer. */
+  accessory?: ReactNode;
+  /** Rewrites a message the user typed before it is sent. */
+  prepareSend?: (message: OutgoingMessage) => Promise<OutgoingMessage>;
+  /** Sent as soon as it's set (it leaves the draft alone). */
+  outgoing?: OutgoingMessage | null;
+  /** The host clears `outgoing` here. */
+  onOutgoingSent?: () => void;
+};

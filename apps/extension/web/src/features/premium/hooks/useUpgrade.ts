@@ -1,7 +1,8 @@
-import { loadStripe, type Stripe } from "@stripe/stripe-js";
-import { useMemo } from "react";
 import { env } from "@/env.mjs";
 import { trpc } from "@/lib/trpc";
+import { loadStripe, type Stripe } from "@stripe/stripe-js";
+import { useMemo } from "react";
+
 import type { PeriodType, PlanType } from "./useSubscription";
 
 /**
@@ -12,11 +13,12 @@ export function useUpgrade() {
   // Initialize Stripe client
   const stripePromise = useMemo<Promise<Stripe | null>>(
     () => loadStripe(env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY),
-    [],
+    []
   );
 
   // Use tRPC mutation to create upgrade session
-  const upgradeSubscriptionMutation = trpc.payment.upgradeSubscription.useMutation();
+  const upgradeSubscriptionMutation =
+    trpc.payment.upgradeSubscription.useMutation();
 
   return {
     /**
@@ -29,7 +31,7 @@ export function useUpgrade() {
         // Call backend API to create upgrade session
         const response = await upgradeSubscriptionMutation.mutateAsync({
           newPlan,
-          newPeriod,
+          newPeriod
         });
 
         // Load Stripe client
@@ -40,7 +42,7 @@ export function useUpgrade() {
 
         // Redirect to Stripe checkout page
         await stripe.redirectToCheckout({
-          sessionId: response.id,
+          sessionId: response.id
         });
 
         return { success: true };
@@ -51,6 +53,6 @@ export function useUpgrade() {
 
     // Upgrade status
     isUpgrading: upgradeSubscriptionMutation.isLoading,
-    upgradeError: upgradeSubscriptionMutation.error,
+    upgradeError: upgradeSubscriptionMutation.error
   };
 }

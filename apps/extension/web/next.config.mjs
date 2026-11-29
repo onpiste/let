@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -12,21 +13,21 @@ if (process.env.NODE_ENV === "development") {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
-  transpilePackages: ["@onpiste/shared", "@workspace/ui"],
+  transpilePackages: ["@cot/extension-shared", "@cot/extension-ui"],
   turbopack: {
-    root: path.join(__dirname, ".."),
+    root: path.join(__dirname, "..")
   },
   images: {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "lh3.googleusercontent.com",
+        hostname: "lh3.googleusercontent.com"
       },
       {
         protocol: "https",
-        hostname: "onpiste.work",
-      },
-    ],
+        hostname: "onpiste.work"
+      }
+    ]
   },
   async headers() {
     return [
@@ -37,8 +38,8 @@ const nextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-XSS-Protection", value: "1; mode=block" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-        ],
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+        ]
       },
       {
         source: "/api/:path*",
@@ -49,19 +50,22 @@ const nextConfig = {
             value:
               process.env.NODE_ENV === "development"
                 ? "http://localhost:8788"
-                : "https://onpiste.work",
+                : "https://onpiste.work"
           },
-          { key: "Access-Control-Allow-Methods", value: "GET,OPTIONS,PATCH,DELETE,POST,PUT" },
+          {
+            key: "Access-Control-Allow-Methods",
+            value: "GET,OPTIONS,PATCH,DELETE,POST,PUT"
+          },
           {
             key: "Access-Control-Allow-Headers",
             value:
-              "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization",
+              "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization"
           },
           // Security headers for API routes
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-XSS-Protection", value: "1; mode=block" },
-        ],
+          { key: "X-XSS-Protection", value: "1; mode=block" }
+        ]
       },
       {
         source: "/api/auth/google-one-tap",
@@ -72,15 +76,18 @@ const nextConfig = {
             value:
               process.env.NODE_ENV === "development"
                 ? "http://localhost:8788"
-                : "https://onpiste.work",
+                : "https://onpiste.work"
           },
           { key: "Access-Control-Allow-Methods", value: "POST, OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
+          {
+            key: "Access-Control-Allow-Headers",
+            value: "Content-Type, Authorization"
+          },
           // Security headers for auth routes
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-XSS-Protection", value: "1; mode=block" },
-        ],
+          { key: "X-XSS-Protection", value: "1; mode=block" }
+        ]
       },
       {
         // CORS for Chrome extension auth endpoints
@@ -91,13 +98,13 @@ const nextConfig = {
           { key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
           {
             key: "Access-Control-Allow-Headers",
-            value: "Content-Type, Authorization",
+            value: "Content-Type, Authorization"
           },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-        ],
-      },
+          { key: "X-Content-Type-Options", value: "nosniff" }
+        ]
+      }
     ];
-  },
+  }
 };
 
 export default nextConfig;

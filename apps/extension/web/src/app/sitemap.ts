@@ -1,6 +1,6 @@
-import type { MetadataRoute } from "next";
 import { BRAND_CONFIG } from "@/config/brand.config";
 import { getAllBlogs } from "@/lib/content";
+import type { MetadataRoute } from "next";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = BRAND_CONFIG.url.base;
@@ -12,45 +12,45 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: baseUrl,
       lastModified: currentDate,
       changeFrequency: "weekly",
-      priority: 1.0,
+      priority: 1.0
     },
     {
       url: `${baseUrl}/pricing`,
       lastModified: currentDate,
       changeFrequency: "weekly",
-      priority: 0.8,
+      priority: 0.8
     },
     {
       url: `${baseUrl}/blogs`,
       lastModified: currentDate,
       changeFrequency: "daily",
-      priority: 0.85,
+      priority: 0.85
     },
     {
       url: `${baseUrl}/integrations`,
       lastModified: currentDate,
       changeFrequency: "weekly",
-      priority: 0.75,
+      priority: 0.75
     },
     // Legal and policy pages
     {
       url: `${baseUrl}/privacy-policy`,
       lastModified: new Date("2025-12-30T00:00:00+00:00"),
       changeFrequency: "monthly",
-      priority: 0.5,
+      priority: 0.5
     },
     {
       url: `${baseUrl}/terms-of-service`,
       lastModified: new Date("2025-12-30T00:00:00+00:00"),
       changeFrequency: "monthly",
-      priority: 0.5,
+      priority: 0.5
     },
     {
       url: `${baseUrl}/cookies`,
       lastModified: new Date("2025-12-30T00:00:00+00:00"),
       changeFrequency: "monthly",
-      priority: 0.4,
-    },
+      priority: 0.4
+    }
   ];
 
   // Dynamically generate blog pages
@@ -59,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${baseUrl}/blogs/${blog.slug}`,
     lastModified: new Date(blog.frontmatter.date),
     changeFrequency: "monthly" as const,
-    priority: 0.7,
+    priority: 0.7
   }));
 
   // Dynamically generate documentation pages

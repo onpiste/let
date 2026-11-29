@@ -1,6 +1,15 @@
 /** biome-ignore-all lint/suspicious/noConsole: Console logging is intentional for WebSocket debugging */
-import { createMcpError, McpErrorCode } from "@onpiste/shared/lib/errors/mcp-errors";
-import type { RpcHandler, RpcRequest, RpcRequestOptions, RpcResponse } from "./host-manager";
+import {
+  createMcpError,
+  McpErrorCode
+} from "@cot/extension-shared/lib/errors/mcp-errors";
+
+import type {
+  RpcHandler,
+  RpcRequest,
+  RpcRequestOptions,
+  RpcResponse
+} from "./host-manager";
 
 /**
  * A function that handles a message and returns a promise
@@ -17,7 +26,7 @@ export class WebSocketHostManager {
     isConnected: false,
     startTime: 0,
     version: "",
-    runMode: "websocket",
+    runMode: "websocket"
   };
   private rpcMethodHandlers: Map<string, RpcHandler> = new Map();
   private messageHandlers: Map<string, MessageHandler> = new Map();
@@ -76,19 +85,25 @@ export class WebSocketHostManager {
             const message = JSON.parse(event.data);
             this.handleMessage(message);
           } catch (error) {
-            console.error("[WebSocketHostManager] Error parsing message:", error);
+            console.error(
+              "[WebSocketHostManager] Error parsing message:",
+              error
+            );
           }
         };
 
         this.ws.onclose = (event) => {
           console.debug(
-            `[WebSocketHostManager] WebSocket connection closed: ${event.code} ${event.reason}`,
+            `[WebSocketHostManager] WebSocket connection closed: ${event.code} ${event.reason}`
           );
           this.status.isConnected = false;
           this.stopHeartbeat();
 
           // Attempt to reconnect if not a clean close
-          if (event.code !== 1000 && this.reconnectAttempts < this.maxReconnectAttempts) {
+          if (
+            event.code !== 1000 &&
+            this.reconnectAttempts < this.maxReconnectAttempts
+          ) {
             this.scheduleReconnect();
           }
         };
@@ -97,9 +112,13 @@ export class WebSocketHostManager {
           console.error("[WebSocketHostManager] WebSocket error:", error);
           this.status.isConnected = false;
           reject(
-            createMcpError(McpErrorCode.HOST_NOT_FOUND, `WebSocket connection failed: ${error}`, {
-              originalError: error,
-            }),
+            createMcpError(
+              McpErrorCode.HOST_NOT_FOUND,
+              `WebSocket connection failed: ${error}`,
+              {
+                originalError: error
+              }
+            )
           );
         };
 
@@ -107,22 +126,29 @@ export class WebSocketHostManager {
         setTimeout(() => {
           if (!this.status.isConnected) {
             reject(
-              createMcpError(McpErrorCode.HOST_NOT_FOUND, "WebSocket connection timeout", {
-                timeout: true,
-              }),
+              createMcpError(
+                McpErrorCode.HOST_NOT_FOUND,
+                "WebSocket connection timeout",
+                {
+                  timeout: true
+                }
+              )
             );
           }
         }, 5000);
       } catch (error) {
-        console.error("[WebSocketHostManager] Failed to create WebSocket connection:", error);
+        console.error(
+          "[WebSocketHostManager] Failed to create WebSocket connection:",
+          error
+        );
         reject(
           createMcpError(
             McpErrorCode.HOST_NOT_FOUND,
             `Failed to create WebSocket connection: ${error}`,
             {
-              originalError: error,
-            },
-          ),
+              originalError: error
+            }
+          )
         );
       }
     });
@@ -166,17 +192,20 @@ export class WebSocketHostManager {
     this.reconnectAttempts++;
     const delay = Math.min(
       this.reconnectDelay * 2 ** (this.reconnectAttempts - 1),
-      this.maxReconnectDelay,
+      this.maxReconnectDelay
     );
 
     console.debug(
-      `[WebSocketHostManager] Scheduling reconnect attempt ${this.reconnectAttempts} in ${delay}ms`,
+      `[WebSocketHostManager] Scheduling reconnect attempt ${this.reconnectAttempts} in ${delay}ms`
     );
 
     this.reconnectTimeoutId = setTimeout(() => {
       this.reconnectTimeoutId = null;
       this.connect().catch((error) => {
-        console.error("[WebSocketHostManager] Reconnect attempt failed:", error);
+        console.error(
+          "[WebSocketHostManager] Reconnect attempt failed:",
+          error
+        );
       });
     }, delay);
   }
@@ -195,7 +224,7 @@ export class WebSocketHostManager {
           type: "rpc_request",
           id: pingId,
           method: "ping",
-          params: {},
+          params: {}
         });
       }
     }, 30000); // Send ping every 30 seconds
@@ -216,7 +245,10 @@ export class WebSocketHostManager {
    */
   private handleMessage(message: any): void {
     console.info("[WebSocketHostManager] === RECEIVED MESSAGE ===");
-    console.debug("[WebSocketHostManager] Received message:", JSON.stringify(message, null, 2));
+    console.debug(
+      "[WebSocketHostManager] Received message:",
+      JSON.stringify(message, null, 2)
+    );
     const { type, ...data } = message;
     console.info(`[WebSocketHostManager] Message type: ${type}`);
 
@@ -234,13 +266,15 @@ export class WebSocketHostManager {
 
     // Check if this is an RPC method call (direct method name as type)
     if (this.rpcMethodHandlers.has(type)) {
-      console.debug(`[WebSocketHostManager] Handling as direct RPC method call: ${type}`);
+      console.debug(
+        `[WebSocketHostManager] Handling as direct RPC method call: ${type}`
+      );
       // Treat this as an RPC request with the method name as the type
       const rpcRequest = {
         type: "rpc_request",
         method: type,
         id: message.id || this.generateRequestId(),
-        params: data.payload || data, // Use payload if available, otherwise use data
+        params: data.payload || data // Use payload if available, otherwise use data
       };
       this.handleRpcRequest(rpcRequest);
       return;
@@ -249,12 +283,19 @@ export class WebSocketHostManager {
     // Handle other message types
     const handler = this.messageHandlers.get(type);
     if (handler) {
-      console.debug(`[WebSocketHostManager] Handling as message handler: ${type}`);
+      console.debug(
+        `[WebSocketHostManager] Handling as message handler: ${type}`
+      );
       handler(data).catch((error) => {
-        console.error(`[WebSocketHostManager] Error in message handler for ${type}:`, error);
+        console.error(
+          `[WebSocketHostManager] Error in message handler for ${type}:`,
+          error
+        );
       });
     } else {
-      console.debug(`[WebSocketHostManager] No handler for message type: ${type}`);
+      console.debug(
+        `[WebSocketHostManager] No handler for message type: ${type}`
+      );
     }
   }
 
@@ -266,7 +307,9 @@ export class WebSocketHostManager {
     const pendingRequest = this.pendingRequests.get(id);
 
     if (!pendingRequest) {
-      console.warn(`[WebSocketHostManager] No pending request found for RPC response ID: ${id}`);
+      console.warn(
+        `[WebSocketHostManager] No pending request found for RPC response ID: ${id}`
+      );
       return;
     }
 
@@ -286,20 +329,24 @@ export class WebSocketHostManager {
   private handleRpcRequest(message: any): void {
     const { method, id } = message;
     console.info(`[WebSocketHostManager] === HANDLING RPC REQUEST ===`);
-    console.debug(`[WebSocketHostManager] Handling RPC request: method=${method}, id=${id}`);
+    console.debug(
+      `[WebSocketHostManager] Handling RPC request: method=${method}, id=${id}`
+    );
     console.debug(
       `[WebSocketHostManager] Available RPC methods:`,
-      Array.from(this.rpcMethodHandlers.keys()),
+      Array.from(this.rpcMethodHandlers.keys())
     );
 
     const handler = this.rpcMethodHandlers.get(method);
 
     if (!handler) {
-      console.warn(`[WebSocketHostManager] No handler registered for RPC method: ${method}`);
+      console.warn(
+        `[WebSocketHostManager] No handler registered for RPC method: ${method}`
+      );
       this.sendMessage({
         type: "rpc_response",
         id,
-        error: { code: -32601, message: `Method not found: ${method}` },
+        error: { code: -32601, message: `Method not found: ${method}` }
       });
       return;
     }
@@ -307,23 +354,29 @@ export class WebSocketHostManager {
     console.debug(`[WebSocketHostManager] Found handler for method: ${method}`);
     handler(message)
       .then((response) => {
-        console.debug(`[WebSocketHostManager] RPC handler response for ${method}:`, response);
+        console.debug(
+          `[WebSocketHostManager] RPC handler response for ${method}:`,
+          response
+        );
         this.sendMessage({
           type: "rpc_response",
           id,
-          ...response, // Send the entire response object
+          ...response // Send the entire response object
         });
       })
       .catch((error) => {
-        console.error(`[WebSocketHostManager] Error in RPC handler for method ${method}:`, error);
+        console.error(
+          `[WebSocketHostManager] Error in RPC handler for method ${method}:`,
+          error
+        );
         this.sendMessage({
           type: "rpc_response",
           id,
           error: {
             code: -32603,
             message: "Internal error",
-            data: error.message,
-          },
+            data: error.message
+          }
         });
       });
   }
@@ -333,12 +386,15 @@ export class WebSocketHostManager {
    */
   public sendMessage(message: any): void {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      console.debug("[WebSocketHostManager] Sending message:", JSON.stringify(message, null, 2));
+      console.debug(
+        "[WebSocketHostManager] Sending message:",
+        JSON.stringify(message, null, 2)
+      );
       this.ws.send(JSON.stringify(message));
     } else {
       console.warn(
         "[WebSocketHostManager] Cannot send message: WebSocket not connected. State:",
-        this.ws?.readyState,
+        this.ws?.readyState
       );
     }
   }
@@ -360,9 +416,14 @@ export class WebSocketHostManager {
   /**
    * Sends an RPC request to the MCP Host and returns a promise for the response
    */
-  public rpcRequest(rpc: RpcRequest, options: RpcRequestOptions = {}): Promise<RpcResponse> {
+  public rpcRequest(
+    rpc: RpcRequest,
+    options: RpcRequestOptions = {}
+  ): Promise<RpcResponse> {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
-      return Promise.reject(new Error("Cannot send RPC request: WebSocket not connected"));
+      return Promise.reject(
+        new Error("Cannot send RPC request: WebSocket not connected")
+      );
     }
 
     const id = rpc.id ?? this.generateRequestId();
@@ -371,12 +432,18 @@ export class WebSocketHostManager {
     const params = rpc.params;
     const { timeout = 300000 } = options; // 5 minutes timeout for RPC requests
 
-    console.debug(`[WebSocketHostManager] Sending RPC request: ${method} (id: ${id})`);
+    console.debug(
+      `[WebSocketHostManager] Sending RPC request: ${method} (id: ${id})`
+    );
 
     return new Promise((resolve, reject) => {
       const timeoutId = setTimeout(() => {
         this.pendingRequests.delete(id);
-        reject(new Error(`RPC request timeout: ${method} (id: ${id}), timeout: ${timeout}ms`));
+        reject(
+          new Error(
+            `RPC request timeout: ${method} (id: ${id}), timeout: ${timeout}ms`
+          )
+        );
       }, timeout);
 
       this.pendingRequests.set(id, { resolve, reject, timeoutId });
@@ -385,7 +452,7 @@ export class WebSocketHostManager {
         type: "rpc_request",
         id,
         method,
-        params,
+        params
       });
     });
   }
@@ -408,7 +475,9 @@ export class WebSocketHostManager {
    * Stops the MCP Host (disconnects WebSocket)
    */
   public async stopMcpHost(): Promise<boolean> {
-    console.debug("[WebSocketHostManager] Stopping MCP Host (disconnecting WebSocket)");
+    console.debug(
+      "[WebSocketHostManager] Stopping MCP Host (disconnecting WebSocket)"
+    );
     this.disconnect();
     return true;
   }

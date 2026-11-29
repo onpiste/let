@@ -1,6 +1,10 @@
 "use client";
 
-import { Button } from "@workspace/ui/components/button";
+import { ChevronsUpDownIcon } from "lucide-react";
+import type { ComponentProps } from "react";
+import { createContext, useContext } from "react";
+
+import { Button } from "@cot/extension-ui/components/button";
 import {
   Card,
   CardAction,
@@ -8,17 +12,15 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
-} from "@workspace/ui/components/card";
+  CardTitle
+} from "@cot/extension-ui/components/card";
 import {
   Collapsible,
   CollapsibleContent,
-  CollapsibleTrigger,
-} from "@workspace/ui/components/collapsible";
-import { cn } from "@workspace/ui/lib/utils";
-import { ChevronsUpDownIcon } from "lucide-react";
-import type { ComponentProps } from "react";
-import { createContext, useContext } from "react";
+  CollapsibleTrigger
+} from "@cot/extension-ui/components/collapsible";
+import { cn } from "@cot/extension-ui/lib/utils";
+
 import { Shimmer } from "./shimmer";
 
 type PlanContextValue = {
@@ -39,7 +41,12 @@ export type PlanProps = ComponentProps<typeof Collapsible> & {
   isStreaming?: boolean;
 };
 
-export const Plan = ({ className, isStreaming = false, children, ...props }: PlanProps) => (
+export const Plan = ({
+  className,
+  isStreaming = false,
+  children,
+  ...props
+}: PlanProps) => (
   <PlanContext.Provider value={{ isStreaming }}>
     <Collapsible asChild data-slot="plan" {...props}>
       <Card className={cn("shadow-none", className)}>{children}</Card>
@@ -57,7 +64,10 @@ export const PlanHeader = ({ className, ...props }: PlanHeaderProps) => (
   />
 );
 
-export type PlanTitleProps = Omit<ComponentProps<typeof CardTitle>, "children"> & {
+export type PlanTitleProps = Omit<
+  ComponentProps<typeof CardTitle>,
+  "children"
+> & {
   children: string;
 };
 
@@ -71,11 +81,18 @@ export const PlanTitle = ({ children, ...props }: PlanTitleProps) => {
   );
 };
 
-export type PlanDescriptionProps = Omit<ComponentProps<typeof CardDescription>, "children"> & {
+export type PlanDescriptionProps = Omit<
+  ComponentProps<typeof CardDescription>,
+  "children"
+> & {
   children: string;
 };
 
-export const PlanDescription = ({ className, children, ...props }: PlanDescriptionProps) => {
+export const PlanDescription = ({
+  className,
+  children,
+  ...props
+}: PlanDescriptionProps) => {
   const { isStreaming } = usePlan();
 
   return (

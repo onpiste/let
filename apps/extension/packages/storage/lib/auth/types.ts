@@ -1,4 +1,4 @@
-import type { PlanType } from "@onpiste/shared/lib/utils/planConfig";
+import type { PlanType } from "@cot/extension-shared/lib/utils/planConfig";
 
 /**
  * User profile data synced from grafic backend
@@ -33,5 +33,5 @@ export const DEFAULT_AUTH_DATA: ExtensionAuthData = {
   token: "",
   tokenExpiry: 0,
   userProfile: null,
-  lastSync: 0,
+  lastSync: 0
 };

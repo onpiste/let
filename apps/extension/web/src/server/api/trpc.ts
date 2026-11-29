@@ -1,7 +1,8 @@
+import { verifyExtensionToken } from "@/lib/extensionAuth";
 import { initTRPC, TRPCError } from "@trpc/server";
 import type { NextRequest } from "next/server";
 import superjson from "superjson";
-import { verifyExtensionToken } from "@/lib/extensionAuth";
+
 import { auth } from "../auth";
 import { getCloudflareEnv } from "../cloudflare";
 import { getDB } from "../db";
@@ -18,12 +19,12 @@ export const createContext = async (opts: CreateContextOptions) => {
     env,
     db: getDB(env.DATABASE),
     req: opts.req,
-    res: opts.res,
+    res: opts.res
   };
 };
 
 const t = initTRPC.context<typeof createContext>().create({
-  transformer: superjson,
+  transformer: superjson
 });
 
 export const createTRPCRouter = t.router;
@@ -41,8 +42,8 @@ const enforceUserIsAuthed = t.middleware(async ({ ctx, next }) => {
   return next({
     ctx: {
       ...ctx,
-      session,
-    },
+      session
+    }
   });
 });
 
@@ -54,21 +55,27 @@ const enforceExtensionToken = t.middleware(async ({ ctx, next }) => {
   const authHeader = req?.headers.get("authorization");
 
   if (!authHeader) {
-    throw new TRPCError({ code: "UNAUTHORIZED", message: "No authorization header" });
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "No authorization header"
+    });
   }
 
   const token = authHeader.replace("Bearer ", "");
   const payload = await verifyExtensionToken(token);
 
   if (!payload) {
-    throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid extension token" });
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "Invalid extension token"
+    });
   }
 
   return next({
     ctx: {
       ...ctx,
-      extensionUser: payload,
-    },
+      extensionUser: payload
+    }
   });
 });
 

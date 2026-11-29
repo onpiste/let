@@ -56,12 +56,13 @@ Traditional Chrome extensions are **reactive**. Agentic extensions are **proacti
 chrome.action.onClicked.addListener(() => {
   // Fixed logic, no intelligence
   chrome.tabs.query({ active: true }, (tabs) => {
-    chrome.tabs.sendMessage(tabs[0].id, { action: 'highlight_links' });
+    chrome.tabs.sendMessage(tabs[0].id, { action: "highlight_links" });
   });
 });
 ```
 
 **Characteristics:**
+
 - ❌ No understanding of context
 - ❌ Fixed, predetermined actions
 - ❌ No adaptation
@@ -88,6 +89,7 @@ agent.execute({
 ```
 
 **Characteristics:**
+
 - ✅ Understands natural language goals
 - ✅ Plans multi-step execution strategies
 - ✅ Adapts to changing conditions
@@ -98,25 +100,30 @@ agent.execute({
 ### The Five Pillars of Agentic Behavior
 
 **1. Autonomy**
+
 - Acts independently without constant user input
 - Makes decisions based on goals, not rigid scripts
 
 **2. Reasoning**
+
 - Analyzes page state and context
 - Plans action sequences dynamically
 - Evaluates outcomes and adjusts strategy
 
 **3. Adaptability**
+
 - Works across different websites
 - Handles unexpected page structures
 - Recovers from errors automatically
 
 **4. Proactivity**
+
 - Anticipates user needs
 - Suggests actions before being asked
 - Monitors for relevant changes
 
 **5. Learning**
+
 - Improves performance over time
 - Remembers successful strategies
 - Personalizes to user behavior
@@ -128,11 +135,13 @@ Chrome 138 (launched December 2025) fundamentally changed what's possible with b
 ### Gemini Nano: On-Device AI
 
 **What it is:**
+
 - Google's small language model running **entirely on your device**
 - No internet required for inference
 - Complete privacy (data never leaves your computer)
 
 **Capabilities:**
+
 ```javascript
 // Chrome Built-in AI API
 const session = await ai.languageModel.create({
@@ -150,6 +159,7 @@ console.log(response);
 ```
 
 **Specifications:**
+
 - Model size: ~3-4GB
 - Context window: 32,768 tokens
 - Inference speed: ~50 tokens/second on average hardware
@@ -159,14 +169,15 @@ console.log(response);
 ### Why This Changes Everything
 
 **Before Chrome 138:**
+
 ```javascript
 // Required external API call
-const response = await fetch('https://api.openai.com/v1/chat/completions', {
-  method: 'POST',
-  headers: { 'Authorization': `Bearer ${apiKey}` },
+const response = await fetch("https://api.openai.com/v1/chat/completions", {
+  method: "POST",
+  headers: { Authorization: `Bearer ${apiKey}` },
   body: JSON.stringify({
-    model: 'gpt-4',
-    messages: [{ role: 'user', content: prompt }]
+    model: "gpt-4",
+    messages: [{ role: "user", content: prompt }]
   })
 });
 
@@ -178,6 +189,7 @@ const response = await fetch('https://api.openai.com/v1/chat/completions', {
 ```
 
 **After Chrome 138:**
+
 ```javascript
 // Runs locally, instantly, for free
 const response = await ai.languageModel.create().prompt(prompt);
@@ -195,27 +207,31 @@ const response = await ai.languageModel.create().prompt(prompt);
 **Available APIs (Chrome 138+):**
 
 **1. Language Model (Gemini Nano)**
+
 ```javascript
 const model = await ai.languageModel.create();
 await model.prompt("Summarize this article");
 ```
 
 **2. Summarization**
+
 ```javascript
 const summarizer = await ai.summarizer.create();
 await summarizer.summarize(document.body.innerText);
 ```
 
 **3. Translation** (coming in Chrome 139)
+
 ```javascript
 const translator = await ai.translator.create({
-  sourceLanguage: 'en',
-  targetLanguage: 'es'
+  sourceLanguage: "en",
+  targetLanguage: "es"
 });
 await translator.translate("Hello world");
 ```
 
 **4. Rewriter** (coming in Chrome 140)
+
 ```javascript
 const rewriter = await ai.rewriter.create();
 await rewriter.rewrite("Make this more professional: Hey dude...");
@@ -230,6 +246,7 @@ Every agentic extension must choose: run AI locally or use cloud models?
 #### Local AI (Gemini Nano)
 
 **Pros:**
+
 - ✅ **Free:** No API costs
 - ✅ **Fast:** No network latency (50-200ms responses)
 - ✅ **Private:** Data never leaves device
@@ -237,11 +254,13 @@ Every agentic extension must choose: run AI locally or use cloud models?
 - ✅ **No setup:** No API keys needed
 
 **Cons:**
+
 - ❌ **Limited power:** Smaller model, less capable
 - ❌ **Chrome 138+ only:** Requires recent browser
 - ❌ **Device requirements:** Needs 4GB+ RAM, modern CPU
 
 **Best for:**
+
 - Simple classification tasks
 - Text summarization
 - Basic Q&A
@@ -251,12 +270,14 @@ Every agentic extension must choose: run AI locally or use cloud models?
 #### Cloud AI (GPT-4, Claude, etc.)
 
 **Pros:**
+
 - ✅ **More powerful:** State-of-the-art capabilities
 - ✅ **Complex reasoning:** Handles multi-step tasks better
 - ✅ **Broader compatibility:** Works on any browser
 - ✅ **Multimodal:** Vision, code, advanced features
 
 **Cons:**
+
 - ❌ **Costs money:** $0.01-$0.10 per request
 - ❌ **Requires internet:** No offline mode
 - ❌ **Privacy concerns:** Data sent to external servers
@@ -264,6 +285,7 @@ Every agentic extension must choose: run AI locally or use cloud models?
 - ❌ **Setup friction:** Users must provide API keys
 
 **Best for:**
+
 - Complex automation workflows
 - Multi-step planning
 - Advanced reasoning tasks
@@ -305,6 +327,7 @@ Result: Flight booked, confirmation saved
 ```
 
 **Benefits:**
+
 - 80% of tasks handled locally (fast, free)
 - 20% routed to cloud only when needed
 - Best user experience (speed + capability)
@@ -316,25 +339,29 @@ Result: Flight booked, confirmation saved
 **What it does:** Natural language browser automation with multi-agent system
 
 **Agentic features:**
+
 - Adaptive task planning
 - Multi-tab orchestration
 - Automatic error recovery
 - Works with any website (no configuration)
 
 **AI Model:**
+
 - Local: Gemini Nano (free tier)
 - Cloud: Supports OpenAI, Anthropic, others (BYOK)
 
 **Use cases:**
+
 - Web scraping and data extraction
 - Form filling and submission
 - Automated testing
 - Competitive research
 
 **Why it's agentic:**
+
 ```javascript
 // User input
-"Find the 5 cheapest flights to Tokyo in March"
+"Find the 5 cheapest flights to Tokyo in March";
 
 // Agent autonomously:
 // 1. Opens multiple airline sites
@@ -352,6 +379,7 @@ Result: Flight booked, confirmation saved
 **What it does:** Combines GPT-4, Claude, Gemini, and Perplexity in one extension
 
 **Agentic features:**
+
 - Multi-model routing (picks best AI for each task)
 - Web monitoring and alerts
 - Content generation
@@ -360,6 +388,7 @@ Result: Flight booked, confirmation saved
 **AI Models:** Multiple (user configurable)
 
 **Use cases:**
+
 - Content writing and editing
 - Research and summarization
 - Email response automation
@@ -372,6 +401,7 @@ Result: Flight booked, confirmation saved
 **What it does:** Runs AI agents entirely on-device (no cloud)
 
 **Agentic features:**
+
 - 100% local processing
 - Zero external API calls
 - Multi-step task execution
@@ -380,6 +410,7 @@ Result: Flight booked, confirmation saved
 **AI Model:** Local (custom quantized models)
 
 **Use cases:**
+
 - Sensitive data handling
 - Offline automation
 - Privacy-critical workflows
@@ -391,6 +422,7 @@ Result: Flight booked, confirmation saved
 **What it does:** Execute browser actions via natural language commands
 
 **Agentic features:**
+
 - Voice command support
 - Context-aware suggestions
 - Multi-step workflows
@@ -399,6 +431,7 @@ Result: Flight booked, confirmation saved
 **AI Models:** GPT-4 + Claude
 
 **Use cases:**
+
 - Hands-free browsing
 - Workflow automation
 - Data entry
@@ -410,6 +443,7 @@ Result: Flight booked, confirmation saved
 **What it does:** Generate custom Chrome extensions from natural language
 
 **Agentic features:**
+
 - Full-stack app generation
 - Multi-agent reasoning
 - One-prompt to production
@@ -418,6 +452,7 @@ Result: Flight booked, confirmation saved
 **AI Models:** GPT-4 + custom models
 
 **Use cases:**
+
 - Custom tool creation
 - Internal workflow automation
 - Rapid prototyping
@@ -429,6 +464,7 @@ Result: Flight booked, confirmation saved
 **What it does:** LLM-powered browser automation framework
 
 **Agentic features:**
+
 - Multi-LLM support
 - Vision capabilities (screenshot analysis)
 - Multi-tab management
@@ -437,6 +473,7 @@ Result: Flight booked, confirmation saved
 **AI Models:** Any (OpenAI, Anthropic, local models)
 
 **Use cases:**
+
 - Development and testing
 - Research automation
 - Custom agent building
@@ -448,6 +485,7 @@ Result: Flight booked, confirmation saved
 **What it does:** Visual workflow builder for browser agents
 
 **Agentic features:**
+
 - No-code agent creation
 - Conditional logic and branching
 - API integrations
@@ -456,6 +494,7 @@ Result: Flight booked, confirmation saved
 **AI Models:** Multiple supported
 
 **Use cases:**
+
 - Business process automation
 - Data pipelines
 - Reporting workflows
@@ -467,6 +506,7 @@ Result: Flight booked, confirmation saved
 **What it does:** Multi-agent system for parallel browser tasks
 
 **Agentic features:**
+
 - Simultaneous multi-tab execution
 - Task distribution optimization
 - Result aggregation
@@ -475,6 +515,7 @@ Result: Flight booked, confirmation saved
 **AI Models:** GPT-4 + custom orchestration
 
 **Use cases:**
+
 - Large-scale data collection
 - Competitive analysis
 - Market research
@@ -486,6 +527,7 @@ Result: Flight booked, confirmation saved
 **What it does:** AI-powered browser testing without selectors
 
 **Agentic features:**
+
 - Natural language test writing
 - Automatic selector discovery
 - Self-healing tests
@@ -494,6 +536,7 @@ Result: Flight booked, confirmation saved
 **AI Models:** Claude + GPT-4
 
 **Use cases:**
+
 - QA automation
 - Regression testing
 - E2E test suites
@@ -505,6 +548,7 @@ Result: Flight booked, confirmation saved
 **What it does:** Agentic browser for research and information gathering
 
 **Agentic features:**
+
 - Multi-source synthesis
 - Fact-checking and verification
 - Citation management
@@ -513,6 +557,7 @@ Result: Flight booked, confirmation saved
 **AI Models:** Perplexity's custom models
 
 **Use cases:**
+
 - Academic research
 - Market analysis
 - Due diligence
@@ -635,19 +680,21 @@ class AgentCoordinator {
 class PageInteractor {
   async clickElement(description) {
     // Use AI to find element matching description
-    const elements = Array.from(document.querySelectorAll('button, a, input[type="submit"]'));
+    const elements = Array.from(
+      document.querySelectorAll('button, a, input[type="submit"]')
+    );
 
-    const elementDescriptions = elements.map(el => ({
+    const elementDescriptions = elements.map((el) => ({
       element: el,
       text: el.textContent,
-      ariaLabel: el.getAttribute('aria-label'),
+      ariaLabel: el.getAttribute("aria-label"),
       title: el.title,
       type: el.tagName
     }));
 
     // Ask AI which element matches
     const match = await chrome.runtime.sendMessage({
-      action: 'findElement',
+      action: "findElement",
       target: description,
       candidates: elementDescriptions
     });
@@ -657,7 +704,7 @@ class PageInteractor {
       return { success: true };
     }
 
-    return { success: false, error: 'Element not found' };
+    return { success: false, error: "Element not found" };
   }
 
   async extractData(instruction) {
@@ -666,7 +713,7 @@ class PageInteractor {
     const pageStructure = this.analyzeDOM();
 
     const extraction = await chrome.runtime.sendMessage({
-      action: 'extract',
+      action: "extract",
       instruction,
       content: pageContent,
       structure: pageStructure
@@ -679,10 +726,12 @@ class PageInteractor {
     // Build semantic representation of page
     return {
       title: document.title,
-      headings: Array.from(document.querySelectorAll('h1, h2, h3')).map(h => h.textContent),
+      headings: Array.from(document.querySelectorAll("h1, h2, h3")).map(
+        (h) => h.textContent
+      ),
       forms: Array.from(document.forms).length,
-      tables: Array.from(document.querySelectorAll('table')).length,
-      lists: Array.from(document.querySelectorAll('ul, ol')).length
+      tables: Array.from(document.querySelectorAll("table")).length,
+      lists: Array.from(document.querySelectorAll("ul, ol")).length
     };
   }
 }
@@ -700,14 +749,14 @@ class AIService {
 
   async initialize(config) {
     // Initialize local AI (Gemini Nano)
-    if ('ai' in globalThis) {
+    if ("ai" in globalThis) {
       try {
         this.localSession = await ai.languageModel.create({
           systemPrompt: config.systemPrompt,
           temperature: 0.7
         });
       } catch (error) {
-        console.warn('Local AI not available:', error);
+        console.warn("Local AI not available:", error);
       }
     }
 
@@ -725,7 +774,7 @@ class AIService {
     } else if (this.localSession) {
       return await this.localSession.prompt(prompt);
     } else {
-      throw new Error('No AI model available');
+      throw new Error("No AI model available");
     }
   }
 
@@ -747,11 +796,11 @@ class AIService {
 // Side Panel → Background → Content Script → Page
 
 // 1. User input in side panel
-document.getElementById('submit').addEventListener('click', async () => {
-  const task = document.getElementById('task').value;
+document.getElementById("submit").addEventListener("click", async () => {
+  const task = document.getElementById("task").value;
 
   const response = await chrome.runtime.sendMessage({
-    action: 'execute',
+    action: "execute",
     task: task
   });
 
@@ -760,16 +809,16 @@ document.getElementById('submit').addEventListener('click', async () => {
 
 // 2. Background receives and coordinates
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === 'execute') {
+  if (message.action === "execute") {
     coordinator.execute(message.task).then(sendResponse);
-    return true;  // Keep channel open for async response
+    return true; // Keep channel open for async response
   }
 });
 
 // 3. Background instructs content script
 async function executeOnPage(tabId, action) {
   const response = await chrome.tabs.sendMessage(tabId, {
-    action: 'performAction',
+    action: "performAction",
     details: action
   });
 
@@ -778,7 +827,7 @@ async function executeOnPage(tabId, action) {
 
 // 4. Content script executes and responds
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === 'performAction') {
+  if (message.action === "performAction") {
     performAction(message.details).then(sendResponse);
     return true;
   }
@@ -796,6 +845,7 @@ npm init -y
 ```
 
 **File structure:**
+
 ```
 my-agentic-extension/
 ├── manifest.json
@@ -821,13 +871,7 @@ my-agentic-extension/
   "name": "My Agentic Extension",
   "version": "1.0.0",
   "description": "AI-powered browser automation",
-  "permissions": [
-    "tabs",
-    "scripting",
-    "storage",
-    "sidePanel",
-    "ai"
-  ],
+  "permissions": ["tabs", "scripting", "storage", "sidePanel", "ai"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js",
@@ -864,7 +908,7 @@ export class Agent {
   }
 
   async initialize() {
-    if ('ai' in globalThis) {
+    if ("ai" in globalThis) {
       try {
         this.aiSession = await ai.languageModel.create({
           systemPrompt: `You are a helpful browser automation agent.
@@ -873,7 +917,7 @@ export class Agent {
         });
         this.initialized = true;
       } catch (error) {
-        console.error('Failed to initialize AI:', error);
+        console.error("Failed to initialize AI:", error);
       }
     }
   }
@@ -921,12 +965,15 @@ export class Agent {
 
   async performAction(action) {
     // Get current active tab
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true
+    });
 
     // Send action to content script
     try {
       const result = await chrome.tabs.sendMessage(tab.id, {
-        action: 'execute',
+        action: "execute",
         details: action
       });
       return { success: true, data: result };
@@ -954,21 +1001,21 @@ export class Agent {
 
 ```javascript
 // background.js
-import { Agent } from './lib/agent.js';
+import { Agent } from "./lib/agent.js";
 
 const agent = new Agent();
 
 // Initialize when extension loads
 chrome.runtime.onInstalled.addListener(async () => {
   await agent.initialize();
-  console.log('Agent initialized');
+  console.log("Agent initialized");
 });
 
 // Handle messages from side panel
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === 'executeTask') {
+  if (message.action === "executeTask") {
     handleTask(message.task).then(sendResponse);
-    return true;  // Keep channel open for async response
+    return true; // Keep channel open for async response
   }
 });
 
@@ -1004,75 +1051,81 @@ chrome.action.onClicked.addListener((tab) => {
 <!-- sidepanel/index.html -->
 <!DOCTYPE html>
 <html>
-<head>
-  <title>Agent Control Panel</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      padding: 16px;
-      width: 400px;
-    }
-    textarea {
-      width: 100%;
-      height: 100px;
-      margin: 8px 0;
-      padding: 8px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-    }
-    button {
-      background: #1a73e8;
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #1557b0;
-    }
-    #results {
-      margin-top: 16px;
-      padding: 12px;
-      background: #f8f9fa;
-      border-radius: 4px;
-      max-height: 400px;
-      overflow-y: auto;
-    }
-  </style>
-</head>
-<body>
-  <h2>Agentic Browser Automation</h2>
+  <head>
+    <title>Agent Control Panel</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        padding: 16px;
+        width: 400px;
+      }
+      textarea {
+        width: 100%;
+        height: 100px;
+        margin: 8px 0;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      button {
+        background: #1a73e8;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #1557b0;
+      }
+      #results {
+        margin-top: 16px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 4px;
+        max-height: 400px;
+        overflow-y: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Agentic Browser Automation</h2>
 
-  <label for="task">Describe what you want to do:</label>
-  <textarea id="task" placeholder="Example: Extract all product prices from this page"></textarea>
+    <label for="task">Describe what you want to do:</label>
+    <textarea
+      id="task"
+      placeholder="Example: Extract all product prices from this page"
+    ></textarea>
 
-  <button id="execute">Execute</button>
+    <button id="execute">Execute</button>
 
-  <div id="results"></div>
+    <div id="results"></div>
 
-  <script src="script.js"></script>
-</body>
+    <script src="script.js"></script>
+  </body>
 </html>
 ```
 
 ```javascript
 // sidepanel/script.js
-document.getElementById('execute').addEventListener('click', async () => {
-  const task = document.getElementById('task').value;
-  const resultsDiv = document.getElementById('results');
+document.getElementById("execute").addEventListener("click", async () => {
+  const task = document.getElementById("task").value;
+  const resultsDiv = document.getElementById("results");
 
   if (!task) {
-    alert('Please enter a task');
+    alert("Please enter a task");
     return;
   }
 
   // Show loading
-  resultsDiv.innerHTML = '<p>🤖 Agent is working...</p>';
+  resultsDiv.innerHTML = "<p>🤖 Agent is working...</p>";
 
   // Send task to background
   const response = await chrome.runtime.sendMessage({
-    action: 'executeTask',
+    action: "executeTask",
     task: task
   });
 
@@ -1105,23 +1158,26 @@ document.getElementById('execute').addEventListener('click', async () => {
 ### Data Privacy
 
 **Local AI (Gemini Nano):**
+
 - ✅ Zero data leaves device
 - ✅ No telemetry
 - ✅ Complete privacy
 
 **Cloud AI (GPT-4, Claude):**
+
 - ⚠️ Data sent to external API
 - ⚠️ Subject to provider's privacy policy
 - ⚠️ May be used for training (check provider terms)
 
 **Best practices:**
+
 ```javascript
 // Anonymize sensitive data before sending to cloud
 function anonymize(text) {
   return text
-    .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, '[EMAIL]')
-    .replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]')
-    .replace(/\b\d{16}\b/g, '[CARD]');
+    .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, "[EMAIL]")
+    .replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[SSN]")
+    .replace(/\b\d{16}\b/g, "[CARD]");
 }
 
 const sanitized = anonymize(pageContent);
@@ -1135,22 +1191,23 @@ await cloudAI.send(sanitized);
 ```json
 {
   "permissions": [
-    "activeTab",        // Only access active tab (not all tabs)
-    "storage"           // User preferences only
+    "activeTab", // Only access active tab (not all tabs)
+    "storage" // User preferences only
   ],
   "host_permissions": [
-    "https://example.com/*"  // Specific domains only
+    "https://example.com/*" // Specific domains only
   ]
 }
 ```
 
 **Avoid:**
+
 ```json
 {
   "permissions": [
-    "tabs",             // Access to all tabs
-    "<all_urls>",       // Access to all websites
-    "webRequest"        // Intercept all network requests
+    "tabs", // Access to all tabs
+    "<all_urls>", // Access to all websites
+    "webRequest" // Intercept all network requests
   ]
 }
 ```
@@ -1158,6 +1215,7 @@ await cloudAI.send(sanitized);
 ### Content Security Policy
 
 **Manifest V3 enforces strict CSP:**
+
 ```json
 {
   "content_security_policy": {
@@ -1167,6 +1225,7 @@ await cloudAI.send(sanitized);
 ```
 
 **This prevents:**
+
 - Inline JavaScript (`<script>alert('xss')</script>`)
 - eval() and new Function()
 - Remote script loading
@@ -1179,12 +1238,12 @@ await cloudAI.send(sanitized);
 
 **Test: "Summarize this article" (500 words)**
 
-| AI Model | Response Time | Cost per Request |
-|----------|--------------|------------------|
-| Gemini Nano (local) | 180ms | $0.00 |
-| GPT-3.5 Turbo (cloud) | 850ms | $0.002 |
-| GPT-4 (cloud) | 2,100ms | $0.06 |
-| Claude 3.5 Sonnet (cloud) | 1,400ms | $0.015 |
+| AI Model                  | Response Time | Cost per Request |
+| ------------------------- | ------------- | ---------------- |
+| Gemini Nano (local)       | 180ms         | $0.00            |
+| GPT-3.5 Turbo (cloud)     | 850ms         | $0.002           |
+| GPT-4 (cloud)             | 2,100ms       | $0.06            |
+| Claude 3.5 Sonnet (cloud) | 1,400ms       | $0.015           |
 
 **Winner: Local AI (12x faster than GPT-4, free)**
 
@@ -1192,16 +1251,17 @@ await cloudAI.send(sanitized);
 
 **Test: Complex reasoning task**
 
-| Task | Gemini Nano | GPT-4 | Winner |
-|------|-------------|-------|--------|
-| Text summarization | 8/10 | 9/10 | **GPT-4** (marginal) |
-| Simple classification | 9/10 | 9/10 | **Tie** |
-| Multi-step planning | 6/10 | 9/10 | **GPT-4** |
-| Code generation | 5/10 | 9/10 | **GPT-4** |
-| Page content analysis | 8/10 | 8/10 | **Tie** |
-| Error recovery strategies | 6/10 | 9/10 | **GPT-4** |
+| Task                      | Gemini Nano | GPT-4 | Winner               |
+| ------------------------- | ----------- | ----- | -------------------- |
+| Text summarization        | 8/10        | 9/10  | **GPT-4** (marginal) |
+| Simple classification     | 9/10        | 9/10  | **Tie**              |
+| Multi-step planning       | 6/10        | 9/10  | **GPT-4**            |
+| Code generation           | 5/10        | 9/10  | **GPT-4**            |
+| Page content analysis     | 8/10        | 8/10  | **Tie**              |
+| Error recovery strategies | 6/10        | 9/10  | **GPT-4**            |
 
 **Verdict:**
+
 - **Simple tasks:** Local AI wins (speed + cost)
 - **Complex tasks:** Cloud AI wins (capability)
 - **Recommendation:** Hybrid approach
@@ -1210,10 +1270,10 @@ await cloudAI.send(sanitized);
 
 **CPU and Memory Impact**
 
-| Model | CPU Usage | Memory | Battery Impact |
-|-------|-----------|--------|----------------|
-| Gemini Nano | 25-40% | +350MB | Low |
-| Cloud API | 5-10% | +50MB | Minimal |
+| Model       | CPU Usage | Memory | Battery Impact |
+| ----------- | --------- | ------ | -------------- |
+| Gemini Nano | 25-40%    | +350MB | Low            |
+| Cloud API   | 5-10%     | +50MB  | Minimal        |
 
 **Note:** Local AI uses more resources but eliminates network dependency.
 
@@ -1225,8 +1285,8 @@ await cloudAI.send(sanitized);
 
 ```javascript
 // Future: Download and install specialized agents
-const agent = await AgentMarketplace.install('ecommerce-specialist');
-await agent.execute('Find best deals on laptops');
+const agent = await AgentMarketplace.install("ecommerce-specialist");
+await agent.execute("Find best deals on laptops");
 ```
 
 **2. Multi-Browser Agent Networks**
@@ -1239,7 +1299,7 @@ const taskForce = new AgentNetwork([
   new BraveAgent()
 ]);
 
-await taskForce.execute('Gather data from 100 sources');
+await taskForce.execute("Gather data from 100 sources");
 ```
 
 **3. Continuous Learning Agents**
@@ -1267,21 +1327,22 @@ class LearningAgent extends Agent {
 
 ```javascript
 // Future: Voice commands to browser agents
-navigator.mediaDevices.getUserMedia({ audio: true })
-  .then(stream => {
-    const recognition = new VoiceRecognition(stream);
-    recognition.on('command', cmd => agent.execute(cmd));
-  });
+navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+  const recognition = new VoiceRecognition(stream);
+  recognition.on("command", (cmd) => agent.execute(cmd));
+});
 ```
 
 ### Industry Predictions
 
 **By 2027:**
+
 - 60% of Chrome users will have at least one agentic extension installed
 - Browser-based AI agents will handle 30% of routine web tasks
 - $15B market for agentic browser tools
 
 **By 2028:**
+
 - Natural language becomes primary browser interface
 - Traditional point-and-click gives way to conversation
 - Browser agents become personal digital assistants
@@ -1291,10 +1352,12 @@ navigator.mediaDevices.getUserMedia({ audio: true })
 ### Do I need Chrome 138+ for agentic extensions?
 
 **For local AI (Gemini Nano): Yes**
+
 - Gemini Nano requires Chrome 138 or later
 - Won't work on older Chrome versions
 
 **For cloud AI: No**
+
 - Cloud-based agents work on any modern browser
 - Just need internet connection and API keys
 
@@ -1303,15 +1366,18 @@ navigator.mediaDevices.getUserMedia({ audio: true })
 ### How much does it cost to run an agentic extension?
 
 **Local AI (Gemini Nano):**
+
 - **$0** - Completely free
 - Only cost is device resources (CPU, memory)
 
 **Cloud AI:**
+
 - **$0.002-$0.10** per request depending on model
 - Typical usage: $5-$30/month for active users
 - Heavy usage: $100+/month
 
 **Hybrid approach:**
+
 - **$2-$10/month** for most users
 - 80-90% tasks handled locally (free)
 - 10-20% complex tasks use cloud
@@ -1319,16 +1385,19 @@ navigator.mediaDevices.getUserMedia({ audio: true })
 ### Is my data safe with agentic extensions?
 
 **With local AI (Gemini Nano):**
+
 - ✅ 100% private (never leaves device)
 - ✅ No external connections for AI processing
 - ✅ Chrome's security model applies
 
 **With cloud AI:**
+
 - ⚠️ Data sent to external API provider
 - ⚠️ Subject to provider's privacy policy
 - ⚠️ Review provider's data retention policies
 
 **Best practices:**
+
 - Use local AI for sensitive data
 - Read extension permissions carefully
 - Check extension's privacy policy
@@ -1339,11 +1408,13 @@ navigator.mediaDevices.getUserMedia({ audio: true })
 **No, but they shift the role.**
 
 **What agents can do:**
+
 - Execute well-defined tasks
 - Handle repetitive workflows
 - Adapt to minor changes
 
 **What humans still do:**
+
 - Define business logic
 - Handle edge cases
 - Make strategic decisions
@@ -1354,28 +1425,31 @@ navigator.mediaDevices.getUserMedia({ audio: true })
 ### How do I debug an agentic extension?
 
 **Built-in Chrome DevTools:**
+
 ```javascript
 // Background script debugging
-console.log('Agent state:', agent.getState());
+console.log("Agent state:", agent.getState());
 
 // Enable verbose logging
 chrome.storage.local.set({ debugMode: true });
 ```
 
 **AI-specific debugging:**
+
 ```javascript
 // Log AI prompts and responses
 class DebuggableAgent extends Agent {
   async prompt(text) {
-    console.log('Prompt:', text);
+    console.log("Prompt:", text);
     const response = await super.prompt(text);
-    console.log('Response:', response);
+    console.log("Response:", response);
     return response;
   }
 }
 ```
 
 **Extension DevTools:**
+
 1. Go to `chrome://extensions/`
 2. Find your extension
 3. Click "Inspect views: service worker"
@@ -1384,16 +1458,19 @@ class DebuggableAgent extends Agent {
 ### What happens if Chrome updates and breaks my extension?
 
 **Manifest V3 provides stability:**
+
 - Longer deprecation cycles
 - Backward compatibility guarantees
 - Migration guides for breaking changes
 
 **Best practices:**
+
 - Test on Chrome Beta/Canary
 - Subscribe to Chrome extension updates
 - Use feature detection:
+
 ```javascript
-if ('ai' in globalThis) {
+if ("ai" in globalThis) {
   // Use local AI
 } else {
   // Fallback to cloud AI
@@ -1414,6 +1491,7 @@ Agentic Chrome extensions represent the biggest shift in browser capabilities si
 - ✅ Privacy and performance both improved
 
 **The opportunity:**
+
 - 2.5 billion Chrome users worldwide
 - 60% will adopt agentic extensions by 2027
 - Massive market for specialized browser agents

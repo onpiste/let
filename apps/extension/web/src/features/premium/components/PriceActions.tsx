@@ -1,18 +1,19 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { BRAND_CONFIG } from "@/config/brand.config";
 import { trpc } from "@/lib/trpc";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+
 import {
   API_TYPE_TO_PLAN_NAME,
   isValidUpgrade,
   PLAN_NAME_TO_API_TYPE,
   type PlanApiType,
   type PlanDisplayName,
-  shouldDisableButton as shouldDisableButtonUtil,
+  shouldDisableButton as shouldDisableButtonUtil
 } from "../config/pricing.config";
 import { type PeriodType, useSubscription } from "../hooks/useSubscription";
 import { useUpgrade } from "../hooks/useUpgrade";
@@ -24,7 +25,12 @@ interface PriceActionsProps {
   period: PeriodType;
 }
 
-export function PriceActions({ plan, isPopular, buttonText, period }: PriceActionsProps) {
+export function PriceActions({
+  plan,
+  isPopular,
+  buttonText,
+  period
+}: PriceActionsProps) {
   const { subscribe } = useSubscription();
   const { upgrade } = useUpgrade();
   const { data: session } = useSession();
@@ -33,13 +39,16 @@ export function PriceActions({ plan, isPopular, buttonText, period }: PriceActio
   // Get user information, including current subscription status
   const { data: userInfo } = trpc.user.getUserInfo.useQuery(undefined, {
     enabled: !!session,
-    staleTime: 1000 * 60 * 5, // 5 minute cache
+    staleTime: 1000 * 60 * 5 // 5 minute cache
   });
 
   // Get user's current plan display name and period
   const getUserPlanInfo = () => {
     if (!userInfo?.planType) {
-      return { planName: null as PlanDisplayName | null, period: null as PeriodType | null };
+      return {
+        planName: null as PlanDisplayName | null,
+        period: null as PeriodType | null
+      };
     }
 
     // Convert API type to display name
@@ -49,7 +58,8 @@ export function PriceActions({ plan, isPopular, buttonText, period }: PriceActio
     // Get user's current plan period
     const period: PeriodType =
       userInfo.planEndDate && userInfo.planStartDate
-        ? new Date(userInfo.planEndDate).getTime() - new Date(userInfo.planStartDate).getTime() >
+        ? new Date(userInfo.planEndDate).getTime() -
+            new Date(userInfo.planStartDate).getTime() >
           40 * 24 * 60 * 60 * 1000
           ? "yearly"
           : "monthly"
@@ -60,13 +70,15 @@ export function PriceActions({ plan, isPopular, buttonText, period }: PriceActio
 
   // Determine if button should be disabled
   const shouldDisableButton = () => {
-    const { planName: userPlanName, period: userPlanPeriod } = getUserPlanInfo();
+    const { planName: userPlanName, period: userPlanPeriod } =
+      getUserPlanInfo();
     return shouldDisableButtonUtil(userPlanName, userPlanPeriod, plan, period);
   };
 
   // Get button text
   const getButtonText = () => {
-    const { planName: userPlanName, period: userPlanPeriod } = getUserPlanInfo();
+    const { planName: userPlanName, period: userPlanPeriod } =
+      getUserPlanInfo();
 
     if (!userPlanName) {
       return buttonText;
@@ -93,7 +105,8 @@ export function PriceActions({ plan, isPopular, buttonText, period }: PriceActio
       return false;
     }
 
-    const { planName: userPlanName, period: userPlanPeriod } = getUserPlanInfo();
+    const { planName: userPlanName, period: userPlanPeriod } =
+      getUserPlanInfo();
 
     if (!userPlanName || !userPlanPeriod) {
       return false;
@@ -124,7 +137,7 @@ export function PriceActions({ plan, isPopular, buttonText, period }: PriceActio
     const apiPlanType = PLAN_NAME_TO_API_TYPE[plan];
     if (!apiPlanType) {
       toast.error("Invalid plan", {
-        description: "This plan is not available for subscription",
+        description: "This plan is not available for subscription"
       });
       return;
     }
@@ -145,13 +158,15 @@ export function PriceActions({ plan, isPopular, buttonText, period }: PriceActio
       }
 
       if (!result.success) {
-        throw new Error(needsUpgrade() ? "Upgrade failed" : "Subscription failed");
+        throw new Error(
+          needsUpgrade() ? "Upgrade failed" : "Subscription failed"
+        );
       }
     } catch (error) {
       console.error(error);
       // Only show toast notification on error
       toast.error(needsUpgrade() ? "Upgrade failed" : "Subscription failed", {
-        description: "Processing your request failed, please try again later",
+        description: "Processing your request failed, please try again later"
       });
 
       // Reset button state on error
@@ -165,7 +180,7 @@ export function PriceActions({ plan, isPopular, buttonText, period }: PriceActio
 
   return (
     <Button
-      variant={`${isPopular ? "default" : "secondary"}`}
+      variant={isPopular ? "default" : "secondary"}
       className="w-full shadow-none"
       onClick={handleSubscribe}
       disabled={isDisabled || isLoading}

@@ -1,21 +1,29 @@
 "use client";
-import { PLAN_TYPES } from "@onpiste/shared/lib/utils/planConfig";
-import { cn } from "@workspace/ui/lib/utils";
-import { ChevronsUpDown, CreditCard, Crown, HelpCircle, LogOut, User } from "lucide-react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { BRAND_CONFIG } from "@/config/brand.config";
 import { useAuthSync } from "@/hooks/use-auth-sync";
 import { trpc } from "@/lib/trpc";
 import { guardNavigation } from "@/utils/navigationGuard";
+import {
+  ChevronsUpDown,
+  CreditCard,
+  Crown,
+  HelpCircle,
+  LogOut,
+  User
+} from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+
+import { PLAN_TYPES } from "@cot/extension-shared/lib/utils/planConfig";
+import { cn } from "@cot/extension-ui/lib/utils";
 
 interface UserMenuProps {
   className?: string;
@@ -27,9 +35,12 @@ export function UserMenu({ className }: UserMenuProps) {
   const { syncLogout } = useAuthSync();
   const user = session?.user;
 
-  const { data: userInfo, isLoading } = trpc.user.getUserInfo.useQuery(undefined, {
-    enabled: !!session?.user,
-  });
+  const { data: userInfo, isLoading } = trpc.user.getUserInfo.useQuery(
+    undefined,
+    {
+      enabled: !!session?.user
+    }
+  );
 
   const formatPlanName = (planType: string | null | undefined) => {
     if (!planType) {
@@ -88,7 +99,7 @@ export function UserMenu({ className }: UserMenuProps) {
         <div
           className={cn(
             "flex items-center justify-between rounded-md border p-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800",
-            className,
+            className
           )}
         >
           <div className="flex items-center gap-2">
@@ -102,13 +113,13 @@ export function UserMenu({ className }: UserMenuProps) {
                   height={32}
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700">
                   <User className="h-4 w-4 text-gray-500 dark:text-gray-400" />
                 </div>
               )}
             </div>
             <div className="group-data-[collapsible=icon]:hidden">
-              <p className="text-sm ">{user?.name || "User"}</p>
+              <p className="text-sm">{user?.name || "User"}</p>
               <p className="text-xs text-muted-foreground">
                 {isLoading ? "Loading..." : formatPlanName(userInfo?.planType)}
               </p>
@@ -132,16 +143,18 @@ export function UserMenu({ className }: UserMenuProps) {
                 height={32}
               />
             ) : (
-              <div className="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700">
                 <User className="h-4 w-4 text-gray-500 dark:text-gray-400" />
               </div>
             )}
           </div>
           <div>
-            <p className="text-sm ">{user?.name || "User"}</p>
+            <p className="text-sm">{user?.name || "User"}</p>
             <p className="text-xs text-muted-foreground">
               {user?.email && (
-                <span className="truncate max-w-[150px] inline-block">{user.email}</span>
+                <span className="inline-block max-w-[150px] truncate">
+                  {user.email}
+                </span>
               )}
             </p>
           </div>
@@ -150,7 +163,7 @@ export function UserMenu({ className }: UserMenuProps) {
         <DropdownMenuSeparator />
 
         <DropdownMenuItem
-          className="flex items-center gap-2 cursor-pointer"
+          className="flex cursor-pointer items-center gap-2"
           onClick={navigateToAccount}
         >
           <User className="h-4 w-4" />
@@ -158,7 +171,7 @@ export function UserMenu({ className }: UserMenuProps) {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          className="flex items-center gap-2 cursor-pointer"
+          className="flex cursor-pointer items-center gap-2"
           onClick={navigateToUsage}
         >
           <Crown className="h-4 w-4" />
@@ -166,7 +179,7 @@ export function UserMenu({ className }: UserMenuProps) {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          className="flex items-center gap-2 cursor-pointer"
+          className="flex cursor-pointer items-center gap-2"
           onClick={navigateToBilling}
         >
           <CreditCard className="h-4 w-4" />
@@ -174,7 +187,7 @@ export function UserMenu({ className }: UserMenuProps) {
         </DropdownMenuItem>
 
         <DropdownMenuItem
-          className="flex items-center gap-2 cursor-pointer"
+          className="flex cursor-pointer items-center gap-2"
           onClick={navigateToHelp}
         >
           <HelpCircle className="h-4 w-4" />
@@ -184,11 +197,13 @@ export function UserMenu({ className }: UserMenuProps) {
         <DropdownMenuSeparator />
 
         <DropdownMenuItem
-          className="group flex items-center gap-2 cursor-pointer"
+          className="group flex cursor-pointer items-center gap-2"
           onClick={handleSignOut}
         >
           <LogOut className="h-4 w-4 text-blue-600 group-hover:text-blue-600" />
-          <span className="text-blue-600 group-hover:text-blue-600">Log out</span>
+          <span className="text-blue-600 group-hover:text-blue-600">
+            Log out
+          </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

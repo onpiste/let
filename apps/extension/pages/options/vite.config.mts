@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
-import { withPageConfig } from "@onpiste/vite-config";
+
+import { withPageConfig } from "@cot/extension-vite-config";
 
 const rootDir = resolve(__dirname);
 const srcDir = resolve(rootDir, "src");
@@ -9,15 +10,24 @@ export default withPageConfig({
   resolve: {
     alias: {
       "@src": srcDir,
-      "@workspace/ui/globals.css": resolve(uiPackageDir, "src", "styles", "globals.css"),
-      "@workspace/ui": resolve(uiPackageDir, "src"),
+      "@cot/extension-ui/globals.css": resolve(
+        uiPackageDir,
+        "src",
+        "styles",
+        "globals.css"
+      ),
+      "@cot/extension-ui": resolve(uiPackageDir, "src"),
       // 或者更精确的映射
-      "@workspace/ui/components": resolve(uiPackageDir, "src", "components"),
-      "@workspace/ui/lib": resolve(uiPackageDir, "src", "lib"),
-    },
+      "@cot/extension-ui/components": resolve(
+        uiPackageDir,
+        "src",
+        "components"
+      ),
+      "@cot/extension-ui/lib": resolve(uiPackageDir, "src", "lib")
+    }
   },
   publicDir: resolve(rootDir, "public"),
   build: {
-    outDir: resolve(rootDir, "..", "..", "dist", "options"),
-  },
+    outDir: resolve(rootDir, "..", "..", "dist", "options")
+  }
 });

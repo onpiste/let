@@ -3,9 +3,13 @@ import { DOMElementNode } from "../views";
 /**
  * Get all clickable elements hashes in the DOM tree
  */
-export async function getClickableElementsHashes(domElement: DOMElementNode): Promise<Set<string>> {
+async function getClickableElementsHashes(
+  domElement: DOMElementNode
+): Promise<Set<string>> {
   const clickableElements = getClickableElements(domElement);
-  const hashPromises = clickableElements.map((element) => hashDomElement(element));
+  const hashPromises = clickableElements.map((element) =>
+    hashDomElement(element)
+  );
   const hashes = await Promise.all(hashPromises);
   return new Set(hashes);
 }
@@ -15,7 +19,7 @@ export async function getClickableElementsHashes(domElement: DOMElementNode): Pr
  * to avoid "Maximum call stack size exceeded" errors on deep DOMs.
  * This maintains the exact same pre-order traversal as the original recursive version.
  */
-export function getClickableElements(domElement: DOMElementNode): DOMElementNode[] {
+function getClickableElements(domElement: DOMElementNode): DOMElementNode[] {
   const clickableElements: DOMElementNode[] = [];
   const stack: DOMElementNode[] = [];
 
@@ -50,14 +54,14 @@ export function getClickableElements(domElement: DOMElementNode): DOMElementNode
 /**
  * Hash a DOM element for identification
  */
-export async function hashDomElement(domElement: DOMElementNode): Promise<string> {
+async function hashDomElement(domElement: DOMElementNode): Promise<string> {
   const parentBranchPath = _getParentBranchPath(domElement);
 
   // Run all hash operations in parallel
   const [branchPathHash, attributesHash, xpathHash] = await Promise.all([
     _parentBranchPathHash(parentBranchPath),
     _attributesHash(domElement.attributes),
-    _xpathHash(domElement.xpath),
+    _xpathHash(domElement.xpath)
     // _textHash(domElement) // Uncomment if needed
   ]);
 
@@ -84,7 +88,9 @@ function _getParentBranchPath(domElement: DOMElementNode): string[] {
 /**
  * Create a hash from the parent branch path
  */
-async function _parentBranchPathHash(parentBranchPath: string[]): Promise<string> {
+async function _parentBranchPathHash(
+  parentBranchPath: string[]
+): Promise<string> {
   const parentBranchPathString = parentBranchPath.join("/");
   return createSHA256Hash(parentBranchPathString);
 }
@@ -92,7 +98,9 @@ async function _parentBranchPathHash(parentBranchPath: string[]): Promise<string
 /**
  * Create a hash from the element attributes
  */
-async function _attributesHash(attributes: Record<string, string>): Promise<string> {
+async function _attributesHash(
+  attributes: Record<string, string>
+): Promise<string> {
   const attributesString = Object.entries(attributes)
     .map(([key, value]) => `${key}=${value}`)
     .join("");
@@ -110,7 +118,7 @@ async function _xpathHash(xpath: string | null): Promise<string> {
  * Create a hash from the element text
  * Currently unused but kept for potential future use
  */
-/* 
+/*
 async function _textHash(domElement: DOMElementNode): Promise<string> {
   const textString = domElement.getAllTextTillNextClickableElement();
   return createSHA256Hash(textString);
@@ -144,5 +152,5 @@ function _hashString(string: string): string {
 export const ClickableElementProcessor = {
   getClickableElementsHashes,
   getClickableElements,
-  hashDomElement,
+  hashDomElement
 };

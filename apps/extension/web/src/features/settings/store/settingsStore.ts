@@ -16,5 +16,5 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   currentTab: "account",
 
   // Actions
-  setCurrentTab: (tab) => set({ currentTab: tab }),
+  setCurrentTab: (tab) => set({ currentTab: tab })
 }));

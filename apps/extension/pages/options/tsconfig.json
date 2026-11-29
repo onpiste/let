@@ -1,11 +1,9 @@
 {
-  "extends": "@onpiste/tsconfig/base",
+  "extends": "@cot/tsconfig/extension.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "@src/*": ["src/*"]
-    },
-    "types": ["chrome", "../../vite-env.d.ts"]
+      "@src/*": ["./src/*"]
+    }
   },
-  "include": ["src"]
+  "include": ["src", "../../vite-env.d.ts"]
 }

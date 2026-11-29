@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 
 interface GoogleOneTapProps {
@@ -36,7 +36,10 @@ declare global {
   }
 }
 
-export default function GoogleOneTap({ onSuccess, onError }: GoogleOneTapProps) {
+export default function GoogleOneTap({
+  onSuccess,
+  onError
+}: GoogleOneTapProps) {
   const { status, update } = useSession();
   const router = useRouter();
   const initialized = useRef(false);
@@ -53,15 +56,17 @@ export default function GoogleOneTap({ onSuccess, onError }: GoogleOneTapProps) 
         const verifyResponse = await fetch("/api/auth/google-one-tap", {
           method: "POST",
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            credential: response.credential,
-          }),
+            credential: response.credential
+          })
         });
 
         if (!verifyResponse.ok) {
-          throw new Error(`Token verification failed: ${verifyResponse.status}`);
+          throw new Error(
+            `Token verification failed: ${verifyResponse.status}`
+          );
         }
 
         const result = (await verifyResponse.json()) as GoogleOneTapApiResponse;
@@ -83,7 +88,7 @@ export default function GoogleOneTap({ onSuccess, onError }: GoogleOneTapProps) 
         onError?.(error);
       }
     },
-    [update, router, onSuccess, onError],
+    [update, router, onSuccess, onError]
   );
 
   useEffect(() => {
@@ -163,7 +168,7 @@ export default function GoogleOneTap({ onSuccess, onError }: GoogleOneTapProps) 
             auto_select: false,
             cancel_on_tap_outside: false,
             itp_support: true,
-            use_fedcm_for_prompt: true, // Enable FedCM API
+            use_fedcm_for_prompt: true // Enable FedCM API
           });
 
           // Show One Tap prompt
@@ -193,7 +198,7 @@ export default function GoogleOneTap({ onSuccess, onError }: GoogleOneTapProps) 
           windowExists: typeof window !== "undefined",
           googleExists: !!window?.google,
           accountsExists: !!window?.google?.accounts,
-          idExists: !!window?.google?.accounts?.id,
+          idExists: !!window?.google?.accounts?.id
         };
 
         if (!apiStatus.idExists) {
@@ -204,7 +209,7 @@ export default function GoogleOneTap({ onSuccess, onError }: GoogleOneTapProps) 
 
     // Check if script already exists
     const existingScript = document.querySelector(
-      'script[src="https://accounts.google.com/gsi/client"]',
+      'script[src="https://accounts.google.com/gsi/client"]'
     );
 
     if (existingScript) {

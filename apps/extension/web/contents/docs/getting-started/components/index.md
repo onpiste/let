@@ -120,7 +120,7 @@ import Tabs from "@/components/UI/Tabs";
 const tabs = [
   { label: "Tab 1", content: "This is the content for tab 1" },
   { label: "Tab 2", content: "This is the content for tab 2" },
-  { label: "Tab 3", content: "This is the content for tab 3" },
+  { label: "Tab 3", content: "This is the content for tab 3" }
 ];
 
 <Tabs
@@ -191,7 +191,7 @@ import Stepper from "@/components/UI/Stepper";
 const steps = [
   { label: "Step 1", content: "This is the content for step 1" },
   { label: "Step 2", content: "This is the content for step 2" },
-  { label: "Step 3", content: "This is the content for step 3" },
+  { label: "Step 3", content: "This is the content for step 3" }
 ];
 
 <Stepper

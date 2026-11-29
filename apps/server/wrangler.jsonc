@@ -105,6 +105,11 @@
         "name": "EmailAddresses"
       },
       {
+        // The browser extension's socket, one per user (src/browser-link).
+        "class_name": "BrowserLink",
+        "name": "BROWSER_LINK"
+      },
+      {
         "class_name": "Sandbox",
         "name": "SANDBOX"
       }
@@ -152,6 +157,10 @@
       // The Pi chat harness became a headless coding agent (no Durable Object).
       "deleted_classes": ["PiAssistant"],
       "tag": "v6"
+    },
+    {
+      "new_sqlite_classes": ["BrowserLink"],
+      "tag": "v7"
     }
   ]
 }

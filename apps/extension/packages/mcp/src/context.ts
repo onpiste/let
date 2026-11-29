@@ -1,6 +1,7 @@
-import { createLogger } from "@onpiste/logger";
 import { v4 as uuidv4 } from "uuid";
 import type { WebSocket } from "ws";
+
+import { createLogger } from "@cot/extension-logger";
 
 const logger = createLogger("mcp:context");
 
@@ -15,7 +16,11 @@ interface WebSocketMessage {
 export class Context {
   private pendingMessages = new Map<
     string,
-    { resolve: (value: any) => void; reject: (reason: any) => void; timeoutId: NodeJS.Timeout }
+    {
+      resolve: (value: any) => void;
+      reject: (reason: any) => void;
+      timeoutId: NodeJS.Timeout;
+    }
   >();
   private _ws: WebSocket | undefined;
 
@@ -34,9 +39,9 @@ export class Context {
         const message = JSON.parse(data.toString());
         this.handleWebSocketMessage(message);
       } catch (error) {
-        logger.error("Error parsing WebSocket message", error as Error, {
+        logger.error("Error parsing WebSocket message", error, {
           dataLength: data.toString().length,
-          dataType: typeof data,
+          dataType: typeof data
         });
       }
     });
@@ -56,11 +61,11 @@ export class Context {
             JSON.stringify({
               type: "rpc_response",
               id: message.id,
-              result: { pong: true },
-            }),
+              result: { pong: true }
+            })
           );
         } catch (error) {
-          logger.error("Failed to send pong response", error as Error);
+          logger.error("Failed to send pong response", error);
         }
         return;
       }
@@ -87,7 +92,7 @@ export class Context {
   async sendSocketMessage(
     type: string,
     payload: any,
-    options: { timeoutMs?: number } = { timeoutMs: 300000 },
+    options: { timeoutMs?: number } = { timeoutMs: 300000 }
   ) {
     if (!this._ws) {
       throw new Error(noConnectionMessage);
@@ -97,26 +102,26 @@ export class Context {
     const message: WebSocketMessage = {
       id,
       type,
-      payload,
+      payload
     };
 
     await logger.debug("Sending WebSocket message", {
       id,
       type,
       payloadSize: JSON.stringify(payload).length,
-      timeoutMs: options.timeoutMs,
+      timeoutMs: options.timeoutMs
     });
 
     return new Promise<any>((resolve, reject) => {
       const timeoutId = setTimeout(() => {
         this.pendingMessages.delete(id);
         const timeoutError = new Error(
-          `WebSocket message timeout: ${type} (${options.timeoutMs}ms)`,
+          `WebSocket message timeout: ${type} (${options.timeoutMs}ms)`
         );
         logger.warn("WebSocket message timeout", {
           id,
           type,
-          timeoutMs: options.timeoutMs,
+          timeoutMs: options.timeoutMs
         });
         reject(timeoutError);
       }, options.timeoutMs || 300000);
@@ -128,10 +133,10 @@ export class Context {
       } catch (error) {
         clearTimeout(timeoutId);
         this.pendingMessages.delete(id);
-        logger.error("Failed to send WebSocket message", error as Error, {
+        logger.error("Failed to send WebSocket message", error, {
           id,
           type,
-          payloadSize: JSON.stringify(payload).length,
+          payloadSize: JSON.stringify(payload).length
         });
         reject(error);
       }
@@ -141,7 +146,7 @@ export class Context {
   async sendRpcRequest(
     method: string,
     params: any,
-    options: { timeoutMs?: number } = { timeoutMs: 30000 },
+    options: { timeoutMs?: number } = { timeoutMs: 30000 }
   ) {
     if (!this._ws) {
       throw new Error(noConnectionMessage);
@@ -152,7 +157,7 @@ export class Context {
       id,
       type: "rpc_request",
       method,
-      params,
+      params
     };
 
     // Log RPC request
@@ -160,17 +165,19 @@ export class Context {
       id,
       method,
       paramsSize: JSON.stringify(params).length,
-      timeoutMs: options.timeoutMs,
+      timeoutMs: options.timeoutMs
     });
 
     return new Promise<any>((resolve, reject) => {
       const timeoutId = setTimeout(() => {
         this.pendingMessages.delete(id);
-        const timeoutError = new Error(`RPC request timeout: ${method} (${options.timeoutMs}ms)`);
+        const timeoutError = new Error(
+          `RPC request timeout: ${method} (${options.timeoutMs}ms)`
+        );
         logger.warn("RPC request timeout", {
           id,
           method,
-          timeoutMs: options.timeoutMs,
+          timeoutMs: options.timeoutMs
         });
         reject(timeoutError);
       }, options.timeoutMs || 30000);
@@ -183,10 +190,10 @@ export class Context {
       } catch (error) {
         clearTimeout(timeoutId);
         this.pendingMessages.delete(id);
-        logger.error("Failed to send RPC request", error as Error, {
+        logger.error("Failed to send RPC request", error, {
           id,
           method,
-          paramsSize: JSON.stringify(params).length,
+          paramsSize: JSON.stringify(params).length
         });
         reject(error);
       }

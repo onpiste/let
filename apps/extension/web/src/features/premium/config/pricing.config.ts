@@ -5,8 +5,8 @@
 
 import {
   getTokenLimitForPlan as getSharedTokenLimitForPlan,
-  PLAN_TOKEN_LIMITS as SHARED_PLAN_TOKEN_LIMITS,
-} from "@onpiste/shared/lib/utils/planConfig";
+  PLAN_TOKEN_LIMITS as SHARED_PLAN_TOKEN_LIMITS
+} from "@cot/extension-shared/lib/utils/planConfig";
 
 export type PeriodType = "monthly" | "yearly";
 
@@ -19,7 +19,7 @@ export type PlanApiType = "pro" | "max";
 export const PLAN_NAME_TO_API_TYPE = {
   Free: null, // Free plan doesn't need API calls
   Pro: "pro",
-  Max: "max",
+  Max: "max"
 } as const;
 
 /**
@@ -27,7 +27,7 @@ export const PLAN_NAME_TO_API_TYPE = {
  */
 export const API_TYPE_TO_PLAN_NAME = {
   pro: "Pro",
-  max: "Max",
+  max: "Max"
 } as const;
 
 /**
@@ -37,21 +37,21 @@ export const API_TYPE_TO_PLAN_NAME = {
 const PLAN_HIERARCHY: Record<PlanDisplayName, number> = {
   Free: 0,
   Pro: 1,
-  Max: 2,
+  Max: 2
 };
 
 /**
  * Token limits for each plan (in tokens, not credits)
  * These match the features in PLAN_METADATA
  *
- * Source of truth: @onpiste/shared/lib/utils/planConfig.ts
+ * Source of truth: @cot/extension-shared/lib/utils/planConfig.ts
  * This mapping converts from uppercase keys (FREE, PRO, MAX) to PascalCase (Free, Pro, Max)
  * for web UI consistency.
  */
 export const PLAN_TOKEN_LIMITS = {
   Free: SHARED_PLAN_TOKEN_LIMITS.FREE, // 1M tokens
   Pro: SHARED_PLAN_TOKEN_LIMITS.PRO, // 10M tokens
-  Max: SHARED_PLAN_TOKEN_LIMITS.MAX, // 30M tokens
+  Max: SHARED_PLAN_TOKEN_LIMITS.MAX // 30M tokens
 };
 
 /**
@@ -61,16 +61,16 @@ export const PLAN_TOKEN_LIMITS = {
 export const PLAN_PRICING = {
   Free: {
     monthly: 0,
-    yearly: 0,
+    yearly: 0
   },
   Pro: {
     monthly: 12,
-    yearly: 10, // Monthly price, billed annually
+    yearly: 10 // Monthly price, billed annually
   },
   Max: {
     monthly: 30,
-    yearly: 25, // Monthly price, billed annually
-  },
+    yearly: 25 // Monthly price, billed annually
+  }
 } as const;
 
 /**
@@ -80,16 +80,16 @@ export const PLAN_PRICING = {
 export const PLAN_PRICING_CENTS = {
   Free: {
     monthly: 0,
-    yearly: 0,
+    yearly: 0
   },
   Pro: {
     monthly: 1200, // $12.00
-    yearly: 1000, // $10.00 per month (yearly billing)
+    yearly: 1000 // $10.00 per month (yearly billing)
   },
   Max: {
     monthly: 2999, // $29.99
-    yearly: 2500, // $25.00 per month (yearly billing)
-  },
+    yearly: 2500 // $25.00 per month (yearly billing)
+  }
 } as const;
 
 /**
@@ -101,13 +101,13 @@ const PLAN_METADATA = {
     features: ["500k token usage"],
     buttonText: "Install Extension",
     isPopular: false,
-    icon: "✨",
+    icon: "✨"
   },
   Pro: {
     features: ["10M token usage", "Unlimited scraper mode"],
     buttonText: "Get started",
     isPopular: true,
-    icon: "🚀",
+    icon: "🚀"
   },
   Max: {
     features: [
@@ -115,12 +115,12 @@ const PLAN_METADATA = {
       "30M token usage",
       "Priority support",
       "Early access to features",
-      "More integrations",
+      "More integrations"
     ],
     buttonText: "Get Max",
     isPopular: false,
-    icon: "🔥",
-  },
+    icon: "🔥"
+  }
 } as const;
 
 /**
@@ -128,16 +128,21 @@ const PLAN_METADATA = {
  * @param planType - Plan type from database (FREE, BASIC, PRO, MAX, etc.)
  * @returns Token limit in tokens
  *
- * This function delegates to the shared implementation from @onpiste/shared
+ * This function delegates to the shared implementation from @cot/extension-shared
  */
-export function getTokenLimitForPlan(planType: string | null | undefined): number {
+export function getTokenLimitForPlan(
+  planType: string | null | undefined
+): number {
   return getSharedTokenLimitForPlan(planType);
 }
 
 /**
  * Get total payment amount for a plan (annual total price)
  */
-export function getPlanTotalCost(planName: PlanDisplayName, period: PeriodType): number {
+export function getPlanTotalCost(
+  planName: PlanDisplayName,
+  period: PeriodType
+): number {
   const pricing = PLAN_PRICING[planName];
   if (period === "yearly") {
     return pricing.yearly * 12;
@@ -152,7 +157,7 @@ export function isValidUpgrade(
   currentPlan: PlanDisplayName,
   currentPeriod: PeriodType,
   targetPlan: PlanDisplayName,
-  targetPeriod: PeriodType,
+  targetPeriod: PeriodType
 ): boolean {
   // If target plan has higher level, it's a valid upgrade
   if (PLAN_HIERARCHY[targetPlan] > PLAN_HIERARCHY[currentPlan]) {
@@ -160,7 +165,11 @@ export function isValidUpgrade(
   }
 
   // If plan is same but period upgrades from monthly to yearly, it's also valid upgrade
-  if (targetPlan === currentPlan && currentPeriod === "monthly" && targetPeriod === "yearly") {
+  if (
+    targetPlan === currentPlan &&
+    currentPeriod === "monthly" &&
+    targetPeriod === "yearly"
+  ) {
     return true;
   }
 
@@ -181,7 +190,7 @@ export function shouldDisableButton(
   userPlanName: PlanDisplayName | null,
   userPlanPeriod: PeriodType | null,
   cardPlanName: PlanDisplayName,
-  cardPlanPeriod: PeriodType,
+  cardPlanPeriod: PeriodType
 ): boolean {
   // Free plan button is never disabled, allow users to install extension anytime
   if (cardPlanName === "Free") {
@@ -243,7 +252,7 @@ export function generatePlanCards(): Record<PeriodType, PlanCardData[]> {
       features: metadata.features,
       buttonText: metadata.buttonText,
       isPopular: metadata.isPopular,
-      icon: metadata.icon,
+      icon: metadata.icon
     };
   });
 
@@ -264,7 +273,7 @@ export function generatePlanCards(): Record<PeriodType, PlanCardData[]> {
       buttonText: metadata.buttonText,
       isPopular: metadata.isPopular,
       icon: metadata.icon,
-      savings,
+      savings
     };
   });
 

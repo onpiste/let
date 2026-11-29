@@ -11,12 +11,16 @@
   "license": "MIT",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "apps/extension/chrome-extension",
+    "apps/extension/pages/*",
+    "apps/extension/packages/*",
+    "apps/extension/web"
   ],
   "type": "module",
   "scripts": {
     "dev": "bun run --filter @cot/web dev",
-    "build": "bun run --filter @cot/web build",
+    "build": "bun run --filter @cot/web build && bun run --filter @cot/extension build",
     "deploy": "bun run --filter @cot/web deploy",
     "types": "bun run --filter @cot/server types",
     "format": "oxfmt --write .",
@@ -24,13 +28,15 @@
     "knip": "knip",
     "lint": "oxlint --type-aware --deny-warnings",
     "lint:fix": "oxlint --type-aware --fix",
-    "test": "bun run --filter @cot/shared test",
+    "test": "bun run --filter @cot/shared --filter @cot/server --filter @cot/extension-background test",
     "typecheck": "bun run --filter '*' typecheck",
     "check": "bun run format:check && bun run lint && bun run typecheck && bun run knip && bun run test",
     "prepare": "husky",
     "logs": "bun scripts/devlog/index.ts",
     "smoke": "bun scripts/ops/index.ts smoke",
-    "errors": "bun scripts/ops/index.ts errors"
+    "errors": "bun scripts/ops/index.ts errors",
+    "dev:extension": "bun run --filter @cot/extension dev",
+    "zip:extension": "bun run --filter @cot/extension zip"
   },
   "devDependencies": {
     "@cot/shared": "workspace:*",

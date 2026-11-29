@@ -1,12 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import esbuild from "esbuild";
 
 /**
  * @param i18nPath {string}
  */
 export async function build(i18nPath) {
-  fs.cpSync(i18nPath, path.resolve("lib", "i18n.ts"));
+  /** @type {import('esbuild').Plugin} */
+  const variant = {
+    name: "i18n-variant",
+    setup(pluginBuild) {
+      pluginBuild.onResolve({ filter: /^\.\/lib\/i18n-dev$/ }, () => ({
+        path: i18nPath
+      }));
+    }
+  };
 
   await esbuild.build({
     entryPoints: ["./index.ts"],
@@ -17,6 +26,7 @@ export async function build(i18nPath) {
     outdir: "./dist",
     sourcemap: true,
     format: "esm",
+    plugins: [variant]
   });
 
   const outDir = path.resolve("..", "..", "dist");

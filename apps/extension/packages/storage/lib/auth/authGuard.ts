@@ -23,13 +23,15 @@ export class AuthGuard {
 
     if (!isAuthenticated) {
       throw new AuthenticationRequiredError(
-        "This operation requires authentication. Please sign in.",
+        "This operation requires authentication. Please sign in."
       );
     }
 
     const token = await extensionAuthStore.getToken();
     if (!token) {
-      throw new AuthenticationRequiredError("Failed to retrieve authentication token");
+      throw new AuthenticationRequiredError(
+        "Failed to retrieve authentication token"
+      );
     }
 
     return token;

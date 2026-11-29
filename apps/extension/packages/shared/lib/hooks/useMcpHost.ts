@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+
 import type { McpError } from "../errors/mcp-errors";
 import { McpErrorCode } from "../errors/mcp-errors";
 
@@ -31,35 +32,37 @@ export function useMcpHost() {
     startTime: null,
     lastHeartbeat: null,
     version: null,
-    runMode: null,
+    runMode: null
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<McpError | null>(null);
 
   // Validate connection status to detect false positives
   const validateConnectionStatus = async (
-    reportedStatus: McpHostStatus,
+    reportedStatus: McpHostStatus
   ): Promise<McpHostStatus> => {
     // If status reports connected, perform additional validation
     if (reportedStatus.isConnected) {
       try {
         // Quick validation ping to verify actual connection
         const pingResponse = await chrome.runtime.sendMessage({
-          type: "validateMcpConnection",
+          type: "validateMcpConnection"
         });
         if (!pingResponse?.success) {
-          console.warn("[useMcpHost] Connection validation failed, status may be false positive");
+          console.warn(
+            "[useMcpHost] Connection validation failed, status may be false positive"
+          );
           // Return corrected status
           return {
             ...reportedStatus,
             isConnected: false,
-            lastHeartbeat: null,
+            lastHeartbeat: null
           };
         }
         return {
           ...reportedStatus,
           isConnected: true,
-          lastHeartbeat: pingResponse.timestamp,
+          lastHeartbeat: pingResponse.timestamp
         };
       } catch (error) {
         console.warn("[useMcpHost] Connection validation error:", error);
@@ -67,7 +70,7 @@ export function useMcpHost() {
         return {
           ...reportedStatus,
           isConnected: false,
-          lastHeartbeat: null,
+          lastHeartbeat: null
         };
       }
     }
@@ -85,7 +88,9 @@ export function useMcpHost() {
     setLoading(true);
     setError(null);
     try {
-      const response = await chrome.runtime.sendMessage({ type: "getMcpHostStatus" });
+      const response = await chrome.runtime.sendMessage({
+        type: "getMcpHostStatus"
+      });
       if (response?.status) {
         // Validate the reported status before setting it
         const validatedStatus = await validateConnectionStatus(response.status);
@@ -104,13 +109,13 @@ export function useMcpHost() {
       } else {
         setError({
           code: McpErrorCode.UNKNOWN,
-          message: "Failed to get MCP Host status",
+          message: "Failed to get MCP Host status"
         });
       }
     } catch (err) {
       setError({
         code: McpErrorCode.UNKNOWN,
-        message: err instanceof Error ? err.message : "Unknown error",
+        message: err instanceof Error ? err.message : "Unknown error"
       });
     } finally {
       setLoading(false);
@@ -125,77 +130,88 @@ export function useMcpHost() {
     try {
       // Send message to background script
       return new Promise<boolean>((resolve) => {
-        chrome.runtime.sendMessage({ type: "startMcpHost", options }, (response) => {
-          // Check if the connection succeeded
-          if (response?.success) {
-            // Immediately refresh status and start quick polling for faster feedback
-            refreshStatus(true);
+        chrome.runtime.sendMessage(
+          { type: "startMcpHost", options },
+          (response) => {
+            // Check if the connection succeeded
+            if (response?.success) {
+              // Immediately refresh status and start quick polling for faster feedback
+              refreshStatus(true);
 
-            // Poll more frequently for first few seconds after start
-            let pollCount = 0;
-            const quickPoll = setInterval(() => {
-              refreshStatus();
-              pollCount++;
-              if (pollCount >= 3) {
-                // Poll for 1.5 seconds (3 * 500ms) - reduced from 3 seconds
-                clearInterval(quickPoll);
-              }
-            }, 500);
+              // Poll more frequently for first few seconds after start
+              let pollCount = 0;
+              const quickPoll = setInterval(() => {
+                refreshStatus();
+                pollCount++;
+                if (pollCount >= 3) {
+                  // Poll for 1.5 seconds (3 * 500ms) - reduced from 3 seconds
+                  clearInterval(quickPoll);
+                }
+              }, 500);
 
-            setLoading(false);
-            resolve(true);
-          } else {
-            // Check if the error is already a structured McpError
-            if (response?.error && typeof response.error === "object" && "code" in response.error) {
-              // This is already a structured error from background
-              console.error("Start MCP Host failed:", response.error);
-              setError(response.error as McpError);
+              setLoading(false);
+              resolve(true);
             } else {
-              // Create a structured error from the string error
-              const errorMessage = response?.error
-                ? typeof response.error === "string"
-                  ? response.error
-                  : "Failed to start MCP Host"
-                : "Failed to start MCP Host";
-
-              // Create the appropriate error type
-              let mcpError: McpError;
-
+              // Check if the error is already a structured McpError
               if (
-                typeof errorMessage === "string" &&
-                (errorMessage.includes("native messaging host not found") ||
-                  errorMessage.includes("Specified native messaging host not found") ||
-                  errorMessage.includes("Could not connect to native messaging host"))
+                response?.error &&
+                typeof response.error === "object" &&
+                "code" in response.error
               ) {
-                mcpError = {
-                  code: McpErrorCode.HOST_NOT_FOUND,
-                  message:
-                    "Native messaging host not found. Please ensure the MCP Host is properly installed.",
-                  details: { originalError: errorMessage },
-                };
-                console.error("MCP Host installation error:", errorMessage);
+                // This is already a structured error from background
+                console.error("Start MCP Host failed:", response.error);
+                setError(response.error as McpError);
               } else {
-                mcpError = {
-                  code: McpErrorCode.START_FAILED,
-                  message: errorMessage,
-                };
+                // Create a structured error from the string error
+                const errorMessage = response?.error
+                  ? typeof response.error === "string"
+                    ? response.error
+                    : "Failed to start MCP Host"
+                  : "Failed to start MCP Host";
+
+                // Create the appropriate error type
+                let mcpError: McpError;
+
+                if (
+                  typeof errorMessage === "string" &&
+                  (errorMessage.includes("native messaging host not found") ||
+                    errorMessage.includes(
+                      "Specified native messaging host not found"
+                    ) ||
+                    errorMessage.includes(
+                      "Could not connect to native messaging host"
+                    ))
+                ) {
+                  mcpError = {
+                    code: McpErrorCode.HOST_NOT_FOUND,
+                    message:
+                      "Native messaging host not found. Please ensure the MCP Host is properly installed.",
+                    details: { originalError: errorMessage }
+                  };
+                  console.error("MCP Host installation error:", errorMessage);
+                } else {
+                  mcpError = {
+                    code: McpErrorCode.START_FAILED,
+                    message: errorMessage
+                  };
+                }
+
+                console.error("Start MCP Host failed:", mcpError);
+                setError(mcpError);
               }
 
-              console.error("Start MCP Host failed:", mcpError);
-              setError(mcpError);
+              setLoading(false);
+              resolve(false);
             }
-
-            setLoading(false);
-            resolve(false);
           }
-        });
+        );
       });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Unknown error";
       console.error("Exception in startMcpHost:", errorMessage);
       setError({
         code: McpErrorCode.UNKNOWN,
-        message: errorMessage,
+        message: errorMessage
       });
       setLoading(false);
       return false;
@@ -208,7 +224,7 @@ export function useMcpHost() {
     setError(null);
     try {
       const response = await chrome.runtime.sendMessage({
-        type: "stopMcpHost",
+        type: "stopMcpHost"
       });
       if (response?.success) {
         // Immediately refresh status and start quick polling for faster feedback
@@ -228,7 +244,7 @@ export function useMcpHost() {
       } else {
         setError({
           code: McpErrorCode.STOP_FAILED,
-          message: "Failed to stop MCP Host",
+          message: "Failed to stop MCP Host"
         });
         setLoading(false);
         return false;
@@ -236,7 +252,7 @@ export function useMcpHost() {
     } catch (err) {
       setError({
         code: McpErrorCode.UNKNOWN,
-        message: err instanceof Error ? err.message : "Unknown error",
+        message: err instanceof Error ? err.message : "Unknown error"
       });
       setLoading(false);
       return false;
@@ -254,6 +270,6 @@ export function useMcpHost() {
     error,
     refreshStatus,
     startMcpHost,
-    stopMcpHost,
+    stopMcpHost
   };
 }

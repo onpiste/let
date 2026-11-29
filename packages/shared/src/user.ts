@@ -13,6 +13,16 @@ export type NativeTokenRequest = {
   codeVerifier: string;
 };
 
+/** Body of `POST AUTH_ROUTES.ticket`. */
+export type SocketTicket = {
+  ticket: string;
+  /** Unix seconds; a ticket lasts about a minute. */
+  expiresAt: number;
+};
+
+/** The query parameter a WebSocket upgrade carries a `SocketTicket` in. */
+export const SOCKET_TICKET_PARAM = "ticket";
+
 export type NativeTokenResponse = {
   token: string;
   /** Unix seconds; sign in again after this. */

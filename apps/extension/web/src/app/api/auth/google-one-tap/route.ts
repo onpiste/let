@@ -1,13 +1,14 @@
-import { createLogger } from "@onpiste/logger";
-import { PLAN_TYPES } from "@onpiste/shared/lib/utils/planConfig";
-import { eq } from "drizzle-orm";
-import { cookies } from "next/headers";
-import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 import { getCloudflareEnv } from "@/server/cloudflare";
 import { getRequestDB } from "@/server/db";
 import { accounts, sessions, users } from "@/server/db/schema";
 import { creditLogs, plans } from "@/server/db/schema/premium";
+import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+
+import { createLogger } from "@cot/extension-logger";
+import { PLAN_TYPES } from "@cot/extension-shared/lib/utils/planConfig";
 
 const logger = createLogger("google-one-tap:api");
 interface GoogleOneTapRequest {
@@ -33,11 +34,14 @@ export async function POST(request: NextRequest) {
     const { credential } = body;
 
     if (!credential) {
-      return NextResponse.json({ error: "Missing credential" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing credential" },
+        { status: 400 }
+      );
     }
 
     const tokenInfoResponse = await fetch(
-      `https://oauth2.googleapis.com/tokeninfo?id_token=${credential}`,
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${credential}`
     );
 
     if (!tokenInfoResponse.ok) {
@@ -48,14 +52,20 @@ export async function POST(request: NextRequest) {
 
     // Verify audience (client ID)
     if (payload.aud !== cloudflareEnv.AUTH_GOOGLE_ID) {
-      return NextResponse.json({ error: "Invalid token audience" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid token audience" },
+        { status: 400 }
+      );
     }
 
     if (!payload?.email || !payload.sub) {
       return NextResponse.json({ error: "Invalid token" }, { status: 400 });
     }
 
-    const existingUser = await db.select().from(users).where(eq(users.email, payload.email));
+    const existingUser = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, payload.email));
 
     let user = existingUser[0];
 
@@ -65,7 +75,10 @@ export async function POST(request: NextRequest) {
         globalThis.crypto?.randomUUID() ||
         `user_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
-      const freeResults = await db.select().from(plans).where(eq(plans.name, "FREE"));
+      const freeResults = await db
+        .select()
+        .from(plans)
+        .where(eq(plans.name, "FREE"));
       const freePlan = freeResults[0];
       const initialCredits = freePlan ? freePlan.monthlyCredits : 20;
 
@@ -78,7 +91,7 @@ export async function POST(request: NextRequest) {
         emailVerified: new Date(), // Google accounts are verified by default
         planType: PLAN_TYPES.FREE,
         monthlyCredits: initialCredits,
-        usedCredits: 0,
+        usedCredits: 0
       });
 
       // Insert account association
@@ -89,7 +102,7 @@ export async function POST(request: NextRequest) {
         providerAccountId: payload.sub,
         access_token: "", // One Tap doesn't provide access token
         token_type: "bearer",
-        scope: "openid email profile",
+        scope: "openid email profile"
       });
 
       // Insert credit log
@@ -98,20 +111,26 @@ export async function POST(request: NextRequest) {
         amount: initialCredits,
         balance: initialCredits,
         action: "INITIAL_CREDITS",
-        description: "Initial credits for new user",
+        description: "Initial credits for new user"
       });
 
       logger.info(`${newUserId} user-created ${payload.email}`);
 
       // Re-query user to get complete database record
-      const newUserResult = await db.select().from(users).where(eq(users.id, newUserId));
+      const newUserResult = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, newUserId));
 
       user = newUserResult[0];
     }
 
     // Ensure user exists
     if (!user) {
-      return NextResponse.json({ error: "User creation failed" }, { status: 500 });
+      return NextResponse.json(
+        { error: "User creation failed" },
+        { status: 500 }
+      );
     }
 
     const sessionToken =
@@ -122,7 +141,7 @@ export async function POST(request: NextRequest) {
     await db.insert(sessions).values({
       sessionToken,
       userId: user.id,
-      expires: expires,
+      expires: expires
     });
 
     // Set NextAuth cookie
@@ -130,14 +149,16 @@ export async function POST(request: NextRequest) {
 
     // Dynamically set cookie name based on environment
     const isProduction = process.env.NODE_ENV === "production";
-    const cookieName = isProduction ? "__Secure-authjs.session-token" : "authjs.session-token";
+    const cookieName = isProduction
+      ? "__Secure-authjs.session-token"
+      : "authjs.session-token";
 
     cookieStore.set(cookieName, sessionToken, {
       expires,
       httpOnly: true,
       secure: isProduction, // Production uses HTTPS, development uses HTTP
       sameSite: "lax",
-      path: "/",
+      path: "/"
     });
 
     return NextResponse.json({
@@ -146,17 +167,17 @@ export async function POST(request: NextRequest) {
         id: user.id,
         email: user.email,
         name: user.name,
-        image: user.image,
-      },
+        image: user.image
+      }
     });
   } catch (error) {
     console.error("❌ [API] Google One Tap verification failed:", error);
     return NextResponse.json(
       {
         error: "Verification failed",
-        details: error instanceof Error ? error.message : "Unknown error",
+        details: error instanceof Error ? error.message : "Unknown error"
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

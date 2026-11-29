@@ -1,13 +1,16 @@
 import type { DOMHistoryElement } from "../browser/dom/history/view";
 import type { BrowserStateHistory } from "../browser/views";
-import { type ActionSchema, actionSchemaRegistry as schemas } from "./actions/schemas";
+import {
+  type ActionSchema,
+  actionSchemaRegistry as schemas
+} from "./actions/schemas";
 import type { ActionResult, StepMetadata } from "./types";
 
 /**
  * Registry of all action schemas for lookup by name
  */
 const actionSchemaRegistry: Map<string, ActionSchema> = new Map(
-  Object.values(schemas).map((schema) => [schema.name, schema]),
+  Object.values(schemas).map((schema) => [schema.name, schema])
 );
 
 export class AgentStepRecord {
@@ -20,7 +23,7 @@ export class AgentStepRecord {
     modelOutput: string | null,
     result: ActionResult[],
     state: BrowserStateHistory,
-    metadata?: StepMetadata | null,
+    metadata?: StepMetadata | null
   ) {
     this.modelOutput = modelOutput;
     this.result = result;
@@ -41,7 +44,7 @@ export class AgentStepHistory {
  * Parse action from model output JSON string
  */
 function parseActionFromModelOutput(
-  modelOutput: string | null,
+  modelOutput: string | null
 ): { name: string; args: Record<string, unknown> }[] {
   if (!modelOutput) {
     return [];
@@ -120,13 +123,17 @@ function formatKeyArgs(actionArgs: Record<string, unknown>): string {
   const keyArgs = Object.entries(actionArgs)
     .filter(
       ([key, value]) =>
-        !excludeFields.has(key) && value !== undefined && value !== null && value !== "",
+        !excludeFields.has(key) &&
+        value !== undefined &&
+        value !== null &&
+        value !== ""
     )
     .map(([key, value]) => {
       // Format the value based on type
       if (typeof value === "string") {
         // Truncate long strings
-        const truncated = value.length > 50 ? `${value.substring(0, 50)}...` : value;
+        const truncated =
+          value.length > 50 ? `${value.substring(0, 50)}...` : value;
         return `${key}="${truncated}"`;
       }
       return `${key}=${value}`;
@@ -142,7 +149,7 @@ function formatKeyArgs(actionArgs: Record<string, unknown>): string {
 function formatActionDescription(
   actionName: string,
   actionArgs: Record<string, unknown>,
-  interactedElement: DOMHistoryElement | null,
+  interactedElement: DOMHistoryElement | null
 ): string {
   const elementDesc = formatElementDescription(interactedElement);
   const schema = actionSchemaRegistry.get(actionName);
@@ -159,7 +166,9 @@ function formatActionDescription(
   // Add element info if available (for element-based actions)
   if (
     elementDesc &&
-    (actionName.includes("click") || actionName.includes("input") || actionName.includes("select"))
+    (actionName.includes("click") ||
+      actionName.includes("input") ||
+      actionName.includes("select"))
   ) {
     description += ` on ${elementDesc}`;
   }
@@ -206,11 +215,16 @@ export function summarizeHistory(history: AgentStepHistory): string {
     for (let i = 0; i < actions.length; i++) {
       const action = actions[i];
       const interactedElement = interactedElements[i] || null;
-      const description = formatActionDescription(action.name, action.args, interactedElement);
+      const description = formatActionDescription(
+        action.name,
+        action.args,
+        interactedElement
+      );
 
       // Check if action was successful
       const result = record.result[i];
-      const success = result?.success !== false && !result?.error;
+      // A step with no recorded result counts as OK.
+      const success = result === undefined || (result.success && !result.error);
       const statusIcon = success ? "OK" : "FAILED";
 
       lines.push(`${stepNumber}. [${statusIcon}] ${description}`);
@@ -226,7 +240,8 @@ export function summarizeHistory(history: AgentStepHistory): string {
     lines.push("Final result:");
     // Truncate if too long
     const content = lastResult.extractedContent;
-    const truncated = content.length > 500 ? `${content.substring(0, 500)}...` : content;
+    const truncated =
+      content.length > 500 ? `${content.substring(0, 500)}...` : content;
     lines.push(truncated);
   }
 
@@ -234,7 +249,7 @@ export function summarizeHistory(history: AgentStepHistory): string {
   lines.push("=== End of Previous Execution ===");
   lines.push("");
   lines.push(
-    "Use the above as guidance. The page may have changed, so adapt your approach based on the current state.",
+    "Use the above as guidance. The page may have changed, so adapt your approach based on the current state."
   );
 
   return lines.join("\n");
@@ -243,7 +258,9 @@ export function summarizeHistory(history: AgentStepHistory): string {
 /**
  * Extract the starting URL from history
  */
-export function getStartingUrlFromHistory(history: AgentStepHistory): string | null {
+export function getStartingUrlFromHistory(
+  history: AgentStepHistory
+): string | null {
   if (history.history.length === 0) {
     return null;
   }

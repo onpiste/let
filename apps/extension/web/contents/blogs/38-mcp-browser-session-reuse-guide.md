@@ -70,11 +70,13 @@ To circumvent this limitation, MCP servers must use non-invasive connection meth
 This is the lowest-level solution. Users launch their browser with the `--remote-debugging-port=9222` flag, exposing a WebSocket interface on the local loopback address. The MCP server doesn't launch a browser but acts as a WebSocket client "mounting" onto the running process.
 
 **Advantages:**
+
 - Full control over all tabs (God Mode)
 - Direct access to Chrome DevTools Protocol
 - No extension installation required
 
 **Disadvantages:**
+
 - High security risk (any local process can connect)
 - Requires command-line browser launch
 - Connection fragility with WebSocket interruptions
@@ -84,11 +86,13 @@ This is the lowest-level solution. Users launch their browser with the `--remote
 A more modern and user-friendly approach. Users install a dedicated browser extension that acts as an intermediary, interacting with web pages via browser extension APIs (`chrome.tabs`, `chrome.debugger`) and communicating with the local MCP server through Native Messaging or WebSocket.
 
 **Advantages:**
+
 - No need to restart browser with debugging flags
 - Finer-grained permission control
 - Better user experience
 
 **Disadvantages:**
+
 - Extension installation overhead
 - Potential enterprise policy restrictions
 - Additional layer of complexity
@@ -112,6 +116,7 @@ When the MCP server is configured with this flag, it attempts to find running Ch
 Users don't need command-line browser launches. They simply enable debugging permissions at `chrome://inspect/#remote-debugging`. When the AI agent initiates a connection, the browser displays a native permission dialog asking for user authorization.
 
 **Configuration Example (Claude Desktop):**
+
 ```json
 {
   "mcpServers": {
@@ -144,6 +149,7 @@ google-chrome --remote-debugging-port=9222
 ```
 
 **MCP Configuration:**
+
 ```json
 {
   "mcpServers": {
@@ -160,6 +166,7 @@ google-chrome --remote-debugging-port=9222
 ```
 
 **Limitations:**
+
 - Extremely fragile—connection breaks if terminal or browser accidentally closes
 - `--remote-debugging-port` may be disabled under enterprise security policies
 - Not suitable for long-running production scenarios
@@ -185,6 +192,7 @@ Since automation scripts actually run in the browser extension's context, they n
 #### Configuration Guide
 
 **Configuration (Claude Desktop/Cursor):**
+
 ```json
 {
   "mcpServers": {
@@ -197,6 +205,7 @@ Since automation scripts actually run in the browser extension's context, they n
 ```
 
 **Extension Installation:**
+
 1. Download latest release from [GitHub Releases](https://github.com/microsoft/playwright-mcp/releases)
 2. Extract ZIP file
 3. Open `chrome://extensions` and enable "Developer mode"
@@ -232,6 +241,7 @@ This solution's configuration is more involved, requiring two steps:
 3. **Launch Bridge:** Run `mcp-chrome-bridge` in terminal
 
 **MCP Configuration:**
+
 ```json
 {
   "mcpServers": {
@@ -271,6 +281,7 @@ If your goal isn't AI "operating" the browser but "diagnosing" web pages (e.g., 
 It doesn't provide complex navigation control but focuses on data extraction. It includes an auxiliary DevTools panel that can "auto-paste" screenshots and logs back into IDEs (like Cursor).
 
 **Use Cases:**
+
 - Debugging frontend errors
 - Performance profiling
 - Network request analysis
@@ -283,16 +294,16 @@ Requires running both the extension and local server `browser-tools-server`.
 
 To clearly present each solution's pros and cons, here's a multi-dimensional comparison matrix:
 
-| Dimension | Chrome DevTools MCP | Playwright MCP | Hangwin mcp-chrome | YetiBrowser MCP | Puppeteer (Community) |
-|-----------|-------------------|----------------|-------------------|-----------------|---------------------|
-| **Connection Mechanism** | CDP Direct / AutoConnect | Extension Bridge | Extension + HTTP Bridge | Extension + Local Server | CDP Direct |
-| **Session Reuse** | ⭐⭐⭐⭐ (Native Profile) | ⭐⭐⭐⭐⭐ (Perfect Integration) | ⭐⭐⭐⭐⭐ (Native API) | ⭐⭐⭐⭐⭐ (Native API) | ⭐⭐⭐ (Manual Port) |
-| **Installation Complexity** | ⭐⭐ (CLI Required/Canary) | ⭐⭐⭐ (Sideload Extension) | ⭐⭐⭐⭐ (npm Global Package) | ⭐⭐⭐ (Standard npm) | ⭐⭐ (npm Only) |
-| **Feature Focus** | Debugging & Performance | Reliable Interactions | Comprehensive Control | DOM Diff & Privacy | Basic Automation |
-| **Security Model** | Port Exposure (High Risk) | User Click Authorization (Medium) | Local Bridge (Low) | Local Closed-Loop (Low) | Port Exposure (High Risk) |
-| **Anti-Bot Resistance** | Medium (Standard Debug Fingerprint) | High (Real User Environment) | High (Real User Environment) | Very High (Stealth Emphasis) | Low (Easily Detected) |
-| **Multi-Browser Support** | Chrome Only | Chrome, Edge | Chrome | Chrome, Firefox (Experimental) | Chrome |
-| **Production Readiness** | ⭐⭐⭐ (Stable but Security Concerns) | ⭐⭐⭐⭐⭐ (Enterprise-Grade) | ⭐⭐⭐⭐ (Community Mature) | ⭐⭐⭐ (Active Development) | ⭐⭐ (Testing Only) |
+| Dimension                   | Chrome DevTools MCP                   | Playwright MCP                    | Hangwin mcp-chrome            | YetiBrowser MCP                | Puppeteer (Community)     |
+| --------------------------- | ------------------------------------- | --------------------------------- | ----------------------------- | ------------------------------ | ------------------------- |
+| **Connection Mechanism**    | CDP Direct / AutoConnect              | Extension Bridge                  | Extension + HTTP Bridge       | Extension + Local Server       | CDP Direct                |
+| **Session Reuse**           | ⭐⭐⭐⭐ (Native Profile)             | ⭐⭐⭐⭐⭐ (Perfect Integration)  | ⭐⭐⭐⭐⭐ (Native API)       | ⭐⭐⭐⭐⭐ (Native API)        | ⭐⭐⭐ (Manual Port)      |
+| **Installation Complexity** | ⭐⭐ (CLI Required/Canary)            | ⭐⭐⭐ (Sideload Extension)       | ⭐⭐⭐⭐ (npm Global Package) | ⭐⭐⭐ (Standard npm)          | ⭐⭐ (npm Only)           |
+| **Feature Focus**           | Debugging & Performance               | Reliable Interactions             | Comprehensive Control         | DOM Diff & Privacy             | Basic Automation          |
+| **Security Model**          | Port Exposure (High Risk)             | User Click Authorization (Medium) | Local Bridge (Low)            | Local Closed-Loop (Low)        | Port Exposure (High Risk) |
+| **Anti-Bot Resistance**     | Medium (Standard Debug Fingerprint)   | High (Real User Environment)      | High (Real User Environment)  | Very High (Stealth Emphasis)   | Low (Easily Detected)     |
+| **Multi-Browser Support**   | Chrome Only                           | Chrome, Edge                      | Chrome                        | Chrome, Firefox (Experimental) | Chrome                    |
+| **Production Readiness**    | ⭐⭐⭐ (Stable but Security Concerns) | ⭐⭐⭐⭐⭐ (Enterprise-Grade)     | ⭐⭐⭐⭐ (Community Mature)   | ⭐⭐⭐ (Active Development)    | ⭐⭐ (Testing Only)       |
 
 ### Data Analysis Insights
 
@@ -314,6 +325,7 @@ Directly connecting to user main browser sessions is a double-edged sword. While
 Launching browsers with `--remote-debugging-port=9222` means **any program running on the local machine (including malware) can connect to that port**, read all tab contents, and even execute arbitrary scripts via `Runtime.evaluate` to steal cookies or banking credentials.
 
 **Mitigation:**
+
 - Only enable debugging ports in trusted development environments
 - Never use on public networks or when handling sensitive data
 - Terminate debugging sessions immediately after use
@@ -371,11 +383,7 @@ Following configurations target **Claude Desktop** environments, assuming Node.j
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest",
-        "--extension"
-      ]
+      "args": ["-y", "@playwright/mcp@latest", "--extension"]
     }
   }
 }
@@ -388,11 +396,7 @@ Following configurations target **Claude Desktop** environments, assuming Node.j
   "mcpServers": {
     "playwright-browser": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest",
-        "--extension"
-      ]
+      "args": ["-y", "@playwright/mcp@latest", "--extension"]
     }
   }
 }
@@ -412,6 +416,7 @@ Following configurations target **Claude Desktop** environments, assuming Node.j
 #### Launch Chrome with Debugging Port
 
 **macOS:**
+
 ```bash
 /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome \
   --remote-debugging-port=9222 \
@@ -419,6 +424,7 @@ Following configurations target **Claude Desktop** environments, assuming Node.j
 ```
 
 **Windows:**
+
 ```bash
 "C:\Program Files\Google\Chrome\Application\chrome.exe" ^
   --remote-debugging-port=9222 ^
@@ -426,6 +432,7 @@ Following configurations target **Claude Desktop** environments, assuming Node.j
 ```
 
 **Linux:**
+
 ```bash
 google-chrome \
   --remote-debugging-port=9222 \
@@ -467,6 +474,7 @@ To reduce risk:
 #### Installation Steps
 
 1. **Install Bridge Globally:**
+
 ```bash
 npm install -g mcp-chrome-bridge
 ```
@@ -477,6 +485,7 @@ npm install -g mcp-chrome-bridge
    - Load at `chrome://extensions` (Developer mode enabled)
 
 3. **Launch Bridge:**
+
 ```bash
 mcp-chrome-bridge
 ```
@@ -499,6 +508,7 @@ The bridge starts an HTTP server on `http://127.0.0.1:12306`.
 **Advanced Options:**
 
 For custom ports or HTTPS:
+
 ```bash
 mcp-chrome-bridge --port 8080 --https
 ```
@@ -506,6 +516,7 @@ mcp-chrome-bridge --port 8080 --https
 #### Production Deployment Tips
 
 - **Process Management:** Use PM2 or systemd to keep the bridge running:
+
   ```bash
   pm2 start mcp-chrome-bridge --name "mcp-bridge"
   pm2 save
@@ -543,6 +554,7 @@ npm install -g yetibrowser-mcp
 #### Privacy-Focused Features
 
 **DOM Diff for Token Efficiency:**
+
 ```javascript
 // Instead of sending full DOM every time
 const fullSnapshot = await browser.snapshot();
@@ -554,6 +566,7 @@ const diff = await browser.snapshotDiff();
 
 **Local Processing:**
 All data processing occurs locally. No telemetry, no cloud API calls. Perfect for:
+
 - Healthcare data (HIPAA compliance)
 - Financial services (PCI DSS compliance)
 - Government/defense (classified data handling)
@@ -572,11 +585,19 @@ For testing across different user contexts:
   "mcpServers": {
     "chrome-admin": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest", "--browser-url=http://127.0.0.1:9222"]
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--browser-url=http://127.0.0.1:9222"
+      ]
     },
     "chrome-user": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest", "--browser-url=http://127.0.0.1:9223"]
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--browser-url=http://127.0.0.1:9223"
+      ]
     }
   }
 }
@@ -593,12 +614,7 @@ While session reuse is valuable in development, CI/CD pipelines often need fresh
   "mcpServers": {
     "playwright-ci": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest",
-        "--headless",
-        "--ci"
-      ]
+      "args": ["-y", "@playwright/mcp@latest", "--headless", "--ci"]
     }
   }
 }
@@ -639,11 +655,13 @@ Implement comprehensive monitoring:
 // Log all MCP interactions
 const logger = {
   logAction: (action, metadata) => {
-    console.log(JSON.stringify({
-      timestamp: new Date().toISOString(),
-      action,
-      metadata
-    }));
+    console.log(
+      JSON.stringify({
+        timestamp: new Date().toISOString(),
+        action,
+        metadata
+      })
+    );
   }
 };
 
@@ -722,6 +740,7 @@ Session reuse is optimal for complex auth flows (OAuth, SAML, 2FA).
 - **Behavioral patterns:** Actions occur in real browser context, not headless environment
 
 **However:**
+
 - Rapid actions may still trigger rate limits
 - Implement human-like delays between actions
 - Respect robots.txt and terms of service
@@ -733,24 +752,28 @@ Current MCP browser connection solutions have evolved from early "experimental s
 ### Final Recommendations by Persona
 
 **Automation Engineers / QA:**
+
 - **Primary:** Playwright MCP with Bridge Extension
 - **Reason:** Most robust operation primitives; explicit authorization meets security best practices
 - **Setup complexity:** Medium (extension sideloading)
 - **Production readiness:** ⭐⭐⭐⭐⭐
 
 **Full-Stack Developers:**
+
 - **Primary:** Chrome DevTools MCP
 - **Reason:** Irreplaceable deep debugging capabilities (network waterfall, console object inspection)
 - **Setup complexity:** High (command-line launches)
 - **Production readiness:** ⭐⭐⭐ (development only)
 
 **Efficiency-Focused Power Users:**
+
 - **Primary:** Hangwin mcp-chrome
 - **Reason:** Smoothest "install-and-forget" experience; no command-line launches required; more reasonable system resource usage
 - **Setup complexity:** Medium (npm global install)
 - **Production readiness:** ⭐⭐⭐⭐
 
 **Privacy-Conscious Users / Enterprises:**
+
 - **Primary:** YetiBrowser MCP
 - **Reason:** Local-first processing; no telemetry; differential snapshots reduce token costs
 - **Setup complexity:** Low (standard npm install)

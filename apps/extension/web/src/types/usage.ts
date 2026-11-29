@@ -1,11 +1,16 @@
 /**
  * Usage tracking types
- * These types should match the definitions in @onpiste/shared/lib/utils/usage.ts
+ * These types should match the definitions in @cot/extension-shared/lib/utils/usage.ts
  */
 
-export type TaskUseCase = "summary" | "planner" | "navigator" | "scraper" | "ask";
+export type TaskUseCase =
+  | "summary"
+  | "planner"
+  | "navigator"
+  | "scraper"
+  | "ask";
 
-export interface TaskExecutionData {
+interface TaskExecutionData {
   taskId: string;
   taskTitle: string;
   status: "success" | "failed" | "cancelled";

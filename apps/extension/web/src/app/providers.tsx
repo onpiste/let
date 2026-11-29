@@ -1,8 +1,8 @@
 "use client";
 
+import { Layout } from "@/components/Layout";
 import { SessionProvider } from "next-auth/react";
 import type React from "react";
-import { Layout } from "@/components/Layout";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (

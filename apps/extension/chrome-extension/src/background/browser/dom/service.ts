@@ -1,13 +1,19 @@
-import { createLogger } from "@onpiste/logger";
+import { createLogger } from "@cot/extension-logger";
+
 import { isNewTabPage } from "../util";
 import type { ViewportInfo } from "./history/view";
 import type {
   BuildDomTreeArgs,
   BuildDomTreeResult,
   RawDomElementNode,
-  RawDomTreeNode,
+  RawDomTreeNode
 } from "./raw_types";
-import { type DOMBaseNode, DOMElementNode, type DOMState, DOMTextNode } from "./views";
+import {
+  type DOMBaseNode,
+  DOMElementNode,
+  type DOMState,
+  DOMTextNode
+} from "./views";
 
 const logger = createLogger("DOMService");
 
@@ -15,7 +21,7 @@ function isNotNull<T>(item: T | null | undefined): item is T {
   return item != null;
 }
 
-export interface ReadabilityResult {
+interface ReadabilityResult {
   title: string;
   content: string;
   textContent: string;
@@ -28,7 +34,7 @@ export interface ReadabilityResult {
   publishedTime: string;
 }
 
-export interface FrameInfo {
+interface FrameInfo {
   frameId: number;
   computedHeight: number;
   computedWidth: number;
@@ -56,7 +62,10 @@ declare global {
  * @param selector - The selector to get the markdown content for. If not provided, the body of the entire page will be converted to markdown.
  * @returns The markdown content for the selected element on the current page.
  */
-export async function getMarkdownContent(tabId: number, selector?: string): Promise<string> {
+async function getMarkdownContent(
+  tabId: number,
+  selector?: string
+): Promise<string> {
   try {
     await injectBuildDomTreeScripts(tabId);
 
@@ -65,18 +74,19 @@ export async function getMarkdownContent(tabId: number, selector?: string): Prom
       func: (sel) => {
         return window.turn2Markdown(sel);
       },
-      args: [selector || ""], // Pass the selector as an argument
+      args: [selector || ""] // Pass the selector as an argument
     });
 
     const result = results[0]?.result;
     if (!result) {
       throw new Error("Failed to get markdown content");
     }
-    return result as string;
+    return result;
   } catch (error) {
     logger.error("Error getting markdown content:", error);
     throw new Error(
       `Failed to get markdown content: ${error instanceof Error ? error.message : "Unknown error"}`,
+      { cause: error }
     );
   }
 }
@@ -86,7 +96,9 @@ export async function getMarkdownContent(tabId: number, selector?: string): Prom
  * @param tabId - The ID of the tab to get the readability content for.
  * @returns The readability content for the current page.
  */
-export async function getReadabilityContent(tabId: number): Promise<ReadabilityResult> {
+async function getReadabilityContent(
+  tabId: number
+): Promise<ReadabilityResult> {
   try {
     await injectBuildDomTreeScripts(tabId);
 
@@ -94,18 +106,19 @@ export async function getReadabilityContent(tabId: number): Promise<ReadabilityR
       target: { tabId },
       func: () => {
         return window.parserReadability();
-      },
+      }
     });
 
     const result = results[0]?.result;
     if (!result) {
       throw new Error("Failed to get readability content");
     }
-    return result as ReadabilityResult;
+    return result;
   } catch (error) {
     logger.error("Error getting readability content:", error);
     throw new Error(
       `Failed to get readability content: ${error instanceof Error ? error.message : "Unknown error"}`,
+      { cause: error }
     );
   }
 }
@@ -122,7 +135,7 @@ export async function extractMainContent(
     format?: "text" | "markdown" | "html";
     maxLength?: number;
     includeMetadata?: boolean;
-  } = {},
+  } = {}
 ): Promise<{
   content: string;
   title: string;
@@ -136,7 +149,11 @@ export async function extractMainContent(
     lang?: string;
   };
 }> {
-  const { format = "text", maxLength = 50000, includeMetadata = true } = options;
+  const {
+    format = "text",
+    maxLength = 50000,
+    includeMetadata = true
+  } = options;
 
   try {
     await injectBuildDomTreeScripts(tabId);
@@ -154,7 +171,8 @@ export async function extractMainContent(
         // Extract content based on format
         if (opts.format === "markdown") {
           content = window.turn2Markdown();
-          excerpt = content.length > 200 ? `${content.substring(0, 200)}...` : content;
+          excerpt =
+            content.length > 200 ? `${content.substring(0, 200)}...` : content;
         } else if (opts.format === "html") {
           // Use readability parser for HTML content
           const readabilityResult = window.parserReadability();
@@ -185,7 +203,7 @@ export async function extractMainContent(
               author: readabilityResult.byline,
               publishedTime: readabilityResult.publishedTime,
               siteName: readabilityResult.siteName,
-              lang: readabilityResult.lang,
+              lang: readabilityResult.lang
             };
           }
         }
@@ -195,11 +213,15 @@ export async function extractMainContent(
           title,
           url,
           length: content.length,
-          excerpt: excerpt || (content.length > 200 ? `${content.substring(0, 200)}...` : content),
-          metadata: opts.includeMetadata ? metadata : undefined,
+          excerpt:
+            excerpt ||
+            (content.length > 200
+              ? `${content.substring(0, 200)}...`
+              : content),
+          metadata: opts.includeMetadata ? metadata : undefined
         };
       },
-      args: [{ format, maxLength, includeMetadata }],
+      args: [{ format, maxLength, includeMetadata }]
     });
 
     const result = results[0]?.result;
@@ -212,6 +234,7 @@ export async function extractMainContent(
     logger.error("Error extracting main content:", error);
     throw new Error(
       `Failed to extract main content: ${error instanceof Error ? error.message : "Unknown error"}`,
+      { cause: error }
     );
   }
 }
@@ -231,7 +254,7 @@ export async function getClickableElements(
   showHighlightElements = true,
   focusElement = -1,
   viewportExpansion = 0,
-  debugMode = false,
+  debugMode = false
 ): Promise<DOMState> {
   const [elementTree, selectorMap] = await _buildDomTree(
     tabId,
@@ -239,7 +262,7 @@ export async function getClickableElements(
     showHighlightElements,
     focusElement,
     viewportExpansion,
-    debugMode,
+    debugMode
   );
   return { elementTree, selectorMap };
 }
@@ -250,7 +273,7 @@ async function _buildDomTree(
   showHighlightElements = true,
   focusElement = -1,
   viewportExpansion = 0,
-  debugMode = false,
+  debugMode = false
 ): Promise<[DOMElementNode, Map<number, DOMElementNode>]> {
   // If URL is provided and it's about:blank, return a minimal DOM tree
   if (isNewTabPage(url) || url.startsWith("chrome://")) {
@@ -263,7 +286,7 @@ async function _buildDomTree(
       isInteractive: false,
       isTopElement: false,
       isInViewport: false,
-      parent: null,
+      parent: null
     });
     return [elementTree, new Map<number, DOMElementNode>()];
   }
@@ -283,25 +306,34 @@ async function _buildDomTree(
         viewportExpansion,
         startId: 0,
         startHighlightIndex: 0,
-        debugMode,
-      },
-    ],
+        debugMode
+      }
+    ]
   });
 
   // First cast to unknown, then to BuildDomTreeResult
-  let mainFramePage = mainFrameResult[0]?.result as unknown as BuildDomTreeResult;
+  let mainFramePage = mainFrameResult[0]
+    ?.result as unknown as BuildDomTreeResult;
   if (!mainFramePage?.map || !mainFramePage.rootId) {
-    throw new Error("Failed to build DOM tree: No result returned or invalid structure");
+    throw new Error(
+      "Failed to build DOM tree: No result returned or invalid structure"
+    );
   }
 
   if (debugMode && mainFramePage.perfMetrics) {
-    logger.debug("DOM Tree Building Performance Metrics (main-frame):", mainFramePage.perfMetrics);
+    logger.debug(
+      "DOM Tree Building Performance Metrics (main-frame):",
+      mainFramePage.perfMetrics
+    );
   }
 
   // If the root frame was unable to parse child iframes (e.g. cross-origin frame policies),
   // We'd need to detect that  here, build the DOM tree there for each subframe, and construct it here.
-  const visibleIframesFailedLoading = _visibleIFramesFailedLoading(mainFramePage);
-  const visibleIframesFailedLoadingCount = Object.values(visibleIframesFailedLoading).length;
+  const visibleIframesFailedLoading =
+    _visibleIFramesFailedLoading(mainFramePage);
+  const visibleIframesFailedLoadingCount = Object.values(
+    visibleIframesFailedLoading
+  ).length;
   if (visibleIframesFailedLoadingCount > 0) {
     const tabFrames = await chrome.webNavigation.getAllFrames({ tabId });
     const subFrames = (tabFrames ?? [])
@@ -320,12 +352,12 @@ async function _buildDomTree(
             computedWidth: window.innerWidth,
             href: window.location.href,
             name: window.name,
-            title: document.title,
+            title: document.title
           }),
-          args: [frame.frameId],
+          args: [frame.frameId]
         });
         return result[0].result;
-      }),
+      })
     );
     const frameInfoResults = frameInfoResultsRaw.filter(isNotNull);
 
@@ -338,7 +370,7 @@ async function _buildDomTree(
       mainFramePage,
       frameInfoResults,
       _getMaxID(mainFramePage),
-      _getMaxHighlighIndex(mainFramePage),
+      _getMaxHighlighIndex(mainFramePage)
     );
     mainFramePage = frameTreeResult.resultPage;
   }
@@ -355,19 +387,28 @@ async function constructFrameTree(
   parentFramePage: BuildDomTreeResult,
   allFramesInfo: FrameInfo[],
   startingNodeId: number,
-  startingHighlightIndex: number,
-): Promise<{ maxNodeId: number; maxHighlightIndex: number; resultPage: BuildDomTreeResult }> {
-  const parentIframesFailedLoading = _visibleIFramesFailedLoading(parentFramePage);
+  startingHighlightIndex: number
+): Promise<{
+  maxNodeId: number;
+  maxHighlightIndex: number;
+  resultPage: BuildDomTreeResult;
+}> {
+  const parentIframesFailedLoading =
+    _visibleIFramesFailedLoading(parentFramePage);
   const failedLoadingFrames = allFramesInfo.filter((frameInfo) => {
-    return _locateMatchingIframeNode(parentIframesFailedLoading, frameInfo) != null;
+    return (
+      _locateMatchingIframeNode(parentIframesFailedLoading, frameInfo) != null
+    );
   });
-  const parentIframesFailedCount = Object.values(parentIframesFailedLoading).length;
+  const parentIframesFailedCount = Object.values(
+    parentIframesFailedLoading
+  ).length;
   if (parentIframesFailedCount > failedLoadingFrames.length) {
     logger.warning(
       "Failed to locate some iframes that failed to load:",
       parentIframesFailedCount,
       "vs",
-      failedLoadingFrames.length,
+      failedLoadingFrames.length
     );
   }
 
@@ -389,19 +430,22 @@ async function constructFrameTree(
           viewportExpansion,
           startId: maxNodeId + 1,
           startHighlightIndex: maxHighlightIndex + 1,
-          debugMode,
-        },
-      ],
+          debugMode
+        }
+      ]
     });
 
-    const subFramePage = subFrameResult[0]?.result as unknown as BuildDomTreeResult;
+    const subFramePage = subFrameResult[0]
+      ?.result as unknown as BuildDomTreeResult;
     if (!subFramePage?.map || !subFramePage.rootId) {
-      throw new Error("Failed to build DOM tree: No result returned or invalid structure");
+      throw new Error(
+        "Failed to build DOM tree: No result returned or invalid structure"
+      );
     }
     if (debugMode && subFramePage.perfMetrics) {
       logger.debug(
         `DOM Tree Building Performance Metrics (sub-frame${subFrameResult[0].frameId}):`,
-        subFramePage.perfMetrics,
+        subFramePage.perfMetrics
       );
     }
     if (!subFramePage.rootId) {
@@ -414,18 +458,21 @@ async function constructFrameTree(
     // Expand lookup map to subframe elements
     parentFramePage.map = {
       ...parentFramePage.map,
-      ...subFramePage.map,
+      ...subFramePage.map
     };
 
     // Question: should we verify by checking subFrame.parentFrameId to ensure it's the correct parent to this subframe?
-    const iframeNode = _locateMatchingIframeNode(parentIframesFailedLoading, subFrame);
+    const iframeNode = _locateMatchingIframeNode(
+      parentIframesFailedLoading,
+      subFrame
+    );
     if (iframeNode == null) {
       const subFrameRootElement = subFramePage.map[subFramePage.rootId];
       console.warn(
         "Cannot locate the iframe node for:",
         subFrame,
         "with root element:",
-        subFrameRootElement,
+        subFrameRootElement
       );
     } else {
       // Stiching together subframe DOM results with the main frame result
@@ -433,8 +480,11 @@ async function constructFrameTree(
       iframeNode.children.push(subFramePage.rootId);
     }
 
-    const childrenIframesFailedLoading = _visibleIFramesFailedLoading(subFramePage);
-    const childrenIframesFailedCount = Object.values(childrenIframesFailedLoading).length;
+    const childrenIframesFailedLoading =
+      _visibleIFramesFailedLoading(subFramePage);
+    const childrenIframesFailedCount = Object.values(
+      childrenIframesFailedLoading
+    ).length;
     if (childrenIframesFailedCount > 0) {
       const result = await constructFrameTree(
         tabId,
@@ -445,7 +495,7 @@ async function constructFrameTree(
         subFramePage,
         allFramesInfo,
         maxNodeId,
-        maxHighlightIndex,
+        maxHighlightIndex
       );
       maxNodeId = Math.max(maxNodeId, result.maxNodeId);
       maxHighlightIndex = Math.max(maxHighlightIndex, result.maxHighlightIndex);
@@ -455,16 +505,19 @@ async function constructFrameTree(
   return {
     maxNodeId,
     maxHighlightIndex,
-    resultPage: parentFramePage,
+    resultPage: parentFramePage
   };
 }
 
-function _getMaxHighlighIndex(result: BuildDomTreeResult, priorMaxHighlightIndex?: number): number {
+function _getMaxHighlighIndex(
+  result: BuildDomTreeResult,
+  priorMaxHighlightIndex?: number
+): number {
   return Math.max(
     priorMaxHighlightIndex ?? -1,
     ...Object.values(_getRawDomTreeNodes(result))
       .filter((node) => node.highlightIndex != null)
-      .map((node) => node.highlightIndex ?? -1),
+      .map((node) => node.highlightIndex ?? -1)
   );
 }
 
@@ -477,33 +530,40 @@ function _getMaxID(result: BuildDomTreeResult, priorMaxId?: number): number {
 function _locateMatchingIframeNode(
   iframeNodes: Record<string, RawDomElementNode>,
   frameInfo: FrameInfo,
-  strictComparison = true,
+  strictComparison = true
 ): RawDomElementNode | undefined {
   const result = Object.values(iframeNodes).find((iframeNode) => {
-    const frameHeight = Number.parseInt(iframeNode.attributes.computedHeight, 10);
+    const frameHeight = Number.parseInt(
+      iframeNode.attributes.computedHeight,
+      10
+    );
     const frameWidth = Number.parseInt(iframeNode.attributes.computedWidth, 10);
     const frameName = iframeNode.attributes.name;
     const frameUrl = iframeNode.attributes.src;
     const frameTitle = iframeNode.attributes.title;
     let heightMatch = false;
     let widthMatch = false;
-    const nameMatch = !frameName || !frameInfo.name || frameInfo.name === frameName;
+    const nameMatch =
+      !frameName || !frameInfo.name || frameInfo.name === frameName;
     let urlMatch: boolean;
     let titleMatch: boolean;
     if (strictComparison) {
       heightMatch = frameInfo.computedHeight === frameHeight;
       widthMatch = frameInfo.computedWidth === frameWidth;
       urlMatch = !frameUrl || !frameInfo.href || frameInfo.href === frameUrl;
-      titleMatch = !frameTitle || !frameInfo.title || frameInfo.title === frameTitle;
+      titleMatch =
+        !frameTitle || !frameInfo.title || frameInfo.title === frameTitle;
     } else {
       const heightDifference = Math.abs(frameInfo.computedHeight - frameHeight);
       heightMatch =
         heightDifference < 10 ||
-        heightDifference / Math.max(frameInfo.computedHeight, frameHeight, 1) < 0.1;
+        heightDifference / Math.max(frameInfo.computedHeight, frameHeight, 1) <
+          0.1;
       const widthDifference = Math.abs(frameInfo.computedWidth - frameWidth);
       widthMatch =
         widthDifference < 10 ||
-        widthDifference / Math.max(frameInfo.computedWidth, frameWidth, 1) < 0.1;
+        widthDifference / Math.max(frameInfo.computedWidth, frameWidth, 1) <
+          0.1;
       urlMatch = true;
       titleMatch = true;
     }
@@ -517,11 +577,14 @@ function _locateMatchingIframeNode(
 
 function _getRawDomTreeNodes(
   result: BuildDomTreeResult,
-  tagName?: string,
+  tagName?: string
 ): Record<string, RawDomElementNode> {
   const nodes: Record<string, RawDomElementNode> = {};
   for (const [id, nodeData] of Object.entries(result.map)) {
-    if (nodeData == null || ("type" in nodeData && nodeData.type === "TEXT_NODE")) {
+    if (
+      nodeData == null ||
+      ("type" in nodeData && nodeData.type === "TEXT_NODE")
+    ) {
       continue;
     }
     const elementData = nodeData as Exclude<RawDomTreeNode, { type: string }>;
@@ -534,7 +597,7 @@ function _getRawDomTreeNodes(
 }
 
 function _visibleIFramesFailedLoading(
-  result: BuildDomTreeResult,
+  result: BuildDomTreeResult
 ): Record<string, RawDomElementNode> {
   const iframeNodes = _getRawDomTreeNodes(result, "iframe");
   return Object.fromEntries(
@@ -546,7 +609,7 @@ function _visibleIFramesFailedLoading(
 
       // Only consider iframes that have errors AND are visible AND not skipped
       return error != null && height > 1 && width > 1 && !skipped;
-    }),
+    })
   );
 }
 
@@ -556,7 +619,7 @@ function _visibleIFramesFailedLoading(
  * @returns A tuple containing the DOM element tree and selector map.
  */
 function _constructDomTree(
-  evalPage: BuildDomTreeResult,
+  evalPage: BuildDomTreeResult
 ): [DOMElementNode, Map<number, DOMElementNode>] {
   const jsNodeMap = evalPage.map;
   const jsRootId = evalPage.rootId;
@@ -616,7 +679,7 @@ function _constructDomTree(
  * @param nodeData - The raw DOM node data to parse.
  * @returns A tuple containing the parsed node and an array of child IDs.
  */
-export function _parse_node(nodeData: RawDomTreeNode): [DOMBaseNode | null, string[]] {
+function _parse_node(nodeData: RawDomTreeNode): [DOMBaseNode | null, string[]] {
   if (!nodeData) {
     return [null, []];
   }
@@ -633,13 +696,17 @@ export function _parse_node(nodeData: RawDomTreeNode): [DOMBaseNode | null, stri
 
   // Process viewport info if it exists
   let viewportInfo: ViewportInfo | undefined;
-  if ("viewport" in nodeData && typeof nodeData.viewport === "object" && nodeData.viewport) {
+  if (
+    "viewport" in nodeData &&
+    typeof nodeData.viewport === "object" &&
+    nodeData.viewport
+  ) {
     const viewportObj = nodeData.viewport as { width: number; height: number };
     viewportInfo = {
       width: viewportObj.width,
       height: viewportObj.height,
       scrollX: 0,
-      scrollY: 0,
+      scrollY: 0
     };
   }
 
@@ -655,7 +722,7 @@ export function _parse_node(nodeData: RawDomTreeNode): [DOMBaseNode | null, stri
     highlightIndex: elementData.highlightIndex ?? null,
     shadowRoot: elementData.shadowRoot ?? false,
     parent: null,
-    viewportInfo: viewportInfo,
+    viewportInfo: viewportInfo
   });
 
   const childrenIds = elementData.children || [];
@@ -669,19 +736,21 @@ export async function removeHighlights(tabId: number): Promise<void> {
       target: { tabId, allFrames: true },
       func: () => {
         // Remove the highlight container and all its contents
-        const container = document.getElementById("playwright-highlight-container");
+        const container = document.getElementById(
+          "playwright-highlight-container"
+        );
         if (container) {
           container.remove();
         }
 
         // Remove highlight attributes from elements
         const highlightedElements = document.querySelectorAll(
-          '[browser-user-highlight-id^="playwright-highlight-"]',
+          '[browser-user-highlight-id^="playwright-highlight-"]'
         );
         for (const el of Array.from(highlightedElements)) {
           el.removeAttribute("browser-user-highlight-id");
         }
-      },
+      }
     });
   } catch (error) {
     logger.error("Failed to remove highlights:", error);
@@ -714,19 +783,22 @@ export async function removeHighlights(tabId: number): Promise<void> {
 //   return [result.pixels_above, result.pixels_below];
 // }
 
-export async function getScrollInfo(tabId: number): Promise<[number, number, number]> {
+export async function getScrollInfo(
+  tabId: number
+): Promise<[number, number, number]> {
   const results = await chrome.scripting.executeScript({
     target: { tabId: tabId },
     func: () => {
       const scrollY = window.scrollY;
-      const visualViewportHeight = window.visualViewport?.height || window.innerHeight;
+      const visualViewportHeight =
+        window.visualViewport?.height || window.innerHeight;
       const scrollHeight = document.body.scrollHeight;
       return {
         scrollY: scrollY,
         visualViewportHeight: visualViewportHeight,
-        scrollHeight: scrollHeight,
+        scrollHeight: scrollHeight
       };
-    },
+    }
   });
 
   const result = results[0]?.result;
@@ -737,13 +809,17 @@ export async function getScrollInfo(tabId: number): Promise<[number, number, num
 }
 
 // Function to check if script is already injected
-async function scriptInjectedFrames(tabId: number): Promise<Map<number, boolean>> {
+async function scriptInjectedFrames(
+  tabId: number
+): Promise<Map<number, boolean>> {
   try {
     const results = await chrome.scripting.executeScript({
       target: { tabId, allFrames: true },
-      func: () => Object.hasOwn(window, "buildDomTree"),
+      func: () => Object.hasOwn(window, "buildDomTree")
     });
-    return new Map(results.map((result) => [result.frameId, result.result || false]));
+    return new Map(
+      results.map((result) => [result.frameId, result.result || false])
+    );
   } catch (err) {
     console.error("Failed to check script injection status:", err);
     return new Map();
@@ -755,16 +831,20 @@ export async function injectBuildDomTreeScripts(tabId: number) {
   try {
     // Check if already injected
     const injectedFrames = await scriptInjectedFrames(tabId);
-    if (Array.from(injectedFrames.values()).every((injected: boolean) => injected)) {
+    if (
+      Array.from(injectedFrames.values()).every((injected: boolean) => injected)
+    ) {
       return;
     }
 
     await chrome.scripting.executeScript({
       target: {
         tabId,
-        frameIds: Array.from(injectedFrames.keys()).filter((id) => !injectedFrames.get(id)),
+        frameIds: Array.from(injectedFrames.keys()).filter(
+          (id) => !injectedFrames.get(id)
+        )
       },
-      files: ["buildDomTree.js"],
+      files: ["buildDomTree.js"]
     });
   } catch (err) {
     console.error("Failed to inject scripts:", err);
@@ -779,14 +859,20 @@ export async function injectScraperScripts(tabId: number) {
   try {
     // Check if tab is accessible and not in bfcache
     const tab = await chrome.tabs.get(tabId);
-    if (!tab.url || tab.url.startsWith("chrome://") || tab.url.startsWith("chrome-extension://")) {
-      throw new Error(`Cannot inject script into tab ${tabId}: invalid URL ${tab.url}`);
+    if (
+      !tab.url ||
+      tab.url.startsWith("chrome://") ||
+      tab.url.startsWith("chrome-extension://")
+    ) {
+      throw new Error(
+        `Cannot inject script into tab ${tabId}: invalid URL ${tab.url}`
+      );
     }
 
     // Try to inject script
     await chrome.scripting.executeScript({
       target: { tabId },
-      files: ["scraper-inject.js"],
+      files: ["scraper-inject.js"]
     });
 
     // Verify script was injected by executing a test function
@@ -800,29 +886,30 @@ export async function injectScraperScripts(tabId: number) {
             scriptLoaded:
               typeof (window as any).__scraperScriptLoaded !== "undefined" &&
               (window as any).__scraperScriptLoaded === true,
-            findTablesOnPage: typeof (window as any).findTablesOnPage === "function",
-            loadTime: (window as any).__scraperScriptLoadTime || null,
+            findTablesOnPage:
+              typeof (window as any).findTablesOnPage === "function",
+            loadTime: (window as any).__scraperScriptLoadTime || null
           };
           return checks;
-        },
+        }
       });
 
       const checkResult = results[0]?.result;
       if (!checkResult?.scriptLoaded) {
         console.error(
-          `[injectScraperScripts] Script injected but __scraperScriptLoaded flag not set for tab ${tabId}. Script may not have executed.`,
+          `[injectScraperScripts] Script injected but __scraperScriptLoaded flag not set for tab ${tabId}. Script may not have executed.`
         );
         console.error(`[injectScraperScripts] Check result:`, checkResult);
       } else if (!checkResult?.findTablesOnPage) {
         console.warn(
-          `[injectScraperScripts] Script loaded but findTablesOnPage function not available for tab ${tabId}`,
+          `[injectScraperScripts] Script loaded but findTablesOnPage function not available for tab ${tabId}`
         );
       }
     } catch (verifyErr) {
       // Verification failed, but script might still work
       console.error(
         `[injectScraperScripts] Could not verify script injection for tab ${tabId}:`,
-        verifyErr,
+        verifyErr
       );
     }
   } catch (err) {
@@ -836,19 +923,19 @@ export async function injectScraperScripts(tabId: number) {
  * After injection, window.getYouTubeTranscript() becomes available in the tab.
  * Call it from DevTools console or via chrome.scripting.executeScript.
  */
-export async function injectYouTubeTranscriptScript(tabId: number) {
+async function injectYouTubeTranscriptScript(tabId: number) {
   try {
     const tab = await chrome.tabs.get(tabId);
     if (!tab.url?.includes("youtube.com")) {
       throw new Error(
-        `Cannot inject YouTube transcript script into tab ${tabId}: not a YouTube page (${tab.url})`,
+        `Cannot inject YouTube transcript script into tab ${tabId}: not a YouTube page (${tab.url})`
       );
     }
 
     // Check if already injected
     const alreadyInjected = await chrome.scripting.executeScript({
       target: { tabId },
-      func: () => !!window.__youtubeTranscriptLoaded,
+      func: () => !!window.__youtubeTranscriptLoaded
     });
 
     if (alreadyInjected[0]?.result) {
@@ -858,7 +945,7 @@ export async function injectYouTubeTranscriptScript(tabId: number) {
 
     await chrome.scripting.executeScript({
       target: { tabId },
-      files: ["youtube-transcript.js"],
+      files: ["youtube-transcript.js"]
     });
 
     logger.info(`YouTube transcript script injected into tab ${tabId}`);
@@ -911,10 +998,10 @@ export async function getYouTubeTranscriptData(tabId: number): Promise<{
   const results = await chrome.scripting.executeScript({
     target: { tabId },
     world: "MAIN",
-    func: () => window.getYouTubeTranscript(),
+    func: () => window.getYouTubeTranscript()
   });
 
-  const data = results[0]?.result as { title: string; transcript: [string, string][] } | undefined;
+  const data = results[0]?.result;
 
   if (!data?.transcript || data.transcript.length === 0) {
     throw new Error("No transcript available for this YouTube video");
@@ -923,12 +1010,14 @@ export async function getYouTubeTranscriptData(tabId: number): Promise<{
   const segments = data.transcript
     .map(([startLabel, text]) => ({
       startLabel,
-      text: text.trim(),
+      text: text.trim()
     }))
     .filter((segment) => segment.text.length > 0);
 
   // Format transcript as readable text: [timestamp] text
-  const formattedLines = segments.map((segment) => `[${segment.startLabel}] ${segment.text}`);
+  const formattedLines = segments.map(
+    (segment) => `[${segment.startLabel}] ${segment.text}`
+  );
   const transcriptText = formattedLines.join("\n");
 
   const content = `Video Title: ${data.title}\n\nTranscript:\n${transcriptText}`;
@@ -942,7 +1031,7 @@ export async function getYouTubeTranscriptData(tabId: number): Promise<{
     title: data.title,
     url,
     sourceType: "youtube-transcript",
-    segments,
+    segments
   };
 }
 
@@ -955,13 +1044,13 @@ export async function getYouTubeTranscriptData(tabId: number): Promise<{
  *
  * Based on xlab's network monitoring but adapted for Manifest V3
  */
-export async function waitForPageLoad(
+async function waitForPageLoad(
   tabId: number,
   options: {
     minWaitMs?: number; // Minimum wait time before considering page loaded
     maxWaitMs?: number; // Maximum wait time (timeout)
     networkQuietMs?: number; // Time of network inactivity to consider page stable
-  } = {},
+  } = {}
 ): Promise<void> {
   const { minWaitMs = 1000, maxWaitMs = 20000, networkQuietMs = 500 } = options;
 
@@ -1023,7 +1112,7 @@ export async function waitForPageLoad(
           mutationObserver.observe(document.body, {
             childList: true,
             subtree: true,
-            attributes: true,
+            attributes: true
           });
 
           // Check stability periodically
@@ -1036,7 +1125,9 @@ export async function waitForPageLoad(
           }, opts.maxWaitMs);
         });
       },
-      args: [{ networkQuietMs, maxWaitMs: maxWaitMs - (Date.now() - startTime) }],
+      args: [
+        { networkQuietMs, maxWaitMs: maxWaitMs - (Date.now() - startTime) }
+      ]
     });
 
     // The result is already resolved since executeScript awaits the function
@@ -1049,7 +1140,9 @@ export async function waitForPageLoad(
   // Ensure we don't exceed max wait time
   const elapsed = Date.now() - startTime;
   if (elapsed > maxWaitMs) {
-    logger.warning(`Page load wait exceeded max time: ${elapsed}ms > ${maxWaitMs}ms`);
+    logger.warning(
+      `Page load wait exceeded max time: ${elapsed}ms > ${maxWaitMs}ms`
+    );
   }
 }
 
@@ -1057,14 +1150,14 @@ export async function waitForPageLoad(
  * Wait for page load and then execute a callback
  * This is used for actions that trigger page navigation/updates (like clicking next button)
  */
-export async function waitForPageLoadAfterAction(
+async function waitForPageLoadAfterAction(
   tabId: number,
   action: () => Promise<void>,
   options?: {
     minWaitMs?: number;
     maxWaitMs?: number;
     networkQuietMs?: number;
-  },
+  }
 ): Promise<void> {
   // Execute the action
   await action();

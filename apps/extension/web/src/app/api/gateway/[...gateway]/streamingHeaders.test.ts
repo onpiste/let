@@ -10,7 +10,7 @@ test("createStreamingResponseHeaders removes upstream framing headers after stre
     "content-encoding": "gzip",
     "transfer-encoding": "chunked",
     connection: "keep-alive",
-    vary: "Accept-Encoding",
+    vary: "Accept-Encoding"
   });
 
   const headers = createStreamingResponseHeaders(upstreamHeaders);

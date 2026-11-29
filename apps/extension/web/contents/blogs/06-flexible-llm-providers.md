@@ -27,6 +27,7 @@ authors:
 # Choose Your AI Brain: Why the Best Browser Automation Lets You Pick Your LLM
 
 ## Table of Contents
+
 - [The Lock-In Problem](#the-lock-in-problem)
 - [The Multi-Provider Approach](#the-multi-provider-approach)
 - [Understanding Your Options](#understanding-your-options)
@@ -48,15 +49,19 @@ Most AI-powered automation tools make a choice for you: they've integrated with 
 This creates several problems:
 
 ### Pricing Power
+
 When you're locked to one provider, you're subject to their pricing decisions. API costs go up? Tough luck. Cheaper alternatives emerge? You can't access them.
 
 ### Feature Dependency
+
 If your provider discontinues a model or changes capabilities, your automations break. Remember when GPT-4 had those mysterious capability regressions? Locked-in users had nowhere to go.
 
 ### One-Size-Fits-None
+
 Different AI models have different strengths. GPT-4 excels at certain tasks, Claude at others, Gemini at others still. A locked system forces you to use the same model for everything.
 
 ### Vendor Risk
+
 Betting everything on one AI provider means their outages are your outages, their policy changes affect you directly, and their business decisions become your constraints.
 
 ## The Multi-Provider Approach
@@ -75,6 +80,7 @@ This isn't just nice-to-have flexibility—it's strategic independence.
 Let's break down the major AI providers and their strengths:
 
 ### OpenAI (GPT-4, GPT-4o, GPT-4o-mini)
+
 **Strengths:** Broadest capabilities, strong instruction following, excellent for general-purpose tasks
 
 **Considerations:** Higher cost for premium models, occasional reliability issues at scale
@@ -82,6 +88,7 @@ Let's break down the major AI providers and their strengths:
 **Best for:** Users who want the most capable models and don't mind premium pricing
 
 ### Anthropic (Claude Sonnet 4, Claude Haiku)
+
 **Strengths:** Excellent reasoning, strong safety alignment, reliable performance, thoughtful responses. Learn more at [Anthropic's documentation](https://docs.anthropic.com/en/docs/intro-to-claude).
 
 **Considerations:** Smaller model selection, API access may have waitlists
@@ -89,6 +96,7 @@ Let's break down the major AI providers and their strengths:
 **Best for:** Tasks requiring careful reasoning, users who value safety, complex planning
 
 ### Google AI (Gemini 2.5 Pro, Gemini 2.5 Flash)
+
 **Strengths:** Competitive pricing, good performance, integration with Google ecosystem, fast
 
 **Considerations:** Newer in the market, evolving capabilities
@@ -96,6 +104,7 @@ Let's break down the major AI providers and their strengths:
 **Best for:** Cost-conscious users, Google Workspace integration, speed-critical tasks
 
 ### Groq & Cerebras (Fast Inference)
+
 **Strengths:** Extremely fast inference, competitive pricing
 
 **Considerations:** Limited model selection, newer platforms
@@ -103,6 +112,7 @@ Let's break down the major AI providers and their strengths:
 **Best for:** Speed-critical applications, high-volume automation
 
 ### Ollama (Local Models)
+
 **Strengths:** Zero API costs, complete privacy, no internet required. Get started at [Ollama.com](https://ollama.com/).
 
 **Considerations:** Requires local hardware, model capabilities vary
@@ -110,6 +120,7 @@ Let's break down the major AI providers and their strengths:
 **Best for:** Privacy-conscious users, offline operation, unlimited automation. See our [privacy-first automation guide](/blogs/04-privacy-first-automation).
 
 ### OpenRouter (Meta-Provider)
+
 **Strengths:** Access to dozens of models through one API, pricing comparison, automatic fallback
 
 **Considerations:** Additional layer between you and providers
@@ -123,18 +134,21 @@ Here's where flexibility gets really powerful: assigning different models to dif
 In a [multi-agent automation system](/blogs/03-multi-agent-system), each agent has different requirements:
 
 ### Planner Agent: Needs Strong Reasoning
+
 The Planner breaks down complex tasks and creates strategies. This requires sophisticated thinking.
 
 **Recommended:** Claude Sonnet 4 or GPT-4o
 **Why:** Complex reasoning justifies premium cost
 
 ### Navigator Agent: Needs Speed and Reliability
+
 The Navigator executes web interactions. It needs to be fast and consistent, but doesn't require deep reasoning.
 
 **Recommended:** Gemini Flash, Claude Haiku, or GPT-4o-mini
 **Why:** Simple execution doesn't need expensive models
 
 ### Validator Agent: Needs Accuracy
+
 The Validator checks work quality. It needs good judgment but handles simpler decisions than the Planner.
 
 **Recommended:** Balanced model, can match Planner or Navigator
@@ -145,12 +159,14 @@ The Validator checks work quality. It needs good judgment but handles simpler de
 Let's do some math on a 10-step automation task:
 
 **All Claude Sonnet 4:**
+
 - Planner: 3 calls × $0.015 = $0.045
 - Navigator: 10 calls × $0.015 = $0.15
 - Validator: 3 calls × $0.015 = $0.045
 - **Total: ~$0.24 per task**
 
 **Optimized Mix (Sonnet + Haiku):**
+
 - Planner: 3 calls × $0.015 = $0.045
 - Navigator: 10 calls × $0.001 = $0.01
 - Validator: 3 calls × $0.001 = $0.003
@@ -163,19 +179,23 @@ Let's do some math on a 10-step automation task:
 For maximum independence, local models running via Ollama eliminate API costs entirely.
 
 ### How It Works
+
 1. Install Ollama on your computer
 2. Download a model (Llama, Mistral, etc.)
 3. Point your automation tool at your local Ollama endpoint
 4. Run automations with zero API charges
 
 ### Recommended Local Models
+
 - **Qwen 2.5 Coder 14B** - Good all-around performance
 - **Mistral Small 24B** - Strong reasoning
 - **Falcon3 10B** - Efficient and fast
 - **Llama 3.2** - Meta's latest, good balance
 
 ### Trade-offs
+
 Local models are generally less capable than cloud APIs. You might need:
+
 - More specific, detailed prompts
 - Simpler task breakdowns
 - Tolerance for occasional errors
@@ -189,21 +209,25 @@ Here's how to set up a flexible multi-provider automation environment:
 ### Step 1: Get Your API Keys
 
 **OpenAI:**
+
 - Visit platform.openai.com
 - Create account, add payment method
 - Generate API key
 
 **Anthropic:**
+
 - Visit console.anthropic.com
 - Apply for access (usually quick approval)
 - Generate API key
 
 **Google AI:**
+
 - Visit makersuite.google.com
 - Use existing Google account
 - Generate API key
 
 **Groq:**
+
 - Visit console.groq.com
 - Sign up for free tier
 - Generate API key
@@ -211,6 +235,7 @@ Here's how to set up a flexible multi-provider automation environment:
 ### Step 2: Configure Your Automation Tool
 
 In settings, add each provider:
+
 - Provider name: OpenAI/Anthropic/Google/etc.
 - API key: Your key
 - Default model: Your preferred model
@@ -218,6 +243,7 @@ In settings, add each provider:
 ### Step 3: Assign Models to Agents
 
 For each agent (Planner, Navigator, Validator):
+
 - Select provider
 - Choose specific model
 - Save configuration
@@ -225,6 +251,7 @@ For each agent (Planner, Navigator, Validator):
 ### Step 4: Test Your Setup
 
 Run a simple automation task and verify:
+
 - Each agent uses the correct model
 - Tasks complete successfully
 - Costs align with expectations
@@ -248,6 +275,7 @@ Flexible LLM support is about more than just technical capability—it's about m
 The AI market is evolving fast. Today's leading provider might be tomorrow's also-ran. New models emerge constantly. Pricing changes unpredictably.
 
 By designing your automation around provider flexibility rather than provider lock-in, you:
+
 - Preserve optionality as the market evolves
 - Maintain leverage in pricing negotiations
 - Reduce single points of failure
@@ -291,7 +319,6 @@ A: Absolutely. Local models work well for [data extraction tasks](/blogs/05-web-
 
 ---
 
-*Take control of your AI choices. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei)—flexible browser automation with support for all major AI providers.*
+_Take control of your AI choices. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei)—flexible browser automation with support for all major AI providers._
 
-*For more AI automation tips, tutorials, and use cases, visit [www.aicmag.com](https://www.aicmag.com)*
-
+_For more AI automation tips, tutorials, and use cases, visit [www.aicmag.com](https://www.aicmag.com)_

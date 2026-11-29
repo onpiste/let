@@ -2,7 +2,9 @@ import fs from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
+
 import type { PluginOption } from "vite";
+
 import { ManifestParser } from "../manifest-parser";
 import type { Manifest } from "../manifest-parser/type";
 
@@ -10,7 +12,9 @@ const rootDir = resolve(__dirname, "..", "..");
 const refreshFile = resolve(__dirname, "..", "refresh.js");
 const manifestFile = resolve(rootDir, "manifest.js");
 
-const getManifestWithCacheBurst = (): Promise<{ default: chrome.runtime.ManifestV3 }> => {
+const getManifestWithCacheBurst = (): Promise<{
+  default: chrome.runtime.ManifestV3;
+}> => {
   const withCacheBurst = (path: string) => `${path}?${Date.now().toString()}`;
   /**
    * In Windows, import() doesn't work without file:// protocol.
@@ -23,7 +27,9 @@ const getManifestWithCacheBurst = (): Promise<{ default: chrome.runtime.Manifest
   return import(withCacheBurst(manifestFile));
 };
 
-export default function makeManifestPlugin(config: { outDir: string }): PluginOption {
+export default function makeManifestPlugin(config: {
+  outDir: string;
+}): PluginOption {
   function makeManifest(manifest: chrome.runtime.ManifestV3, to: string) {
     if (!fs.existsSync(to)) {
       fs.mkdirSync(to);
@@ -39,7 +45,10 @@ export default function makeManifestPlugin(config: { outDir: string }): PluginOp
 
     fs.writeFileSync(
       manifestPath,
-      ManifestParser.convertManifestToString(manifest, isFirefox ? "firefox" : "chrome"),
+      ManifestParser.convertManifestToString(
+        manifest,
+        isFirefox ? "firefox" : "chrome"
+      )
     );
     if (isDev) {
       fs.copyFileSync(refreshFile, resolve(to, "refresh.js"));
@@ -55,7 +64,7 @@ export default function makeManifestPlugin(config: { outDir: string }): PluginOp
       const outDir = config.outDir;
       const manifest = await getManifestWithCacheBurst();
       makeManifest(manifest.default, outDir);
-    },
+    }
   };
 }
 
@@ -63,6 +72,6 @@ function addRefreshContentScript(manifest: Manifest) {
   manifest.content_scripts = manifest.content_scripts || [];
   manifest.content_scripts.push({
     matches: ["http://*/*", "https://*/*", "<all_urls>"],
-    js: ["refresh.js"], // for public's HMR(refresh) support
+    js: ["refresh.js"] // for public's HMR(refresh) support
   });
 }

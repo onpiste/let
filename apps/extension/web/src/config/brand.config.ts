@@ -21,33 +21,37 @@ export const BRAND_CONFIG = {
     short: "AI-powered browser automation and web scraping platform",
     long: "OnPiste is an all-in-one AI platform for browser automation, web scraping, and intelligent data extraction. We help businesses automate repetitive tasks, extract structured data, and streamline workflows with AI-powered tools.",
     tagline: "Intelligent Browser Automation with AI",
-    footer: "AI browser automation extension. Privacy-focused alternative to ChatGPT Atlas.",
+    footer:
+      "AI browser automation extension. Privacy-focused alternative to ChatGPT Atlas."
   },
 
   // URLs
   url: {
     production: "https://onpiste.work",
     development: "http://localhost:3000",
-    base: process.env.NODE_ENV === "production" ? "https://onpiste.work" : "http://localhost:3000",
+    base:
+      process.env.NODE_ENV === "production"
+        ? "https://onpiste.work"
+        : "http://localhost:3000",
     chromeExtension:
       "https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei",
-    discord: "https://discord.gg/5YKmAJC4F",
+    discord: "https://discord.gg/5YKmAJC4F"
   },
 
   // Social Media
   social: {
     twitter: {
       handle: "onpiste_ai",
-      url: "https://x.com/use_onpiste",
+      url: "https://x.com/use_onpiste"
     },
     linkedin: {
       company: "onpiste",
-      url: "https://www.linkedin.com/company/onpiste/",
+      url: "https://www.linkedin.com/company/onpiste/"
     },
     github: {
       organization: "onpiste",
-      url: "https://github.com/onpiste/onpiste",
-    },
+      url: "https://github.com/onpiste/onpiste"
+    }
   },
 
   // Contact
@@ -55,13 +59,13 @@ export const BRAND_CONFIG = {
     support: "support@onpiste.work",
     sales: "support@onpiste.work",
     legal: "support@onpiste.work",
-    privacy: "support@onpiste.work",
+    privacy: "support@onpiste.work"
   },
 
   // Storage Keys
   storageKeys: {
     cookieConsent: "onpiste-cookie-consent",
-    guestUsage: "onpiste_guest_usage_count",
+    guestUsage: "onpiste_guest_usage_count"
   },
 
   // User Agent
@@ -70,6 +74,6 @@ export const BRAND_CONFIG = {
   // Copyright
   copyright: {
     year: new Date().getFullYear(),
-    text: `© ${new Date().getFullYear()} OnPiste. All rights reserved.`,
-  },
+    text: `© ${new Date().getFullYear()} OnPiste. All rights reserved.`
+  }
 } as const;

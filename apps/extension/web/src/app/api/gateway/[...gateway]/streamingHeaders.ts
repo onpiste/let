@@ -2,10 +2,12 @@ const FRAMING_HEADERS = [
   "content-length",
   "content-encoding",
   "transfer-encoding",
-  "connection",
+  "connection"
 ] as const;
 
-export function createStreamingResponseHeaders(upstreamHeaders: Headers): Headers {
+export function createStreamingResponseHeaders(
+  upstreamHeaders: Headers
+): Headers {
   const headers = new Headers(upstreamHeaders);
 
   for (const header of FRAMING_HEADERS) {

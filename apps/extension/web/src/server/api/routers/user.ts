@@ -1,16 +1,22 @@
-import { createLogger } from "@onpiste/logger";
-import { PLAN_TYPES } from "@onpiste/shared/lib/utils/planConfig";
+import { env } from "@/env.mjs";
 import { TRPCError } from "@trpc/server";
 import { and, eq, gte, sql, sum } from "drizzle-orm";
 import Stripe from "stripe";
-import { env } from "@/env.mjs";
+
+import { createLogger } from "@cot/extension-logger";
+import { PLAN_TYPES } from "@cot/extension-shared/lib/utils/planConfig";
+
 import { libraryImages, taskExecutions, users } from "../../db/schema";
-import { createTRPCRouter, extensionProcedure, protectedProcedure } from "../trpc";
+import {
+  createTRPCRouter,
+  extensionProcedure,
+  protectedProcedure
+} from "../trpc";
 
 const logger = createLogger("user:router:trpc");
 // Initialize Stripe client
 const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-02-24.acacia",
+  apiVersion: "2025-02-24.acacia"
 });
 
 export const userRouter = createTRPCRouter({
@@ -39,12 +45,14 @@ export const userRouter = createTRPCRouter({
         .where(eq(flexibleCredits.userId, userId))
         .limit(1);
 
-      return result[0] || { userId, amount: 0, totalPurchased: 0, totalUsed: 0 };
+      return (
+        result[0] || { userId, amount: 0, totalPurchased: 0, totalUsed: 0 }
+      );
     } catch (error) {
       console.error("Error fetching flexible credits:", error);
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
-        message: `Error fetching flexible credits: ${error instanceof Error ? error.message : String(error)}`,
+        message: `Error fetching flexible credits: ${error instanceof Error ? error.message : String(error)}`
       });
     }
   }),
@@ -61,7 +69,7 @@ export const userRouter = createTRPCRouter({
         lastCreditReset: users.lastCreditReset,
         planStartDate: users.planStartDate,
         planEndDate: users.planEndDate,
-        subscriptionStatus: users.subscriptionStatus,
+        subscriptionStatus: users.subscriptionStatus
       })
       .from(users)
       .where(eq(users.id, ctx.session.user?.id ?? ""))
@@ -79,7 +87,7 @@ export const userRouter = createTRPCRouter({
         lastCreditReset: null,
         planStartDate: null,
         planEndDate: null,
-        subscriptionStatus: "active", // Default to active status
+        subscriptionStatus: "active" // Default to active status
       }
     );
   }),
@@ -89,7 +97,7 @@ export const userRouter = createTRPCRouter({
     // Query total size of all user's images
     const storageResult = await ctx.db
       .select({
-        totalSize: sum(libraryImages.size),
+        totalSize: sum(libraryImages.size)
       })
       .from(libraryImages)
       .where(eq(libraryImages.userId, userId));
@@ -97,7 +105,10 @@ export const userRouter = createTRPCRouter({
     const totalSize = Number(storageResult[0]?.totalSize || 0);
 
     // Update storageUsed field in user table
-    await ctx.db.update(users).set({ storageUsed: totalSize }).where(eq(users.id, userId));
+    await ctx.db
+      .update(users)
+      .set({ storageUsed: totalSize })
+      .where(eq(users.id, userId));
 
     logger.info(`Updated storage used for user ${userId}: ${totalSize} bytes`);
 
@@ -109,18 +120,21 @@ export const userRouter = createTRPCRouter({
       if (!userId) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
-          message: "User ID not found in session",
+          message: "User ID not found in session"
         });
       }
 
       // Get user information, including Stripe customer ID and subscription ID
-      const userResults = await ctx.db.select().from(users).where(eq(users.id, userId));
+      const userResults = await ctx.db
+        .select()
+        .from(users)
+        .where(eq(users.id, userId));
 
       const user = userResults[0];
       if (!user) {
         throw new TRPCError({
           code: "NOT_FOUND",
-          message: "User not found",
+          message: "User not found"
         });
       }
 
@@ -131,10 +145,14 @@ export const userRouter = createTRPCRouter({
           try {
             // Cancel subscription immediately
             await stripe.subscriptions.cancel(user.stripeSubscriptionId);
-            logger.info(`Canceled subscription ${user.stripeSubscriptionId} for user ${userId}`);
+            logger.info(
+              `Canceled subscription ${user.stripeSubscriptionId} for user ${userId}`
+            );
           } catch (error) {
             // Log error but continue processing
-            logger.error(`Error canceling subscription: ${(error as Error).message}`);
+            logger.error(
+              `Error canceling subscription: ${(error as Error).message}`
+            );
           }
         }
 
@@ -143,13 +161,17 @@ export const userRouter = createTRPCRouter({
           await stripe.customers.update(user.stripeCustomerId, {
             metadata: {
               account_deleted: "true",
-              deleted_at: new Date().toISOString(),
-            },
+              deleted_at: new Date().toISOString()
+            }
           });
-          logger.info(`Updated Stripe customer metadata for ${user.stripeCustomerId}`);
+          logger.info(
+            `Updated Stripe customer metadata for ${user.stripeCustomerId}`
+          );
         } catch (error) {
           // Log error but continue processing
-          logger.error(`Error updating Stripe customer metadata: ${(error as Error).message}`);
+          logger.error(
+            `Error updating Stripe customer metadata: ${(error as Error).message}`
+          );
         }
       }
 
@@ -163,7 +185,9 @@ export const userRouter = createTRPCRouter({
           .from(libraryImages)
           .where(eq(libraryImages.userId, userId));
 
-        logger.info(`Found ${userImages.length} images to delete for user ${userId}`);
+        logger.info(
+          `Found ${userImages.length} images to delete for user ${userId}`
+        );
 
         // // 2. Delete each image from R2 storage
         // for (const image of userImages) {
@@ -182,12 +206,18 @@ export const userRouter = createTRPCRouter({
 
         // 3. Delete all image records from database
         if (userImages.length > 0) {
-          await ctx.db.delete(libraryImages).where(eq(libraryImages.userId, userId));
-          logger.info(`Deleted all image records for user ${userId} from database`);
+          await ctx.db
+            .delete(libraryImages)
+            .where(eq(libraryImages.userId, userId));
+          logger.info(
+            `Deleted all image records for user ${userId} from database`
+          );
         }
       } catch (imagesError) {
         // Log error but continue deleting user account
-        logger.error(`Error processing user images: ${(imagesError as Error).message}`);
+        logger.error(
+          `Error processing user images: ${(imagesError as Error).message}`
+        );
       }
 
       // Finally delete user record
@@ -198,7 +228,7 @@ export const userRouter = createTRPCRouter({
       logger.error(`Error deleting account: ${(error as Error).message}`);
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
-        message: `Error deleting account: ${(error as Error).message}`,
+        message: `Error deleting account: ${(error as Error).message}`
       });
     }
   }),
@@ -220,7 +250,7 @@ export const userRouter = createTRPCRouter({
         lastCreditReset: users.lastCreditReset,
         planStartDate: users.planStartDate,
         planEndDate: users.planEndDate,
-        subscriptionStatus: users.subscriptionStatus,
+        subscriptionStatus: users.subscriptionStatus
       })
       .from(users)
       .where(eq(users.id, userId))
@@ -239,7 +269,7 @@ export const userRouter = createTRPCRouter({
         lastCreditReset: null,
         planStartDate: null,
         planEndDate: null,
-        subscriptionStatus: "active",
+        subscriptionStatus: "active"
       }
     );
   }),
@@ -258,14 +288,14 @@ export const userRouter = createTRPCRouter({
       const executions = await ctx.db
         .select({
           timestamp: taskExecutions.timestamp,
-          totalTokens: taskExecutions.totalTokens,
+          totalTokens: taskExecutions.totalTokens
         })
         .from(taskExecutions)
         .where(
           and(
             eq(taskExecutions.userId, userId),
-            gte(taskExecutions.timestamp, new Date(oneYearAgoTimestamp)),
-          ),
+            gte(taskExecutions.timestamp, new Date(oneYearAgoTimestamp))
+          )
         );
 
       // Group by date and count
@@ -281,17 +311,21 @@ export const userRouter = createTRPCRouter({
       }
 
       // Convert map to array format required by ActivityHeatmap
-      const activityData = Array.from(activityMap.entries()).map(([date, count]) => ({
-        date,
-        count,
-      }));
+      const activityData = Array.from(activityMap.entries()).map(
+        ([date, count]) => ({
+          date,
+          count
+        })
+      );
 
       return activityData;
     } catch (error) {
-      logger.error(`Error fetching usage activity: ${(error as Error).message}`);
+      logger.error(
+        `Error fetching usage activity: ${(error as Error).message}`
+      );
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
-        message: `Error fetching usage activity: ${(error as Error).message}`,
+        message: `Error fetching usage activity: ${(error as Error).message}`
       });
     }
   }),
@@ -307,7 +341,9 @@ export const userRouter = createTRPCRouter({
           useCase: taskExecutions.useCase,
           taskCount: sql<number>`count(*)`.as("taskCount"),
           totalTokens: sum(taskExecutions.totalTokens).as("totalTokens"),
-          avgTokens: sql<number>`avg(${taskExecutions.totalTokens})`.as("avgTokens"),
+          avgTokens: sql<number>`avg(${taskExecutions.totalTokens})`.as(
+            "avgTokens"
+          )
         })
         .from(taskExecutions)
         .where(eq(taskExecutions.userId, userId))
@@ -342,8 +378,9 @@ export const userRouter = createTRPCRouter({
             totalTokens: existing.totalTokens + totalTokens,
             avgTokens:
               existing.taskCount + taskCount > 0
-                ? (existing.totalTokens + totalTokens) / (existing.taskCount + taskCount)
-                : 0,
+                ? (existing.totalTokens + totalTokens) /
+                  (existing.taskCount + taskCount)
+                : 0
           });
         } else if (useCase === "ask") {
           const existing = aggregated.get("ask")!;
@@ -352,8 +389,9 @@ export const userRouter = createTRPCRouter({
             totalTokens: existing.totalTokens + totalTokens,
             avgTokens:
               existing.taskCount + taskCount > 0
-                ? (existing.totalTokens + totalTokens) / (existing.taskCount + taskCount)
-                : 0,
+                ? (existing.totalTokens + totalTokens) /
+                  (existing.taskCount + taskCount)
+                : 0
           });
         } else if (useCase === "navigator" || useCase === "planner") {
           const existing = aggregated.get("agent")!;
@@ -362,8 +400,9 @@ export const userRouter = createTRPCRouter({
             totalTokens: existing.totalTokens + totalTokens,
             avgTokens:
               existing.taskCount + taskCount > 0
-                ? (existing.totalTokens + totalTokens) / (existing.taskCount + taskCount)
-                : 0,
+                ? (existing.totalTokens + totalTokens) /
+                  (existing.taskCount + taskCount)
+                : 0
           });
         } else if (useCase === "scraper") {
           const existing = aggregated.get("scrape")!;
@@ -372,8 +411,9 @@ export const userRouter = createTRPCRouter({
             totalTokens: existing.totalTokens + totalTokens,
             avgTokens:
               existing.taskCount + taskCount > 0
-                ? (existing.totalTokens + totalTokens) / (existing.taskCount + taskCount)
-                : 0,
+                ? (existing.totalTokens + totalTokens) /
+                  (existing.taskCount + taskCount)
+                : 0
           });
         }
       }
@@ -383,14 +423,14 @@ export const userRouter = createTRPCRouter({
         type,
         taskCount: stats.taskCount,
         totalTokens: Math.round(stats.totalTokens),
-        avgTokens: Math.round(stats.avgTokens),
+        avgTokens: Math.round(stats.avgTokens)
       }));
     } catch (error) {
       logger.error(`Error fetching usage by type: ${(error as Error).message}`);
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
-        message: `Error fetching usage by type: ${(error as Error).message}`,
+        message: `Error fetching usage by type: ${(error as Error).message}`
       });
     }
-  }),
+  })
 });

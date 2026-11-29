@@ -204,7 +204,11 @@
       "name": "Chrome Nano AI vs GPT-4: Complete Performance Comparison 2026",
       "headline": "Chrome Nano AI vs GPT-4: Complete Performance Comparison 2026",
       "proficiencyLevel": "Intermediate",
-      "dependencies": ["Chrome 138+", "JavaScript/TypeScript", "Browser Automation Knowledge"]
+      "dependencies": [
+        "Chrome 138+",
+        "JavaScript/TypeScript",
+        "Browser Automation Knowledge"
+      ]
     },
     {
       "@type": "BreadcrumbList",

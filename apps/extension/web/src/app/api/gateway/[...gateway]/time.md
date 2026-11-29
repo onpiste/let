@@ -6,7 +6,7 @@
 [Gateway Timing] JSON parse: 0ms [total: 7145ms]
 [Gateway Timing] Total response processing (read + parse): 4537ms
 [Gateway Timing] Total gateway processing: 7146ms
- POST /api/gateway/openrouter/chat/completions 200 in 7740ms
+POST /api/gateway/openrouter/chat/completions 200 in 7740ms
 [Gateway Timing] Request received
 [Gateway Timing] Token verification: 8ms [total: 8ms]
 [Gateway Timing] Body read: 0ms [total: 9ms]
@@ -17,7 +17,6 @@
 [Gateway Timing] Total gateway processing: 4965ms
 POST /api/gateway/openrouter/chat/completions 200 in 4980ms
 
-
 [Gateway Timing] Request received
 [Gateway Timing] Token verification: 85ms [total: 85ms]
 [Gateway Timing] Body read: 1ms [total: 86ms]
@@ -26,7 +25,7 @@ POST /api/gateway/openrouter/chat/completions 200 in 4980ms
 [Gateway Timing] JSON parse: 0ms [total: 7616ms]
 [Gateway Timing] Total response processing (read + parse): 4481ms
 [Gateway Timing] Total gateway processing: 7616ms
- POST /api/gateway/openrouter/chat/completions 200 in 7948ms
+POST /api/gateway/openrouter/chat/completions 200 in 7948ms
 [Gateway Timing] Request received
 [Gateway Timing] Token verification: 1ms [total: 1ms]
 [Gateway Timing] Body read: 0ms [total: 1ms]
@@ -35,14 +34,11 @@ POST /api/gateway/openrouter/chat/completions 200 in 4980ms
 [Gateway Timing] JSON parse: 0ms [total: 5040ms]
 [Gateway Timing] Total response processing (read + parse): 2680ms
 [Gateway Timing] Total gateway processing: 5040ms
- POST /api/gateway/openrouter/chat/completions 200 in 5052ms
+POST /api/gateway/openrouter/chat/completions 200 in 5052ms
 
+o5-mini by Cloudflare
 
-
-
- o5-mini by Cloudflare
-
- [Gateway Timing] Request received
+[Gateway Timing] Request received
 [Gateway Timing] Token verification: 2ms [total: 2ms]
 [Gateway Timing] Body read: 0ms [total: 2ms]
 [Gateway Timing] Gateway → Cloudflare (headers received): 923ms [total: 925ms]
@@ -50,7 +46,7 @@ POST /api/gateway/openrouter/chat/completions 200 in 4980ms
 [Gateway Timing] JSON parse: 0ms [total: 2533ms]
 [Gateway Timing] Total response processing (read + parse): 1608ms
 [Gateway Timing] Total gateway processing: 2533ms
- POST /api/gateway/openrouter/chat/completions 200 in 2554ms
+POST /api/gateway/openrouter/chat/completions 200 in 2554ms
 [Gateway Timing] Request received
 [Gateway Timing] Token verification: 1ms [total: 1ms]
 [Gateway Timing] Body read: 0ms [total: 1ms]
@@ -59,11 +55,11 @@ POST /api/gateway/openrouter/chat/completions 200 in 4980ms
 [Gateway Timing] JSON parse: 0ms [total: 2501ms]
 [Gateway Timing] Total response processing (read + parse): 2018ms
 [Gateway Timing] Total gateway processing: 2501ms
- POST /api/gateway/openrouter/chat/completions 200 in 2511ms
+POST /api/gateway/openrouter/chat/completions 200 in 2511ms
 
 by open router
 
- [Gateway Timing] Request received
+[Gateway Timing] Request received
 [Gateway Timing] Token verification: 4ms [total: 4ms]
 [Gateway Timing] Body read: 0ms [total: 4ms]
 [Gateway Timing] Gateway → OpenRouter (headers received): 475ms [total: 479ms]
@@ -71,7 +67,7 @@ by open router
 [Gateway Timing] JSON parse: 0ms [total: 2895ms]
 [Gateway Timing] Total response processing (read + parse): 2416ms
 [Gateway Timing] Total gateway processing: 2895ms
- POST /api/gateway/openrouter/chat/completions 200 in 2999ms
+POST /api/gateway/openrouter/chat/completions 200 in 2999ms
 [Gateway Timing] Request received
 [Gateway Timing] Token verification: 1ms [total: 1ms]
 [Gateway Timing] Body read: 0ms [total: 1ms]
@@ -80,9 +76,8 @@ by open router
 [Gateway Timing] JSON parse: 0ms [total: 1553ms]
 [Gateway Timing] Total response processing (read + parse): 1292ms
 [Gateway Timing] Total gateway processing: 1553ms
- POST /api/gateway/openrouter/chat/completions 200 in 1560ms
+POST /api/gateway/openrouter/chat/completions 200 in 1560ms
 
-
- by openai 
- 3.44s
- 2.68s
+by openai
+3.44s
+2.68s

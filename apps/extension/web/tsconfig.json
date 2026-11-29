@@ -21,8 +21,8 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@workspace/ui/*": ["../../packages/ui/src/*"],
-      "@onpiste/shared": ["../../packages/shared"]
+      "@cot/extension-ui/*": ["../packages/ui/src/*"],
+      "@cot/extension-shared": ["../packages/shared"]
     },
     "types": ["@cloudflare/workers-types", "chrome"],
     "target": "ES2017"

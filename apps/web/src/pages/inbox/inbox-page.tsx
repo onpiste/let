@@ -1,6 +1,9 @@
 import { useAgent } from "agents/react";
 import { useCallback, useEffect, useState } from "react";
 
+import { api } from "@cot/chat/lib/assistant-rpc";
+import { errorText } from "@cot/chat/lib/errors";
+import { parseEvent, unreadOf } from "@cot/chat/lib/inbox";
 import {
   ASSISTANT,
   INBOX_PAGE_SIZE,
@@ -8,9 +11,6 @@ import {
   type EmailSummary
 } from "@cot/shared";
 
-import { api } from "../../lib/assistant-rpc";
-import { errorText } from "../../lib/errors";
-import { parseEvent, unreadOf } from "../../lib/inbox";
 import { EmailRow } from "./email-row";
 import { EmailView } from "./email-view";
 

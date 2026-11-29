@@ -1,7 +1,8 @@
-import { createRoot } from "react-dom/client";
-import "@src/index.css";
-import "@workspace/ui/globals.css";
 import Options from "@src/Options";
+
+import "@src/index.css";
+import "@cot/extension-ui/globals.css";
+import { createRoot } from "react-dom/client";
 
 function init() {
   const appContainer = document.querySelector("#app-container");

@@ -12,24 +12,28 @@ OnPiste is an AI web automation tool that runs entirely in your browser. It's an
 ## Key Features
 
 ### 🤖 Multi-Agent System
+
 OnPiste uses specialized AI agents working together:
+
 - **Navigator**: Handles web interactions (clicks, scrolling, typing)
 - **Planner**: Creates and adjusts task strategies
 - **Validator**: Ensures successful task completion
 
 ### 💰 Flexible Pricing
+
 - Pay only for LLM API usage
 - Minimal cost with Ollama (local models)
 - Premium plans available for enhanced features
 
-
 ### 🔒 Privacy-First
+
 - Everything runs locally in your browser
 - Your data never leaves your machine
 - Direct connection to your chosen LLM provider
 - No cloud processing, data collection, or tracking
 
 ### ⚡ Powerful Automation
+
 - Complex web workflows with natural language commands
 - Task automation and follow-up questions
 - Conversation history
@@ -54,10 +58,12 @@ The multi-agent system handles navigation, planning, and validation automaticall
 ## Browser Support
 
 **Officially Supported:**
+
 - Chrome (recommended)
 - Microsoft Edge
 
 **Not Supported:**
+
 - Firefox, Safari, and other browsers
 
 ## Getting Help

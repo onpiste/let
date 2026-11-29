@@ -8,13 +8,20 @@
  * - Better token tracking
  */
 
-import { t } from "@onpiste/i18n";
-import { createLogger } from "@onpiste/logger";
-import type { GeneralSettingsConfig, TaskMetrics } from "@onpiste/storage";
-import { chatHistoryStore, usageLimitsService, usageSyncService } from "@onpiste/storage";
+import { t } from "@cot/extension-i18n";
+import { createLogger } from "@cot/extension-logger";
+import type {
+  GeneralSettingsConfig,
+  TaskMetrics
+} from "@cot/extension-storage";
+import {
+  chatHistoryStore,
+  usageLimitsService,
+  usageSyncService
+} from "@cot/extension-storage";
+
 import type BrowserContext from "../browser/context";
 import { URLNotAllowedError } from "../browser/views";
-import { analytics } from "../services/analytics";
 import { ActionBuilder } from "./actions/builder";
 import { toolRegistry } from "./actions/tool-registry";
 import {
@@ -23,18 +30,32 @@ import {
   ChatModelForbiddenError,
   ExtensionConflictError,
   MaxFailuresReachedError,
-  RequestCancelledError,
+  RequestCancelledError
 } from "./agents/errors";
 import { NavigatorAgent } from "./agents/navigator";
 import { PlannerAgent, type PlannerOutput } from "./agents/planner";
 import { EventManager } from "./event/manager";
-import { Actors, type EventCallback, EventType, ExecutionState } from "./event/types";
-import { type AgentStepHistory, getStartingUrlFromHistory, summarizeHistory } from "./history";
+import {
+  Actors,
+  type EventCallback,
+  EventType,
+  ExecutionState
+} from "./event/types";
+import {
+  type AgentStepHistory,
+  getStartingUrlFromHistory,
+  summarizeHistory
+} from "./history";
 import type { OpenAIClient } from "./llm";
 import MessageManager from "./messages/service";
 import { NavigatorPrompt } from "./prompts/navigator";
 import { PlannerPrompt } from "./prompts/planner";
-import { type ActionResult, AgentContext, type AgentOptions, type AgentOutput } from "./types";
+import {
+  type ActionResult,
+  AgentContext,
+  type AgentOptions,
+  type AgentOutput
+} from "./types";
 
 const logger = createLogger("Executor");
 
@@ -67,7 +88,7 @@ export class Executor {
     taskId: string,
     browserContext: BrowserContext,
     navigatorClient: OpenAIClient,
-    extraArgs?: Partial<ExecutorExtraArgs>,
+    extraArgs?: Partial<ExecutorExtraArgs>
   ) {
     const messageManager = new MessageManager();
     const plannerClient = extraArgs?.plannerClient ?? navigatorClient;
@@ -78,12 +99,14 @@ export class Executor {
       browserContext,
       messageManager,
       eventManager,
-      extraArgs?.agentOptions ?? {},
+      extraArgs?.agentOptions ?? {}
     );
 
     this.generalSettings = extraArgs?.generalSettings;
     this.tasks.push(task);
-    this.navigatorPrompt = new NavigatorPrompt(context.options.maxActionsPerStep);
+    this.navigatorPrompt = new NavigatorPrompt(
+      context.options.maxActionsPerStep
+    );
     this.plannerPrompt = new PlannerPrompt();
 
     // Build actions and register with tool registry
@@ -100,19 +123,22 @@ export class Executor {
     this.navigator = new NavigatorAgent(actions, {
       openaiClient: navigatorClient,
       context: context,
-      prompt: this.navigatorPrompt,
+      prompt: this.navigatorPrompt
     });
 
     this.planner = new PlannerAgent({
       openaiClient: plannerClient,
       context: context,
-      prompt: this.plannerPrompt,
+      prompt: this.plannerPrompt
     });
 
     this.context = context;
 
     // Initialize message history
-    this.context.messageManager.initTaskMessages(this.navigatorPrompt.getSystemMessage(), task);
+    this.context.messageManager.initTaskMessages(
+      this.navigatorPrompt.getSystemMessage(),
+      task
+    );
   }
 
   /**
@@ -138,14 +164,16 @@ export class Executor {
 
     // Reset previous action results that are not included in memory
     this.context.actionResults = this.context.actionResults.filter(
-      (result) => result.includeInMemory,
+      (result) => result.includeInMemory
     );
   }
 
   /**
    * Check if task is complete based on planner output
    */
-  private checkTaskCompletion(planOutput: AgentOutput<PlannerOutput> | null): boolean {
+  private checkTaskCompletion(
+    planOutput: AgentOutput<PlannerOutput> | null
+  ): boolean {
     if (planOutput?.result?.done) {
       logger.info("✅ Planner confirms task completion");
       if (planOutput.result.final_answer) {
@@ -168,21 +196,23 @@ export class Executor {
       const estimatedTokens = usageLimitsService.estimateTokenUsage(
         currentTask,
         undefined,
-        "moderate",
+        "moderate"
       );
 
       const limitCheck = await usageLimitsService.checkTaskExecutionAllowed({
         estimatedTokens,
         taskTitle: currentTask,
-        taskComplexity: "moderate",
+        taskComplexity: "moderate"
       });
 
       if (!limitCheck.allowed) {
-        logger.warning(`Task execution blocked by usage limits: ${limitCheck.message}`);
+        logger.warning(
+          `Task execution blocked by usage limits: ${limitCheck.message}`
+        );
         this.context.emitEvent(
           Actors.SYSTEM,
           ExecutionState.TASK_FAIL,
-          limitCheck.message || "Usage limit exceeded",
+          limitCheck.message || "Usage limit exceeded"
         );
         return;
       }
@@ -206,12 +236,15 @@ export class Executor {
     let isCompleted = false;
     let capturedCurrentUrl: string | undefined;
 
-    // Track task start in analytics
-    await analytics.trackTaskStart(this.context.taskId);
-
     try {
-      this.context.emitEvent(Actors.SYSTEM, ExecutionState.TASK_START, this.context.taskId);
-      logger.info(`[TRACE:${this.context.taskId}] TASK_START`, { task: currentTask });
+      this.context.emitEvent(
+        Actors.SYSTEM,
+        ExecutionState.TASK_START,
+        this.context.taskId
+      );
+      logger.info(`[TRACE:${this.context.taskId}] TASK_START`, {
+        task: currentTask
+      });
 
       let step = 0;
       let latestPlanOutput: AgentOutput<PlannerOutput> | null = null;
@@ -220,14 +253,14 @@ export class Executor {
       for (step = 0; step < allowedMaxSteps; step++) {
         context.stepInfo = {
           stepNumber: context.nSteps,
-          maxSteps: context.options.maxSteps,
+          maxSteps: context.options.maxSteps
         };
 
         logger.info(`🔄 Step ${step + 1} / ${allowedMaxSteps}`);
         logger.info(`[TRACE:${this.context.taskId}] TASK_STEP`, {
           step: step + 1,
           maxSteps: allowedMaxSteps,
-          consecutiveFailures: context.consecutiveFailures,
+          consecutiveFailures: context.consecutiveFailures
         });
         if (await this.shouldStop()) {
           break;
@@ -236,7 +269,8 @@ export class Executor {
         // Run planner periodically for guidance
         if (
           this.planner &&
-          (context.nSteps % context.options.planningInterval === 0 || navigatorDone)
+          (context.nSteps % context.options.planningInterval === 0 ||
+            navigatorDone)
         ) {
           navigatorDone = false;
           latestPlanOutput = await this.runPlanner();
@@ -250,7 +284,9 @@ export class Executor {
         navigatorDone = await this.navigate();
 
         if (navigatorDone) {
-          logger.info("🔄 Navigator indicates completion - will be validated by next planner run");
+          logger.info(
+            "🔄 Navigator indicates completion - will be validated by next planner run"
+          );
         }
       }
 
@@ -266,21 +302,30 @@ export class Executor {
 
       if (isCompleted) {
         const finalMessage = this.context.finalAnswer || this.context.taskId;
-        this.context.emitEvent(Actors.SYSTEM, ExecutionState.TASK_OK, finalMessage);
-        await analytics.trackTaskComplete(this.context.taskId);
+        this.context.emitEvent(
+          Actors.SYSTEM,
+          ExecutionState.TASK_OK,
+          finalMessage
+        );
       } else if (step >= allowedMaxSteps) {
         logger.error("❌ Task failed: Max steps reached");
         this.context.emitEvent(
           Actors.SYSTEM,
           ExecutionState.TASK_FAIL,
-          t("exec_errors_maxStepsReached"),
+          t("exec_errors_maxStepsReached")
         );
-        await analytics.trackTaskFailed(this.context.taskId, "max_steps_reached");
       } else if (this.context.stopped) {
-        this.context.emitEvent(Actors.SYSTEM, ExecutionState.TASK_CANCEL, t("exec_task_cancel"));
-        await analytics.trackTaskCancelled(this.context.taskId);
+        this.context.emitEvent(
+          Actors.SYSTEM,
+          ExecutionState.TASK_CANCEL,
+          t("exec_task_cancel")
+        );
       } else {
-        this.context.emitEvent(Actors.SYSTEM, ExecutionState.TASK_PAUSE, t("exec_task_pause"));
+        this.context.emitEvent(
+          Actors.SYSTEM,
+          ExecutionState.TASK_PAUSE,
+          t("exec_task_pause")
+        );
       }
     } catch (error) {
       // Capture currentUrl before emit (cleanup runs on TASK_CANCEL/TASK_FAIL)
@@ -292,19 +337,19 @@ export class Executor {
       }
 
       if (error instanceof RequestCancelledError) {
-        this.context.emitEvent(Actors.SYSTEM, ExecutionState.TASK_CANCEL, t("exec_task_cancel"));
-        await analytics.trackTaskCancelled(this.context.taskId);
+        this.context.emitEvent(
+          Actors.SYSTEM,
+          ExecutionState.TASK_CANCEL,
+          t("exec_task_cancel")
+        );
       } else {
-        const errorMessage = error instanceof Error ? error.message : String(error);
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
         this.context.emitEvent(
           Actors.SYSTEM,
           ExecutionState.TASK_FAIL,
-          t("exec_task_fail", [errorMessage]),
+          t("exec_task_fail", [errorMessage])
         );
-        const errorCategory = analytics.categorizeError(
-          error instanceof Error ? error : errorMessage,
-        );
-        await analytics.trackTaskFailed(this.context.taskId, errorCategory);
       }
     } finally {
       // Calculate and save task metrics
@@ -313,11 +358,11 @@ export class Executor {
         executionTimeMs,
         totalTokens: this.totalPromptTokens + this.totalCompletionTokens,
         promptTokens: this.totalPromptTokens,
-        completionTokens: this.totalCompletionTokens,
+        completionTokens: this.totalCompletionTokens
       };
 
       logger.info(
-        `📊 Task metrics - Time: ${executionTimeMs}ms, Total tokens: ${taskMetrics.totalTokens} (Input: ${taskMetrics.promptTokens}, Output: ${taskMetrics.completionTokens})`,
+        `📊 Task metrics - Time: ${executionTimeMs}ms, Total tokens: ${taskMetrics.totalTokens} (Input: ${taskMetrics.promptTokens}, Output: ${taskMetrics.completionTokens})`
       );
 
       logger.info(`[TRACE:${this.context.taskId}] TASK_DONE`, {
@@ -327,12 +372,15 @@ export class Executor {
         totalTokens: taskMetrics.totalTokens,
         promptTokens: taskMetrics.promptTokens,
         completionTokens: taskMetrics.completionTokens,
-        steps: context.nSteps,
+        steps: context.nSteps
       });
 
       // Save metrics to chat history
       try {
-        await chatHistoryStore.updateSessionMetrics(this.context.taskId, taskMetrics);
+        await chatHistoryStore.updateSessionMetrics(
+          this.context.taskId,
+          taskMetrics
+        );
       } catch (error) {
         logger.error("Failed to save task metrics:", error);
       }
@@ -346,17 +394,23 @@ export class Executor {
           currentTask,
           status,
           taskMetrics,
-          capturedCurrentUrl,
+          capturedCurrentUrl
         );
 
-        logger.debug(`Queued task execution for sync: ${currentTask} (${status})`);
+        logger.debug(
+          `Queued task execution for sync: ${currentTask} (${status})`
+        );
       } catch (error) {
         logger.error("Failed to queue task execution for sync:", error);
       }
 
       // Emit metrics event to UI
       void this.context
-        .emitEvent(Actors.SYSTEM, ExecutionState.TASK_METRICS, JSON.stringify(taskMetrics))
+        .emitEvent(
+          Actors.SYSTEM,
+          ExecutionState.TASK_METRICS,
+          JSON.stringify(taskMetrics)
+        )
         .catch((error) => logger.error("Failed to emit metrics event:", error));
 
       // Store history if replay is enabled
@@ -366,15 +420,19 @@ export class Executor {
         await chatHistoryStore.storeAgentStepHistory(
           this.context.taskId,
           this.tasks[0],
-          historyString,
+          historyString
         );
       } else {
-        logger.info("Replay historical tasks is disabled, skipping history storage");
+        logger.info(
+          "Replay historical tasks is disabled, skipping history storage"
+        );
       }
 
       // Clean up structured cache
       if (this.context.structuredCache.size > 0) {
-        logger.debug(`Clearing structured cache with ${this.context.structuredCache.size} items`);
+        logger.debug(
+          `Clearing structured cache with ${this.context.structuredCache.size} items`
+        );
         this.context.structuredCache.clear();
       }
     }
@@ -408,7 +466,10 @@ export class Executor {
 
       const planOutput = await this.planner.execute();
       if (planOutput.result) {
-        this.context.messageManager.addPlan(JSON.stringify(planOutput.result), positionForPlan);
+        this.context.messageManager.addPlan(
+          JSON.stringify(planOutput.result),
+          positionForPlan
+        );
       }
 
       this.accumulateTokenUsage(planOutput);
@@ -497,7 +558,9 @@ export class Executor {
     }
 
     if (this.context.consecutiveFailures >= this.context.options.maxFailures) {
-      logger.error(`Stopping due to ${this.context.options.maxFailures} consecutive failures`);
+      logger.error(
+        `Stopping due to ${this.context.options.maxFailures} consecutive failures`
+      );
       return true;
     }
 
@@ -560,12 +623,15 @@ export class Executor {
 
     try {
       // 1. Load history from storage
-      const historyFromStorage = await chatHistoryStore.loadAgentStepHistory(sessionId);
+      const historyFromStorage =
+        await chatHistoryStore.loadAgentStepHistory(sessionId);
       if (!historyFromStorage) {
         throw new Error(t("exec_replay_historyNotFound"));
       }
 
-      const history = JSON.parse(historyFromStorage.history) as AgentStepHistory;
+      const history = JSON.parse(
+        historyFromStorage.history
+      ) as AgentStepHistory;
       if (history.history.length === 0) {
         throw new Error(t("exec_replay_historyEmpty"));
       }
@@ -575,14 +641,16 @@ export class Executor {
       // 2. Extract starting URL from history
       const startingUrl = getStartingUrlFromHistory(history);
       if (!startingUrl) {
-        replayLogger.warning("No starting URL found in history, using current page");
+        replayLogger.warning(
+          "No starting URL found in history, using current page"
+        );
       } else {
         // Navigate to the starting URL
         replayLogger.info(`Navigating to starting URL: ${startingUrl}`);
         this.context.emitEvent(
           Actors.SYSTEM,
           ExecutionState.STEP_START,
-          t("exec_replay_navigating", [startingUrl]),
+          t("exec_replay_navigating", [startingUrl])
         );
 
         await this.context.browserContext.navigateTo(startingUrl);
@@ -597,7 +665,11 @@ export class Executor {
 
       // 4. Set replay context in message manager
       this.context.messageManager.setReplayContext(historySummary);
-      this.context.emitEvent(Actors.SYSTEM, ExecutionState.STEP_OK, t("exec_replay_contextLoaded"));
+      this.context.emitEvent(
+        Actors.SYSTEM,
+        ExecutionState.STEP_OK,
+        t("exec_replay_contextLoaded")
+      );
 
       // 5. Re-initialize task messages with the replay context
       // The original task is stored in historyFromStorage.task
@@ -607,11 +679,15 @@ export class Executor {
       // Clear existing messages and re-initialize with replay context
       this.context.messageManager.initTaskMessages(
         this.navigatorPrompt.getSystemMessage(),
-        originalTask,
+        originalTask
       );
 
       replayLogger.info(`Starting re-execution of task: ${originalTask}`);
-      this.context.emitEvent(Actors.SYSTEM, ExecutionState.STEP_START, t("exec_replay_starting"));
+      this.context.emitEvent(
+        Actors.SYSTEM,
+        ExecutionState.STEP_START,
+        t("exec_replay_starting")
+      );
 
       // 6. Run normal execution (Navigator will see the replay context)
       await this.execute();
@@ -623,17 +699,14 @@ export class Executor {
 
       return results;
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       replayLogger.error(`Replay failed: ${errorMessage}`);
       this.context.emitEvent(
         Actors.SYSTEM,
         ExecutionState.TASK_FAIL,
-        t("exec_replay_fail", [errorMessage]),
+        t("exec_replay_fail", [errorMessage])
       );
-      const errorCategory = analytics.categorizeError(
-        error instanceof Error ? error : errorMessage,
-      );
-      await analytics.trackTaskFailed(this.context.taskId, errorCategory);
       throw error;
     } finally {
       // Clear replay context after execution

@@ -31,6 +31,7 @@ Most "AI automation" is just fancy button-clicking. You give it a script, it fol
 That's not intelligence. That's glorified macro recording.
 
 **Real AI agents:**
+
 - Understand the goal, not just the steps
 - Adapt when things go wrong
 - Handle unexpected situations
@@ -67,11 +68,11 @@ Early AI automation attempts failed because they confused **execution** with **c
 ```javascript
 // Traditional approach: Fixed script
 async function automateCheckout() {
-  await page.click('#add-to-cart');
-  await page.click('.proceed-to-checkout');
-  await page.fill('#email', 'user@example.com');
-  await page.fill('#card-number', '4242424242424242');
-  await page.click('#place-order');
+  await page.click("#add-to-cart");
+  await page.click(".proceed-to-checkout");
+  await page.fill("#email", "user@example.com");
+  await page.fill("#card-number", "4242424242424242");
+  await page.click("#place-order");
 
   // Assumes success if no errors thrown
   return { success: true };
@@ -79,7 +80,8 @@ async function automateCheckout() {
 ```
 
 **Problems:**
-- **No goal understanding:** Doesn't know *why* it's clicking
+
+- **No goal understanding:** Doesn't know _why_ it's clicking
 - **No validation:** Assumes clicking = success
 - **No error handling:** Breaks on any unexpected state
 - **No adaptation:** Can't handle layout changes
@@ -106,6 +108,7 @@ async function automateWithLLM(task: string) {
 ```
 
 **Problems:**
+
 - LLM generates better actions... but still just clicking
 - No validation of outcomes
 - No understanding of task completion
@@ -113,7 +116,7 @@ async function automateWithLLM(task: string) {
 
 **Success rate: 65% (marginal improvement)**
 
-**The insight:** We needed the agent to understand the *goal*, not just execute *steps*.
+**The insight:** We needed the agent to understand the _goal_, not just execute _steps_.
 
 ## What "Task Completion" Really Means
 
@@ -122,6 +125,7 @@ Before building, we had to define success.
 ### Task Completion Criteria
 
 **Not enough: "Executed all steps"**
+
 ```
 Task: "Buy product X"
 Execution: Clicked buttons, filled forms
@@ -132,6 +136,7 @@ Agent: "Task complete! ✓"
 ```
 
 **Real completion: "Achieved the goal"**
+
 ```
 Task: "Buy product X"
 Execution: Multiple attempts, handled errors
@@ -215,6 +220,7 @@ Result: 94% task completion rate
 **Responsibility:** Understand goals and create strategies
 
 **NOT this:**
+
 ```
 Task: "Buy product X"
 Plan: [
@@ -227,6 +233,7 @@ Plan: [
 ```
 
 **But this:**
+
 ```
 Task: "Buy product X"
 Plan: {
@@ -305,6 +312,7 @@ Return JSON with done (boolean) and next_goal (string).
 **Responsibility:** Execute browser actions intelligently
 
 **NOT this:**
+
 ```
 action: "click_element"
 selector: "#specific-button-id"
@@ -313,6 +321,7 @@ selector: "#specific-button-id"
 ```
 
 **But this:**
+
 ```
 action: "find_and_click"
 intent: "Proceed to checkout"
@@ -349,7 +358,6 @@ class NavigatorAgent {
         }
 
         results.push(result);
-
       } catch (error) {
         // Handle failure with recovery
         const recovered = await this.attemptRecovery(action, error);
@@ -362,7 +370,10 @@ class NavigatorAgent {
     return { success: true, results };
   }
 
-  private async generateActions(intent: string, context: Context): Promise<Action[]> {
+  private async generateActions(
+    intent: string,
+    context: Context
+  ): Promise<Action[]> {
     const prompt = `
 Intent: ${intent}
 Page: ${context.accessibility}
@@ -377,17 +388,20 @@ Return JSON array of actions.
     return await this.llm.generate(prompt);
   }
 
-  private async validateAction(action: Action, result: Result): Promise<boolean> {
+  private async validateAction(
+    action: Action,
+    result: Result
+  ): Promise<boolean> {
     // Check if action achieved its intent
-    if (action.validation.type === 'url_change') {
+    if (action.validation.type === "url_change") {
       return result.urlAfter !== result.urlBefore;
     }
 
-    if (action.validation.type === 'element_appears') {
+    if (action.validation.type === "element_appears") {
       return await this.elementExists(action.validation.selector);
     }
 
-    if (action.validation.type === 'content_change') {
+    if (action.validation.type === "content_change") {
       return result.contentAfter !== result.contentBefore;
     }
 
@@ -406,7 +420,10 @@ Return JSON array of actions.
 
 ```typescript
 class ValidatorAgent {
-  async validateCompletion(plan: Plan, context: Context): Promise<ValidationResult> {
+  async validateCompletion(
+    plan: Plan,
+    context: Context
+  ): Promise<ValidationResult> {
     const checks = await Promise.all([
       this.checkPrimaryGoal(plan.goal, context),
       this.checkSuccessCriteria(plan.success_criteria, context),
@@ -414,7 +431,7 @@ class ValidatorAgent {
       this.checkNoErrors(context)
     ]);
 
-    const allPassed = checks.every(check => check.passed);
+    const allPassed = checks.every((check) => check.passed);
 
     return {
       complete: allPassed,
@@ -424,7 +441,10 @@ class ValidatorAgent {
     };
   }
 
-  private async checkPrimaryGoal(goal: string, context: Context): Promise<Check> {
+  private async checkPrimaryGoal(
+    goal: string,
+    context: Context
+  ): Promise<Check> {
     const prompt = `
 Goal: ${goal}
 Current page: ${context.url}
@@ -444,14 +464,17 @@ Return JSON.
     return await this.llm.generate(prompt);
   }
 
-  private async checkSuccessCriteria(criteria: string[], context: Context): Promise<Check> {
+  private async checkSuccessCriteria(
+    criteria: string[],
+    context: Context
+  ): Promise<Check> {
     // Verify each success criterion
     const results = await Promise.all(
-      criteria.map(criterion => this.verifyCriterion(criterion, context))
+      criteria.map((criterion) => this.verifyCriterion(criterion, context))
     );
 
     return {
-      passed: results.every(r => r.passed),
+      passed: results.every((r) => r.passed),
       details: results
     };
   }
@@ -519,13 +542,20 @@ const plan = {
 
   obstacles: [
     { obstacle: "Site requires login", strategy: "Skip and use other sites" },
-    { obstacle: "No flights in date range", strategy: "Expand date range by 1 week" },
-    { obstacle: "Currency conversion needed", strategy: "Use exchange rate API" }
+    {
+      obstacle: "No flights in date range",
+      strategy: "Expand date range by 1 week"
+    },
+    {
+      obstacle: "Currency conversion needed",
+      strategy: "Use exchange rate API"
+    }
   ]
 };
 ```
 
 **Why this works:**
+
 - ✅ Handles ambiguity ("next month" → specific date range)
 - ✅ Has fallback strategies (if site fails, use others)
 - ✅ Validates results (compares across sources)
@@ -565,16 +595,18 @@ class IntelligentElementFinder {
   private async findBySemanticRole(intent: string): Promise<Element> {
     // Example intent: "Click the submit button"
     // Find buttons with submit-like characteristics
-    const buttons = await page.$$('button, input[type="submit"], [role="button"]');
+    const buttons = await page.$$(
+      'button, input[type="submit"], [role="button"]'
+    );
 
     for (const button of buttons) {
       const text = await button.textContent();
-      const type = await button.getAttribute('type');
+      const type = await button.getAttribute("type");
 
       if (
-        text?.toLowerCase().includes('submit') ||
-        text?.toLowerCase().includes('send') ||
-        type === 'submit'
+        text?.toLowerCase().includes("submit") ||
+        text?.toLowerCase().includes("send") ||
+        type === "submit"
       ) {
         return button;
       }
@@ -583,7 +615,10 @@ class IntelligentElementFinder {
     return null;
   }
 
-  private async findByVisionLLM(intent: string, context: Context): Promise<Element> {
+  private async findByVisionLLM(
+    intent: string,
+    context: Context
+  ): Promise<Element> {
     // Capture screenshot
     const screenshot = await page.screenshot();
 
@@ -615,12 +650,9 @@ class StateMonitor {
     // Monitor for interruptions
     const interruptionMonitor = this.watchForInterruptions();
 
-    const result = await Promise.race([
-      executionPromise,
-      interruptionMonitor
-    ]);
+    const result = await Promise.race([executionPromise, interruptionMonitor]);
 
-    if (result.type === 'interruption') {
+    if (result.type === "interruption") {
       return await this.handleInterruption(result, action);
     }
 
@@ -640,19 +672,22 @@ class StateMonitor {
     return await Promise.race(checks);
   }
 
-  private async handleInterruption(interruption: Interruption, action: Action): Promise<Result> {
+  private async handleInterruption(
+    interruption: Interruption,
+    action: Action
+  ): Promise<Result> {
     switch (interruption.type) {
-      case 'modal':
+      case "modal":
         // Close modal or interact with it
         await this.handleModal(interruption);
         // Retry original action
         return await this.executeAction(action);
 
-      case 'captcha':
+      case "captcha":
         // Pause for human intervention
-        return await this.requestHumanHelp('captcha');
+        return await this.requestHumanHelp("captcha");
 
-      case 'error':
+      case "error":
         // Report error and try recovery
         return await this.attemptErrorRecovery(interruption, action);
 
@@ -680,7 +715,10 @@ async function validateCheckout() {
 
 ```typescript
 class EvidenceBasedValidator {
-  async validateTaskCompletion(task: Task, context: Context): Promise<ValidationResult> {
+  async validateTaskCompletion(
+    task: Task,
+    context: Context
+  ): Promise<ValidationResult> {
     // Gather multiple forms of evidence
     const evidence = await this.gatherEvidence(task, context);
 
@@ -698,7 +736,10 @@ class EvidenceBasedValidator {
     };
   }
 
-  private async gatherEvidence(task: Task, context: Context): Promise<Evidence> {
+  private async gatherEvidence(
+    task: Task,
+    context: Context
+  ): Promise<Evidence> {
     return {
       // Visual evidence
       confirmationPageVisible: await this.checkForConfirmation(),
@@ -714,15 +755,18 @@ class EvidenceBasedValidator {
       databaseUpdated: await this.checkDatabase(task.transactionId),
 
       // Error evidence (should be absent)
-      noErrors: !await this.checkForErrors(),
-      noWarnings: !await this.checkForWarnings(),
+      noErrors: !(await this.checkForErrors()),
+      noWarnings: !(await this.checkForWarnings()),
 
       // Semantic evidence (via LLM)
       llmConfirmation: await this.llmAnalysis(task, context)
     };
   }
 
-  private async llmAnalysis(task: Task, context: Context): Promise<LLMValidation> {
+  private async llmAnalysis(
+    task: Task,
+    context: Context
+  ): Promise<LLMValidation> {
     const prompt = `
 Task goal: ${task.goal}
 Current page: ${context.page}
@@ -748,11 +792,12 @@ Return: { complete: boolean, confidence: number, reasoning: string }
 ## Error Recovery That Actually Works
 
 **Traditional error handling:**
+
 ```typescript
 try {
   await action();
 } catch (error) {
-  console.log('Failed');
+  console.log("Failed");
   return { success: false };
 }
 ```
@@ -761,13 +806,15 @@ try {
 
 ```typescript
 class IntelligentErrorRecovery {
-  async executeWithRecovery(action: Action, maxAttempts: number = 3): Promise<Result> {
+  async executeWithRecovery(
+    action: Action,
+    maxAttempts: number = 3
+  ): Promise<Result> {
     let lastError: Error;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         return await this.executeAction(action);
-
       } catch (error) {
         lastError = error;
 
@@ -801,7 +848,10 @@ class IntelligentErrorRecovery {
     }
   }
 
-  private async analyzeError(error: Error, action: Action): Promise<ErrorAnalysis> {
+  private async analyzeError(
+    error: Error,
+    action: Action
+  ): Promise<ErrorAnalysis> {
     const prompt = `
 Error occurred during action: ${action.type}
 Error message: ${error.message}
@@ -826,19 +876,19 @@ Return JSON: {
 
   private async executeRecovery(strategy: RecoveryStrategy): Promise<boolean> {
     switch (strategy.type) {
-      case 'refresh':
+      case "refresh":
         await page.reload();
         return true;
 
-      case 'wait_for_element':
+      case "wait_for_element":
         await page.waitForSelector(strategy.selector, { timeout: 10000 });
         return true;
 
-      case 'alternative_path':
+      case "alternative_path":
         // Try different sequence of actions
         return await this.tryAlternativePath(strategy.path);
 
-      case 'human_intervention':
+      case "human_intervention":
         return await this.requestHumanHelp(strategy.reason);
 
       default:
@@ -849,6 +899,7 @@ Return JSON: {
 ```
 
 **Impact:**
+
 - 65% of failures are now recovered automatically
 - Average recovery time: 3.2 seconds
 - Task completion rate: 65% → 94%
@@ -937,22 +988,22 @@ We track these metrics:
 ```typescript
 interface TaskMetrics {
   // Core metrics
-  completionRate: number;        // % tasks that achieve goal
+  completionRate: number; // % tasks that achieve goal
   partialCompletionRate: number; // % tasks that make progress
-  failureRate: number;           // % tasks that completely fail
+  failureRate: number; // % tasks that completely fail
 
   // Quality metrics
-  validationConfidence: number;  // Avg confidence in completion
-  falsePositiveRate: number;     // % tasks marked complete incorrectly
-  falseNegativeRate: number;     // % tasks marked failed incorrectly
+  validationConfidence: number; // Avg confidence in completion
+  falsePositiveRate: number; // % tasks marked complete incorrectly
+  falseNegativeRate: number; // % tasks marked failed incorrectly
 
   // Efficiency metrics
   avgStepsToCompletion: number;
   avgExecutionTime: number;
-  recoveryRate: number;          // % failures recovered
+  recoveryRate: number; // % failures recovered
 
   // User satisfaction
-  userConfirmationRate: number;  // % users agree with outcome
+  userConfirmationRate: number; // % users agree with outcome
 }
 ```
 
@@ -976,12 +1027,12 @@ User Confirmation Rate: 96.1%
 
 **Comparison to traditional automation:**
 
-| Metric | Traditional | Our Agent | Improvement |
-|--------|-------------|-----------|-------------|
-| Completion Rate | 62% | 94% | +52% |
-| False Positives | 15% | 1.8% | -87% |
-| Avg Time | 45s | 24s | -47% |
-| Recovery Rate | 12% | 65% | +442% |
+| Metric          | Traditional | Our Agent | Improvement |
+| --------------- | ----------- | --------- | ----------- |
+| Completion Rate | 62%         | 94%       | +52%        |
+| False Positives | 15%         | 1.8%      | -87%        |
+| Avg Time        | 45s         | 24s       | -47%        |
+| Recovery Rate   | 12%         | 65%       | +442%       |
 
 ## Lessons from Production
 
@@ -998,6 +1049,7 @@ What we learned from billions of actions:
 ### 2. Vision Models Are Game-Changers
 
 Adding vision to our agent:
+
 - Completion rate: 87% → 94%
 - Better visual validation
 - Better element finding
@@ -1015,6 +1067,7 @@ Adding vision to our agent:
 ### 4. Local Context is Critical
 
 Agents need to remember:
+
 - What they've tried
 - What failed
 - What worked
@@ -1052,6 +1105,7 @@ class ContextManager {
 **Humans excel:** Ambiguity, judgment, creativity
 
 **Best practice:** Human-in-the-loop for:
+
 - CAPTCHAs
 - Ambiguous instructions
 - High-stakes decisions
@@ -1128,6 +1182,7 @@ console.log(result);
 ✅ Multiple agents > single monolithic agent
 
 **Our agent:**
+
 - 94% task completion rate
 - 65% error recovery rate
 - 24s average execution time
@@ -1137,6 +1192,7 @@ console.log(result);
 **The key insight:** Build agents that understand goals, not just execute steps.
 
 **Get started:**
+
 1. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei)
 2. [Read the code](https://github.com/onpiste/onpiste)
 3. [Build your own agent](/blogs/34-building-chatgpt-alternative-browser-control)
@@ -1152,4 +1208,4 @@ console.log(result);
 - [From ChatGPT Atlas to Local Browser Agents](/blogs/33-chatgpt-atlas-vs-local-browser-agents)
 - [AI Agents Replacing Manual Testing](/blogs/35-ai-agents-replacing-manual-testing)
 
-*Experience intelligent task completion. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and see the difference.*
+_Experience intelligent task completion. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and see the difference._

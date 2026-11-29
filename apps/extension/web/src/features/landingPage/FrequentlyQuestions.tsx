@@ -3,14 +3,16 @@ import {
   Accordion,
   AccordionContent,
   AccordionItem,
-  AccordionTrigger,
+  AccordionTrigger
 } from "@/components/ui/accordion";
 import { BRAND_CONFIG } from "@/config/brand.config";
 
 export default function FrequentlyQuestions() {
   return (
-    <div className="w-full max-w-7xl mx-auto flex flex-col items-center justify-center gap-8 pt-20 pb-20 px-4">
-      <h2 className="text-3xl md:text-4xl  text-center">Frequently asked questions</h2>
+    <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-8 px-4 pt-20 pb-20">
+      <h2 className="text-center text-3xl md:text-4xl">
+        Frequently asked questions
+      </h2>
       <Accordion type="single" collapsible className="w-full">
         {/* <AccordionItem value="item-3">
           <AccordionTrigger className="text-lg hover:no-underline font-normal">
@@ -24,28 +26,31 @@ export default function FrequentlyQuestions() {
         </AccordionItem> */}
 
         <AccordionItem value="item-5">
-          <AccordionTrigger className="text-lg hover:no-underline font-normal">
+          <AccordionTrigger className="text-lg font-normal hover:no-underline">
             How do the AI agents work together?
           </AccordionTrigger>
           <AccordionContent className="text-base text-muted-foreground">
-            {BRAND_CONFIG.name} uses a sophisticated multi-agent system. The Navigator agent handles
-            web interactions like clicking, scrolling, and typing. The Planner agent creates task
-            strategies, breaks down complex requests, and adjusts plans based on progress. The
-            Validator agent ensures tasks are completed correctly. These agents communicate through
-            Chrome&apos;s messaging APIs, collaborating to accomplish even complex web automation
-            tasks intelligently.
+            {BRAND_CONFIG.name} uses a sophisticated multi-agent system. The
+            Navigator agent handles web interactions like clicking, scrolling,
+            and typing. The Planner agent creates task strategies, breaks down
+            complex requests, and adjusts plans based on progress. The Validator
+            agent ensures tasks are completed correctly. These agents
+            communicate through Chrome&apos;s messaging APIs, collaborating to
+            accomplish even complex web automation tasks intelligently.
           </AccordionContent>
         </AccordionItem>
 
         <AccordionItem value="item-6">
-          <AccordionTrigger className="text-lg hover:no-underline font-normal">
+          <AccordionTrigger className="text-lg font-normal hover:no-underline">
             Which browsers are supported?
           </AccordionTrigger>
           <AccordionContent className="text-base text-muted-foreground">
-            {BRAND_CONFIG.name} officially supports Chrome and Microsoft Edge browsers. While it may
-            function on other Chromium-based browsers (like Brave, Opera, or Arc), we recommend
-            using Chrome or Edge for the best experience and guaranteed compatibility. Firefox and
-            Safari are not currently supported due to different extension architectures.
+            {BRAND_CONFIG.name} officially supports Chrome and Microsoft Edge
+            browsers. While it may function on other Chromium-based browsers
+            (like Brave, Opera, or Arc), we recommend using Chrome or Edge for
+            the best experience and guaranteed compatibility. Firefox and Safari
+            are not currently supported due to different extension
+            architectures.
           </AccordionContent>
         </AccordionItem>
 
@@ -61,15 +66,17 @@ export default function FrequentlyQuestions() {
         </AccordionItem> */}
 
         <AccordionItem value="item-8">
-          <AccordionTrigger className="text-lg hover:no-underline font-normal">
+          <AccordionTrigger className="text-lg font-normal hover:no-underline">
             What is MCP (Model Context Protocol) support?
           </AccordionTrigger>
           <AccordionContent className="text-base text-muted-foreground">
-            {BRAND_CONFIG.name} supports the Model Context Protocol (MCP), an open standard that
-            allows AI agents to connect to external tools and data sources. With MCP, you can extend
-            {BRAND_CONFIG.name}&apos;s capabilities by connecting to databases, APIs, file systems,
-            and other services. All connections run locally in your browser, maintaining complete
-            privacy and security. You can configure MCP servers through the extension settings.
+            {BRAND_CONFIG.name} supports the Model Context Protocol (MCP), an
+            open standard that allows AI agents to connect to external tools and
+            data sources. With MCP, you can extend
+            {BRAND_CONFIG.name}&apos;s capabilities by connecting to databases,
+            APIs, file systems, and other services. All connections run locally
+            in your browser, maintaining complete privacy and security. You can
+            configure MCP servers through the extension settings.
           </AccordionContent>
         </AccordionItem>
       </Accordion>

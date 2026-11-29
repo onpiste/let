@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@plugin '@tailwindcss/typography';
+@plugin "@tailwindcss/typography";
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../../../components/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
@@ -119,14 +119,12 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply outline-ring/50 border-border;
   }
   body {
     @apply bg-background text-foreground;
   }
 }
-
-
 
 /* 自定义颜色选择器样式 */
 .react-colorful {
@@ -165,8 +163,6 @@
   }
 }
 
-
-
 .prose {
   margin: 0 !important;
 }
@@ -177,7 +173,7 @@ pre {
   overflow-x: auto;
 }
 
-pre>code {
+pre > code {
   display: grid;
   max-width: inherit !important;
   padding: 14px 0 !important;
@@ -198,7 +194,7 @@ pre>code {
   text-align: right;
 }
 
-blockquote>p::before {
+blockquote > p::before {
   display: none;
 }
 
@@ -220,6 +216,6 @@ blockquote>p::before {
   font-family: var(--font-code) !important;
 }
 
-.highlight-comp>code {
+.highlight-comp > code {
   background-color: transparent !important;
 }

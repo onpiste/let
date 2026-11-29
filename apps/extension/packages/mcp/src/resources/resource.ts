@@ -1,13 +1,13 @@
 import type { Context } from "../context";
 
-export type ResourceSchema = {
+type ResourceSchema = {
   uri: string;
   name: string;
   description?: string;
   mimeType?: string;
 };
 
-export type ResourceResult = {
+type ResourceResult = {
   uri: string;
   mimeType?: string;
   text?: string;

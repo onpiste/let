@@ -1,8 +1,8 @@
-import type React from "react";
 import { Leftbar } from "@/components/leftbar";
+import type React from "react";
 
 export default function DocsLayout({
-  children,
+  children
 }: Readonly<{
   children: React.ReactNode;
 }>) {

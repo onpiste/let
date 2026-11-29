@@ -1,4 +1,3 @@
-import { createLogger } from "@onpiste/logger";
 import type { Browser } from "puppeteer-core/lib/esm/puppeteer/api/Browser.js";
 import type { ElementHandle } from "puppeteer-core/lib/esm/puppeteer/api/ElementHandle.js";
 import type { Frame } from "puppeteer-core/lib/esm/puppeteer/api/Frame.js";
@@ -9,14 +8,17 @@ import {
   type HTTPRequest,
   type HTTPResponse,
   type KeyInput,
-  type ProtocolType,
+  type ProtocolType
 } from "puppeteer-core/lib/esm/puppeteer/puppeteer-core-browser.js";
+
+import { createLogger } from "@cot/extension-logger";
 import "webextension-polyfill";
+
 import { ClickableElementProcessor } from "./dom/clickable/service";
 import {
   getClickableElements as _getClickableElements,
   getScrollInfo as _getScrollInfo,
-  removeHighlights as _removeHighlights,
+  removeHighlights as _removeHighlights
 } from "./dom/service";
 import { DOMElementNode, type DOMState } from "./dom/views";
 import { isUrlAllowed } from "./util";
@@ -24,12 +26,16 @@ import {
   type BrowserContextConfig,
   DEFAULT_BROWSER_CONTEXT_CONFIG,
   type PageState,
-  URLNotAllowedError,
+  URLNotAllowedError
 } from "./views";
 
 const logger = createLogger("Page");
 
-export function build_initial_state(tabId?: number, url?: string, title?: string): PageState {
+export function build_initial_state(
+  tabId?: number,
+  url?: string,
+  title?: string
+): PageState {
   return {
     elementTree: new DOMElementNode({
       tagName: "root",
@@ -37,7 +43,7 @@ export function build_initial_state(tabId?: number, url?: string, title?: string
       parent: null,
       xpath: "",
       attributes: {},
-      children: [],
+      children: []
     }),
     selectorMap: new Map(),
     tabId: tabId || 0,
@@ -46,7 +52,7 @@ export function build_initial_state(tabId?: number, url?: string, title?: string
     screenshot: null,
     scrollY: 0,
     scrollHeight: 0,
-    visualViewportHeight: 0,
+    visualViewportHeight: 0
   };
 }
 
@@ -71,13 +77,14 @@ export default class Page {
   private _state: PageState;
   private _validWebPage = false;
   private _cachedState: PageState | null = null;
-  private _cachedStateClickableElementsHashes: CachedStateClickableElementsHashes | null = null;
+  private _cachedStateClickableElementsHashes: CachedStateClickableElementsHashes | null =
+    null;
 
   constructor(
     tabId: number,
     url: string,
     title: string,
-    config: Partial<BrowserContextConfig> = {},
+    config: Partial<BrowserContextConfig> = {}
   ) {
     this._tabId = tabId;
     this._config = { ...DEFAULT_BROWSER_CONTEXT_CONFIG, ...config };
@@ -116,7 +123,7 @@ export default class Page {
     const browser = await connect({
       transport: await ExtensionTransport.connectTab(this._tabId),
       defaultViewport: null,
-      protocol: "cdp" as ProtocolType,
+      protocol: "cdp"
     });
     this._browser = browser;
 
@@ -189,7 +196,7 @@ export default class Page {
 
   async getClickableElements(
     showHighlightElements: boolean,
-    focusElement: number,
+    focusElement: number
   ): Promise<DOMState | null> {
     if (!this._validWebPage) {
       return null;
@@ -199,7 +206,7 @@ export default class Page {
       this.url(),
       showHighlightElements,
       focusElement,
-      this._config.viewportExpansion,
+      this._config.viewportExpansion
     );
   }
 
@@ -212,7 +219,9 @@ export default class Page {
   }
 
   // Get scroll position information for a specific element.
-  async getElementScrollInfo(elementNode: DOMElementNode): Promise<[number, number, number]> {
+  async getElementScrollInfo(
+    elementNode: DOMElementNode
+  ): Promise<[number, number, number]> {
     if (!this._puppeteerPage) {
       throw new Error("Puppeteer is not connected");
     }
@@ -225,18 +234,24 @@ export default class Page {
     // Find the nearest scrollable ancestor
     const scrollableElement = await this._findNearestScrollableElement(element);
     if (!scrollableElement) {
-      throw new Error(`No scrollable ancestor found for element: ${elementNode}`);
+      throw new Error(
+        `No scrollable ancestor found for element: ${elementNode}`
+      );
     }
 
     const scrollInfo = await scrollableElement.evaluate((el) => {
       return {
         scrollTop: el.scrollTop,
         clientHeight: el.clientHeight,
-        scrollHeight: el.scrollHeight,
+        scrollHeight: el.scrollHeight
       };
     });
 
-    return [scrollInfo.scrollTop, scrollInfo.clientHeight, scrollInfo.scrollHeight];
+    return [
+      scrollInfo.scrollTop,
+      scrollInfo.clientHeight,
+      scrollInfo.scrollHeight
+    ];
   }
 
   /**
@@ -245,7 +260,7 @@ export default class Page {
    * @returns The nearest scrollable ancestor or null if none found
    */
   private async _findNearestScrollableElement(
-    element: ElementHandle,
+    element: ElementHandle
   ): Promise<ElementHandle | null> {
     if (!this._puppeteerPage) {
       return null;
@@ -272,16 +287,18 @@ export default class Page {
     }
 
     // Check parent elements
-    let currentElement: ElementHandle<Element> | null = element;
+    let currentElement: ElementHandle | null = element;
 
     try {
       while (currentElement) {
         // Get the parent element (as an ElementHandle) of the current element
         const parentHandle = (await currentElement.evaluateHandle(
-          (el: Element) => el.parentElement,
-        )) as ElementHandle<Element> | null;
+          (el: Element) => el.parentElement
+        )) as ElementHandle | null;
 
-        const parentElement = parentHandle ? await parentHandle.asElement() : null;
+        const parentElement = parentHandle
+          ? await parentHandle.asElement()
+          : null;
 
         if (!parentElement) {
           // Reached the root without finding a scrollable ancestor
@@ -289,18 +306,20 @@ export default class Page {
           break;
         }
 
-        const parentIsScrollable = await parentElement.evaluate((el: Element) => {
-          if (!(el instanceof HTMLElement)) {
-            return false;
-          }
-          const style = window.getComputedStyle(el);
-          const hasVerticalScrollbar = el.scrollHeight > el.clientHeight;
-          const canScrollVertically =
-            ["scroll", "auto"].includes(style.overflowY) ||
-            ["scroll", "auto"].includes(style.overflow);
+        const parentIsScrollable = await parentElement.evaluate(
+          (el: Element) => {
+            if (!(el instanceof HTMLElement)) {
+              return false;
+            }
+            const style = window.getComputedStyle(el);
+            const hasVerticalScrollbar = el.scrollHeight > el.clientHeight;
+            const canScrollVertically =
+              ["scroll", "auto"].includes(style.overflowY) ||
+              ["scroll", "auto"].includes(style.overflow);
 
-          return hasVerticalScrollbar && canScrollVertically;
-        });
+            return hasVerticalScrollbar && canScrollVertically;
+          }
+        );
 
         if (parentIsScrollable) {
           // Found a scrollable ancestor – return it (the caller should dispose when finished)
@@ -340,9 +359,10 @@ export default class Page {
 
       // Last resort: return document element for page-level scrolling
       const documentElement = await this._puppeteerPage.evaluateHandle(
-        () => document.documentElement,
+        () => document.documentElement
       );
-      const docElement = (await documentElement.asElement()) as ElementHandle<Element> | null;
+      const docElement =
+        (await documentElement.asElement()) as ElementHandle | null;
       return docElement;
     } catch (error) {
       logger.error("Failed to find scrollable element:", error);
@@ -361,7 +381,10 @@ export default class Page {
     return this._cachedState;
   }
 
-  async getState(useVision = false, cacheClickableElementsHashes = false): Promise<PageState> {
+  async getState(
+    useVision = false,
+    cacheClickableElementsHashes = false
+  ): Promise<PageState> {
     if (!this._validWebPage) {
       // return the initial state
       return build_initial_state(this._tabId);
@@ -378,25 +401,27 @@ export default class Page {
         this._cachedStateClickableElementsHashes.url === updatedState.url
       ) {
         // Get clickable elements from the updated state
-        const updatedStateClickableElements = ClickableElementProcessor.getClickableElements(
-          updatedState.elementTree,
-        );
+        const updatedStateClickableElements =
+          ClickableElementProcessor.getClickableElements(
+            updatedState.elementTree
+          );
 
         // Mark elements as new if they weren't in the previous state
         for (const domElement of updatedStateClickableElements) {
-          const hash = await ClickableElementProcessor.hashDomElement(domElement);
-          domElement.isNew = !this._cachedStateClickableElementsHashes.hashes.has(hash);
+          const hash =
+            await ClickableElementProcessor.hashDomElement(domElement);
+          domElement.isNew =
+            !this._cachedStateClickableElementsHashes.hashes.has(hash);
         }
       }
 
       // In any case, we need to cache the new hashes
-      const newHashes = await ClickableElementProcessor.getClickableElementsHashes(
-        updatedState.elementTree,
-      );
-      this._cachedStateClickableElementsHashes = new CachedStateClickableElementsHashes(
-        updatedState.url,
-        newHashes,
-      );
+      const newHashes =
+        await ClickableElementProcessor.getClickableElementsHashes(
+          updatedState.elementTree
+        );
+      this._cachedStateClickableElementsHashes =
+        new CachedStateClickableElementsHashes(updatedState.url, newHashes);
     }
 
     // Save the updated state as the cached state
@@ -417,7 +442,9 @@ export default class Page {
         if (pages.length > 0) {
           this._puppeteerPage = pages[0];
         } else {
-          throw new Error("Browser closed: no valid pages available");
+          throw new Error("Browser closed: no valid pages available", {
+            cause: error
+          });
         }
       }
     }
@@ -429,7 +456,10 @@ export default class Page {
       // This part would need to be implemented based on your DomService logic
       // showHighlightElements is true if either useVision or displayHighlights is true
       const displayHighlights = this._config.displayHighlights || useVision;
-      const content = await this.getClickableElements(displayHighlights, focusElement);
+      const content = await this.getClickableElements(
+        displayHighlights,
+        focusElement
+      );
       if (!content) {
         logger.warning("Failed to get clickable elements");
         // Return last known good state if available
@@ -449,7 +479,8 @@ export default class Page {
 
       // Take screenshot if needed
       const screenshot = useVision ? await this.takeScreenshot() : null;
-      const [scrollY, visualViewportHeight, scrollHeight] = await this.getScrollInfo();
+      const [scrollY, visualViewportHeight, scrollHeight] =
+        await this.getScrollInfo();
 
       // update the state
       this._state.elementTree = content.elementTree;
@@ -495,7 +526,7 @@ export default class Page {
         fullPage: fullPage,
         encoding: "base64",
         type: "jpeg",
-        quality: 80, // Good balance between quality and file size
+        quality: 80 // Good balance between quality and file size
       });
 
       // Clean up the style element
@@ -506,7 +537,7 @@ export default class Page {
         }
       });
 
-      return screenshot as string;
+      return screenshot;
     } catch (error) {
       logger.error("Failed to take screenshot:", error);
       throw error;
@@ -539,7 +570,10 @@ export default class Page {
     }
 
     try {
-      await Promise.all([this.waitForPageAndFramesLoad(), this._puppeteerPage.goto(url)]);
+      await Promise.all([
+        this.waitForPageAndFramesLoad(),
+        this._puppeteerPage.goto(url)
+      ]);
       logger.info("navigateTo complete");
     } catch (error) {
       if (error instanceof URLNotAllowedError) {
@@ -547,7 +581,10 @@ export default class Page {
       }
 
       if (error instanceof Error && error.message.includes("timeout")) {
-        logger.warning("Navigation timeout, but page might still be usable:", error);
+        logger.warning(
+          "Navigation timeout, but page might still be usable:",
+          error
+        );
         return;
       }
 
@@ -562,7 +599,10 @@ export default class Page {
     }
 
     try {
-      await Promise.all([this.waitForPageAndFramesLoad(), this._puppeteerPage.reload()]);
+      await Promise.all([
+        this.waitForPageAndFramesLoad(),
+        this._puppeteerPage.reload()
+      ]);
       logger.info("Page refresh complete");
     } catch (error) {
       if (error instanceof URLNotAllowedError) {
@@ -570,7 +610,10 @@ export default class Page {
       }
 
       if (error instanceof Error && error.message.includes("timeout")) {
-        logger.warning("Refresh timeout, but page might still be usable:", error);
+        logger.warning(
+          "Refresh timeout, but page might still be usable:",
+          error
+        );
         return;
       }
 
@@ -585,7 +628,10 @@ export default class Page {
     }
 
     try {
-      await Promise.all([this.waitForPageAndFramesLoad(), this._puppeteerPage.goBack()]);
+      await Promise.all([
+        this.waitForPageAndFramesLoad(),
+        this._puppeteerPage.goBack()
+      ]);
       logger.info("Navigation back completed");
     } catch (error) {
       if (error instanceof URLNotAllowedError) {
@@ -593,7 +639,10 @@ export default class Page {
       }
 
       if (error instanceof Error && error.message.includes("timeout")) {
-        logger.warning("Back navigation timeout, but page might still be usable:", error);
+        logger.warning(
+          "Back navigation timeout, but page might still be usable:",
+          error
+        );
         return;
       }
 
@@ -608,7 +657,10 @@ export default class Page {
     }
 
     try {
-      await Promise.all([this.waitForPageAndFramesLoad(), this._puppeteerPage.goForward()]);
+      await Promise.all([
+        this.waitForPageAndFramesLoad(),
+        this._puppeteerPage.goForward()
+      ]);
       logger.info("Navigation forward completed");
     } catch (error) {
       if (error instanceof URLNotAllowedError) {
@@ -616,7 +668,10 @@ export default class Page {
       }
 
       if (error instanceof Error && error.message.includes("timeout")) {
-        logger.warning("Forward navigation timeout, but page might still be usable:", error);
+        logger.warning(
+          "Forward navigation timeout, but page might still be usable:",
+          error
+        );
         return;
       }
 
@@ -629,19 +684,23 @@ export default class Page {
   // if yPercent is 0, scroll to the top of the page, if 100, scroll to the bottom of the page
   // if elementNode is provided, scroll to a percentage of the element
   // if elementNode is not provided, scroll to a percentage of the page
-  async scrollToPercent(yPercent: number, elementNode?: DOMElementNode): Promise<void> {
+  async scrollToPercent(
+    yPercent: number,
+    elementNode?: DOMElementNode
+  ): Promise<void> {
     if (!this._puppeteerPage) {
       throw new Error("Puppeteer is not connected");
     }
     if (!elementNode) {
       await this._puppeteerPage.evaluate((yPercent) => {
         const scrollHeight = document.documentElement.scrollHeight;
-        const viewportHeight = window.visualViewport?.height || window.innerHeight;
+        const viewportHeight =
+          window.visualViewport?.height || window.innerHeight;
         const scrollTop = (scrollHeight - viewportHeight) * (yPercent / 100);
         window.scrollTo({
           top: scrollTop,
           left: window.scrollX,
-          behavior: "smooth",
+          behavior: "smooth"
         });
       }, yPercent);
     } else {
@@ -651,9 +710,12 @@ export default class Page {
       }
 
       // Find the nearest scrollable ancestor
-      const scrollableElement = await this._findNearestScrollableElement(element);
+      const scrollableElement =
+        await this._findNearestScrollableElement(element);
       if (!scrollableElement) {
-        throw new Error(`No scrollable ancestor found for element: ${elementNode}`);
+        throw new Error(
+          `No scrollable ancestor found for element: ${elementNode}`
+        );
       }
 
       await scrollableElement.evaluate((el, yPercent) => {
@@ -663,7 +725,7 @@ export default class Page {
         el.scrollTo({
           top: scrollTop,
           left: el.scrollLeft,
-          behavior: "smooth",
+          behavior: "smooth"
         });
       }, yPercent);
     }
@@ -678,7 +740,7 @@ export default class Page {
         window.scrollBy({
           top: y,
           left: 0,
-          behavior: "smooth",
+          behavior: "smooth"
         });
       }, y);
     } else {
@@ -688,15 +750,18 @@ export default class Page {
       }
 
       // Find the nearest scrollable ancestor
-      const scrollableElement = await this._findNearestScrollableElement(element);
+      const scrollableElement =
+        await this._findNearestScrollableElement(element);
       if (!scrollableElement) {
-        throw new Error(`No scrollable ancestor found for element: ${elementNode}`);
+        throw new Error(
+          `No scrollable ancestor found for element: ${elementNode}`
+        );
       }
       await scrollableElement.evaluate((el) => {
         el.scrollBy({
           top: y,
           left: 0,
-          behavior: "smooth",
+          behavior: "smooth"
         });
       });
     }
@@ -710,7 +775,7 @@ export default class Page {
     if (!elementNode) {
       // Scroll the whole page up by viewport height
       await this._puppeteerPage.evaluate(
-        "window.scrollBy(0, -(window.visualViewport?.height || window.innerHeight));",
+        "window.scrollBy(0, -(window.visualViewport?.height || window.innerHeight));"
       );
     } else {
       // Scroll the specific element up by its client height
@@ -720,9 +785,12 @@ export default class Page {
       }
 
       // Find the nearest scrollable ancestor
-      const scrollableElement = await this._findNearestScrollableElement(element);
+      const scrollableElement =
+        await this._findNearestScrollableElement(element);
       if (!scrollableElement) {
-        throw new Error(`No scrollable ancestor found for element: ${elementNode}`);
+        throw new Error(
+          `No scrollable ancestor found for element: ${elementNode}`
+        );
       }
 
       await scrollableElement.evaluate((el) => {
@@ -739,7 +807,7 @@ export default class Page {
     if (!elementNode) {
       // Scroll the whole page down by viewport height
       await this._puppeteerPage.evaluate(
-        "window.scrollBy(0, (window.visualViewport?.height || window.innerHeight));",
+        "window.scrollBy(0, (window.visualViewport?.height || window.innerHeight));"
       );
     } else {
       // Scroll the specific element down by its client height
@@ -749,9 +817,12 @@ export default class Page {
       }
 
       // Find the nearest scrollable ancestor
-      const scrollableElement = await this._findNearestScrollableElement(element);
+      const scrollableElement =
+        await this._findNearestScrollableElement(element);
       if (!scrollableElement) {
-        throw new Error(`No scrollable ancestor found for element: ${elementNode}`);
+        throw new Error(
+          `No scrollable ancestor found for element: ${elementNode}`
+        );
       }
 
       await scrollableElement.evaluate((el) => {
@@ -780,13 +851,14 @@ export default class Page {
       // also wait for stable state
       await Promise.all([
         this._puppeteerPage.keyboard.press(this._convertKey(mainKey)),
-        this.waitForPageAndFramesLoad(),
+        this.waitForPageAndFramesLoad()
       ]);
       logger.info("sendKeys complete", keys);
     } catch (error) {
       logger.error("Failed to send keys:", error);
       throw new Error(
         `Failed to send keys: ${error instanceof Error ? error.message : String(error)}`,
+        { cause: error }
       );
     } finally {
       // Release all modifier keys in reverse order regardless of any errors in key press.
@@ -806,13 +878,13 @@ export default class Page {
 
     if (isMac) {
       if (lowerKey === "control" || lowerKey === "ctrl") {
-        return "Meta" as KeyInput; // Use Command key on Mac
+        return "Meta"; // Use Command key on Mac
       }
       if (lowerKey === "command" || lowerKey === "cmd") {
-        return "Meta" as KeyInput; // Map Command/Cmd to Meta on Mac
+        return "Meta"; // Map Command/Cmd to Meta on Mac
       }
       if (lowerKey === "option" || lowerKey === "opt") {
-        return "Alt" as KeyInput; // Map Option/Opt to Alt on Mac
+        return "Alt"; // Map Option/Opt to Alt on Mac
       }
     }
 
@@ -871,7 +943,7 @@ export default class Page {
       arrowdown: "ArrowDown",
       escape: "Escape",
       tab: "Tab",
-      space: "Space",
+      space: "Space"
     };
 
     const convertedKey = keyMap[lowerKey] || key;
@@ -893,7 +965,7 @@ export default class Page {
         // Using text selector (equivalent to get_by_text) - for exact text match
         `::-p-text(${text})`,
         // Using XPath selector (contains text) - case insensitive
-        `::-p-xpath(//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), '${lowerCaseText}')])`,
+        `::-p-xpath(//*[contains(translate(text(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), '${lowerCaseText}')])`
       ];
 
       for (const selector of selectors) {
@@ -948,12 +1020,14 @@ export default class Page {
       }
       return false;
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : String(error));
+      throw new Error(error instanceof Error ? error.message : String(error), {
+        cause: error
+      });
     }
   }
 
   async getDropdownOptions(
-    index: number,
+    index: number
   ): Promise<Array<{ index: number; text: string; value: string }>> {
     const selectorMap = this.getSelectorMap();
     const element = selectorMap?.get(index);
@@ -978,7 +1052,7 @@ export default class Page {
         return Array.from(select.options).map((option) => ({
           index: option.index,
           text: option.text, // Not trimming to maintain exact match for selection
-          value: option.value,
+          value: option.value
         }));
       });
 
@@ -990,6 +1064,7 @@ export default class Page {
     } catch (error) {
       throw new Error(
         `Failed to get dropdown options: ${error instanceof Error ? error.message : String(error)}`,
+        { cause: error }
       );
     }
   }
@@ -1026,7 +1101,7 @@ export default class Page {
           if (!(select instanceof HTMLSelectElement)) {
             return {
               found: false,
-              message: `Element with index ${elementIndex} is not a SELECT`,
+              message: `Element with index ${elementIndex} is not a SELECT`
             };
           }
 
@@ -1034,10 +1109,12 @@ export default class Page {
           const option = options.find((opt) => opt.text.trim() === optionText);
 
           if (!option) {
-            const availableOptions = options.map((o) => o.text.trim()).join('", "');
+            const availableOptions = options
+              .map((o) => o.text.trim())
+              .join('", "');
             return {
               found: false,
-              message: `Option "${optionText}" not found in dropdown element with index ${elementIndex}. Available options: "${availableOptions}"`,
+              message: `Option "${optionText}" not found in dropdown element with index ${elementIndex}. Available options: "${availableOptions}"`
             };
           }
 
@@ -1053,20 +1130,21 @@ export default class Page {
 
           return {
             found: true,
-            message: `Selected option "${optionText}" with value "${option.value}"`,
+            message: `Selected option "${optionText}" with value "${option.value}"`
           };
         },
         text,
-        index,
+        index
       );
 
       logger.debug("Selection result:", result);
       // whether found or not, return the message
       return result.message;
     } catch (error) {
-      const errorMessage = `${error instanceof Error ? error.message : String(error)}`;
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       logger.error(errorMessage);
-      throw new Error(errorMessage);
+      throw new Error(errorMessage, { cause: error });
     }
   }
 
@@ -1087,12 +1165,15 @@ export default class Page {
     }
 
     // Process all iframe parents in sequence (in reverse order - top to bottom)
-    const iframes = parents.reverse().filter((item) => item.tagName === "iframe");
+    const iframes = parents
+      .reverse()
+      .filter((item) => item.tagName === "iframe");
     for (const parent of iframes) {
       const cssSelector = parent.enhancedCssSelectorForElement(
-        this._config.includeDynamicAttributes,
+        this._config.includeDynamicAttributes
       );
-      const frameElement: ElementHandle | null = await currentFrame.$(cssSelector);
+      const frameElement: ElementHandle | null =
+        await currentFrame.$(cssSelector);
       if (!frameElement) {
         // throw new Error(`Could not find iframe with selector: ${cssSelector}`);
         logger.warning(`Could not find iframe with selector: ${cssSelector}`);
@@ -1101,7 +1182,9 @@ export default class Page {
       const frame: Frame | null = await frameElement.contentFrame();
       if (!frame) {
         // throw new Error(`Could not access frame content for selector: ${cssSelector}`);
-        logger.warning(`Could not access frame content for selector: ${cssSelector}`);
+        logger.warning(
+          `Could not access frame content for selector: ${cssSelector}`
+        );
         return null;
       }
       currentFrame = frame;
@@ -1109,7 +1192,7 @@ export default class Page {
     }
 
     const cssSelector = element.enhancedCssSelectorForElement(
-      this._config.includeDynamicAttributes,
+      this._config.includeDynamicAttributes
     );
 
     try {
@@ -1157,7 +1240,7 @@ export default class Page {
   async inputTextElementNode(
     useVision: boolean,
     elementNode: DOMElementNode,
-    text: string,
+    text: string
   ): Promise<void> {
     if (!this._puppeteerPage) {
       throw new Error("Puppeteer is not connected");
@@ -1198,20 +1281,30 @@ export default class Page {
         return false;
       });
       const isReadOnly = await element.evaluate((el) => {
-        if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+        if (
+          el instanceof HTMLInputElement ||
+          el instanceof HTMLTextAreaElement
+        ) {
           return el.readOnly;
         }
         return false;
       });
       const isDisabled = await element.evaluate((el) => {
-        if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+        if (
+          el instanceof HTMLInputElement ||
+          el instanceof HTMLTextAreaElement
+        ) {
           return el.disabled;
         }
         return false;
       });
 
       // Choose appropriate input method based on element properties
-      if ((isContentEditable || tagName === "input") && !isReadOnly && !isDisabled) {
+      if (
+        (isContentEditable || tagName === "input") &&
+        !isReadOnly &&
+        !isDisabled
+      ) {
         // Clear content and set value directly
         await element.evaluate((el) => {
           if (el instanceof HTMLElement) {
@@ -1230,7 +1323,10 @@ export default class Page {
       } else {
         // Use direct value setting for other types of elements
         await element.evaluate((el, value) => {
-          if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+          if (
+            el instanceof HTMLInputElement ||
+            el instanceof HTMLTextAreaElement
+          ) {
             el.value = value;
           } else if (el instanceof HTMLElement && el.isContentEditable) {
             el.textContent = value;
@@ -1246,7 +1342,7 @@ export default class Page {
     } catch (error) {
       const errorMsg = `Failed to input text into element: ${elementNode}. Error: ${error instanceof Error ? error.message : String(error)}`;
       logger.error(errorMsg);
-      throw new Error(errorMsg);
+      throw new Error(errorMsg, { cause: error });
     }
   }
 
@@ -1254,7 +1350,10 @@ export default class Page {
    * Wait for an element to become stable (no position/size changes)
    * Similar to Playwright's wait_for_element_state('stable')
    */
-  private async _waitForElementStability(element: ElementHandle, timeout = 1000): Promise<void> {
+  private async _waitForElementStability(
+    element: ElementHandle,
+    timeout = 1000
+  ): Promise<void> {
     const startTime = Date.now();
     let lastRect = await element.boundingBox();
 
@@ -1291,7 +1390,10 @@ export default class Page {
     logger.debug("Element stability check completed (timeout or stable)");
   }
 
-  private async _scrollIntoViewIfNeeded(element: ElementHandle, timeout = 1000): Promise<void> {
+  private async _scrollIntoViewIfNeeded(
+    element: ElementHandle,
+    timeout = 1000
+  ): Promise<void> {
     const startTime = Date.now();
 
     while (true) {
@@ -1306,7 +1408,11 @@ export default class Page {
 
         // Check if element is hidden
         const style = window.getComputedStyle(el);
-        if (style.visibility === "hidden" || style.display === "none" || style.opacity === "0") {
+        if (
+          style.visibility === "hidden" ||
+          style.display === "none" ||
+          style.opacity === "0"
+        ) {
           return false;
         }
 
@@ -1314,15 +1420,17 @@ export default class Page {
         const isInViewport =
           rect.top >= 0 &&
           rect.left >= 0 &&
-          rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
-          rect.right <= (window.innerWidth || document.documentElement.clientWidth);
+          rect.bottom <=
+            (window.innerHeight || document.documentElement.clientHeight) &&
+          rect.right <=
+            (window.innerWidth || document.documentElement.clientWidth);
 
         if (!isInViewport) {
           // Scroll into view if not visible
           el.scrollIntoView({
             behavior: "auto",
             block: "center",
-            inline: "center",
+            inline: "center"
           });
           return false;
         }
@@ -1336,7 +1444,9 @@ export default class Page {
 
       // Check timeout - log warning and return instead of throwing
       if (Date.now() - startTime > timeout) {
-        logger.warning("Timed out while trying to scroll element into view, continuing anyway");
+        logger.warning(
+          "Timed out while trying to scroll element into view, continuing anyway"
+        );
         break;
       }
 
@@ -1345,7 +1455,10 @@ export default class Page {
     }
   }
 
-  async clickElementNode(useVision: boolean, elementNode: DOMElementNode): Promise<void> {
+  async clickElementNode(
+    useVision: boolean,
+    elementNode: DOMElementNode
+  ): Promise<void> {
     if (!this._puppeteerPage) {
       throw new Error("Puppeteer is not connected");
     }
@@ -1368,7 +1481,9 @@ export default class Page {
         // First attempt: Use Puppeteer's click method with timeout
         await Promise.race([
           element.click(),
-          new Promise((_, reject) => setTimeout(() => reject(new Error("Click timeout")), 2000)),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Click timeout")), 2000)
+          )
         ]);
         await this._checkAndHandleNavigation();
       } catch (error) {
@@ -1387,12 +1502,14 @@ export default class Page {
           }
           throw new Error(
             `Failed to click element: ${secondError instanceof Error ? secondError.message : String(secondError)}`,
+            { cause: secondError }
           );
         }
       }
     } catch (error) {
       throw new Error(
         `Failed to click element: ${elementNode}. Error: ${error instanceof Error ? error.message : String(error)}`,
+        { cause: error }
       );
     }
   }
@@ -1420,7 +1537,11 @@ export default class Page {
     return selectorMap.get(index) || null;
   }
 
-  isFileUploader(elementNode: DOMElementNode, maxDepth = 3, currentDepth = 0): boolean {
+  isFileUploader(
+    elementNode: DOMElementNode,
+    maxDepth = 3,
+    currentDepth = 0
+  ): boolean {
     if (currentDepth > maxDepth) {
       return false;
     }
@@ -1439,7 +1560,13 @@ export default class Page {
       for (const child of elementNode.children) {
         if ("tagName" in child) {
           // DOMElementNode type guard
-          if (this.isFileUploader(child as DOMElementNode, maxDepth, currentDepth + 1)) {
+          if (
+            this.isFileUploader(
+              child as DOMElementNode,
+              maxDepth,
+              currentDepth + 1
+            )
+          ) {
             return true;
           }
         }
@@ -1465,7 +1592,7 @@ export default class Page {
       "image",
       "font",
       "script",
-      "iframe",
+      "iframe"
     ]);
 
     const RELEVANT_CONTENT_TYPES = new Set([
@@ -1474,7 +1601,7 @@ export default class Page {
       "application/javascript",
       "image/",
       "font/",
-      "application/json",
+      "application/json"
     ]);
 
     const IGNORED_URL_PATTERNS = new Set([
@@ -1513,7 +1640,7 @@ export default class Page {
       "wss://",
       // Common CDNs
       "cloudfront.net",
-      "fastly.net",
+      "fastly.net"
     ]);
 
     const pendingRequests = new Set();
@@ -1527,13 +1654,21 @@ export default class Page {
       }
 
       // Filter out streaming, websocket, and other real-time requests
-      if (["websocket", "media", "eventsource", "manifest", "other"].includes(resourceType)) {
+      if (
+        ["websocket", "media", "eventsource", "manifest", "other"].includes(
+          resourceType
+        )
+      ) {
         return;
       }
 
       // Filter out by URL patterns
       const url = request.url().toLowerCase();
-      if (Array.from(IGNORED_URL_PATTERNS).some((pattern) => url.includes(pattern))) {
+      if (
+        Array.from(IGNORED_URL_PATTERNS).some((pattern) =>
+          url.includes(pattern)
+        )
+      ) {
         return;
       }
 
@@ -1563,7 +1698,8 @@ export default class Page {
       }
 
       // Filter by content type
-      const contentType = response.headers()["content-type"]?.toLowerCase() || "";
+      const contentType =
+        response.headers()["content-type"]?.toLowerCase() || "";
 
       // Skip streaming content
       if (
@@ -1575,7 +1711,7 @@ export default class Page {
           "mp4",
           "event-stream",
           "websocket",
-          "protobuf",
+          "protobuf"
         ].some((t) => contentType.includes(t))
       ) {
         pendingRequests.delete(request);
@@ -1583,14 +1719,21 @@ export default class Page {
       }
 
       // Only process relevant content types
-      if (!Array.from(RELEVANT_CONTENT_TYPES).some((ct) => contentType.includes(ct))) {
+      if (
+        !Array.from(RELEVANT_CONTENT_TYPES).some((ct) =>
+          contentType.includes(ct)
+        )
+      ) {
         pendingRequests.delete(request);
         return;
       }
 
       // Skip large responses
       const contentLength = response.headers()["content-length"];
-      if (contentLength && Number.parseInt(contentLength, 10) > 5 * 1024 * 1024) {
+      if (
+        contentLength &&
+        Number.parseInt(contentLength, 10) > 5 * 1024 * 1024
+      ) {
         // 5MB
         pendingRequests.delete(request);
         return;
@@ -1670,7 +1813,7 @@ export default class Page {
             observer.observe(target, {
               childList: true,
               subtree: true,
-              attributes: true,
+              attributes: true
             });
 
             // Initial quiet period timer — resolve quickly if no mutations occur
@@ -1687,7 +1830,7 @@ export default class Page {
           });
         },
         timeout,
-        quietPeriod,
+        quietPeriod
       );
     } catch (error) {
       // Non-critical — if DOM stability check fails (e.g. page navigated), just continue
@@ -1716,7 +1859,8 @@ export default class Page {
 
     // Calculate remaining time to meet minimum wait time
     const elapsed = (Date.now() - startTime) / 1000; // Convert to seconds
-    const minWaitTime = timeoutOverwrite || this._config.minimumWaitPageLoadTime;
+    const minWaitTime =
+      timeoutOverwrite || this._config.minimumWaitPageLoadTime;
     const remaining = Math.max(minWaitTime - elapsed, 0);
 
     // Sleep remaining time if needed
@@ -1736,7 +1880,13 @@ export default class Page {
     }
 
     const currentUrl = this._puppeteerPage.url();
-    if (!isUrlAllowed(currentUrl, this._config.allowedUrls, this._config.deniedUrls)) {
+    if (
+      !isUrlAllowed(
+        currentUrl,
+        this._config.allowedUrls,
+        this._config.deniedUrls
+      )
+    ) {
       const errorMessage = `URL: ${currentUrl} is not allowed`;
       logger.error(errorMessage);
       const safeUrl = this._config.homePageUrl || "about:blank";
@@ -1746,7 +1896,7 @@ export default class Page {
         await this._puppeteerPage.goto(safeUrl);
       } catch (error) {
         logger.error(
-          `Failed to redirect to safe URL: ${error instanceof Error ? error.message : String(error)}`,
+          `Failed to redirect to safe URL: ${error instanceof Error ? error.message : String(error)}`
         );
       }
 

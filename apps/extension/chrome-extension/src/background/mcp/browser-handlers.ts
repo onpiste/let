@@ -1,4 +1,5 @@
-import { createLogger } from "@onpiste/logger";
+import { createLogger } from "@cot/extension-logger";
+
 import type BrowserContext from "../browser/context.js";
 import type { RpcHandler, RpcRequest, RpcResponse } from "./host-manager";
 
@@ -6,7 +7,9 @@ import type { RpcHandler, RpcRequest, RpcResponse } from "./host-manager";
  * Base class for browser operation handlers
  */
 abstract class BaseBrowserHandler {
-  protected logger = createLogger(this.constructor.name || "BaseBrowserHandler");
+  protected logger = createLogger(
+    this.constructor.name || "BaseBrowserHandler"
+  );
 
   constructor(protected browserContext: BrowserContext) {}
 
@@ -21,14 +24,18 @@ abstract class BaseBrowserHandler {
   /**
    * Send error response
    */
-  protected sendErrorResponse(request: RpcRequest, message: string, code = -32603): RpcResponse {
+  protected sendErrorResponse(
+    request: RpcRequest,
+    message: string,
+    code = -32603
+  ): RpcResponse {
     this.logger.error(message);
     return {
       id: request.id,
       error: {
         code,
-        message,
-      },
+        message
+      }
     };
   }
 
@@ -38,7 +45,7 @@ abstract class BaseBrowserHandler {
   protected sendSuccessResponse(request: RpcRequest, result: any): RpcResponse {
     return {
       id: request.id,
-      result,
+      result
     };
   }
 }
@@ -47,7 +54,9 @@ abstract class BaseBrowserHandler {
  * Handler for browser navigation operations
  */
 export class NavigationHandler extends BaseBrowserHandler {
-  public handleGoBack: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleGoBack: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== GO BACK HANDLER CALLED ===");
 
     try {
@@ -60,12 +69,14 @@ export class NavigationHandler extends BaseBrowserHandler {
       this.logger.error("Error during go back:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleGoForward: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleGoForward: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== GO FORWARD HANDLER CALLED ===");
 
     try {
@@ -73,17 +84,22 @@ export class NavigationHandler extends BaseBrowserHandler {
       await page.goForward();
 
       this.logger.info("Go forward completed successfully");
-      return this.sendSuccessResponse(request, "Successfully navigated forward");
+      return this.sendSuccessResponse(
+        request,
+        "Successfully navigated forward"
+      );
     } catch (error) {
       this.logger.error("Error during go forward:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleRefreshPage: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleRefreshPage: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== REFRESH PAGE HANDLER CALLED ===");
 
     try {
@@ -96,7 +112,7 @@ export class NavigationHandler extends BaseBrowserHandler {
       this.logger.error("Error during page refresh:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
@@ -106,7 +122,9 @@ export class NavigationHandler extends BaseBrowserHandler {
  * Handler for browser interaction operations
  */
 export class InteractionHandler extends BaseBrowserHandler {
-  public handleClick: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleClick: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== CLICK HANDLER CALLED ===");
     this.logger.debug("Received click RPC call:", request);
 
@@ -117,7 +135,7 @@ export class InteractionHandler extends BaseBrowserHandler {
       if (!element || !ref) {
         return this.sendErrorResponse(
           request,
-          "Invalid click request: element and ref are required",
+          "Invalid click request: element and ref are required"
         );
       }
 
@@ -127,18 +145,20 @@ export class InteractionHandler extends BaseBrowserHandler {
 
       return this.sendSuccessResponse(request, {
         success: true,
-        message: `Successfully clicked element: ${element}`,
+        message: `Successfully clicked element: ${element}`
       });
     } catch (error) {
       this.logger.error("Error during click:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleHover: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleHover: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== HOVER HANDLER CALLED ===");
 
     try {
@@ -148,7 +168,7 @@ export class InteractionHandler extends BaseBrowserHandler {
       if (!element || !ref) {
         return this.sendErrorResponse(
           request,
-          "Invalid hover request: element and ref are required",
+          "Invalid hover request: element and ref are required"
         );
       }
 
@@ -157,18 +177,20 @@ export class InteractionHandler extends BaseBrowserHandler {
 
       return this.sendSuccessResponse(request, {
         success: true,
-        message: `Successfully hovered over element: ${element}`,
+        message: `Successfully hovered over element: ${element}`
       });
     } catch (error) {
       this.logger.error("Error during hover:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleType: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleType: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== TYPE HANDLER CALLED ===");
 
     try {
@@ -183,7 +205,7 @@ export class InteractionHandler extends BaseBrowserHandler {
       if (!element || !ref || !text) {
         return this.sendErrorResponse(
           request,
-          "Invalid type request: element, ref, and text are required",
+          "Invalid type request: element, ref, and text are required"
         );
       }
 
@@ -196,48 +218,61 @@ export class InteractionHandler extends BaseBrowserHandler {
         "ref:",
         ref,
         "submit:",
-        submit,
+        submit
       );
 
       return this.sendSuccessResponse(request, {
         success: true,
-        message: `Successfully typed "${text}" into element: ${element}`,
+        message: `Successfully typed "${text}" into element: ${element}`
       });
     } catch (error) {
       this.logger.error("Error during type:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleSelectOption: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleSelectOption: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== SELECT OPTION HANDLER CALLED ===");
 
     try {
-      const params = request.params as { element?: string; ref?: string; values?: string[] };
+      const params = request.params as {
+        element?: string;
+        ref?: string;
+        values?: string[];
+      };
       const { element, ref, values } = params;
 
       if (!element || !ref || !values || !Array.isArray(values)) {
         return this.sendErrorResponse(
           request,
-          "Invalid select option request: element, ref, and values array are required",
+          "Invalid select option request: element, ref, and values array are required"
         );
       }
 
       // TODO: Implement option selection logic
-      this.logger.info("Selecting options:", values, "in element:", element, "ref:", ref);
+      this.logger.info(
+        "Selecting options:",
+        values,
+        "in element:",
+        element,
+        "ref:",
+        ref
+      );
 
       return this.sendSuccessResponse(request, {
         success: true,
-        message: `Successfully selected options [${values.join(", ")}] in element: ${element}`,
+        message: `Successfully selected options [${values.join(", ")}] in element: ${element}`
       });
     } catch (error) {
       this.logger.error("Error during select option:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
@@ -247,7 +282,9 @@ export class InteractionHandler extends BaseBrowserHandler {
  * Handler for keyboard operations
  */
 export class KeyboardHandler extends BaseBrowserHandler {
-  public handlePressKey: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handlePressKey: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== PRESS KEY HANDLER CALLED ===");
 
     try {
@@ -257,7 +294,7 @@ export class KeyboardHandler extends BaseBrowserHandler {
       if (!key || typeof key !== "string") {
         return this.sendErrorResponse(
           request,
-          "Invalid press key request: key is required and must be a string",
+          "Invalid press key request: key is required and must be a string"
         );
       }
 
@@ -267,18 +304,20 @@ export class KeyboardHandler extends BaseBrowserHandler {
       this.logger.info("Key press completed successfully:", key);
       return this.sendSuccessResponse(request, {
         success: true,
-        message: `Successfully pressed key: ${key}`,
+        message: `Successfully pressed key: ${key}`
       });
     } catch (error) {
       this.logger.error("Error during key press:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleSendKeys: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleSendKeys: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== SEND KEYS HANDLER CALLED ===");
 
     try {
@@ -288,7 +327,7 @@ export class KeyboardHandler extends BaseBrowserHandler {
       if (!keys || typeof keys !== "string") {
         return this.sendErrorResponse(
           request,
-          "Invalid send keys request: keys is required and must be a string",
+          "Invalid send keys request: keys is required and must be a string"
         );
       }
 
@@ -298,13 +337,13 @@ export class KeyboardHandler extends BaseBrowserHandler {
       this.logger.info("Send keys completed successfully:", keys);
       return this.sendSuccessResponse(request, {
         success: true,
-        message: `Successfully sent keys: ${keys}`,
+        message: `Successfully sent keys: ${keys}`
       });
     } catch (error) {
       this.logger.error("Error during send keys:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
@@ -314,17 +353,22 @@ export class KeyboardHandler extends BaseBrowserHandler {
  * Handler for scrolling operations
  */
 export class ScrollHandler extends BaseBrowserHandler {
-  public handleScrollToPercent: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleScrollToPercent: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== SCROLL TO PERCENT HANDLER CALLED ===");
 
     try {
-      const params = request.params as { yPercent?: number; elementRef?: string };
+      const params = request.params as {
+        yPercent?: number;
+        elementRef?: string;
+      };
       const { yPercent, elementRef } = params;
 
       if (typeof yPercent !== "number" || yPercent < 0 || yPercent > 100) {
         return this.sendErrorResponse(
           request,
-          "Invalid scroll to percent request: yPercent must be a number between 0 and 100",
+          "Invalid scroll to percent request: yPercent must be a number between 0 and 100"
         );
       }
 
@@ -332,7 +376,12 @@ export class ScrollHandler extends BaseBrowserHandler {
 
       if (elementRef) {
         // TODO: Implement element-specific scrolling
-        this.logger.info("Scrolling element to percent:", yPercent, "elementRef:", elementRef);
+        this.logger.info(
+          "Scrolling element to percent:",
+          yPercent,
+          "elementRef:",
+          elementRef
+        );
       } else {
         await page.scrollToPercent(yPercent);
       }
@@ -340,18 +389,20 @@ export class ScrollHandler extends BaseBrowserHandler {
       this.logger.info("Scroll to percent completed successfully:", yPercent);
       return this.sendSuccessResponse(
         request,
-        `Successfully scrolled to ${yPercent}%${elementRef ? ` of element ${elementRef}` : " of page"}`,
+        `Successfully scrolled to ${yPercent}%${elementRef ? ` of element ${elementRef}` : " of page"}`
       );
     } catch (error) {
       this.logger.error("Error during scroll to percent:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleScrollBy: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleScrollBy: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== SCROLL BY HANDLER CALLED ===");
 
     try {
@@ -359,7 +410,10 @@ export class ScrollHandler extends BaseBrowserHandler {
       const { y, elementRef } = params;
 
       if (typeof y !== "number") {
-        return this.sendErrorResponse(request, "Invalid scroll by request: y must be a number");
+        return this.sendErrorResponse(
+          request,
+          "Invalid scroll by request: y must be a number"
+        );
       }
 
       const page = await this.getCurrentPage();
@@ -374,18 +428,20 @@ export class ScrollHandler extends BaseBrowserHandler {
       this.logger.info("Scroll by completed successfully:", y);
       return this.sendSuccessResponse(
         request,
-        `Successfully scrolled by ${y} pixels${elementRef ? ` in element ${elementRef}` : ""}`,
+        `Successfully scrolled by ${y} pixels${elementRef ? ` in element ${elementRef}` : ""}`
       );
     } catch (error) {
       this.logger.error("Error during scroll by:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleScrollToText: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleScrollToText: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== SCROLL TO TEXT HANDLER CALLED ===");
 
     try {
@@ -395,7 +451,7 @@ export class ScrollHandler extends BaseBrowserHandler {
       if (!text || typeof text !== "string") {
         return this.sendErrorResponse(
           request,
-          "Invalid scroll to text request: text is required and must be a string",
+          "Invalid scroll to text request: text is required and must be a string"
         );
       }
 
@@ -407,13 +463,13 @@ export class ScrollHandler extends BaseBrowserHandler {
         success: result,
         message: result
           ? `Successfully scrolled to text "${text}" (${nth}th occurrence)`
-          : `Text "${text}" not found`,
+          : `Text "${text}" not found`
       });
     } catch (error) {
       this.logger.error("Error during scroll to text:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
@@ -423,7 +479,9 @@ export class ScrollHandler extends BaseBrowserHandler {
  * Handler for waiting operations
  */
 export class WaitHandler extends BaseBrowserHandler {
-  public handleWait: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleWait: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== WAIT HANDLER CALLED ===");
 
     try {
@@ -433,7 +491,7 @@ export class WaitHandler extends BaseBrowserHandler {
       if (typeof time !== "number" || time < 0) {
         return this.sendErrorResponse(
           request,
-          "Invalid wait request: time must be a non-negative number",
+          "Invalid wait request: time must be a non-negative number"
         );
       }
 
@@ -444,46 +502,59 @@ export class WaitHandler extends BaseBrowserHandler {
       this.logger.info("Wait completed successfully:", time, "seconds");
       return this.sendSuccessResponse(request, {
         success: true,
-        message: `Successfully waited for ${time} seconds`,
+        message: `Successfully waited for ${time} seconds`
       });
     } catch (error) {
       this.logger.error("Error during wait:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleWaitForElement: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleWaitForElement: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== WAIT FOR ELEMENT HANDLER CALLED ===");
 
     try {
-      const params = request.params as { element?: string; ref?: string; timeout?: number };
+      const params = request.params as {
+        element?: string;
+        ref?: string;
+        timeout?: number;
+      };
       const { element, ref, timeout = 5000 } = params;
 
       if (!element || !ref) {
         return this.sendErrorResponse(
           request,
-          "Invalid wait for element request: element and ref are required",
+          "Invalid wait for element request: element and ref are required"
         );
       }
 
       // TODO: Implement element waiting logic
-      this.logger.info("Waiting for element:", element, "ref:", ref, "timeout:", timeout);
+      this.logger.info(
+        "Waiting for element:",
+        element,
+        "ref:",
+        ref,
+        "timeout:",
+        timeout
+      );
 
       // For now, just wait a short time and return success
       await new Promise<void>((resolve) => setTimeout(resolve, 1000));
 
       return this.sendSuccessResponse(request, {
         success: true,
-        message: `Element "${element}" appeared`,
+        message: `Element "${element}" appeared`
       });
     } catch (error) {
       this.logger.error("Error during wait for element:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
@@ -493,7 +564,9 @@ export class WaitHandler extends BaseBrowserHandler {
  * Handler for tab management operations
  */
 export class TabHandler extends BaseBrowserHandler {
-  public handleSwitchTab: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleSwitchTab: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== SWITCH TAB HANDLER CALLED ===");
 
     try {
@@ -503,7 +576,7 @@ export class TabHandler extends BaseBrowserHandler {
       if (typeof tabId !== "number") {
         return this.sendErrorResponse(
           request,
-          "Invalid switch tab request: tabId must be a number",
+          "Invalid switch tab request: tabId must be a number"
         );
       }
 
@@ -512,18 +585,20 @@ export class TabHandler extends BaseBrowserHandler {
       this.logger.info("Switch tab completed successfully:", tabId);
       return this.sendSuccessResponse(request, {
         success: true,
-        message: `Successfully switched to tab ${tabId}`,
+        message: `Successfully switched to tab ${tabId}`
       });
     } catch (error) {
       this.logger.error("Error during switch tab:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleOpenTab: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleOpenTab: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== OPEN TAB HANDLER CALLED ===");
 
     try {
@@ -533,7 +608,7 @@ export class TabHandler extends BaseBrowserHandler {
       if (!url || typeof url !== "string") {
         return this.sendErrorResponse(
           request,
-          "Invalid open tab request: url is required and must be a string",
+          "Invalid open tab request: url is required and must be a string"
         );
       }
 
@@ -543,18 +618,20 @@ export class TabHandler extends BaseBrowserHandler {
       return this.sendSuccessResponse(request, {
         success: true,
         message: `Successfully opened tab with URL: ${url}`,
-        tabId: page.tabId,
+        tabId: page.tabId
       });
     } catch (error) {
       this.logger.error("Error during open tab:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleCloseTab: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleCloseTab: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== CLOSE TAB HANDLER CALLED ===");
 
     try {
@@ -562,7 +639,10 @@ export class TabHandler extends BaseBrowserHandler {
       const { tabId } = params;
 
       if (typeof tabId !== "number") {
-        return this.sendErrorResponse(request, "Invalid close tab request: tabId must be a number");
+        return this.sendErrorResponse(
+          request,
+          "Invalid close tab request: tabId must be a number"
+        );
       }
 
       await this.browserContext.closeTab(tabId);
@@ -570,18 +650,20 @@ export class TabHandler extends BaseBrowserHandler {
       this.logger.info("Close tab completed successfully:", tabId);
       return this.sendSuccessResponse(request, {
         success: true,
-        message: `Successfully closed tab ${tabId}`,
+        message: `Successfully closed tab ${tabId}`
       });
     } catch (error) {
       this.logger.error("Error during close tab:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleGetTabs: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleGetTabs: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== GET TABS HANDLER CALLED ===");
 
     try {
@@ -593,7 +675,7 @@ export class TabHandler extends BaseBrowserHandler {
       this.logger.error("Error during get tabs:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
@@ -603,7 +685,9 @@ export class TabHandler extends BaseBrowserHandler {
  * Handler for state and information operations
  */
 export class StateHandler extends BaseBrowserHandler {
-  public handleGetState: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleGetState: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== GET STATE HANDLER CALLED ===");
 
     try {
@@ -611,9 +695,13 @@ export class StateHandler extends BaseBrowserHandler {
         useVision?: boolean;
         cacheClickableElementsHashes?: boolean;
       };
-      const { useVision = false, cacheClickableElementsHashes = false } = params;
+      const { useVision = false, cacheClickableElementsHashes = false } =
+        params;
 
-      const state = await this.browserContext.getState(useVision, cacheClickableElementsHashes);
+      const state = await this.browserContext.getState(
+        useVision,
+        cacheClickableElementsHashes
+      );
 
       this.logger.info("Get state completed successfully");
       return this.sendSuccessResponse(request, state);
@@ -621,12 +709,14 @@ export class StateHandler extends BaseBrowserHandler {
       this.logger.error("Error during get state:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleGetUrl: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleGetUrl: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== GET URL HANDLER CALLED ===");
 
     try {
@@ -639,12 +729,14 @@ export class StateHandler extends BaseBrowserHandler {
       this.logger.error("Error during get URL:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleGetTitle: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleGetTitle: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== GET TITLE HANDLER CALLED ===");
 
     try {
@@ -657,12 +749,14 @@ export class StateHandler extends BaseBrowserHandler {
       this.logger.error("Error during get title:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleSnapshot: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleSnapshot: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== SNAPSHOT HANDLER CALLED ===");
 
     try {
@@ -675,13 +769,13 @@ export class StateHandler extends BaseBrowserHandler {
       return this.sendSuccessResponse(request, {
         success: true,
         snapshot: snapshot,
-        message: "Successfully captured page snapshot",
+        message: "Successfully captured page snapshot"
       });
     } catch (error) {
       this.logger.error("Error during snapshot:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
@@ -697,7 +791,9 @@ export class StateHandler extends BaseBrowserHandler {
  * Handler for custom operations (screenshots, console logs)
  */
 export class CustomHandler extends BaseBrowserHandler {
-  public handleScreenshot: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleScreenshot: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== SCREENSHOT HANDLER CALLED ===");
 
     try {
@@ -711,18 +807,20 @@ export class CustomHandler extends BaseBrowserHandler {
       return this.sendSuccessResponse(request, {
         success: true,
         screenshot: screenshot,
-        message: "Successfully captured screenshot",
+        message: "Successfully captured screenshot"
       });
     } catch (error) {
       this.logger.error("Error during screenshot:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };
 
-  public handleGetConsoleLogs: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleGetConsoleLogs: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.info("=== GET CONSOLE LOGS HANDLER CALLED ===");
 
     try {
@@ -733,13 +831,17 @@ export class CustomHandler extends BaseBrowserHandler {
       // This would need to be implemented in the Page class or through content scripts
       const consoleLogs: any[] = [];
 
-      this.logger.info("Get console logs completed successfully:", consoleLogs.length, "logs");
+      this.logger.info(
+        "Get console logs completed successfully:",
+        consoleLogs.length,
+        "logs"
+      );
       return this.sendSuccessResponse(request, consoleLogs);
     } catch (error) {
       this.logger.error("Error during get console logs:", error);
       return this.sendErrorResponse(
         request,
-        error instanceof Error ? error.message : String(error),
+        error instanceof Error ? error.message : String(error)
       );
     }
   };

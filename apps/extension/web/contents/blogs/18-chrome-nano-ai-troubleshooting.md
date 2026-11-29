@@ -58,6 +58,7 @@ Chrome Nano AI errors fall into three main categories, each requiring different 
 ### 1. Availability Errors
 
 These occur before you even attempt to use the API, indicating environmental or configuration issues:
+
 - **API Not Available**: Browser doesn't support LanguageModel API
 - **Model Unavailable**: Device doesn't support on-device AI
 - **Download Required**: Model needs to be downloaded before use
@@ -65,12 +66,14 @@ These occur before you even attempt to use the API, indicating environmental or 
 ### 2. Permission Errors
 
 These happen during session creation due to browser security requirements:
+
 - **NotAllowedError**: User gesture required for model initialization
 - **SecurityError**: Context security requirements not met
 
 ### 3. Runtime Errors
 
 These occur during actual AI operations:
+
 - **Session Failures**: Problems creating or maintaining AI sessions
 - **Prompt Errors**: Issues executing prompts or streaming responses
 - **Resource Errors**: Memory, timeout, or resource exhaustion issues
@@ -79,17 +82,17 @@ Understanding which category your error falls into helps you apply the right sol
 
 ## Quick Error Reference Table
 
-| Error Type | Common Cause | Quick Fix | Severity |
-|------------|--------------|-----------|----------|
-| `LanguageModel is not defined` | API not available in browser | Update to Chrome 138+ or check `chrome://settings/ai` | Critical |
-| `NotAllowedError` | No user gesture when creating session | Create session inside click/user event handler | High |
-| `availability: "unavailable"` | Device doesn't support AI | Use fallback to [cloud LLM providers](/blogs/06-flexible-llm-providers) | Critical |
-| `availability: "downloadable"` | Model not downloaded | Trigger download with user gesture | Medium |
-| `availability: "downloading"` | Download in progress | Wait for completion or show progress | Low |
-| `Session creation timeout` | Model initializing or busy | Implement retry with exponential backoff | Medium |
-| `Prompt execution failed` | Malformed prompt or context | Validate prompt structure and length | Medium |
-| `Streaming interrupted` | Connection or resource issue | Implement abort handling and cleanup | Low |
-| `Out of memory` | Too many concurrent sessions | Implement session pooling and cleanup | High |
+| Error Type                     | Common Cause                          | Quick Fix                                                               | Severity |
+| ------------------------------ | ------------------------------------- | ----------------------------------------------------------------------- | -------- |
+| `LanguageModel is not defined` | API not available in browser          | Update to Chrome 138+ or check `chrome://settings/ai`                   | Critical |
+| `NotAllowedError`              | No user gesture when creating session | Create session inside click/user event handler                          | High     |
+| `availability: "unavailable"`  | Device doesn't support AI             | Use fallback to [cloud LLM providers](/blogs/06-flexible-llm-providers) | Critical |
+| `availability: "downloadable"` | Model not downloaded                  | Trigger download with user gesture                                      | Medium   |
+| `availability: "downloading"`  | Download in progress                  | Wait for completion or show progress                                    | Low      |
+| `Session creation timeout`     | Model initializing or busy            | Implement retry with exponential backoff                                | Medium   |
+| `Prompt execution failed`      | Malformed prompt or context           | Validate prompt structure and length                                    | Medium   |
+| `Streaming interrupted`        | Connection or resource issue          | Implement abort handling and cleanup                                    | Low      |
+| `Out of memory`                | Too many concurrent sessions          | Implement session pooling and cleanup                                   | High     |
 
 ## Troubleshooting Decision Flowchart
 
@@ -165,6 +168,7 @@ if (!("LanguageModel" in window)) {
 ### Solutions
 
 **Solution 1: Update Chrome**
+
 ```bash
 # Check current version
 chrome://version
@@ -175,6 +179,7 @@ chrome://version
 ```
 
 **Solution 2: Enable Built-in AI Features**
+
 ```bash
 # Navigate to: chrome://settings/ai
 # Ensure "Help me write" and "AI features" are enabled
@@ -182,6 +187,7 @@ chrome://version
 ```
 
 **Solution 3: Implement Feature Detection**
+
 ```typescript
 class NanoAiService {
   static isAvailable(): boolean {
@@ -192,7 +198,7 @@ class NanoAiService {
     if (!NanoAiService.isAvailable()) {
       throw new Error(
         "Chrome Nano AI not available. " +
-        "Update to Chrome 138+ and enable AI features at chrome://settings/ai"
+          "Update to Chrome 138+ and enable AI features at chrome://settings/ai"
       );
     }
 
@@ -204,6 +210,7 @@ class NanoAiService {
 ```
 
 **Solution 4: Implement Graceful Fallback**
+
 ```typescript
 class HybridAiService {
   async prompt(text: string): Promise<string> {
@@ -257,12 +264,14 @@ This is Chrome's most common Nano AI error. The `NotAllowedError` occurs when:
 A user gesture is a synchronous browser event triggered by direct user interaction:
 
 **Valid User Gestures:**
+
 - Click events (`click`)
 - Keyboard events (`keydown`, `keypress`)
 - Touch events (`touchstart`, `touchend`)
 - Form submissions
 
 **Invalid Contexts (No Gesture):**
+
 - setTimeout/setInterval callbacks
 - Promise resolution callbacks (after async operations)
 - Network request callbacks
@@ -307,13 +316,13 @@ async function createSessionWithCheck() {
 
 ```typescript
 // ❌ INCORRECT: Gesture context lost after await
-button.addEventListener('click', async () => {
+button.addEventListener("click", async () => {
   const data = await fetchSomeData(); // Async operation
   const session = await LanguageModel.create(); // NotAllowedError!
 });
 
 // ✅ CORRECT: Create session BEFORE async operations
-button.addEventListener('click', async () => {
+button.addEventListener("click", async () => {
   const session = await LanguageModel.create(); // In gesture context
   const data = await fetchSomeData(); // Async OK after session created
   await session.prompt(`Process: ${data}`);
@@ -343,7 +352,7 @@ class NanoAiService {
 }
 
 // Initialize on first user interaction
-button.addEventListener('click', async () => {
+button.addEventListener("click", async () => {
   await aiService.ensureSession(); // Creates session if needed
   // Subsequent calls can use existing session
   const result = await aiService.prompt("Hello");
@@ -391,7 +400,7 @@ async function safeSessionCreation() {
   // Requires user gesture - inform user
   throw new Error(
     `Model not ready (${availability}). ` +
-    "User interaction required to initialize AI features."
+      "User interaction required to initialize AI features."
   );
 }
 ```
@@ -441,9 +450,13 @@ async function diagnoseDownloadIssues() {
   console.log("Model availability:", availability);
 
   // Check storage quota
-  if ('storage' in navigator && 'estimate' in navigator.storage) {
+  if ("storage" in navigator && "estimate" in navigator.storage) {
     const estimate = await navigator.storage.estimate();
-    const availableMB = ((estimate.quota - estimate.usage) / 1024 / 1024).toFixed(2);
+    const availableMB = (
+      (estimate.quota - estimate.usage) /
+      1024 /
+      1024
+    ).toFixed(2);
     console.log(`Available storage: ${availableMB}MB`);
 
     if (estimate.quota - estimate.usage < 500 * 1024 * 1024) {
@@ -452,7 +465,7 @@ async function diagnoseDownloadIssues() {
   }
 
   // Check network status
-  if ('connection' in navigator) {
+  if ("connection" in navigator) {
     console.log("Connection type:", navigator.connection?.effectiveType);
     console.log("Online status:", navigator.onLine);
   }
@@ -474,7 +487,7 @@ async function createSessionWithProgress() {
   const session = await LanguageModel.create({
     monitor(monitor) {
       monitor.addEventListener("downloadprogress", (e) => {
-        const percent = (e.loaded / e.total * 100).toFixed(1);
+        const percent = ((e.loaded / e.total) * 100).toFixed(1);
         console.log(`Download progress: ${percent}%`);
 
         // Update UI with progress
@@ -492,30 +505,29 @@ async function createSessionWithProgress() {
 ```typescript
 class DownloadManager {
   private downloadState: {
-    status: 'not_started' | 'in_progress' | 'completed' | 'failed';
+    status: "not_started" | "in_progress" | "completed" | "failed";
     progress: number;
     error?: string;
-  } = { status: 'not_started', progress: 0 };
+  } = { status: "not_started", progress: 0 };
 
   async initiateDownload(): Promise<LanguageModelSession> {
-    this.downloadState.status = 'in_progress';
+    this.downloadState.status = "in_progress";
 
     try {
       const session = await LanguageModel.create({
         monitor: (monitor) => {
           monitor.addEventListener("downloadprogress", (e) => {
-            this.downloadState.progress = (e.loaded / e.total * 100);
+            this.downloadState.progress = (e.loaded / e.total) * 100;
             this.notifyListeners();
           });
         }
       });
 
-      this.downloadState.status = 'completed';
+      this.downloadState.status = "completed";
       this.downloadState.progress = 100;
       return session;
-
     } catch (error) {
-      this.downloadState.status = 'failed';
+      this.downloadState.status = "failed";
       this.downloadState.error = error.message;
       throw error;
     }
@@ -546,7 +558,7 @@ async function initializeWithUI() {
           return await LanguageModel.create({
             monitor: (m) => {
               m.addEventListener("downloadprogress", (e) => {
-                updateProgressModal(e.loaded / e.total * 100);
+                updateProgressModal((e.loaded / e.total) * 100);
               });
             }
           });
@@ -575,26 +587,27 @@ async function robustDownload(maxRetries = 3): Promise<LanguageModelSession> {
       const session = await LanguageModel.create({
         monitor: (monitor) => {
           monitor.addEventListener("downloadprogress", (e) => {
-            console.log(`Progress: ${(e.loaded/e.total*100).toFixed(1)}%`);
+            console.log(
+              `Progress: ${((e.loaded / e.total) * 100).toFixed(1)}%`
+            );
           });
         }
       });
 
       console.log("Download completed successfully");
       return session;
-
     } catch (error) {
       console.error(`Download attempt ${attempt} failed:`, error);
 
       if (attempt === maxRetries) {
         throw new Error(
           `Failed to download AI model after ${maxRetries} attempts. ` +
-          "Check your internet connection and available storage space."
+            "Check your internet connection and available storage space."
         );
       }
 
       // Wait before retry (exponential backoff)
-      await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
     }
   }
 }
@@ -634,12 +647,12 @@ const later = await LanguageModel.availability(); // "downloading" (update in pr
 
 ### Availability Status Values
 
-| Status | Meaning | Action Required |
-|--------|---------|-----------------|
-| `"readily-available"` | Model ready to use immediately | Create session normally |
-| `"downloadable"` | Model can be downloaded | Trigger download with user gesture |
-| `"downloading"` | Download in progress | Wait for completion or show progress |
-| `"unavailable"` | Device doesn't support AI | Use fallback solution |
+| Status                | Meaning                        | Action Required                      |
+| --------------------- | ------------------------------ | ------------------------------------ |
+| `"readily-available"` | Model ready to use immediately | Create session normally              |
+| `"downloadable"`      | Model can be downloaded        | Trigger download with user gesture   |
+| `"downloading"`       | Download in progress           | Wait for completion or show progress |
+| `"unavailable"`       | Device doesn't support AI      | Use fallback solution                |
 
 ### Solutions
 
@@ -647,18 +660,18 @@ const later = await LanguageModel.availability(); // "downloading" (update in pr
 
 ```typescript
 class AvailabilityManager {
-  async checkAndHandle(): Promise<'ready' | 'downloading' | 'unavailable'> {
+  async checkAndHandle(): Promise<"ready" | "downloading" | "unavailable"> {
     const availability = await LanguageModel.availability();
 
     switch (availability) {
       case "readily-available":
         console.log("✓ AI model ready");
-        return 'ready';
+        return "ready";
 
       case "downloadable":
         console.log("⚠ Model needs download");
         await this.promptUserForDownload();
-        return 'downloading';
+        return "downloading";
 
       case "downloading":
         console.log("⏳ Model download in progress");
@@ -667,11 +680,11 @@ class AvailabilityManager {
 
       case "unavailable":
         console.log("✗ On-device AI not supported");
-        return 'unavailable';
+        return "unavailable";
 
       default:
         console.warn("Unknown availability status:", availability);
-        return 'unavailable';
+        return "unavailable";
     }
   }
 
@@ -681,7 +694,7 @@ class AvailabilityManager {
     const startTime = Date.now();
 
     while (Date.now() - startTime < maxWait) {
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
 
       const status = await LanguageModel.availability();
       if (status === "readily-available") {
@@ -820,7 +833,10 @@ async function diagnoseSessionCreation() {
     console.log(`Session created in ${Date.now() - startTime}ms`);
     return session;
   } catch (error) {
-    console.error(`Session creation failed after ${Date.now() - startTime}ms:`, error);
+    console.error(
+      `Session creation failed after ${Date.now() - startTime}ms:`,
+      error
+    );
     throw error;
   }
 }
@@ -843,7 +859,6 @@ async function createSessionWithDefaults() {
     });
 
     return session;
-
   } catch (error) {
     console.error("Failed to create session with defaults:", error);
 
@@ -878,7 +893,7 @@ class SessionPool {
   }
 
   cleanup() {
-    this.sessions.forEach(s => s.destroy());
+    this.sessions.forEach((s) => s.destroy());
     this.sessions.clear();
   }
 }
@@ -891,12 +906,10 @@ async function createSessionWithRetry(
   maxRetries = 3,
   baseDelay = 1000
 ): Promise<LanguageModelSession> {
-
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const session = await LanguageModel.create();
       return session;
-
     } catch (error) {
       console.warn(`Session creation attempt ${attempt} failed:`, error);
 
@@ -908,7 +921,7 @@ async function createSessionWithRetry(
 
       // Exponential backoff
       const delay = baseDelay * Math.pow(2, attempt - 1);
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
 }
@@ -925,9 +938,12 @@ async function createSessionWithValidation(customParams?: {
   const defaults = await LanguageModel.params();
 
   // Validate temperature
-  const temperature = customParams?.temperature ?? defaults.defaultTemperature ?? 0.7;
+  const temperature =
+    customParams?.temperature ?? defaults.defaultTemperature ?? 0.7;
   if (temperature < 0 || temperature > 2) {
-    throw new Error(`Invalid temperature: ${temperature}. Must be between 0 and 2`);
+    throw new Error(
+      `Invalid temperature: ${temperature}. Must be between 0 and 2`
+    );
   }
 
   // Validate topK
@@ -1032,7 +1048,6 @@ async function promptWithLongContent(
   longContent: string,
   maxChunkSize = 30000 // characters
 ): Promise<string> {
-
   if (longContent.length <= maxChunkSize) {
     return await session.prompt(longContent);
   }
@@ -1061,7 +1076,7 @@ async function promptWithLongContent(
   }
 
   return await session.prompt(
-    `Combine these summaries into one:\n${results.join('\n\n')}`
+    `Combine these summaries into one:\n${results.join("\n\n")}`
   );
 }
 ```
@@ -1074,12 +1089,12 @@ async function promptWithTimeout(
   prompt: string,
   timeoutMs = 30000
 ): Promise<string> {
-
   return await Promise.race([
     session.prompt(prompt),
     new Promise<never>((_, reject) =>
       setTimeout(
-        () => reject(new Error(`Prompt execution timeout after ${timeoutMs}ms`)),
+        () =>
+          reject(new Error(`Prompt execution timeout after ${timeoutMs}ms`)),
         timeoutMs
       )
     )
@@ -1092,7 +1107,6 @@ async function promptWithAbort(
   prompt: string,
   signal?: AbortSignal
 ): Promise<string> {
-
   if (signal?.aborted) {
     throw new Error("Operation aborted");
   }
@@ -1103,7 +1117,7 @@ async function promptWithAbort(
   // Listen for abort
   if (signal) {
     const abortPromise = new Promise<never>((_, reject) => {
-      signal.addEventListener('abort', () => {
+      signal.addEventListener("abort", () => {
         reject(new Error("Operation aborted by user"));
       });
     });
@@ -1138,7 +1152,10 @@ class ManagedSession {
       console.error("Prompt execution failed:", error);
 
       // Check if session needs recreation
-      if (error.message.includes("session") || error.message.includes("destroyed")) {
+      if (
+        error.message.includes("session") ||
+        error.message.includes("destroyed")
+      ) {
         console.log("Attempting to recreate session...");
         await this.initialize();
         return await this.session!.prompt(text);
@@ -1213,7 +1230,6 @@ async function* robustStreaming(
     }
 
     console.log(`Streaming completed: ${chunkCount} chunks received`);
-
   } catch (error) {
     console.error("Streaming interrupted:", error);
 
@@ -1236,7 +1252,6 @@ async function* streamingWithAbort(
   prompt: string,
   signal?: AbortSignal
 ): AsyncIterable<string> {
-
   if (signal?.aborted) {
     throw new Error("Operation aborted before start");
   }
@@ -1265,7 +1280,7 @@ async function* streamingWithAbort(
 const abortController = new AbortController();
 
 // Cancel button handler
-cancelButton.addEventListener('click', () => {
+cancelButton.addEventListener("click", () => {
   abortController.abort();
 });
 
@@ -1293,7 +1308,6 @@ async function* streamingWithTimeout(
   prompt: string,
   chunkTimeoutMs = 5000
 ): AsyncIterable<string> {
-
   let accumulatedContent = "";
 
   const iterator = session.promptStreaming(prompt)[Symbol.asyncIterator]();
@@ -1302,8 +1316,11 @@ async function* streamingWithTimeout(
     // Race between next chunk and timeout
     const result = await Promise.race([
       iterator.next(),
-      new Promise<{ done: true, value: undefined }>((resolve) =>
-        setTimeout(() => resolve({ done: true, value: undefined }), chunkTimeoutMs)
+      new Promise<{ done: true; value: undefined }>((resolve) =>
+        setTimeout(
+          () => resolve({ done: true, value: undefined }),
+          chunkTimeoutMs
+        )
       )
     ]);
 
@@ -1326,7 +1343,6 @@ class AdaptivePrompting {
     prompt: string,
     preferStreaming = true
   ): Promise<string> {
-
     if (preferStreaming) {
       try {
         // Try streaming first
@@ -1335,7 +1351,6 @@ class AdaptivePrompting {
           result = chunk;
         }
         return result;
-
       } catch (error) {
         console.warn("Streaming failed, falling back to non-streaming:", error);
       }
@@ -1394,9 +1409,9 @@ class ResourceMonitor {
   }
 
   async checkMemoryUsage() {
-    if ('memory' in performance) {
+    if ("memory" in performance) {
       const memory = (performance as any).memory;
-      console.log('Memory usage:', {
+      console.log("Memory usage:", {
         used: `${(memory.usedJSHeapSize / 1024 / 1024).toFixed(2)}MB`,
         total: `${(memory.totalJSHeapSize / 1024 / 1024).toFixed(2)}MB`,
         limit: `${(memory.jsHeapSizeLimit / 1024 / 1024).toFixed(2)}MB`
@@ -1406,7 +1421,7 @@ class ResourceMonitor {
 
   cleanup() {
     console.log(`Cleaning up ${this.sessions.size} sessions`);
-    this.sessions.forEach(s => s.destroy());
+    this.sessions.forEach((s) => s.destroy());
     this.sessions.clear();
   }
 }
@@ -1464,7 +1479,7 @@ class RateLimitedExecutor {
   async execute<T>(operation: () => Promise<T>): Promise<T> {
     // Wait if at capacity
     while (this.activeCount >= this.maxConcurrent) {
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
 
     this.activeCount++;
@@ -1518,7 +1533,7 @@ async function processLargeDataset(
       session.destroy();
 
       // Allow garbage collection
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
   }
 
@@ -1534,13 +1549,13 @@ class AutoCleanupManager {
 
   constructor() {
     // Cleanup on page unload
-    window.addEventListener('beforeunload', () => {
+    window.addEventListener("beforeunload", () => {
       this.cleanup();
     });
 
     // Cleanup on navigation
-    if ('navigation' in window) {
-      (window as any).navigation.addEventListener('navigate', () => {
+    if ("navigation" in window) {
+      (window as any).navigation.addEventListener("navigate", () => {
         this.cleanup();
       });
     }
@@ -1552,7 +1567,7 @@ class AutoCleanupManager {
 
   cleanup() {
     console.log(`Cleaning up ${this.sessions.size} sessions`);
-    this.sessions.forEach(s => {
+    this.sessions.forEach((s) => {
       try {
         s.destroy();
       } catch (error) {
@@ -1589,41 +1604,41 @@ class DebugLogger {
   log(category: string, message: string, data?: any) {
     if (!this.enabled) return;
 
-    console.log(`[${category}] ${message}`, data || '');
+    console.log(`[${category}] ${message}`, data || "");
   }
 
   async createDebugSession() {
-    this.log('Session', 'Checking availability...');
+    this.log("Session", "Checking availability...");
     const availability = await LanguageModel.availability();
-    this.log('Session', 'Availability result', availability);
+    this.log("Session", "Availability result", availability);
 
-    this.log('Session', 'Getting default params...');
+    this.log("Session", "Getting default params...");
     const params = await LanguageModel.params();
-    this.log('Session', 'Default params', params);
+    this.log("Session", "Default params", params);
 
-    this.log('Session', 'Creating session...');
+    this.log("Session", "Creating session...");
     const startTime = Date.now();
 
     try {
       const session = await LanguageModel.create({
         monitor: (monitor) => {
-          monitor.addEventListener('downloadprogress', (e) => {
-            this.log('Download', 'Progress', {
+          monitor.addEventListener("downloadprogress", (e) => {
+            this.log("Download", "Progress", {
               loaded: e.loaded,
               total: e.total,
-              percent: (e.loaded / e.total * 100).toFixed(1)
+              percent: ((e.loaded / e.total) * 100).toFixed(1)
             });
           });
         }
       });
 
-      this.log('Session', 'Created successfully', {
+      this.log("Session", "Created successfully", {
         duration: Date.now() - startTime
       });
 
       return session;
     } catch (error) {
-      this.log('Session', 'Creation failed', {
+      this.log("Session", "Creation failed", {
         error: error.message,
         duration: Date.now() - startTime
       });
@@ -1639,21 +1654,21 @@ class DebugLogger {
 // Expose debug interface to console
 (window as any).__nanoAiDebug = {
   async checkStatus() {
-    console.group('Chrome Nano AI Status');
+    console.group("Chrome Nano AI Status");
 
-    console.log('API Available:', 'LanguageModel' in window);
+    console.log("API Available:", "LanguageModel" in window);
 
-    if ('LanguageModel' in window) {
+    if ("LanguageModel" in window) {
       const availability = await LanguageModel.availability();
-      console.log('Availability:', availability);
+      console.log("Availability:", availability);
 
       const params = await LanguageModel.params();
-      console.log('Default Params:', params);
+      console.log("Default Params:", params);
     }
 
-    if ('memory' in performance) {
+    if ("memory" in performance) {
       const memory = (performance as any).memory;
-      console.log('Memory Usage:', {
+      console.log("Memory Usage:", {
         used: `${(memory.usedJSHeapSize / 1024 / 1024).toFixed(2)}MB`,
         limit: `${(memory.jsHeapSizeLimit / 1024 / 1024).toFixed(2)}MB`
       });
@@ -1663,16 +1678,16 @@ class DebugLogger {
   },
 
   async testSession() {
-    console.log('Creating test session...');
+    console.log("Creating test session...");
     const session = await LanguageModel.create();
 
-    console.log('Executing test prompt...');
+    console.log("Executing test prompt...");
     const response = await session.prompt('Say "test successful"');
 
-    console.log('Response:', response);
+    console.log("Response:", response);
 
     session.destroy();
-    console.log('Test completed successfully');
+    console.log("Test completed successfully");
   }
 };
 
@@ -1732,7 +1747,7 @@ class PerformanceProfiler {
   }
 
   printReport() {
-    console.group('Performance Report');
+    console.group("Performance Report");
 
     for (const [name, _] of this.metrics) {
       const stats = this.getStats(name);
@@ -1746,12 +1761,12 @@ class PerformanceProfiler {
 // Usage
 const profiler = new PerformanceProfiler();
 
-await profiler.profileOperation('Session Creation', async () => {
+await profiler.profileOperation("Session Creation", async () => {
   return await LanguageModel.create();
 });
 
-await profiler.profileOperation('Prompt Execution', async () => {
-  return await session.prompt('Test');
+await profiler.profileOperation("Prompt Execution", async () => {
+  return await session.prompt("Test");
 });
 
 profiler.printReport();
@@ -1768,19 +1783,19 @@ class RobustNanoAiService {
   async initialize(): Promise<boolean> {
     try {
       // Check API availability
-      if (!('LanguageModel' in window)) {
-        console.error('LanguageModel API not available');
+      if (!("LanguageModel" in window)) {
+        console.error("LanguageModel API not available");
         return false;
       }
 
       // Check model availability
       const availability = await LanguageModel.availability();
-      if (availability === 'unavailable') {
-        console.error('On-device AI not supported');
+      if (availability === "unavailable") {
+        console.error("On-device AI not supported");
         return false;
       }
 
-      if (availability !== 'readily-available') {
+      if (availability !== "readily-available") {
         console.warn(`Model status: ${availability}`);
         return false;
       }
@@ -1788,9 +1803,8 @@ class RobustNanoAiService {
       // Create session
       this.session = await LanguageModel.create();
       return true;
-
     } catch (error) {
-      console.error('Failed to initialize Nano AI:', error);
+      console.error("Failed to initialize Nano AI:", error);
       return false;
     }
   }
@@ -1805,9 +1819,8 @@ class RobustNanoAiService {
       }
 
       return await this.session!.prompt(text);
-
     } catch (error) {
-      console.error('Prompt execution failed:', error);
+      console.error("Prompt execution failed:", error);
 
       // Try to recover by recreating session
       try {
@@ -1815,7 +1828,7 @@ class RobustNanoAiService {
         await this.initialize();
         return await this.session!.prompt(text);
       } catch (retryError) {
-        console.error('Recovery failed:', retryError);
+        console.error("Recovery failed:", retryError);
         return null;
       }
     }
@@ -1835,29 +1848,29 @@ class RobustNanoAiService {
 ```typescript
 function getUserFriendlyError(error: Error): string {
   const errorMap: Record<string, string> = {
-    'LanguageModel is not defined':
-      'Your browser doesn\'t support on-device AI. Please update to Chrome 138+ and enable AI features in chrome://settings/ai',
+    "LanguageModel is not defined":
+      "Your browser doesn't support on-device AI. Please update to Chrome 138+ and enable AI features in chrome://settings/ai",
 
-    'NotAllowedError':
-      'AI features need to be activated. Please click a button or interact with the page first.',
+    NotAllowedError:
+      "AI features need to be activated. Please click a button or interact with the page first.",
 
-    'availability: unavailable':
-      'Your device doesn\'t support on-device AI. Try using cloud-based AI instead.',
+    "availability: unavailable":
+      "Your device doesn't support on-device AI. Try using cloud-based AI instead.",
 
-    'availability: downloadable':
-      'AI model needs to be downloaded. Click to download (~250MB).',
+    "availability: downloadable":
+      "AI model needs to be downloaded. Click to download (~250MB).",
 
-    'availability: downloading':
-      'AI model is downloading. This may take a few minutes.',
+    "availability: downloading":
+      "AI model is downloading. This may take a few minutes.",
 
-    'Session creation failed':
-      'Failed to start AI session. Please try again or reload the page.',
+    "Session creation failed":
+      "Failed to start AI session. Please try again or reload the page.",
 
-    'Prompt too long':
-      'Your request is too long. Please try breaking it into smaller parts.',
+    "Prompt too long":
+      "Your request is too long. Please try breaking it into smaller parts.",
 
-    'Out of memory':
-      'Your device is running low on memory. Please close some tabs and try again.'
+    "Out of memory":
+      "Your device is running low on memory. Please close some tabs and try again."
   };
 
   // Find matching error
@@ -1867,7 +1880,7 @@ function getUserFriendlyError(error: Error): string {
     }
   }
 
-  return 'An unexpected error occurred. Please try again.';
+  return "An unexpected error occurred. Please try again.";
 }
 
 // Usage
@@ -1898,19 +1911,18 @@ class AiTelemetry {
   }
 
   async trackSession() {
-    this.recordEvent('session_start');
+    this.recordEvent("session_start");
 
     try {
       const availability = await LanguageModel.availability();
-      this.recordEvent('availability_check', { availability });
+      this.recordEvent("availability_check", { availability });
 
       const session = await LanguageModel.create();
-      this.recordEvent('session_created');
+      this.recordEvent("session_created");
 
       return session;
-
     } catch (error) {
-      this.recordEvent('session_failed', {
+      this.recordEvent("session_failed", {
         error: error.message,
         name: error.name
       });
@@ -1920,20 +1932,19 @@ class AiTelemetry {
 
   async trackPrompt(session: LanguageModelSession, prompt: string) {
     const startTime = Date.now();
-    this.recordEvent('prompt_start', {
+    this.recordEvent("prompt_start", {
       promptLength: prompt.length
     });
 
     try {
       const response = await session.prompt(prompt);
-      this.recordEvent('prompt_success', {
+      this.recordEvent("prompt_success", {
         duration: Date.now() - startTime,
         responseLength: response.length
       });
       return response;
-
     } catch (error) {
-      this.recordEvent('prompt_failed', {
+      this.recordEvent("prompt_failed", {
         duration: Date.now() - startTime,
         error: error.message
       });
@@ -1942,25 +1953,25 @@ class AiTelemetry {
   }
 
   getReport() {
-    const sessionAttempts = this.events.filter(e =>
-      e.type === 'session_start'
+    const sessionAttempts = this.events.filter(
+      (e) => e.type === "session_start"
     ).length;
 
-    const sessionSuccesses = this.events.filter(e =>
-      e.type === 'session_created'
+    const sessionSuccesses = this.events.filter(
+      (e) => e.type === "session_created"
     ).length;
 
-    const promptAttempts = this.events.filter(e =>
-      e.type === 'prompt_start'
+    const promptAttempts = this.events.filter(
+      (e) => e.type === "prompt_start"
     ).length;
 
-    const promptSuccesses = this.events.filter(e =>
-      e.type === 'prompt_success'
+    const promptSuccesses = this.events.filter(
+      (e) => e.type === "prompt_success"
     ).length;
 
     return {
-      sessionSuccessRate: `${(sessionSuccesses / sessionAttempts * 100).toFixed(1)}%`,
-      promptSuccessRate: `${(promptSuccesses / promptAttempts * 100).toFixed(1)}%`,
+      sessionSuccessRate: `${((sessionSuccesses / sessionAttempts) * 100).toFixed(1)}%`,
+      promptSuccessRate: `${((promptSuccesses / promptAttempts) * 100).toFixed(1)}%`,
       totalEvents: this.events.length
     };
   }
@@ -1980,8 +1991,8 @@ class PreFlightChecker {
     const issues: string[] = [];
 
     // Check 1: Browser support
-    if (!('LanguageModel' in window)) {
-      issues.push('Browser does not support LanguageModel API');
+    if (!("LanguageModel" in window)) {
+      issues.push("Browser does not support LanguageModel API");
     }
 
     // Check 2: Chrome version
@@ -1991,17 +2002,17 @@ class PreFlightChecker {
     }
 
     // Check 3: Model availability
-    if ('LanguageModel' in window) {
+    if ("LanguageModel" in window) {
       const availability = await LanguageModel.availability();
-      if (availability === 'unavailable') {
-        issues.push('On-device AI not supported on this device');
-      } else if (availability !== 'readily-available') {
+      if (availability === "unavailable") {
+        issues.push("On-device AI not supported on this device");
+      } else if (availability !== "readily-available") {
         issues.push(`Model not ready (status: ${availability})`);
       }
     }
 
     // Check 4: Memory
-    if ('memory' in performance) {
+    if ("memory" in performance) {
       const memory = (performance as any).memory;
       const available = memory.jsHeapSizeLimit - memory.usedJSHeapSize;
       const availableMB = available / 1024 / 1024;
@@ -2023,7 +2034,7 @@ const checker = new PreFlightChecker();
 const result = await checker.runChecks();
 
 if (!result.passed) {
-  console.warn('Pre-flight checks failed:', result.issues);
+  console.warn("Pre-flight checks failed:", result.issues);
   // Show warning to user or use fallback
 }
 ```
@@ -2048,7 +2059,7 @@ class HealthMonitor {
 
   private async runHealthCheck() {
     const health = {
-      apiAvailable: 'LanguageModel' in window,
+      apiAvailable: "LanguageModel" in window,
       availability: null as string | null,
       memory: null as any
     };
@@ -2057,20 +2068,23 @@ class HealthMonitor {
       health.availability = await LanguageModel.availability();
     }
 
-    if ('memory' in performance) {
+    if ("memory" in performance) {
       const memory = (performance as any).memory;
       health.memory = {
         used: memory.usedJSHeapSize,
         limit: memory.jsHeapSizeLimit,
-        percent: (memory.usedJSHeapSize / memory.jsHeapSizeLimit * 100).toFixed(1)
+        percent: (
+          (memory.usedJSHeapSize / memory.jsHeapSizeLimit) *
+          100
+        ).toFixed(1)
       };
     }
 
-    console.log('Health check:', health);
+    console.log("Health check:", health);
 
     // Alert on issues
     if (health.memory && parseFloat(health.memory.percent) > 90) {
-      console.warn('Memory usage above 90%');
+      console.warn("Memory usage above 90%");
     }
 
     return health;
@@ -2084,43 +2098,42 @@ class HealthMonitor {
 
 ```typescript
 // Example test suite using Vitest
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi } from "vitest";
 
-describe('NanoAiService Error Handling', () => {
-  it('should handle API not available', async () => {
+describe("NanoAiService Error Handling", () => {
+  it("should handle API not available", async () => {
     // Mock LanguageModel not existing
     const originalLanguageModel = (window as any).LanguageModel;
     delete (window as any).LanguageModel;
 
     const service = new NanoAiService();
 
-    await expect(
-      service.initialize()
-    ).rejects.toThrow('LanguageModel API not available');
+    await expect(service.initialize()).rejects.toThrow(
+      "LanguageModel API not available"
+    );
 
     // Restore
     (window as any).LanguageModel = originalLanguageModel;
   });
 
-  it('should handle NotAllowedError', async () => {
+  it("should handle NotAllowedError", async () => {
     // Mock LanguageModel.create to throw NotAllowedError
-    vi.spyOn(window.LanguageModel, 'create').mockRejectedValue(
-      Object.assign(new Error('User gesture required'), {
-        name: 'NotAllowedError'
+    vi.spyOn(window.LanguageModel, "create").mockRejectedValue(
+      Object.assign(new Error("User gesture required"), {
+        name: "NotAllowedError"
       })
     );
 
     const service = new NanoAiService();
 
-    await expect(
-      service.createSession()
-    ).rejects.toThrow('user gesture');
+    await expect(service.createSession()).rejects.toThrow("user gesture");
   });
 
-  it('should handle unavailable status', async () => {
+  it("should handle unavailable status", async () => {
     // Mock availability check
-    vi.spyOn(window.LanguageModel, 'availability')
-      .mockResolvedValue('unavailable');
+    vi.spyOn(window.LanguageModel, "availability").mockResolvedValue(
+      "unavailable"
+    );
 
     const service = new NanoAiService();
     const available = await service.checkAvailability();
@@ -2128,14 +2141,14 @@ describe('NanoAiService Error Handling', () => {
     expect(available).toBe(false);
   });
 
-  it('should retry on transient failures', async () => {
+  it("should retry on transient failures", async () => {
     let attempts = 0;
 
     // Fail twice, then succeed
-    vi.spyOn(window.LanguageModel, 'create').mockImplementation(async () => {
+    vi.spyOn(window.LanguageModel, "create").mockImplementation(async () => {
       attempts++;
       if (attempts < 3) {
-        throw new Error('Transient error');
+        throw new Error("Transient error");
       }
       return { prompt: vi.fn(), destroy: vi.fn() };
     });
@@ -2154,50 +2167,49 @@ describe('NanoAiService Error Handling', () => {
 ```typescript
 // Integration test with real API
 async function runIntegrationTests() {
-  console.group('Integration Tests');
+  console.group("Integration Tests");
 
   try {
     // Test 1: API availability
-    console.log('Test 1: Checking API availability...');
-    const available = 'LanguageModel' in window;
-    console.log(available ? '✓ PASS' : '✗ FAIL');
+    console.log("Test 1: Checking API availability...");
+    const available = "LanguageModel" in window;
+    console.log(available ? "✓ PASS" : "✗ FAIL");
 
     if (!available) {
-      console.log('Skipping remaining tests - API not available');
+      console.log("Skipping remaining tests - API not available");
       return;
     }
 
     // Test 2: Availability status
-    console.log('Test 2: Checking availability status...');
+    console.log("Test 2: Checking availability status...");
     const status = await LanguageModel.availability();
     console.log(`Status: ${status}`);
-    console.log(status !== 'unavailable' ? '✓ PASS' : '✗ FAIL');
+    console.log(status !== "unavailable" ? "✓ PASS" : "✗ FAIL");
 
-    if (status !== 'readily-available') {
-      console.log('Skipping remaining tests - model not ready');
+    if (status !== "readily-available") {
+      console.log("Skipping remaining tests - model not ready");
       return;
     }
 
     // Test 3: Session creation
-    console.log('Test 3: Creating session...');
+    console.log("Test 3: Creating session...");
     const session = await LanguageModel.create();
-    console.log('✓ PASS');
+    console.log("✓ PASS");
 
     // Test 4: Prompt execution
-    console.log('Test 4: Executing prompt...');
+    console.log("Test 4: Executing prompt...");
     const response = await session.prompt('Say "test"');
     console.log(`Response: ${response}`);
-    console.log(response ? '✓ PASS' : '✗ FAIL');
+    console.log(response ? "✓ PASS" : "✗ FAIL");
 
     // Test 5: Cleanup
-    console.log('Test 5: Cleaning up session...');
+    console.log("Test 5: Cleaning up session...");
     session.destroy();
-    console.log('✓ PASS');
+    console.log("✓ PASS");
 
-    console.log('\n✅ All tests passed');
-
+    console.log("\n✅ All tests passed");
   } catch (error) {
-    console.error('❌ Test failed:', error);
+    console.error("❌ Test failed:", error);
   } finally {
     console.groupEnd();
   }
@@ -2212,6 +2224,7 @@ runIntegrationTests();
 ### Q1: Why am I getting "LanguageModel is not defined" even though I have Chrome 138+?
 
 **A:** This error typically occurs because:
+
 - Built-in AI features are disabled in Chrome settings
 - You're in an incompatible context (Service Worker without proper scope)
 - Your Chrome installation hasn't fully updated yet
@@ -2223,6 +2236,7 @@ runIntegrationTests();
 **A:** NotAllowedError requires a user gesture. You must create the session inside a direct user event handler (click, keypress, etc.), not after async operations.
 
 **Example:**
+
 ```typescript
 // ✅ Correct
 button.onclick = async () => {
@@ -2245,8 +2259,8 @@ button.onclick = async () => {
 button.onclick = async () => {
   const session = await LanguageModel.create({
     monitor: (m) => {
-      m.addEventListener('downloadprogress', (e) => {
-        console.log(`${(e.loaded/e.total*100).toFixed(1)}%`);
+      m.addEventListener("downloadprogress", (e) => {
+        console.log(`${((e.loaded / e.total) * 100).toFixed(1)}%`);
       });
     }
   });
@@ -2256,6 +2270,7 @@ button.onclick = async () => {
 ### Q4: My prompts fail with no clear error message - how do I debug this?
 
 **A:** Enable detailed logging and check:
+
 1. Prompt length (may exceed context window)
 2. Session validity (not destroyed)
 3. Special characters or encoding issues
@@ -2270,6 +2285,7 @@ Use the debugging wrapper from the [Advanced Debugging section](#advanced-debugg
 ### Q6: How many concurrent sessions can I create?
 
 **A:** There's no hard limit, but practical limits exist based on:
+
 - Device memory (each session uses ~100-300MB)
 - Processing power
 - Browser stability
@@ -2279,6 +2295,7 @@ Use the debugging wrapper from the [Advanced Debugging section](#advanced-debugg
 ### Q7: What should I do if availability status is "unavailable"?
 
 **A:** This means the device doesn't support on-device AI. Your options:
+
 1. Fallback to [cloud-based LLM providers](/blogs/06-flexible-llm-providers) (OpenAI, Claude, Gemini)
 2. Use a hybrid approach where complex tasks use cloud APIs
 3. Inform the user that on-device AI isn't available
@@ -2309,6 +2326,7 @@ try {
 ### Q9: My extension works in development but fails in production - why?
 
 **A:** Common causes:
+
 - Different Chrome versions (dev vs production users)
 - Model not downloaded on user's device
 - Missing user gesture handling in production flows
@@ -2319,6 +2337,7 @@ try {
 ### Q10: How do I prevent memory leaks with Chrome Nano AI?
 
 **A:** Follow these practices:
+
 1. Always call `session.destroy()` when done
 2. Implement cleanup on navigation/unmount
 3. Limit concurrent sessions
@@ -2337,19 +2356,13 @@ async function promptWithAutoRetry(
   prompt: string,
   maxRetries = 3
 ): Promise<string> {
-
-  const retryableErrors = [
-    'timeout',
-    'busy',
-    'temporary',
-    'resource'
-  ];
+  const retryableErrors = ["timeout", "busy", "temporary", "resource"];
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       return await session.prompt(prompt);
     } catch (error) {
-      const isRetryable = retryableErrors.some(keyword =>
+      const isRetryable = retryableErrors.some((keyword) =>
         error.message.toLowerCase().includes(keyword)
       );
 
@@ -2357,7 +2370,7 @@ async function promptWithAutoRetry(
         throw error;
       }
 
-      await new Promise(r => setTimeout(r, 1000 * attempt));
+      await new Promise((r) => setTimeout(r, 1000 * attempt));
     }
   }
 }
@@ -2368,12 +2381,14 @@ async function promptWithAutoRetry(
 **A:** Both execute prompts but with different response patterns:
 
 **prompt():**
+
 - Returns complete response at once
 - Simpler to use
 - Better for short responses
 - No intermediate updates
 
 **promptStreaming():**
+
 - Returns AsyncIterable for incremental updates
 - Better for long responses
 - Provides real-time user feedback

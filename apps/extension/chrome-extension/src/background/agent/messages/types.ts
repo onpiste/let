@@ -7,7 +7,10 @@
  */
 export type MessageContentPart =
   | { type: "text"; text: string }
-  | { type: "image_url"; image_url: { url: string; detail?: "auto" | "low" | "high" } };
+  | {
+      type: "image_url";
+      image_url: { url: string; detail?: "auto" | "low" | "high" };
+    };
 
 /**
  * Message content - can be a string or array of content parts
@@ -17,7 +20,7 @@ export type MessageContent = string | MessageContentPart[];
 /**
  * Base message interface
  */
-export interface BaseMessage {
+interface BaseMessage {
   role: "system" | "user" | "assistant" | "tool";
   content: MessageContent;
   name?: string;
@@ -83,7 +86,10 @@ export function createHumanMessage(content: MessageContent): HumanMessage {
   return { role: "user", content };
 }
 
-export function createAIMessage(content: MessageContent, toolCalls?: ToolCallMessage[]): AIMessage {
+export function createAIMessage(
+  content: MessageContent,
+  toolCalls?: ToolCallMessage[]
+): AIMessage {
   const msg: AIMessage = { role: "assistant", content };
   if (toolCalls) {
     msg.tool_calls = toolCalls;
@@ -91,26 +97,33 @@ export function createAIMessage(content: MessageContent, toolCalls?: ToolCallMes
   return msg;
 }
 
-export function createToolMessage(content: string, toolCallId: string): ToolMessage {
+export function createToolMessage(
+  content: string,
+  toolCallId: string
+): ToolMessage {
   return { role: "tool", content, tool_call_id: toolCallId };
 }
 
 /**
  * Check if content is multimodal (has images)
  */
-export function isMultimodalContent(content: MessageContent): content is MessageContentPart[] {
+function isMultimodalContent(
+  content: MessageContent
+): content is MessageContentPart[] {
   return Array.isArray(content);
 }
 
 /**
  * Get text content from message
  */
-export function getTextContent(content: MessageContent): string {
+function getTextContent(content: MessageContent): string {
   if (typeof content === "string") {
     return content;
   }
   return content
-    .filter((part): part is { type: "text"; text: string } => part.type === "text")
+    .filter(
+      (part): part is { type: "text"; text: string } => part.type === "text"
+    )
     .map((part) => part.text)
     .join("");
 }
@@ -118,7 +131,7 @@ export function getTextContent(content: MessageContent): string {
 /**
  * Check if message has images
  */
-export function hasImages(content: MessageContent): boolean {
+function hasImages(content: MessageContent): boolean {
   if (typeof content === "string") {
     return false;
   }

@@ -35,7 +35,12 @@
         "@type": "WebPage",
         "@id": "https://onpiste.work/blogs/30-agentic-chrome-extensions-2026"
       },
-      "keywords": ["chrome extensions", "ai agents", "agentic ai", "browser automation"],
+      "keywords": [
+        "chrome extensions",
+        "ai agents",
+        "agentic ai",
+        "browser automation"
+      ],
       "isAccessibleForFree": true
     }
   ]

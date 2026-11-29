@@ -711,7 +711,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 ```yaml
 # docker-compose.yml
-version: '3.8'
+version: "3.8"
 
 services:
   app:
@@ -836,6 +836,7 @@ def get_recent_posts(limit: int = 20, db: Session = Depends(get_db)):
 ### Cost Analysis
 
 For 100 responses per day:
+
 - **AI API calls:** ~$20-40/month (depending on model)
 - **Infrastructure:** ~$20/month (small VPS)
 - **Total:** $40-60/month
@@ -935,7 +936,7 @@ A: The architecture is modular. Replace `RedditMonitor` with monitors for other 
 
 ---
 
-*Ready for advanced scaling strategies? Check our [enterprise scaling guide](/blogs/41-ai-reddit-ghostwriter-scaling) for multi-account management and geographic optimization.*
+_Ready for advanced scaling strategies? Check our [enterprise scaling guide](/blogs/41-ai-reddit-ghostwriter-scaling) for multi-account management and geographic optimization._
 
 ## Related Articles
 

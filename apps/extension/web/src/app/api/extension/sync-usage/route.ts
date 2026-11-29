@@ -1,10 +1,11 @@
-import { createLogger } from "@onpiste/logger";
-import { eq, sql } from "drizzle-orm";
-import { type NextRequest, NextResponse } from "next/server";
 import { verifyExtensionToken } from "@/lib/extensionAuth";
 import { getRequestDB } from "@/server/db";
 import { taskExecutions, users } from "@/server/db/schema";
 import type { TaskUseCase, UsageSyncRequest } from "@/types/usage";
+import { eq, sql } from "drizzle-orm";
+import { type NextRequest, NextResponse } from "next/server";
+
+import { createLogger } from "@cot/extension-logger";
 
 const logger = createLogger("sync-usage:api");
 /**
@@ -24,7 +25,11 @@ function inferUseCase(taskTitle: string): TaskUseCase {
   ) {
     return "scraper";
   }
-  if (titleLower.includes("ask") || titleLower.includes("question") || titleLower.includes("?")) {
+  if (
+    titleLower.includes("ask") ||
+    titleLower.includes("question") ||
+    titleLower.includes("?")
+  ) {
     return "ask";
   }
   if (titleLower.includes("plan") || titleLower.includes("strategy")) {
@@ -42,7 +47,7 @@ export async function POST(req: NextRequest) {
     if (!authHeader?.startsWith("Bearer ")) {
       return NextResponse.json(
         { error: "Missing or invalid authorization header" },
-        { status: 401 },
+        { status: 401 }
       );
     }
 
@@ -51,17 +56,24 @@ export async function POST(req: NextRequest) {
     // Verify extension token and get user info
     const extensionUser = await verifyExtensionToken(token);
     if (!extensionUser) {
-      return NextResponse.json({ error: "Invalid or expired token" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Invalid or expired token" },
+        { status: 401 }
+      );
     }
 
-    const { taskExecutions: taskExecutionsData } = (await req.json()) as UsageSyncRequest;
+    const { taskExecutions: taskExecutionsData } =
+      (await req.json()) as UsageSyncRequest;
 
     if (!Array.isArray(taskExecutionsData) || taskExecutionsData.length === 0) {
-      return NextResponse.json({ error: "No task executions provided" }, { status: 400 });
+      return NextResponse.json(
+        { error: "No task executions provided" },
+        { status: 400 }
+      );
     }
 
     logger.info(
-      `Syncing ${taskExecutionsData.length} task executions for user ${extensionUser.userId}`,
+      `Syncing ${taskExecutionsData.length} task executions for user ${extensionUser.userId}`
     );
 
     let recordedCount = 0;
@@ -86,7 +98,7 @@ export async function POST(req: NextRequest) {
           executionTimeMs: taskExecution.executionTimeMs || 0,
           url: taskExecution.url || null,
           timestamp: new Date(timestamp),
-          createdAt: new Date(timestamp),
+          createdAt: new Date(timestamp)
         });
 
         // Update user credits - also MUST await!
@@ -94,42 +106,44 @@ export async function POST(req: NextRequest) {
           .update(users)
           .set({
             usedCredits: sql`${users.usedCredits} + ${taskExecution.totalTokens}`,
-            updatedAt: new Date(timestamp),
+            updatedAt: new Date(timestamp)
           })
           .where(eq(users.id, extensionUser.userId));
 
         recordedCount++;
         totalTokensSynced += taskExecution.totalTokens;
 
-        logger.info(`Recorded task execution: ${taskExecution.totalTokens} tokens`);
+        logger.info(
+          `Recorded task execution: ${taskExecution.totalTokens} tokens`
+        );
       } catch (error) {
         // Log but continue processing other tasks
         logger.error(
-          `Failed to record task execution ${taskExecution.taskId}: ${error instanceof Error ? error.message : String(error)}`,
+          `Failed to record task execution ${taskExecution.taskId}: ${error instanceof Error ? error.message : String(error)}`
         );
       }
     }
 
     logger.info(
-      `Successfully recorded ${recordedCount}/${taskExecutionsData.length} task executions for user ${extensionUser.userId}, total tokens: ${totalTokensSynced}`,
+      `Successfully recorded ${recordedCount}/${taskExecutionsData.length} task executions for user ${extensionUser.userId}, total tokens: ${totalTokensSynced}`
     );
 
     return NextResponse.json({
       success: true,
       processedCount: recordedCount,
       totalTokensSynced,
-      message: `Synchronized ${recordedCount} task executions`,
+      message: `Synchronized ${recordedCount} task executions`
     });
   } catch (error) {
     logger.error(
-      `Error in usage sync API: ${error instanceof Error ? error.message : String(error)}`,
+      `Error in usage sync API: ${error instanceof Error ? error.message : String(error)}`
     );
     return NextResponse.json(
       {
         error: "Internal server error",
-        message: error instanceof Error ? error.message : String(error),
+        message: error instanceof Error ? error.message : String(error)
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

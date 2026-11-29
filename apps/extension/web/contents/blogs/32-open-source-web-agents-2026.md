@@ -50,16 +50,19 @@ This comprehensive guide covers the top open-source web agent frameworks, archit
 ### Market Evolution
 
 **2023:** Limited options, mostly commercial
+
 - Selenium/Puppeteer (no AI)
 - Few LLM integration examples
 - High barrier to entry
 
 **2024:** Early experimentation
+
 - First LLM-powered agents emerge
 - Academic projects and PoCs
 - Fragmented ecosystem
 
 **2026:** Mature, production-ready ecosystem
+
 - 30+ active open-source projects
 - Framework standardization emerging
 - Enterprise adoption accelerating
@@ -68,18 +71,22 @@ This comprehensive guide covers the top open-source web agent frameworks, archit
 ### Ecosystem Categories
 
 **1. Full-Stack Frameworks**
+
 - Complete agent systems (planning + execution + monitoring)
 - Examples: browser-use, OnPiste, Stagehand
 
 **2. Browser Automation Libraries**
+
 - Low-level browser control with AI integration
 - Examples: Playwright MCP, Puppeteer extensions
 
 **3. Agent Orchestration Platforms**
+
 - Multi-agent coordination and workflow management
 - Examples: LangChain agents, CrewAI
 
 **4. Specialized Tools**
+
 - Focused on specific use cases (scraping, testing, etc.)
 - Examples: Crawl4AI, Firecrawl, Playwright-agent
 
@@ -92,12 +99,14 @@ This comprehensive guide covers the top open-source web agent frameworks, archit
 **Description:** Make websites accessible for AI agents with automatic browser control
 
 **Key Features:**
+
 - Multi-LLM support (GPT-4, Claude, local models)
 - Vision capabilities (screenshot analysis)
 - Multi-tab management
 - Self-healing automation
 
 **Architecture:**
+
 ```python
 from browser_use import Agent
 
@@ -110,12 +119,14 @@ result = await agent.run()
 ```
 
 **Pros:**
+
 - ✅ Simple API, easy to get started
 - ✅ Excellent documentation
 - ✅ Active community (300+ contributors)
 - ✅ Production-ready
 
 **Cons:**
+
 - ❌ Python-only
 - ❌ Limited customization options
 
@@ -130,12 +141,14 @@ result = await agent.run()
 **Description:** Privacy-first Chrome extension with multi-agent system and MCP integration
 
 **Key Features:**
+
 - Multi-agent architecture (Navigator, Planner, Validator)
 - Chrome Built-in AI (Gemini Nano) support
 - MCP server for external tool integration
 - Works entirely in browser (no backend needed)
 
 **Architecture:**
+
 ```typescript
 // Natural language automation
 await agent.execute("Extract all product prices and save to CSV");
@@ -148,12 +161,14 @@ const result = await executor.execute({
 ```
 
 **Pros:**
+
 - ✅ Privacy-first (local-first architecture)
 - ✅ Chrome extension (easy distribution)
 - ✅ Multi-agent system built-in
 - ✅ MCP integration for tool use
 
 **Cons:**
+
 - ❌ Chrome-only
 - ❌ Requires Chrome 138+ for built-in AI
 
@@ -168,12 +183,14 @@ const result = await executor.execute({
 **Description:** AI-powered browser automation with automatic element discovery
 
 **Key Features:**
+
 - Natural language selectors
 - Automatic retry and error handling
 - Integration with Browserbase cloud
 - TypeScript/JavaScript support
 
 **Architecture:**
+
 ```typescript
 import Stagehand from "@browserbasehq/stagehand";
 
@@ -187,12 +204,14 @@ await stagehand.extract("get all product prices");
 ```
 
 **Pros:**
+
 - ✅ Clean API design
 - ✅ TypeScript support
 - ✅ Cloud-hosted option (Browserbase)
 - ✅ Good error recovery
 
 **Cons:**
+
 - ❌ Relatively new (less battle-tested)
 - ❌ Requires API keys for cloud features
 
@@ -207,12 +226,14 @@ await stagehand.extract("get all product prices");
 **Description:** Model Context Protocol server for Playwright automation
 
 **Key Features:**
+
 - MCP-compliant server
 - Exposes Playwright as tools for LLMs
 - Works with Claude Desktop, VS Code, etc.
 - Comprehensive action set
 
 **Architecture:**
+
 ```typescript
 // Used via MCP client (e.g., Claude Desktop)
 // LLM can call these tools:
@@ -227,12 +248,14 @@ await stagehand.extract("get all product prices");
 ```
 
 **Pros:**
+
 - ✅ Standard MCP protocol
 - ✅ Works with any MCP client
 - ✅ Full Playwright power
 - ✅ Well-documented
 
 **Cons:**
+
 - ❌ Requires MCP client setup
 - ❌ Not standalone
 
@@ -247,12 +270,14 @@ await stagehand.extract("get all product prices");
 **Description:** Open-source framework for building web agents with LLMs
 
 **Key Features:**
+
 - Multi-modal (text + vision)
 - Action engine with learning
 - Integration with major LLMs
 - Web automation DSL
 
 **Architecture:**
+
 ```python
 from lavague import Agent
 
@@ -261,12 +286,14 @@ agent.run("Book a flight to Paris for next week")
 ```
 
 **Pros:**
+
 - ✅ Multi-modal capabilities
 - ✅ Learning from interactions
 - ✅ Flexible architecture
 - ✅ Research-backed approach
 
 **Cons:**
+
 - ❌ Steeper learning curve
 - ❌ Slower execution
 
@@ -281,6 +308,7 @@ agent.run("Book a flight to Paris for next week")
 **Description:** Open-source LLM-friendly web crawler and scraper
 
 **Key Features:**
+
 - Async architecture (fast)
 - LLM-friendly output formats
 - Markdown conversion
@@ -288,6 +316,7 @@ agent.run("Book a flight to Paris for next week")
 - Cost-effective (10-20x cheaper than Firecrawl)
 
 **Architecture:**
+
 ```python
 from crawl4ai import AsyncWebCrawler
 
@@ -302,12 +331,14 @@ async with AsyncWebCrawler() as crawler:
 ```
 
 **Pros:**
+
 - ✅ Extremely fast (async)
 - ✅ Cost-effective
 - ✅ LLM-optimized output
 - ✅ Great documentation
 
 **Cons:**
+
 - ❌ Focused on scraping (not general automation)
 - ❌ Limited interactivity
 
@@ -322,17 +353,20 @@ async with AsyncWebCrawler() as crawler:
 **Description:** Browser automation plugin for AutoGPT agents
 
 **Key Features:**
+
 - Integrates with AutoGPT framework
 - Autonomous multi-step browsing
 - Memory and planning
 - Plugin ecosystem
 
 **Pros:**
+
 - ✅ Part of larger AutoGPT system
 - ✅ Autonomous operation
 - ✅ Active development
 
 **Cons:**
+
 - ❌ Complex setup
 - ❌ Resource-intensive
 - ❌ Can be unpredictable
@@ -348,17 +382,20 @@ async with AsyncWebCrawler() as crawler:
 **Description:** Academic research project for web navigation with vision
 
 **Key Features:**
+
 - Multi-modal (GPT-4V)
 - Benchmark dataset included
 - Research-oriented architecture
 - Strong academic backing
 
 **Pros:**
+
 - ✅ Cutting-edge research
 - ✅ Benchmark for evaluation
 - ✅ Vision-language integration
 
 **Cons:**
+
 - ❌ Research code quality
 - ❌ Not production-ready
 - ❌ Limited documentation
@@ -374,12 +411,14 @@ async with AsyncWebCrawler() as crawler:
 **Description:** Gymnasium environment for training web agents with RL
 
 **Key Features:**
+
 - OpenAI Gym API
 - Reinforcement learning support
 - Benchmarking suite
 - Reproducible experiments
 
 **Architecture:**
+
 ```python
 import gym
 from browsergym import env
@@ -393,11 +432,13 @@ for _ in range(1000):
 ```
 
 **Pros:**
+
 - ✅ RL training support
 - ✅ Standardized interface
 - ✅ Good for research
 
 **Cons:**
+
 - ❌ RL-specific (not for general use)
 - ❌ Requires ML expertise
 
@@ -412,12 +453,14 @@ for _ in range(1000):
 **Description:** AI-powered browser automation with vision
 
 **Key Features:**
+
 - Computer vision-based element detection
 - No brittle selectors
 - Self-healing automation
 - API-first design
 
 **Architecture:**
+
 ```python
 from skyvern import Skyvern
 
@@ -432,11 +475,13 @@ result = task.execute()
 ```
 
 **Pros:**
+
 - ✅ Vision-based (resilient to changes)
 - ✅ API-first (easy integration)
 - ✅ Active development
 
 **Cons:**
+
 - ❌ Requires paid API (not fully open)
 - ❌ Cloud-dependent
 
@@ -480,6 +525,7 @@ class NPVArchitecture {
 ```
 
 **Advantages:**
+
 - Clear separation of concerns
 - Easy to test each component
 - Facilitates error recovery
@@ -500,21 +546,21 @@ class EventDrivenAgent {
   }
 
   private setupListeners() {
-    this.eventBus.on('page_loaded', this.onPageLoad.bind(this));
-    this.eventBus.on('element_clicked', this.onElementClick.bind(this));
-    this.eventBus.on('data_extracted', this.onDataExtracted.bind(this));
+    this.eventBus.on("page_loaded", this.onPageLoad.bind(this));
+    this.eventBus.on("element_clicked", this.onElementClick.bind(this));
+    this.eventBus.on("data_extracted", this.onDataExtracted.bind(this));
   }
 
   async onPageLoad(page: Page) {
     // Analyze page
     const analysis = await this.analyzePage(page);
-    this.eventBus.emit('page_analyzed', analysis);
+    this.eventBus.emit("page_analyzed", analysis);
   }
 
   async onDataExtracted(data: any) {
     // Process and store
     await this.processData(data);
-    this.eventBus.emit('data_processed', data);
+    this.eventBus.emit("data_processed", data);
   }
 }
 ```
@@ -556,11 +602,11 @@ class PluginSystem {
 // Usage
 const agent = new Agent();
 agent.plugins.register({
-  name: 'screenshot-logger',
-  version: '1.0.0',
+  name: "screenshot-logger",
+  version: "1.0.0",
   hooks: {
     afterNavigate: async (page) => {
-      await page.screenshot({ path: 'screenshot.png' });
+      await page.screenshot({ path: "screenshot.png" });
     }
   }
 });
@@ -584,7 +630,7 @@ npm install playwright
 ### Step 2: Basic Agent Implementation
 
 ```typescript
-import { chromium } from 'playwright';
+import { chromium } from "playwright";
 
 class SimpleWebAgent {
   private browser: Browser;
@@ -612,21 +658,21 @@ class SimpleWebAgent {
 
   private async performAction(action: Action): Promise<any> {
     switch (action.type) {
-      case 'navigate':
+      case "navigate":
         await this.page.goto(action.url);
         break;
 
-      case 'click':
+      case "click":
         await this.page.click(action.selector);
         break;
 
-      case 'type':
+      case "type":
         await this.page.fill(action.selector, action.text);
         break;
 
-      case 'extract':
-        return await this.page.$$eval(action.selector, els =>
-          els.map(el => el.textContent)
+      case "extract":
+        return await this.page.$$eval(action.selector, (els) =>
+          els.map((el) => el.textContent)
         );
 
       default:
@@ -652,7 +698,7 @@ await agent.cleanup();
 ### Step 3: Add LLM Integration
 
 ```typescript
-import OpenAI from 'openai';
+import OpenAI from "openai";
 
 class LLMWebAgent extends SimpleWebAgent {
   private openai: OpenAI;
@@ -672,16 +718,16 @@ class LLMWebAgent extends SimpleWebAgent {
 
   private async planWithLLM(task: string): Promise<string> {
     const response = await this.openai.chat.completions.create({
-      model: 'gpt-4',
+      model: "gpt-4",
       messages: [
         {
-          role: 'system',
+          role: "system",
           content: `You are a browser automation agent. Convert user tasks into action sequences.
             Available actions: navigate, click, type, extract
             Return JSON array of actions.`
         },
         {
-          role: 'user',
+          role: "user",
           content: task
         }
       ]
@@ -718,14 +764,14 @@ class RobustWebAgent extends LLMWebAgent {
 
   private async recoverWithLLM(task: string, error: Error): Promise<string> {
     const response = await this.openai.chat.completions.create({
-      model: 'gpt-4',
+      model: "gpt-4",
       messages: [
         {
-          role: 'system',
-          content: 'Suggest alternative actions when automation fails.'
+          role: "system",
+          content: "Suggest alternative actions when automation fails."
         },
         {
-          role: 'user',
+          role: "user",
           content: `Task: ${task}\nError: ${error.message}\nSuggest alternative approach.`
         }
       ]
@@ -791,8 +837,8 @@ interface LLMProvider {
 class OpenAIProvider implements LLMProvider {
   async generate(prompt: string, options = {}): Promise<string> {
     const response = await openai.chat.completions.create({
-      model: options.model || 'gpt-4',
-      messages: [{ role: 'user', content: prompt }]
+      model: options.model || "gpt-4",
+      messages: [{ role: "user", content: prompt }]
     });
     return response.choices[0].message.content;
   }
@@ -801,8 +847,8 @@ class OpenAIProvider implements LLMProvider {
 class AnthropicProvider implements LLMProvider {
   async generate(prompt: string, options = {}): Promise<string> {
     const response = await anthropic.messages.create({
-      model: options.model || 'claude-3-5-sonnet-20241022',
-      messages: [{ role: 'user', content: prompt }]
+      model: options.model || "claude-3-5-sonnet-20241022",
+      messages: [{ role: "user", content: prompt }]
     });
     return response.content[0].text;
   }
@@ -821,9 +867,7 @@ class FlexibleAgent {
   constructor(private provider: LLMProvider) {}
 
   async execute(task: string) {
-    const plan = await this.provider.generate(
-      `Plan how to: ${task}`
-    );
+    const plan = await this.provider.generate(`Plan how to: ${task}`);
     // ... execute plan
   }
 }
@@ -866,7 +910,7 @@ CMD ["node", "agent.js"]
 
 ```yaml
 # docker-compose.yml
-version: '3.8'
+version: "3.8"
 
 services:
   web-agent:
@@ -897,21 +941,21 @@ spec:
         app: web-agent
     spec:
       containers:
-      - name: agent
-        image: myorg/web-agent:latest
-        env:
-        - name: OPENAI_API_KEY
-          valueFrom:
-            secretKeyRef:
-              name: llm-credentials
-              key: openai-key
-        resources:
-          requests:
-            memory: "512Mi"
-            cpu: "500m"
-          limits:
-            memory: "2Gi"
-            cpu: "2000m"
+        - name: agent
+          image: myorg/web-agent:latest
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-credentials
+                  key: openai-key
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
 ```
 
 ## Community and Ecosystem
@@ -919,16 +963,19 @@ spec:
 ### Key Communities
 
 **1. GitHub Discussions**
+
 - browser-use discussions: 500+ active threads
 - OnPiste community: Growing enterprise adoption
 - Stagehand: Active feature discussions
 
 **2. Discord Servers**
+
 - Browser Automation Discord: 3,000+ members
 - LangChain Discord: 50,000+ members
 - PlayWright Discord: 10,000+ members
 
 **3. Reddit Communities**
+
 - r/webscraping: 40k members
 - r/automation: 80k members
 - r/ArtificialIntelligence: 1.5M members
@@ -961,17 +1008,20 @@ git push origin feature/my-improvement
 ### Contribution Ideas
 
 **Easy (Good First Issues):**
+
 - Documentation improvements
 - Bug fixes
 - Test coverage
 - Example scripts
 
 **Medium:**
+
 - New actions/features
 - Performance optimizations
 - Error handling improvements
 
 **Advanced:**
+
 - Architecture refactoring
 - Multi-modal capabilities
 - Distributed systems features
@@ -981,6 +1031,7 @@ git push origin feature/my-improvement
 ### Which framework should I choose?
 
 **Quick guide:**
+
 - **Python developers**: browser-use or Crawl4AI
 - **TypeScript developers**: Stagehand or OnPiste
 - **Privacy-first**: OnPiste (runs in browser)
@@ -990,6 +1041,7 @@ git push origin feature/my-improvement
 ### Are these production-ready?
 
 **Yes, with caveats:**
+
 - browser-use: ✅ Production-ready (1,000+ deployments)
 - OnPiste: ✅ Production-ready (enterprise users)
 - Stagehand: ⚠️ Maturing (use with caution)
@@ -998,10 +1050,12 @@ git push origin feature/my-improvement
 ### What's the cost to run?
 
 **Infrastructure:**
+
 - Server: $20-100/month (depending on scale)
 - Browser instances: $0.01-0.10 per hour
 
 **LLM API:**
+
 - GPT-4: $0.03-0.10 per task
 - Claude: $0.015-0.08 per task
 - Local (Gemini Nano): $0 (free)
@@ -1013,6 +1067,7 @@ git push origin feature/my-improvement
 The open-source web agent ecosystem has matured dramatically in 2026, offering production-ready frameworks for every use case. Whether you're building simple scrapers or complex multi-agent systems, there's never been a better time to leverage these tools.
 
 **Key takeaways:**
+
 - ✅ 30+ active open-source projects
 - ✅ Multiple production-ready frameworks
 - ✅ Vibrant community (100k+ developers)
@@ -1021,6 +1076,7 @@ The open-source web agent ecosystem has matured dramatically in 2026, offering p
 - ✅ Cost-effective (especially with local AI)
 
 **Getting started:**
+
 1. Choose framework based on your stack and requirements
 2. Start with examples and tutorials
 3. Build a simple proof-of-concept

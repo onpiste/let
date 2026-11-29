@@ -7,31 +7,37 @@ import type {
   ChatSession,
   ChatSessionMetadata,
   Message,
-  TaskMetrics,
+  TaskMetrics
 } from "./types";
 
 // Key for storing chat session metadata
 const CHAT_SESSIONS_META_KEY = "chat_sessions_meta";
 
 // Create storage for session metadata
-const chatSessionsMetaStorage = createStorage<ChatSessionMetadata[]>(CHAT_SESSIONS_META_KEY, [], {
-  storageEnum: StorageEnum.Local,
-  liveUpdate: true,
-});
+const chatSessionsMetaStorage = createStorage<ChatSessionMetadata[]>(
+  CHAT_SESSIONS_META_KEY,
+  [],
+  {
+    storageEnum: StorageEnum.Local,
+    liveUpdate: true
+  }
+);
 
 // Helper function to get storage key for a specific session's messages
-const getSessionMessagesKey = (sessionId: string) => `chat_messages_${sessionId}`;
+const getSessionMessagesKey = (sessionId: string) =>
+  `chat_messages_${sessionId}`;
 
 // Helper function to create storage for a specific session's messages
 const getSessionMessagesStorage = (sessionId: string) => {
   return createStorage<ChatMessage[]>(getSessionMessagesKey(sessionId), [], {
     storageEnum: StorageEnum.Local,
-    liveUpdate: true,
+    liveUpdate: true
   });
 };
 
 // Helper function to get storage key for a specific session's agent state history
-const getSessionAgentStepHistoryKey = (sessionId: string) => `chat_agent_step_${sessionId}`;
+const getSessionAgentStepHistoryKey = (sessionId: string) =>
+  `chat_agent_step_${sessionId}`;
 
 // Helper function to get storage for a specific session's agent state history
 const getSessionAgentStepHistoryStorage = (sessionId: string) => {
@@ -40,12 +46,12 @@ const getSessionAgentStepHistoryStorage = (sessionId: string) => {
     {
       task: "",
       history: "",
-      timestamp: 0,
+      timestamp: 0
     },
     {
       storageEnum: StorageEnum.Local,
-      liveUpdate: true,
-    },
+      liveUpdate: true
+    }
   );
 };
 
@@ -64,7 +70,7 @@ function createChatHistoryStorage(): ChatHistoryStorage {
       // This makes the list view very fast
       return sessionsMeta.map((meta) => ({
         ...meta,
-        messages: [], // Empty array as we don't load messages for listing
+        messages: [] // Empty array as we don't load messages for listing
       }));
     },
 
@@ -84,7 +90,9 @@ function createChatHistoryStorage(): ChatHistoryStorage {
 
     getSession: async (sessionId: string): Promise<ChatSession | null> => {
       const sessionsMeta = await chatSessionsMetaStorage.get();
-      const sessionMeta = sessionsMeta.find((session) => session.id === sessionId);
+      const sessionMeta = sessionsMeta.find(
+        (session) => session.id === sessionId
+      );
 
       if (!sessionMeta) {
         return null;
@@ -96,11 +104,14 @@ function createChatHistoryStorage(): ChatHistoryStorage {
 
       return {
         ...sessionMeta,
-        messages,
+        messages
       };
     },
 
-    createSession: async (title: string, url?: string): Promise<ChatSession> => {
+    createSession: async (
+      title: string,
+      url?: string
+    ): Promise<ChatSession> => {
       const newSessionId = crypto.randomUUID();
       const currentTime = getCurrentTimestamp();
       const newSessionMeta: ChatSessionMetadata = {
@@ -109,7 +120,7 @@ function createChatHistoryStorage(): ChatHistoryStorage {
         createdAt: currentTime,
         updatedAt: currentTime,
         messageCount: 0,
-        url,
+        url
       };
 
       // Create empty messages array for the new session
@@ -117,15 +128,21 @@ function createChatHistoryStorage(): ChatHistoryStorage {
       await messagesStorage.set([]);
 
       // Add session metadata to the index
-      await chatSessionsMetaStorage.set((prevSessions) => [...prevSessions, newSessionMeta]);
+      await chatSessionsMetaStorage.set((prevSessions) => [
+        ...prevSessions,
+        newSessionMeta
+      ]);
 
       return {
         ...newSessionMeta,
-        messages: [],
+        messages: []
       };
     },
 
-    updateTitle: async (sessionId: string, title: string): Promise<ChatSessionMetadata> => {
+    updateTitle: async (
+      sessionId: string,
+      title: string
+    ): Promise<ChatSessionMetadata> => {
       let updatedSessionMeta: ChatSessionMetadata | undefined;
 
       // Update the title and capture the updated session in a single pass
@@ -136,7 +153,7 @@ function createChatHistoryStorage(): ChatHistoryStorage {
             const updated = {
               ...session,
               title,
-              updatedAt: getCurrentTimestamp(),
+              updatedAt: getCurrentTimestamp()
             };
 
             // Capture it for return value
@@ -160,7 +177,7 @@ function createChatHistoryStorage(): ChatHistoryStorage {
     deleteSession: async (sessionId: string): Promise<void> => {
       // Remove session from metadata
       await chatSessionsMetaStorage.set((prevSessions) =>
-        prevSessions.filter((session) => session.id !== sessionId),
+        prevSessions.filter((session) => session.id !== sessionId)
       );
 
       // Remove the session's messages
@@ -168,10 +185,13 @@ function createChatHistoryStorage(): ChatHistoryStorage {
       await messagesStorage.set([]);
     },
 
-    addMessage: async (sessionId: string, message: Message): Promise<ChatMessage> => {
+    addMessage: async (
+      sessionId: string,
+      message: Message
+    ): Promise<ChatMessage> => {
       const newMessage: ChatMessage = {
         ...message,
-        id: crypto.randomUUID(),
+        id: crypto.randomUUID()
       };
 
       // First check if session exists and update metadata in a single operation
@@ -184,7 +204,7 @@ function createChatHistoryStorage(): ChatHistoryStorage {
             return {
               ...session,
               updatedAt: getCurrentTimestamp(),
-              messageCount: session.messageCount + 1,
+              messageCount: session.messageCount + 1
             };
           }
           return session;
@@ -198,18 +218,26 @@ function createChatHistoryStorage(): ChatHistoryStorage {
 
       // Only add the message if the session exists
       const messagesStorage = getSessionMessagesStorage(sessionId);
-      await messagesStorage.set((prevMessages) => [...prevMessages, newMessage]);
+      await messagesStorage.set((prevMessages) => [
+        ...prevMessages,
+        newMessage
+      ]);
 
       return newMessage;
     },
 
-    deleteMessage: async (sessionId: string, messageId: string): Promise<void> => {
+    deleteMessage: async (
+      sessionId: string,
+      messageId: string
+    ): Promise<void> => {
       // Get the messages storage for this session
       const messagesStorage = getSessionMessagesStorage(sessionId);
 
       // Get current messages to calculate the new count
       const currentMessages = await messagesStorage.get();
-      const messageToDelete = currentMessages.find((msg) => msg.id === messageId);
+      const messageToDelete = currentMessages.find(
+        (msg) => msg.id === messageId
+      );
 
       if (!messageToDelete) {
         return; // Message not found
@@ -217,7 +245,7 @@ function createChatHistoryStorage(): ChatHistoryStorage {
 
       // Remove the message directly from the messages storage
       await messagesStorage.set((prevMessages) =>
-        prevMessages.filter((msg) => msg.id !== messageId),
+        prevMessages.filter((msg) => msg.id !== messageId)
       );
 
       // Update the session's metadata (updatedAt timestamp and messageCount)
@@ -227,7 +255,7 @@ function createChatHistoryStorage(): ChatHistoryStorage {
             return {
               ...session,
               updatedAt: getCurrentTimestamp(),
-              messageCount: Math.max(0, session.messageCount - 1),
+              messageCount: Math.max(0, session.messageCount - 1)
             };
           }
           return session;
@@ -238,25 +266,31 @@ function createChatHistoryStorage(): ChatHistoryStorage {
     storeAgentStepHistory: async (
       sessionId: string,
       task: string,
-      history: string,
+      history: string
     ): Promise<void> => {
       // Check if session exists
       const sessionsMeta = await chatSessionsMetaStorage.get();
-      const sessionMeta = sessionsMeta.find((session) => session.id === sessionId);
+      const sessionMeta = sessionsMeta.find(
+        (session) => session.id === sessionId
+      );
       if (!sessionMeta) {
         throw new Error(`Session with ID ${sessionId} not found`);
       }
 
-      const agentStepHistoryStorage = getSessionAgentStepHistoryStorage(sessionId);
+      const agentStepHistoryStorage =
+        getSessionAgentStepHistoryStorage(sessionId);
       await agentStepHistoryStorage.set({
         task,
         history,
-        timestamp: getCurrentTimestamp(),
+        timestamp: getCurrentTimestamp()
       });
     },
 
-    loadAgentStepHistory: async (sessionId: string): Promise<ChatAgentStepHistory | null> => {
-      const agentStepHistoryStorage = getSessionAgentStepHistoryStorage(sessionId);
+    loadAgentStepHistory: async (
+      sessionId: string
+    ): Promise<ChatAgentStepHistory | null> => {
+      const agentStepHistoryStorage =
+        getSessionAgentStepHistoryStorage(sessionId);
       const history = await agentStepHistoryStorage.get();
       if (
         !history?.task ||
@@ -269,7 +303,10 @@ function createChatHistoryStorage(): ChatHistoryStorage {
       return history;
     },
 
-    updateSessionMetrics: async (sessionId: string, metrics: TaskMetrics): Promise<void> => {
+    updateSessionMetrics: async (
+      sessionId: string,
+      metrics: TaskMetrics
+    ): Promise<void> => {
       // First check if session exists
       let sessionFound = false;
 
@@ -281,7 +318,7 @@ function createChatHistoryStorage(): ChatHistoryStorage {
             return {
               ...session,
               taskMetrics: metrics,
-              updatedAt: getCurrentTimestamp(),
+              updatedAt: getCurrentTimestamp()
             };
           }
           return session;
@@ -296,14 +333,16 @@ function createChatHistoryStorage(): ChatHistoryStorage {
 
     findIdenticalRecentSession: async (
       url: string,
-      timeWindowMs: number,
+      timeWindowMs: number
     ): Promise<{ sessionId: string; metadata: ChatSessionMetadata } | null> => {
       const currentTime = getCurrentTimestamp();
       const sessionsMeta = await chatSessionsMetaStorage.get();
 
       // Filter sessions by URL and time window
       const candidateSessions = sessionsMeta.filter((session) => {
-        return session.url === url && currentTime - session.createdAt <= timeWindowMs;
+        return (
+          session.url === url && currentTime - session.createdAt <= timeWindowMs
+        );
       });
 
       // Check each candidate to verify it only contains SYSTEM messages (auto summary)
@@ -312,12 +351,14 @@ function createChatHistoryStorage(): ChatHistoryStorage {
         const messages = await messagesStorage.get();
 
         // Check if all messages are from SYSTEM actor (auto summary only, no user interaction)
-        const hasOnlySystemMessages = messages.every((msg) => msg.actor === "system");
+        const hasOnlySystemMessages = messages.every(
+          (msg) => msg.actor === "system"
+        );
 
         if (hasOnlySystemMessages) {
           return {
             sessionId: sessionMeta.id,
-            metadata: sessionMeta,
+            metadata: sessionMeta
           };
         }
       }
@@ -325,7 +366,9 @@ function createChatHistoryStorage(): ChatHistoryStorage {
       return null;
     },
 
-    findMostRecentSessionByUrl: async (url: string): Promise<ChatSession | null> => {
+    findMostRecentSessionByUrl: async (
+      url: string
+    ): Promise<ChatSession | null> => {
       const sessionsMeta = await chatSessionsMetaStorage.get();
 
       // Filter sessions by URL and sort by updatedAt (most recent first)
@@ -344,7 +387,7 @@ function createChatHistoryStorage(): ChatHistoryStorage {
 
       return {
         ...mostRecentMeta,
-        messages,
+        messages
       };
     },
 
@@ -364,13 +407,13 @@ function createChatHistoryStorage(): ChatHistoryStorage {
               ...session,
               messageCount: 0,
               createdAt: currentTime, // Update createdAt so it appears as newest in timeline
-              updatedAt: currentTime,
+              updatedAt: currentTime
             };
           }
           return session;
         });
       });
-    },
+    }
   };
 }
 

@@ -22,7 +22,7 @@ export enum StorageEnum {
    * therefore need to restore their state. Set {@link SessionAccessLevelEnum} for permitting content scripts access.
    * @implements Chromes [Session Storage](https://developer.chrome.com/docs/extensions/reference/storage/#property-session)
    */
-  Session = "session",
+  Session = "session"
 }
 
 /**
@@ -30,5 +30,5 @@ export enum StorageEnum {
  * @implements Chromes [Session Access Level](https://developer.chrome.com/docs/extensions/reference/storage/#method-StorageArea-setAccessLevel)
  */
 export enum SessionAccessLevelEnum {
-  ExtensionPagesAndContentScripts = "TRUSTED_AND_UNTRUSTED_CONTEXTS",
+  ExtensionPagesAndContentScripts = "TRUSTED_AND_UNTRUSTED_CONTEXTS"
 }

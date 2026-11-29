@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "Automatiza flujos de trabajo web al instante. El eficiente sistema de IA multi-agente de Onpiste maneja tareas complejas."
+    "message": "Automatiza flujos de trabajo web al instante. El eficiente sistema de IA multi-agente de Cot maneja tareas complejas."
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Onpiste: Tu propio copiloto del navegador"
+    "message": "Cot: Tu propio copiloto del navegador"
   },
   "errors_unknown": {
     "message": "Ocurrió un error desconocido"
@@ -38,7 +38,7 @@
     "message": "Volver al chat"
   },
   "welcome_title": {
-    "message": "¡Bienvenido a Onpiste!"
+    "message": "¡Bienvenido a Cot!"
   },
   "welcome_instruction": {
     "message": "Para comenzar, por favor configura tus claves API en la página de configuración."
@@ -262,9 +262,6 @@
   "chat_stt_processingFailed": {
     "message": "Error al procesar la grabación de voz"
   },
-  "chat_stt_model_notFound": {
-    "message": "No hay un modelo de voz a texto configurado o no es un modelo Gemini. Por favor configura un modelo Gemini en la configuración."
-  },
   "chat_stt_recognitionFailed": {
     "message": "El reconocimiento de voz falló"
   },
@@ -284,7 +281,7 @@
     "message": "Habilitar Entrada de Voz"
   },
   "permissions_microphone_description": {
-    "message": "Onpiste necesita acceso al micrófono para convertir tu voz en texto."
+    "message": "Cot necesita acceso al micrófono para convertir tu voz en texto."
   },
   "permissions_microphone_grantButton": {
     "message": "Conceder Permiso de Micrófono"
@@ -328,35 +325,8 @@
   "options_tabs_notion": {
     "message": "Notion"
   },
-  "options_tabs_integrations": {
-    "message": "Integraciones"
-  },
   "options_tabs_snippets": {
     "message": "Fragmentos"
-  },
-  "options_tabs_help": {
-    "message": "Ayuda"
-  },
-  "integrations_header": {
-    "message": "Integraciones"
-  },
-  "integrations_description": {
-    "message": "Conecta y configura servicios de terceros para extender la funcionalidad"
-  },
-  "integrations_notion_description": {
-    "message": "Sincroniza conversaciones y datos con páginas de Notion"
-  },
-  "integrations_more_coming": {
-    "message": "Más integraciones próximamente..."
-  },
-  "notion_settings_parent_page": {
-    "message": "ID de Página Padre"
-  },
-  "notion_settings_parent_page_desc": {
-    "message": "El ID de la página de Notion donde se crearán nuevas páginas. Déjalo vacío para crear en la raíz del espacio de trabajo."
-  },
-  "notion_settings_parent_page_placeholder": {
-    "message": "ej., a1b2c3d4e5f6..."
   },
   "options_general_header": {
     "message": "General"
@@ -468,159 +438,6 @@
   },
   "options_general_domainPrompts_empty": {
     "message": "No hay prompts específicos de dominio configurados"
-  },
-  "options_models_providers_header": {
-    "message": "Proveedores LLM"
-  },
-  "options_models_providers_optional": {
-    "message": "Opcional"
-  },
-  "options_models_providers_optional_desc": {
-    "message": "Cuando estás autenticado, puedes usar el proveedor predeterminado sin configurar proveedores personalizados."
-  },
-  "options_models_providers_notConfigured": {
-    "message": "Aún no se han configurado proveedores. Agrega un proveedor para comenzar."
-  },
-  "options_models_providers_btnCancel": {
-    "message": "Cancelar"
-  },
-  "options_models_providers_btnSave": {
-    "message": "Guardar"
-  },
-  "options_models_providers_btnDelete": {
-    "message": "Eliminar"
-  },
-  "options_models_providers_setupInstructions": {
-    "message": "Ingresa tu clave API y haz clic en Guardar para configurarla."
-  },
-  "options_models_providers_custom_name": {
-    "message": "Nombre"
-  },
-  "options_models_providers_custom_name_desc": {
-    "message": "Nombre del proveedor (no se permiten espacios al guardar)"
-  },
-  "options_models_providers_custom_name_placeholder": {
-    "message": "Nombre del proveedor"
-  },
-  "options_models_providers_apiKey": {
-    "message": "API Key"
-  },
-  "options_models_providers_apiKey_placeholder_optional": {
-    "message": "API Key (opcional)"
-  },
-  "options_models_providers_apiKey_placeholder_required": {
-    "message": "API Key (obligatorio)"
-  },
-  "options_models_providers_apiKey_placeholder_ollama": {
-    "message": "API Key (dejar vacío para Ollama)"
-  },
-  "options_models_providers_apiKey_hide": {
-    "message": "Ocultar API key"
-  },
-  "options_models_providers_apiKey_show": {
-    "message": "Mostrar API key"
-  },
-  "options_models_selection_header": {
-    "message": "Selección de Modelo"
-  },
-  "options_models_speechToText_header": {
-    "message": "Modelo de Voz a Texto"
-  },
-  "options_models_agents_navigator": {
-    "message": "Navega sitios web y realiza acciones"
-  },
-  "options_models_agents_planner": {
-    "message": "Desarrolla y refina estrategias para completar tareas"
-  },
-  "options_models_agents_summary": {
-    "message": "Genera resúmenes completos del contenido de páginas web"
-  },
-  "options_models_labels_model": {
-    "message": "Modelo"
-  },
-  "options_models_labels_temperature": {
-    "message": "Temperature"
-  },
-  "options_models_labels_topP": {
-    "message": "Top P"
-  },
-  "options_models_labels_reasoning": {
-    "message": "Reasoning"
-  },
-  "options_models_stt_desc": {
-    "message": "Configura el modelo Gemini utilizado para convertir voz a texto cuando uses la función de micrófono."
-  },
-  "options_models_chooseModel": {
-    "message": "Elegir Modelo"
-  },
-  "options_models_addNewProvider": {
-    "message": "Agregar Nuevo Proveedor"
-  },
-  "options_models_providers_openaiCompatible": {
-    "message": "Proveedor de API Compatible con OpenAI"
-  },
-  "options_models_providers_baseUrl": {
-    "message": "Base URL"
-  },
-  "options_models_providers_endpoint": {
-    "message": "Endpoint"
-  },
-  "options_models_providers_deployment": {
-    "message": "Deployment"
-  },
-  "options_models_providers_apiVersion": {
-    "message": "Versión API"
-  },
-  "options_models_providers_models": {
-    "message": "Modelos"
-  },
-  "options_models_providers_placeholders_baseUrl_custom": {
-    "message": "Endpoint de API compatible con OpenAI requerido"
-  },
-  "options_models_providers_placeholders_baseUrl_azure": {
-    "message": "https://YOUR_RESOURCE_NAME.openai.azure.com/"
-  },
-  "options_models_providers_placeholders_baseUrl_openrouter": {
-    "message": "OpenRouter Base URL (opcional, predeterminado a https://openrouter.ai/api/v1)"
-  },
-  "options_models_providers_placeholders_baseUrl_llama": {
-    "message": "Llama API Base URL (predeterminado a https://api.llama.com/v1)"
-  },
-  "options_models_providers_placeholders_baseUrl_ollama": {
-    "message": "Ollama base URL"
-  },
-  "options_models_providers_placeholders_azureDeployment": {
-    "message": "Ingresa el nombre del modelo de Azure (ej. gpt-4o, gpt-4o-mini)"
-  },
-  "options_models_providers_placeholders_azureApiVersion": {
-    "message": "ej., 2024-02-15-preview"
-  },
-  "options_models_providers_deployment_desc": {
-    "message": "Escribe el nombre del modelo y presiona Enter o Espacio para configurar. El nombre del deployment debe coincidir con el nombre del modelo de OpenAI (ej., gpt-4o) para mejor compatibilidad."
-  },
-  "options_models_providers_models_instructions": {
-    "message": "Escribe y Presiona Enter o Espacio para agregar."
-  },
-  "options_models_providers_models_openrouter_empty": {
-    "message": "No hay modelos seleccionados. Agrega nombres de modelos manualmente si es necesario."
-  },
-  "options_models_providers_ollama_reminder": {
-    "message": "la variable de entorno DEBE estar configurada para el servidor Ollama."
-  },
-  "options_models_providers_ollama_learnMore": {
-    "message": "Aprender más"
-  },
-  "options_models_providers_errors_spacesNotAllowed": {
-    "message": "No se permiten espacios en los nombres de proveedores. Por favor usa guiones bajos u otros caracteres en su lugar."
-  },
-  "options_models_providers_errors_baseUrlRequired": {
-    "message": "La Base URL es obligatoria para $PROVIDER$. Por favor ingrésala.",
-    "placeholders": {
-      "provider": {
-        "content": "$1",
-        "example": "Custom OpenAI"
-      }
-    }
   },
   "options_firewall_header": {
     "message": "Firewall"
@@ -1332,148 +1149,6 @@
   "feedback_dialog_fail": {
     "message": "Error al enviar comentario"
   },
-  "notion_sync_button": {
-    "message": "Sincronizar con Notion"
-  },
-  "notion_sync_success": {
-    "message": "Sincronizado con Notion exitosamente"
-  },
-  "notion_sync_error": {
-    "message": "Error al sincronizar con Notion: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "notion_sync_notConfigured": {
-    "message": "La integración de Notion no está configurada. Por favor configúrala en Configuración."
-  },
-  "notion_settings_header": {
-    "message": "Integración de Notion"
-  },
-  "notion_settings_desc": {
-    "message": "Sincroniza tus mensajes de chat y datos de scraper con bases de datos de Notion"
-  },
-  "notion_settings_enable": {
-    "message": "Habilitar Sincronización con Notion"
-  },
-  "notion_settings_enable_desc": {
-    "message": "Permitir sincronización de mensajes con tu espacio de trabajo de Notion"
-  },
-  "notion_settings_token": {
-    "message": "Token de Integración"
-  },
-  "notion_settings_token_desc": {
-    "message": "Tu token de integración de Notion (crea uno en notion.so/my-integrations)"
-  },
-  "notion_settings_token_placeholder": {
-    "message": "secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_database": {
-    "message": "ID de Base de Datos"
-  },
-  "notion_settings_database_desc": {
-    "message": "El ID de tu base de datos de Notion donde se sincronizarán los mensajes"
-  },
-  "notion_settings_database_placeholder": {
-    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  },
-  "notion_settings_test": {
-    "message": "Probar Conexión"
-  },
-  "notion_settings_testing": {
-    "message": "Probando..."
-  },
-  "notion_settings_test_success": {
-    "message": "¡Conexión exitosa!"
-  },
-  "notion_settings_test_error": {
-    "message": "Conexión fallida: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "notion_settings_instructions_title": {
-    "message": "Configuración Rápida (2 Pasos)"
-  },
-  "notion_settings_instructions_step1": {
-    "message": "1. Crea una integración en notion.so/my-integrations"
-  },
-  "notion_settings_instructions_step2": {
-    "message": "2. Copia el token de integración y pégalo arriba"
-  },
-  "notion_settings_auto_setup_title": {
-    "message": "✨ Configuración Automática de Base de Datos"
-  },
-  "notion_settings_auto_setup_desc": {
-    "message": "¡No es necesario crear una base de datos manualmente! Cuando sincronices datos por primera vez, se creará automáticamente una base de datos en tu espacio de trabajo de Notion con todas las propiedades requeridas configuradas."
-  },
-  "notion_settings_optional_title": {
-    "message": "💡 Opcional: Página Padre"
-  },
-  "notion_settings_optional_desc": {
-    "message": "Si deseas organizar la base de datos bajo una página específica, puedes proporcionar un ID de página padre. De lo contrario, se creará en la raíz de tu espacio de trabajo."
-  },
-  "notion_command_syncing": {
-    "message": "Sincronizando conversación con Notion..."
-  },
-  "notion_command_success": {
-    "message": "Se sincronizaron exitosamente $COUNT$ mensaje(s) con Notion",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "notion_command_partial": {
-    "message": "Se sincronizaron $SUCCESS$ mensaje(s), $FAILED$ fallaron",
-    "placeholders": {
-      "success": {
-        "content": "$1",
-        "example": "3"
-      },
-      "failed": {
-        "content": "$2",
-        "example": "2"
-      }
-    }
-  },
-  "notion_command_error": {
-    "message": "Error al sincronizar con Notion: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Not configured"
-      }
-    }
-  },
-  "scraper_notion_save": {
-    "message": "Guardar en Notion"
-  },
-  "scraper_notion_syncing": {
-    "message": "Sincronizando con Notion..."
-  },
-  "scraper_notion_success": {
-    "message": "Guardado exitosamente en Notion"
-  },
-  "scraper_notion_error": {
-    "message": "Error al guardar en Notion: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Invalid token"
-      }
-    }
-  },
-  "scraper_notion_notConfigured": {
-    "message": "La integración de Notion no está configurada"
-  },
   "metrics_executionTime": {
     "message": "Tiempo de ejecución"
   },
@@ -1513,29 +1188,5 @@
         "example": "Error de red"
       }
     }
-  },
-  "logseq_command_error": {
-    "message": "Error al sincronizar con Logseq: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Falló la conexión de la API"
-      }
-    }
-  },
-  "logseq_command_success": {
-    "message": "Sincronizado(s) correctamente $COUNT$ mensaje(s) con Logseq",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "logseq_command_syncing": {
-    "message": "Sincronizando conversación con Logseq..."
-  },
-  "logseq_sync_notConfigured": {
-    "message": "Integración con Logseq no configurada. Configure la URL de la API y el token de autenticación en Integraciones."
   }
 }

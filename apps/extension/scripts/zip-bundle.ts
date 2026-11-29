@@ -1,5 +1,11 @@
-import { createReadStream, createWriteStream, existsSync, mkdirSync } from "node:fs";
+import {
+  createReadStream,
+  createWriteStream,
+  existsSync,
+  mkdirSync
+} from "node:fs";
 import { posix, resolve } from "node:path";
+
 import glob from "fast-glob";
 import { AsyncZipDeflate, Zip } from "fflate";
 
@@ -19,7 +25,7 @@ function streamFileToZip(
   relPath: string,
   zip: Zip,
   onAbort: () => void,
-  onError: (error: Error) => void,
+  onError: (error: Error) => void
 ): void {
   const data = new AsyncZipDeflate(relPath, { level: 9 });
   zip.add(data);
@@ -27,7 +33,8 @@ function streamFileToZip(
   createReadStream(absPath)
     .on("data", (chunk: string | Buffer) => {
       // If the chunk is a string, convert it to a Buffer
-      const bufferChunk = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
+      const bufferChunk =
+        typeof chunk === "string" ? Buffer.from(chunk) : chunk;
       data.push(bufferChunk, false);
     })
     .on("end", () => data.push(new Uint8Array(0), true))
@@ -42,13 +49,13 @@ export const zipBundle = async (
   {
     distDirectory,
     buildDirectory,
-    archiveName,
+    archiveName
   }: {
     distDirectory: string;
     buildDirectory: string;
     archiveName: string;
   },
-  withMaps = false,
+  withMaps = false
 ): Promise<void> => {
   ensureBuildDirectoryExists(buildDirectory);
 
@@ -58,31 +65,33 @@ export const zipBundle = async (
   const fileList = await glob(
     [
       "**/*", // Pick all nested files
-      ...(!withMaps ? ["!**/(*.js.map|*.css.map)"] : []), // Exclude source maps conditionally
+      ...(!withMaps ? ["!**/(*.js.map|*.css.map)"] : []) // Exclude source maps conditionally
     ],
     {
       cwd: distDirectory,
-      onlyFiles: true,
-    },
+      onlyFiles: true
+    }
   );
 
   return new Promise<void>((pResolve, pReject) => {
     let aborted = false;
     let totalSize = 0;
     const timer = Date.now();
-    const zip = new Zip((err: Error | null, data: Uint8Array, final: boolean) => {
-      if (err) {
-        pReject(err);
-      } else {
-        totalSize += data.length;
-        output.write(data);
-        if (final) {
-          logPackageSize(totalSize, timer);
-          output.end();
-          pResolve();
+    const zip = new Zip(
+      (err: Error | null, data: Uint8Array, final: boolean) => {
+        if (err) {
+          pReject(err);
+        } else {
+          totalSize += data.length;
+          output.write(data);
+          if (final) {
+            logPackageSize(totalSize, timer);
+            output.end();
+            pResolve();
+          }
         }
       }
-    });
+    );
 
     // Handle file read streams
     for (const file of fileList) {
@@ -101,7 +110,7 @@ export const zipBundle = async (
           aborted = true;
           zip.terminate();
         },
-        (error) => pReject(`Error reading file ${absPath}: ${error.message}`),
+        (error) => pReject(`Error reading file ${absPath}: ${error.message}`)
       );
     }
 
@@ -120,5 +129,5 @@ const __dirname = new URL(".", import.meta.url).pathname;
 zipBundle({
   distDirectory: resolve(__dirname, "../dist"),
   buildDirectory: resolve(__dirname, "../dist-zip"),
-  archiveName: process.env.__FIREFOX__ ? `${fileName}.xpi` : `${fileName}.zip`,
+  archiveName: process.env.__FIREFOX__ ? `${fileName}.xpi` : `${fileName}.zip`
 });

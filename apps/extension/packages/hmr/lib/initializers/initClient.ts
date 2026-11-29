@@ -1,7 +1,13 @@
 import { DO_UPDATE, DONE_UPDATE, LOCAL_RELOAD_SOCKET_URL } from "../constant";
 import MessageInterpreter from "../interpreter";
 
-export default function initClient({ id, onUpdate }: { id: string; onUpdate: () => void }) {
+export default function initClient({
+  id,
+  onUpdate
+}: {
+  id: string;
+  onUpdate: () => void;
+}) {
   const ws = new WebSocket(LOCAL_RELOAD_SOCKET_URL);
 
   ws.onopen = () => {
@@ -18,7 +24,7 @@ export default function initClient({ id, onUpdate }: { id: string; onUpdate: () 
   ws.onerror = (error) => {
     console.error(
       `Local HMR: [HMR] Failed to connect to server at ${LOCAL_RELOAD_SOCKET_URL}`,
-      error,
+      error
     );
     // throw error;
   };

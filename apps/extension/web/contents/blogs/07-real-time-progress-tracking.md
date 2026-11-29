@@ -101,11 +101,12 @@ When the [multi-agent AI system](/blogs/03-multi-agent-system) encounters obstac
 ✓ Successfully accessed product page
 ```
 
-This transparency helps you understand not just *what* the automation is doing, but *why* it's making certain choices.
+This transparency helps you understand not just _what_ the automation is doing, but _why_ it's making certain choices.
 
 ### Performance Metrics
 
 Real-time tracking often includes:
+
 - Time elapsed
 - Steps completed vs. total steps
 - Current action being executed
@@ -118,6 +119,7 @@ This helps you decide whether to wait or adjust your approach.
 ### Building Trust
 
 When you can see each step, you develop confidence that the automation is:
+
 - Actually working (not frozen)
 - Following your instructions correctly
 - Making reasonable decisions when encountering obstacles
@@ -139,6 +141,7 @@ You immediately know the problem occurred at step 3, trying to click the login b
 ### Learning How Automation Works
 
 For new users, watching automation execute step-by-step is educational. You learn:
+
 - How the AI interprets your requests
 - What strategies it uses for navigation
 - How it handles errors and retries
@@ -164,10 +167,13 @@ You can intervene before the automation completes with bad data.
 Behind the scenes, real-time progress tracking involves:
 
 ### Event Streaming
+
 The automation tool sends progress events as they occur, not just at the end. Each action generates an event that updates the UI immediately.
 
 ### State Management
+
 The side panel maintains current state:
+
 - Current step number
 - Total steps
 - Current action description
@@ -175,7 +181,9 @@ The side panel maintains current state:
 - Any warnings or errors
 
 ### Visual Feedback
+
 Good progress tracking uses:
+
 - **Checkmarks** for completed steps
 - **Spinners** for in-progress actions
 - **Error icons** for failures
@@ -183,6 +191,7 @@ Good progress tracking uses:
 - **Color coding** (green = success, yellow = warning, red = error)
 
 ### Non-Blocking Updates
+
 Progress updates don't interrupt the automation. The AI continues working while you watch.
 
 ## Real-World Examples
@@ -192,6 +201,7 @@ Progress updates don't interrupt the automation. The AI continues working while 
 **Task:** "Compare prices for MacBook Pro M3 across 5 retailers"
 
 **Real-time progress:**
+
 ```
 [00:00] Starting task: Price comparison
 [00:02] ✓ Planning: Identified 5 retailers to check
@@ -217,6 +227,7 @@ You can see exactly what happened, which sites worked, which had issues, and why
 **Task:** "Extract all job listings from LinkedIn"
 
 **Real-time progress:**
+
 ```
 [00:00] → Navigating to LinkedIn
 [00:02] ✓ Successfully logged in
@@ -235,12 +246,15 @@ You see the error, the recovery strategy, and successful completion—building c
 ## Best Practices for Using Progress Tracking
 
 ### Watch the First Few Tasks
+
 When starting with a new [browser automation tool](/blogs/02-natural-language-automation), watch a few tasks execute completely. This helps you understand:
+
 - How long tasks typically take
 - What normal progress looks like
 - When to be concerned vs. patient
 
 ### Use Progress to Refine Requests
+
 If you see the automation taking unexpected paths, adjust your requests:
 
 **Observed:** Automation is visiting 10 pages when you only wanted top 3 results
@@ -248,7 +262,9 @@ If you see the automation taking unexpected paths, adjust your requests:
 **Refined request:** "Extract only the top 3 products, don't visit additional pages"
 
 ### Monitor for Warnings
+
 Pay attention to warning messages—they often indicate:
+
 - Data quality issues
 - Unexpected page structures
 - Rate limiting or access restrictions
@@ -256,7 +272,9 @@ Pay attention to warning messages—they often indicate:
 Addressing these early prevents problems later.
 
 ### Learn from Failures
+
 When automation fails, the progress log shows exactly where. Use this to:
+
 - Refine your requests
 - Understand website limitations
 - Identify when human intervention is needed
@@ -264,15 +282,19 @@ When automation fails, the progress log shows exactly where. Use this to:
 ## Limitations and Realities
 
 ### Not All Actions Are Visible
+
 Some internal processing (like AI reasoning) happens too quickly or abstractly to show step-by-step. Progress tracking focuses on observable browser actions.
 
 ### Performance Overhead
+
 Real-time updates add minimal overhead, but extremely fast actions might be batched for display efficiency.
 
 ### Information Overload
+
 For very long tasks, detailed step-by-step progress can be overwhelming. Good tools provide both detailed and summary views.
 
 ### Privacy Considerations
+
 Progress tracking shows what the automation is doing, which might include sensitive information. Ensure your tool handles this appropriately.
 
 ## The Trust Factor
@@ -280,6 +302,7 @@ Progress tracking shows what the automation is doing, which might include sensit
 Real-time progress tracking isn't just a feature—it's a trust-building mechanism.
 
 When you can see automation working:
+
 - You're more likely to use it for important tasks
 - You can verify it's working correctly
 - You can intervene when needed
@@ -342,13 +365,12 @@ Want to dive deeper into AI automation? Check out these related resources:
 
 ---
 
-*See automation in action. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and watch your tasks execute step-by-step with real-time progress tracking.*
+_See automation in action. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and watch your tasks execute step-by-step with real-time progress tracking._
 
-*For more AI automation insights, follow us on [Twitter/X](https://x.com/use_onpiste) or visit [www.aicmag.com](https://www.aicmag.com) for tutorials and use cases.*
+_For more AI automation insights, follow us on [Twitter/X](https://x.com/use_onpiste) or visit [www.aicmag.com](https://www.aicmag.com) for tutorials and use cases._
 
 ### External Resources
 
 - [Chrome DevTools Network Monitoring](https://developer.chrome.com/docs/devtools/network/) - Learn how browser monitoring works
 - [Selenium WebDriver Documentation](https://www.selenium.dev/documentation/webdriver/) - Industry-standard browser automation reference
 - [W3C Web Performance Working Group](https://www.w3.org/webperf/) - Standards for measuring and improving web performance
-

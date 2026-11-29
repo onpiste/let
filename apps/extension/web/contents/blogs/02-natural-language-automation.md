@@ -25,7 +25,7 @@ canonical: "https://onpiste.work/blogs/02-natural-language-automation"
 
 **Keywords:** natural language automation, plain English automation, browser automation no code, AI browser agent, conversational web automation, automate without coding
 
-Ever stared at your screen, dreading another hour of copy-pasting data from websites? What if you could just *tell* your browser what to do—in plain English—and watch it happen automatically? Natural language browser automation eliminates the need for coding skills, enabling anyone to automate repetitive web tasks through [conversational AI commands](/blogs/03-multi-agent-system).
+Ever stared at your screen, dreading another hour of copy-pasting data from websites? What if you could just _tell_ your browser what to do—in plain English—and watch it happen automatically? Natural language browser automation eliminates the need for coding skills, enabling anyone to automate repetitive web tasks through [conversational AI commands](/blogs/03-multi-agent-system).
 
 ## Table of Contents
 
@@ -49,6 +49,7 @@ Ever stared at your screen, dreading another hour of copy-pasting data from webs
 Traditional browser automation has always been a developer's game. Want to scrape product prices? Learn Selenium. Need to fill out forms automatically? Master Puppeteer. Extract data from multiple pages? Better brush up on your JavaScript.
 
 For the 99% of us who aren't developers, this meant either:
+
 - Spending hours doing repetitive tasks manually
 - Hiring someone technical (and expensive) to write scripts
 - Buying clunky automation software with steep learning curves
@@ -60,9 +61,9 @@ Natural language browser automation changes everything by bridging the gap betwe
 Instead of writing code like this:
 
 ```javascript
-await page.goto('https://amazon.com');
-await page.type('#twotabsearchtextbox', 'bluetooth speaker');
-await page.click('input#nav-search-submit-button');
+await page.goto("https://amazon.com");
+await page.type("#twotabsearchtextbox", "bluetooth speaker");
+await page.click("input#nav-search-submit-button");
 // ... 50 more lines of fragile code
 ```
 
@@ -121,16 +122,20 @@ Let me walk you through some practical scenarios where natural language automati
 Behind the scenes, natural language automation relies on three key technologies working together:
 
 ### 1. Intent Understanding
-Modern large language models (LLMs) like GPT-4, Claude, and Gemini have become remarkably good at understanding what you *actually* want—even when your request is vague or ambiguous.
+
+Modern large language models (LLMs) like GPT-4, Claude, and Gemini have become remarkably good at understanding what you _actually_ want—even when your request is vague or ambiguous.
 
 When you say "find cheap flights to Tokyo," the AI understands you probably want:
+
 - Round-trip flights (unless specified otherwise)
 - Departing from your location
 - In the near future
 - Sorted by price
 
 ### 2. Task Planning
+
 The AI breaks your request into logical steps. "Find portable Bluetooth speakers under $50" becomes:
+
 1. Navigate to Amazon.com
 2. Search for "portable Bluetooth speaker"
 3. Apply price filter: $0-$50
@@ -138,10 +143,12 @@ The AI breaks your request into logical steps. "Find portable Bluetooth speakers
 5. Format and present results
 
 ### 3. Adaptive Execution
+
 Here's where AI automation beats traditional scripts: it adapts. If Amazon changes their layout (which they do constantly), a script breaks. An AI agent recognizes the new structure and adjusts.
 
 **Technical Implementation:**
 Modern natural language automation uses:
+
 - **Large Language Models (LLMs)**: GPT-4, Claude, or [on-device AI models](/blogs/13-chrome-nano-ai) for command parsing
 - **Computer Vision**: Screenshot analysis to understand page structure
 - **DOM Analysis**: Accessibility trees and semantic HTML for element identification
@@ -159,13 +166,13 @@ This isn't just about privacy preference—it's about security. Every piece of d
 
 ### Privacy Architecture Comparison
 
-| Aspect | Cloud-Based Tools | Privacy-First Tools |
-|--------|------------------|---------------------|
-| Data Location | External servers | Your browser only |
-| Credentials | Transmitted to cloud | Never leave your machine |
-| Browsing History | Logged by provider | No external logging |
-| Compliance | Depends on provider | Complete data sovereignty |
-| Network Dependency | Required always | Optional after setup |
+| Aspect             | Cloud-Based Tools    | Privacy-First Tools       |
+| ------------------ | -------------------- | ------------------------- |
+| Data Location      | External servers     | Your browser only         |
+| Credentials        | Transmitted to cloud | Never leave your machine  |
+| Browsing History   | Logged by provider   | No external logging       |
+| Compliance         | Depends on provider  | Complete data sovereignty |
+| Network Dependency | Required always      | Optional after setup      |
 
 ### Security Best Practices
 
@@ -196,6 +203,7 @@ Ready to try natural language automation? Here's a simple workflow:
 ### Writing Clear Commands
 
 **Good Command Structure:**
+
 ```
 Action + Target + Constraints + Output Format
 
@@ -203,11 +211,13 @@ Example: "Extract product titles and prices from this page and format as CSV"
 ```
 
 **Effective Commands:**
+
 - "Find all email addresses on this page and copy them to clipboard"
 - "Fill out this form with: name = John Doe, email = john@example.com"
 - "Navigate to Amazon, search for 'wireless mouse', filter by 4+ stars and under $30"
 
 **Ineffective Commands:**
+
 - "Do something with this page" (too vague)
 - "Get me information" (no specific target)
 - "Automate my workflow" (needs specific steps)
@@ -237,6 +247,7 @@ Natural language automation isn't magic. Here's where it struggles:
 ### When to Use Natural Language vs Traditional Scripting
 
 **Use Natural Language Automation For:**
+
 - One-time or infrequent tasks
 - Tasks that change frequently
 - Exploratory data gathering
@@ -244,6 +255,7 @@ Natural language automation isn't magic. Here's where it struggles:
 - Users without coding skills
 
 **Use Traditional Scripts For:**
+
 - High-volume, repeating tasks (1000s of iterations)
 - Mission-critical production workflows
 - Tasks requiring millisecond precision
@@ -261,12 +273,14 @@ Onpiste offers a more flexible model: pay only for the AI API usage you need—t
 Consider a typical data collection task:
 
 **Manual Process:**
+
 - 5 websites to visit
 - 10 minutes per site to navigate, extract, format data
 - Total: 50 minutes per task
 - If daily: ~21 hours/month
 
 **Natural Language Automation:**
+
 - 5-second command
 - 2-minute automated execution
 - Total: ~2 minutes per task
@@ -290,6 +304,7 @@ The technology is evolving rapidly. Expect to see:
 
 **Multimodal Understanding:**
 Future natural language automation will combine:
+
 - Text commands for precise instructions
 - Screenshot analysis for visual context
 - Audio input for voice control
@@ -297,6 +312,7 @@ Future natural language automation will combine:
 
 **Predictive Automation:**
 AI will anticipate repetitive patterns and suggest automation:
+
 - "I notice you visit these 5 sites every morning. Should I automate this?"
 - "You've searched for price changes 3 times. Want me to monitor automatically?"
 
@@ -320,7 +336,7 @@ A: For well-defined tasks, accuracy is typically 95%+ and improving. The AI exce
 A: Yes, with privacy-first tools that run locally. Your credentials stay on your machine and are never sent to external servers.
 
 **Q: What happens if a website changes its layout?**
-A: Unlike traditional scripts, AI-powered automation adapts to layout changes automatically by understanding the *meaning* of page elements rather than relying on fixed selectors.
+A: Unlike traditional scripts, AI-powered automation adapts to layout changes automatically by understanding the _meaning_ of page elements rather than relying on fixed selectors.
 
 **Q: Is this legal?**
 A: For personal use and public data, yes. However, always respect website terms of service, avoid overwhelming servers with requests, and never use automation for malicious purposes. Consider rate limiting and robots.txt compliance.
@@ -352,16 +368,17 @@ Expand your browser automation knowledge:
 ## Related Resources
 
 **Getting Started:**
+
 - [Onpiste Chrome Extension](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) - Install and start automating
 - [Automation Examples Library](https://onpiste.work/examples) - Real-world automation templates
 - [Community Forum](https://github.com/onpiste/discussions) - Share automation tips and get help
 
 **External Resources:**
+
 - [Natural Language Processing Basics](https://en.wikipedia.org/wiki/Natural_language_processing) - Wikipedia overview
 - [Web Automation Ethics](https://www.eff.org/issues/web-scraping) - Legal and ethical considerations
 - [Browser Automation Best Practices](https://www.selenium.dev/documentation/test_practices/) - Industry standards
 
 ---
 
-*Ready to reclaim hours of your week? [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and experience natural language browser automation today.*
-
+_Ready to reclaim hours of your week? [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and experience natural language browser automation today._

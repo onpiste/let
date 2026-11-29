@@ -26,10 +26,12 @@ You only pay for the LLM API usage with your chosen provider (like OpenAI or Ant
 ### Which browsers are supported?
 
 Officially supported:
+
 - ✅ Chrome
 - ✅ Microsoft Edge
 
 Not supported:
+
 - ❌ Firefox
 - ❌ Safari
 - ❌ Other browsers
@@ -42,7 +44,6 @@ Not supported:
 
 See the [Installation Guide](/docs/getting-started/installation) for detailed instructions.
 
-
 Actual costs vary based on task complexity and token usage.
 
 ## Technical Questions
@@ -50,6 +51,7 @@ Actual costs vary based on task complexity and token usage.
 ### How do the AI agents work?
 
 OnPiste uses three specialized agents:
+
 - **Navigator**: Handles web interactions (clicking, typing, scrolling)
 - **Planner**: Creates strategies and adapts to obstacles
 - **Validator**: Ensures task completion
@@ -77,6 +79,7 @@ No, OnPiste is designed for desktop Chrome and Edge browsers only.
 ### What are Premium features?
 
 Premium plans on onpiste.work offer:
+
 - Usage analytics dashboard
 - Conversation history sync across devices
 - Advanced automation insights

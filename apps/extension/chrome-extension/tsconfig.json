@@ -1,11 +1,9 @@
 {
-  "extends": "@onpiste/tsconfig/app",
+  "extends": "@cot/tsconfig/extension.json",
   "compilerOptions": {
-    "baseUrl": ".",
-    "target": "ES2015",
     "paths": {
-      "@src/*": ["src/*"]
+      "@src/*": ["./src/*"]
     }
   },
-  "include": ["src", "utils", "vite.config.mts", "../node_modules/@types"]
+  "include": ["src", "utils", "vite.config.ts", "../vite-env.d.ts"]
 }

@@ -90,7 +90,7 @@ function extractToc(rawMdx: string) {
     extractedHeadings.push({
       level: headingLevel,
       text: headingText,
-      href: `#${slug}`,
+      href: `#${slug}`
     });
     match = headingsRegex.exec(rawMdx);
   }
@@ -126,7 +126,7 @@ async function generateDocsContent(): Promise<GeneratedDoc[]> {
             slug: baseSlug,
             frontmatter: frontmatter,
             content: rawMdx, // Store raw MDX for now
-            toc,
+            toc
           });
         } catch (error) {
           console.error(`Error processing ${fullPath}:`, error);
@@ -171,7 +171,7 @@ async function generateBlogsContent(): Promise<GeneratedBlog[]> {
             slug,
             frontmatter: frontmatter,
             content: rawMdx, // Store raw MDX for now
-            schema, // ✅ Include schema data
+            schema // ✅ Include schema data
           });
         } catch (error) {
           console.error(`Error processing blog ${file}:`, error);
@@ -186,11 +186,14 @@ async function generateBlogsContent(): Promise<GeneratedBlog[]> {
 }
 
 async function generateContent() {
-  const [docs, blogs] = await Promise.all([generateDocsContent(), generateBlogsContent()]);
+  const [docs, blogs] = await Promise.all([
+    generateDocsContent(),
+    generateBlogsContent()
+  ]);
 
   const generatedContent: GeneratedContent = {
     docs,
-    blogs,
+    blogs
   };
 
   const outputPath = path.join(process.cwd(), "src/lib/generated-content.json");

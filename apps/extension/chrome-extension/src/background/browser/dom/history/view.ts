@@ -5,12 +5,12 @@ export class HashedDomElement {
   constructor(
     public branchPathHash: string,
     public attributesHash: string,
-    public xpathHash: string,
+    public xpathHash: string
     // textHash: string
   ) {}
 }
 
-export interface Coordinates {
+interface Coordinates {
   x: number;
   y: number;
 }
@@ -43,7 +43,7 @@ export class DOMHistoryElement {
     public cssSelector: string | null = null,
     public pageCoordinates: CoordinateSet | null = null,
     public viewportCoordinates: CoordinateSet | null = null,
-    public viewportInfo: ViewportInfo | null = null,
+    public viewportInfo: ViewportInfo | null = null
   ) {}
 
   toDict(): Record<string, any> {
@@ -57,7 +57,7 @@ export class DOMHistoryElement {
       cssSelector: this.cssSelector,
       pageCoordinates: this.pageCoordinates,
       viewportCoordinates: this.viewportCoordinates,
-      viewportInfo: this.viewportInfo,
+      viewportInfo: this.viewportInfo
     };
   }
 }

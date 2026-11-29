@@ -1,5 +1,5 @@
-import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 const AUTH_SYNC_KEY = "auth_sync_status";
@@ -32,8 +32,8 @@ export function useAuthSync() {
       AUTH_SYNC_KEY,
       JSON.stringify({
         status: "logged_out",
-        timestamp: Date.now(),
-      }),
+        timestamp: Date.now()
+      })
     );
   };
 

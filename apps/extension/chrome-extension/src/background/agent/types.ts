@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import type BrowserContext from "../browser/context";
 import type { DOMHistoryElement } from "../browser/dom/history/view";
 import { DEFAULT_INCLUDE_ATTRIBUTES } from "../browser/dom/views";
@@ -20,7 +21,7 @@ export interface AgentOptions {
   planningInterval: number;
 }
 
-export const DEFAULT_AGENT_OPTIONS: AgentOptions = {
+const DEFAULT_AGENT_OPTIONS: AgentOptions = {
   maxSteps: 100,
   maxActionsPerStep: 10,
   maxFailures: 3,
@@ -30,7 +31,7 @@ export const DEFAULT_AGENT_OPTIONS: AgentOptions = {
   useVision: false,
   useVisionForPlanner: false,
   includeAttributes: DEFAULT_INCLUDE_ATTRIBUTES,
-  planningInterval: 3,
+  planningInterval: 3
 };
 
 /**
@@ -81,7 +82,7 @@ export class AgentContext {
     browserContext: BrowserContext,
     messageManager: MessageManager,
     eventManager: EventManager,
-    options: Partial<AgentOptions>,
+    options: Partial<AgentOptions>
   ) {
     this.controller = new AbortController();
     this.taskId = taskId;
@@ -108,7 +109,7 @@ export class AgentContext {
       taskId: this.taskId,
       step: this.nSteps,
       maxSteps: this.options.maxSteps,
-      details: eventDetails,
+      details: eventDetails
     });
     await this.eventManager.emit(event);
   }
@@ -168,7 +169,12 @@ export class StepMetadata {
   inputTokens: number;
   stepNumber: number;
 
-  constructor(stepStartTime: number, stepEndTime: number, inputTokens: number, stepNumber: number) {
+  constructor(
+    stepStartTime: number,
+    stepEndTime: number,
+    inputTokens: number,
+    stepNumber: number
+  ) {
     this.stepStartTime = stepStartTime;
     this.stepEndTime = stepEndTime;
     this.inputTokens = inputTokens;
@@ -187,11 +193,11 @@ export const agentBrainSchema = z
   .object({
     evaluation_previous_goal: z.string(),
     memory: z.string(),
-    next_goal: z.string(),
+    next_goal: z.string()
   })
   .describe("Current state of the agent");
 
-export type AgentBrain = z.infer<typeof agentBrainSchema>;
+type AgentBrain = z.infer<typeof agentBrainSchema>;
 
 // Make AgentOutput generic with Zod schema
 export interface AgentOutput<T = unknown> {

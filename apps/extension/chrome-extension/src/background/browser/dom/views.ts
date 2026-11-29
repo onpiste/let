@@ -1,6 +1,10 @@
 import { capTextLength } from "../util";
 import { HistoryTreeProcessor } from "./history/service";
-import type { CoordinateSet, HashedDomElement, ViewportInfo } from "./history/view";
+import type {
+  CoordinateSet,
+  HashedDomElement,
+  ViewportInfo
+} from "./history/view";
 
 export const DEFAULT_INCLUDE_ATTRIBUTES = [
   "title",
@@ -16,7 +20,7 @@ export const DEFAULT_INCLUDE_ATTRIBUTES = [
   "aria-checked",
   "aria-label",
   "aria-expanded",
-  "href",
+  "href"
 ];
 
 export abstract class DOMBaseNode {
@@ -34,7 +38,11 @@ export class DOMTextNode extends DOMBaseNode {
   type = "TEXT_NODE" as const;
   text: string;
 
-  constructor(text: string, isVisible: boolean, parent?: DOMElementNode | null) {
+  constructor(
+    text: string,
+    isVisible: boolean,
+    parent?: DOMElementNode | null
+  ) {
     super(isVisible, parent);
     this.text = text;
   }
@@ -157,7 +165,7 @@ export class DOMElementNode extends DOMBaseNode {
 
           // Create a more descriptive error
           const enhancedError = new Error(
-            `Failed to hash DOM element (${this.tagName || "unknown"}): ${error.message}`,
+            `Failed to hash DOM element (${this.tagName || "unknown"}): ${error.message}`
           );
 
           // Preserve the original stack trace if possible
@@ -190,7 +198,11 @@ export class DOMElementNode extends DOMBaseNode {
       }
 
       // Skip this branch if we hit a highlighted element (except for the current node)
-      if (node instanceof DOMElementNode && node !== this && node.highlightIndex !== null) {
+      if (
+        node instanceof DOMElementNode &&
+        node !== this &&
+        node.highlightIndex !== null
+      ) {
         return;
       }
 
@@ -233,7 +245,10 @@ export class DOMElementNode extends DOMBaseNode {
             const attributesToInclude: Record<string, string> = {};
 
             for (const [key, value] of Object.entries(node.attributes)) {
-              if (includeAttributes.includes(key) && String(value).trim() !== "") {
+              if (
+                includeAttributes.includes(key) &&
+                String(value).trim() !== ""
+              ) {
                 attributesToInclude[key] = String(value).trim();
               }
             }
@@ -242,7 +257,9 @@ export class DOMElementNode extends DOMBaseNode {
             // WARNING: heavy vibes, but it seems good enough for saving tokens (it kicks in hard when it's long text)
 
             // Pre-compute ordered keys that exist in both lists (faster than repeated lookups)
-            const orderedKeys = includeAttributes.filter((key) => key in attributesToInclude);
+            const orderedKeys = includeAttributes.filter(
+              (key) => key in attributesToInclude
+            );
 
             if (orderedKeys.length > 1) {
               // Only process if we have multiple attributes
@@ -276,11 +293,16 @@ export class DOMElementNode extends DOMBaseNode {
             }
 
             // Remove attributes that duplicate the node's text content
-            const attrsToRemoveIfTextMatches = ["aria-label", "placeholder", "title"];
+            const attrsToRemoveIfTextMatches = [
+              "aria-label",
+              "placeholder",
+              "title"
+            ];
             for (const attr of attrsToRemoveIfTextMatches) {
               if (
                 attributesToInclude[attr] &&
-                attributesToInclude[attr].trim().toLowerCase() === text.trim().toLowerCase()
+                attributesToInclude[attr].trim().toLowerCase() ===
+                  text.trim().toLowerCase()
               ) {
                 delete attributesToInclude[attr];
               }
@@ -507,7 +529,7 @@ export class DOMElementNode extends DOMBaseNode {
         "src",
         // Custom stable attributes
         "href",
-        "target",
+        "target"
       ]);
 
       // Handle other attributes
@@ -565,12 +587,12 @@ export interface DOMState {
   selectorMap: Map<number, DOMElementNode>;
 }
 
-export function domElementNodeToDict(elementTree: DOMBaseNode): unknown {
+function domElementNodeToDict(elementTree: DOMBaseNode): unknown {
   function nodeToDict(node: DOMBaseNode): unknown {
     if (node instanceof DOMTextNode) {
       return {
         type: "text",
-        text: node.text,
+        text: node.text
       };
     }
     if (node instanceof DOMElementNode) {
@@ -579,7 +601,7 @@ export function domElementNodeToDict(elementTree: DOMBaseNode): unknown {
         tagName: node.tagName,
         attributes: node.attributes,
         highlightIndex: node.highlightIndex,
-        children: node.children.map((child) => nodeToDict(child)),
+        children: node.children.map((child) => nodeToDict(child))
       };
     }
 
@@ -589,13 +611,15 @@ export function domElementNodeToDict(elementTree: DOMBaseNode): unknown {
   return nodeToDict(elementTree);
 }
 
-export async function calcBranchPathHashSet(state: DOMState): Promise<Set<string>> {
+export async function calcBranchPathHashSet(
+  state: DOMState
+): Promise<Set<string>> {
   const pathHashes = new Set(
     await Promise.all(
       Array.from(state.selectorMap.values()).map(
-        async (value) => (await value.hash()).branchPathHash,
-      ),
-    ),
+        async (value) => (await value.hash()).branchPathHash
+      )
+    )
   );
   return pathHashes;
 }

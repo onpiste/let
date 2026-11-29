@@ -8,11 +8,13 @@
  * - Looking up and executing tools
  */
 
-import { createLogger } from "@onpiste/logger";
 import type { z } from "zod";
 import { zodToJsonSchema } from "zod-to-json-schema";
+
+import { createLogger } from "@cot/extension-logger";
+
 import type { OpenAITool } from "../llm/types";
-import { ActionResult } from "../types";
+import { type ActionResult } from "../types";
 import type { Action } from "./builder";
 
 const logger = createLogger("tool-registry");
@@ -20,7 +22,7 @@ const logger = createLogger("tool-registry");
 /**
  * Metadata about a registered tool
  */
-export interface ToolMetadata {
+interface ToolMetadata {
   name: string;
   description: string;
   action: Action;
@@ -31,7 +33,7 @@ export interface ToolMetadata {
 /**
  * Tool Registry - Singleton for managing browser action tools
  */
-export class ToolRegistry {
+class ToolRegistry {
   private static instance: ToolRegistry | null = null;
   private tools: Map<string, ToolMetadata> = new Map();
   private initialized = false;
@@ -78,7 +80,7 @@ export class ToolRegistry {
       description: schema.description,
       action,
       inputSchema,
-      hasIndex: action.hasIndex,
+      hasIndex: action.hasIndex
     };
 
     this.tools.set(schema.name, metadata);
@@ -88,11 +90,13 @@ export class ToolRegistry {
   /**
    * Convert a Zod schema to JSON Schema for OpenAI
    */
-  private convertZodToJsonSchema(zodSchema: z.ZodType): Record<string, unknown> {
+  private convertZodToJsonSchema(
+    zodSchema: z.ZodType
+  ): Record<string, unknown> {
     try {
       const jsonSchema = zodToJsonSchema(zodSchema, {
         $refStrategy: "none",
-        target: "openApi3",
+        target: "openApi3"
       });
 
       // Remove $schema property as OpenAI doesn't need it
@@ -101,7 +105,7 @@ export class ToolRegistry {
         return rest;
       }
 
-      return jsonSchema as Record<string, unknown>;
+      return jsonSchema;
     } catch (error) {
       logger.error(`Failed to convert Zod schema to JSON Schema:`, error);
       // Return a minimal valid schema
@@ -160,8 +164,8 @@ export class ToolRegistry {
       function: {
         name: tool.name,
         description: tool.description,
-        parameters: tool.inputSchema,
-      },
+        parameters: tool.inputSchema
+      }
     }));
   }
 
@@ -177,8 +181,8 @@ export class ToolRegistry {
         function: {
           name: tool.name,
           description: tool.description,
-          parameters: tool.inputSchema,
-        },
+          parameters: tool.inputSchema
+        }
       }));
   }
 
@@ -235,22 +239,22 @@ export const toolRegistry = ToolRegistry.getInstance();
 /**
  * Convenience functions that use the singleton instance
  */
-export function getToolsForOpenAI(): OpenAITool[] {
+function getToolsForOpenAI(): OpenAITool[] {
   return toolRegistry.getToolsForOpenAI();
 }
 
-export function getTool(name: string): ToolMetadata | undefined {
+function getTool(name: string): ToolMetadata | undefined {
   return toolRegistry.getTool(name);
 }
 
-export function hasTool(name: string): boolean {
+function hasTool(name: string): boolean {
   return toolRegistry.hasTool(name);
 }
 
-export async function executeTool(name: string, args: unknown): Promise<ActionResult> {
+async function executeTool(name: string, args: unknown): Promise<ActionResult> {
   return await toolRegistry.executeTool(name, args);
 }
 
-export function getAction(name: string): Action | undefined {
+function getAction(name: string): Action | undefined {
   return toolRegistry.getAction(name);
 }

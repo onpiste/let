@@ -1,20 +1,20 @@
 {
-  "name": "@onpiste/shared",
+  "name": "@cot/extension-shared",
   "version": "1.1.6",
-  "description": "chrome extension - shared code",
   "private": true,
-  "sideEffects": false,
+  "description": "chrome extension - shared code",
   "files": [
     "dist/**"
   ],
-  "types": "index.ts",
+  "sideEffects": false,
   "main": "./dist/index.js",
+  "types": "index.ts",
   "scripts": {
     "ready": "node build.mjs",
-    "type-check": "tsc --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@onpiste/tsconfig": "workspace:*",
+    "@cot/tsconfig": "workspace:*",
     "@types/chrome": "0.0.326"
   }
 }

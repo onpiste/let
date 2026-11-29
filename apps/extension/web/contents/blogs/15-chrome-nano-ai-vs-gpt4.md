@@ -64,6 +64,7 @@ Chrome Nano AI and GPT-4 represent fundamentally different approaches to AI-powe
 Chrome's [built-in LanguageModel API](/blogs/13-chrome-nano-ai) runs Google's Gemini Nano entirely on-device:
 
 **Technical Specifications:**
+
 - **Model Size**: ~1.5-3B parameters (optimized via quantization)
 - **Context Window**: 2,048-4,096 tokens
 - **Inference Location**: Local device (CPU/GPU)
@@ -71,6 +72,7 @@ Chrome's [built-in LanguageModel API](/blogs/13-chrome-nano-ai) runs Google's Ge
 - **API Access**: Native Browser API (Chrome 138+)
 
 **Architecture Benefits:**
+
 - Zero network latency
 - Complete data privacy
 - Offline operation capability
@@ -78,6 +80,7 @@ Chrome's [built-in LanguageModel API](/blogs/13-chrome-nano-ai) runs Google's Ge
 - Predictable, consistent performance
 
 **Resource Requirements:**
+
 - Initial download: 100-500MB
 - Runtime memory: 100-300MB RAM
 - CPU utilization: Moderate during inference
@@ -88,6 +91,7 @@ Chrome's [built-in LanguageModel API](/blogs/13-chrome-nano-ai) runs Google's Ge
 OpenAI's GPT-4 operates as a cloud-based inference service:
 
 **Technical Specifications:**
+
 - **Model Size**: ~1.76 trillion parameters (estimated)
 - **Context Window**: 8,192-128,000 tokens (depending on variant)
 - **Inference Location**: OpenAI's cloud infrastructure
@@ -95,6 +99,7 @@ OpenAI's GPT-4 operates as a cloud-based inference service:
 - **API Access**: REST API with authentication
 
 **Architecture Benefits:**
+
 - Advanced reasoning capabilities
 - Massive knowledge base (trained through October 2023)
 - Large context window for complex tasks
@@ -102,6 +107,7 @@ OpenAI's GPT-4 operates as a cloud-based inference service:
 - No local resource requirements
 
 **Resource Requirements:**
+
 - Network bandwidth: ~1-5KB per request (depending on prompt size)
 - Latency: 500-3,000ms (network + processing)
 - Storage: None (cloud-based)
@@ -113,15 +119,16 @@ OpenAI's GPT-4 operates as a cloud-based inference service:
 
 We conducted 1,000 test requests across various task types to measure real-world latency:
 
-| Task Type | Chrome Nano AI | GPT-4 Turbo | GPT-4 (Standard) |
-|-----------|----------------|-------------|------------------|
-| Simple summarization (500 words) | 280ms | 1,240ms | 1,850ms |
-| Content extraction | 310ms | 980ms | 1,420ms |
-| Question answering (short) | 220ms | 890ms | 1,350ms |
-| Multi-step reasoning | 650ms | 2,100ms | 3,200ms |
-| Complex analysis | 1,100ms | 2,800ms | 4,500ms |
+| Task Type                        | Chrome Nano AI | GPT-4 Turbo | GPT-4 (Standard) |
+| -------------------------------- | -------------- | ----------- | ---------------- |
+| Simple summarization (500 words) | 280ms          | 1,240ms     | 1,850ms          |
+| Content extraction               | 310ms          | 980ms       | 1,420ms          |
+| Question answering (short)       | 220ms          | 890ms       | 1,350ms          |
+| Multi-step reasoning             | 650ms          | 2,100ms     | 3,200ms          |
+| Complex analysis                 | 1,100ms        | 2,800ms     | 4,500ms          |
 
 **Key Insights:**
+
 - Chrome Nano AI is **3-6x faster** for simple tasks
 - Latency advantage narrows for complex tasks requiring longer generation
 - Network latency accounts for 200-500ms of GPT-4's baseline delay
@@ -131,13 +138,13 @@ We conducted 1,000 test requests across various task types to measure real-world
 
 Testing concurrent request handling (10 parallel requests):
 
-| Metric | Chrome Nano AI | GPT-4 Turbo | GPT-4 |
-|--------|----------------|-------------|-------|
-| Avg. requests/second | 8.2 | 3.1 | 2.4 |
-| P50 latency | 295ms | 1,150ms | 1,680ms |
-| P95 latency | 580ms | 2,400ms | 3,800ms |
-| P99 latency | 920ms | 4,200ms | 6,500ms |
-| Failure rate | 0.2% | 1.8% | 2.1% |
+| Metric               | Chrome Nano AI | GPT-4 Turbo | GPT-4   |
+| -------------------- | -------------- | ----------- | ------- |
+| Avg. requests/second | 8.2            | 3.1         | 2.4     |
+| P50 latency          | 295ms          | 1,150ms     | 1,680ms |
+| P95 latency          | 580ms          | 2,400ms     | 3,800ms |
+| P99 latency          | 920ms          | 4,200ms     | 6,500ms |
+| Failure rate         | 0.2%           | 1.8%        | 2.1%    |
 
 **Analysis**: Chrome Nano AI handles high-frequency operations significantly better, with lower latency variance and minimal failure rates. GPT-4's cloud architecture introduces network-related failures and rate limiting considerations.
 
@@ -145,16 +152,17 @@ Testing concurrent request handling (10 parallel requests):
 
 We evaluated output quality across standardized tasks using human evaluation (1-10 scale):
 
-| Task Category | Chrome Nano AI | GPT-4 Turbo | GPT-4 |
-|---------------|----------------|-------------|-------|
-| Summarization accuracy | 7.8 | 9.1 | 9.3 |
-| Content extraction | 8.2 | 8.9 | 9.1 |
-| Simple Q&A | 7.9 | 9.2 | 9.4 |
-| Complex reasoning | 6.1 | 9.0 | 9.3 |
-| Multi-step planning | 5.8 | 8.8 | 9.2 |
-| Context understanding | 7.3 | 9.1 | 9.4 |
+| Task Category          | Chrome Nano AI | GPT-4 Turbo | GPT-4 |
+| ---------------------- | -------------- | ----------- | ----- |
+| Summarization accuracy | 7.8            | 9.1         | 9.3   |
+| Content extraction     | 8.2            | 8.9         | 9.1   |
+| Simple Q&A             | 7.9            | 9.2         | 9.4   |
+| Complex reasoning      | 6.1            | 9.0         | 9.3   |
+| Multi-step planning    | 5.8            | 8.8         | 9.2   |
+| Context understanding  | 7.3            | 9.1         | 9.4   |
 
 **Key Findings:**
+
 - Chrome Nano AI performs exceptionally well (8.0+ rating) for extraction and simple tasks
 - Quality gap widens significantly for complex reasoning and multi-step planning
 - GPT-4 maintains consistently high quality across all categories
@@ -165,6 +173,7 @@ We evaluated output quality across standardized tasks using human evaluation (1-
 ### Direct Cost Comparison
 
 **Chrome Nano AI:**
+
 - Setup cost: $0
 - Per-request cost: $0
 - Monthly cost (unlimited usage): $0
@@ -172,51 +181,53 @@ We evaluated output quality across standardized tasks using human evaluation (1-
 
 **GPT-4 Pricing (as of January 2026):**
 
-| Model Variant | Input Cost | Output Cost | Avg. Request Cost |
-|---------------|------------|-------------|-------------------|
-| GPT-4 Turbo | $10/1M tokens | $30/1M tokens | $0.024 |
-| GPT-4 (8K) | $30/1M tokens | $60/1M tokens | $0.065 |
-| GPT-4 (32K) | $60/1M tokens | $120/1M tokens | $0.130 |
+| Model Variant | Input Cost    | Output Cost    | Avg. Request Cost |
+| ------------- | ------------- | -------------- | ----------------- |
+| GPT-4 Turbo   | $10/1M tokens | $30/1M tokens  | $0.024            |
+| GPT-4 (8K)    | $30/1M tokens | $60/1M tokens  | $0.065            |
+| GPT-4 (32K)   | $60/1M tokens | $120/1M tokens | $0.130            |
 
-*Average request calculated assuming 500 input tokens, 300 output tokens*
+_Average request calculated assuming 500 input tokens, 300 output tokens_
 
 ### Real-World Cost Scenarios
 
 **Scenario 1: Personal Browser Automation (100 requests/day)**
 
 | Duration | Chrome Nano AI | GPT-4 Turbo | GPT-4 (8K) |
-|----------|----------------|-------------|-----------|
-| Daily | $0 | $2.40 | $6.50 |
-| Monthly | $0 | $72 | $195 |
-| Annual | $0 | $864 | $2,340 |
+| -------- | -------------- | ----------- | ---------- |
+| Daily    | $0             | $2.40       | $6.50      |
+| Monthly  | $0             | $72         | $195       |
+| Annual   | $0             | $864        | $2,340     |
 
 **Scenario 2: Business Automation (1,000 requests/day)**
 
 | Duration | Chrome Nano AI | GPT-4 Turbo | GPT-4 (8K) |
-|----------|----------------|-------------|-----------|
-| Daily | $0 | $24 | $65 |
-| Monthly | $0 | $720 | $1,950 |
-| Annual | $0 | $8,640 | $23,400 |
+| -------- | -------------- | ----------- | ---------- |
+| Daily    | $0             | $24         | $65        |
+| Monthly  | $0             | $720        | $1,950     |
+| Annual   | $0             | $8,640      | $23,400    |
 
 **Scenario 3: High-Volume Operations (10,000 requests/day)**
 
 | Duration | Chrome Nano AI | GPT-4 Turbo | GPT-4 (8K) |
-|----------|----------------|-------------|-----------|
-| Daily | $0 | $240 | $650 |
-| Monthly | $0 | $7,200 | $19,500 |
-| Annual | $0 | $86,400 | $234,000 |
+| -------- | -------------- | ----------- | ---------- |
+| Daily    | $0             | $240        | $650       |
+| Monthly  | $0             | $7,200      | $19,500    |
+| Annual   | $0             | $86,400     | $234,000   |
 
 ### Hybrid Architecture Cost Optimization
 
 Using Chrome Nano AI for 70% of tasks and GPT-4 Turbo for 30% complex operations:
 
 **Business Automation (1,000 requests/day):**
+
 - Chrome Nano AI: 700 requests/day × $0 = $0
 - GPT-4 Turbo: 300 requests/day × $0.024 = $7.20/day
 - **Monthly cost: $216** (70% savings vs pure GPT-4)
 - **Annual cost: $2,592** (70% savings vs $8,640)
 
 **High-Volume (10,000 requests/day):**
+
 - Chrome Nano AI: 7,000 requests/day × $0 = $0
 - GPT-4 Turbo: 3,000 requests/day × $0.024 = $72/day
 - **Monthly cost: $2,160** (70% savings)
@@ -229,6 +240,7 @@ Using Chrome Nano AI for 70% of tasks and GPT-4 Turbo for 30% complex operations
 ### Data Transmission Analysis
 
 **Chrome Nano AI:**
+
 ```
 User Input → On-Device Processing → Local Output
 └─ Zero external data transmission
@@ -237,6 +249,7 @@ User Input → On-Device Processing → Local Output
 ```
 
 **GPT-4:**
+
 ```
 User Input → TLS Encryption → OpenAI Servers → Processing → Response
 ├─ Request/response logged (30-day retention)
@@ -246,20 +259,21 @@ User Input → TLS Encryption → OpenAI Servers → Processing → Response
 
 ### Privacy Comparison Matrix
 
-| Privacy Aspect | Chrome Nano AI | GPT-4 |
-|----------------|----------------|-------|
-| Data leaves device | ❌ Never | ✅ Always |
-| Request logging | ❌ None | ✅ 30-day retention |
-| Metadata tracking | ❌ None | ✅ Yes (usage analytics) |
-| Third-party access | ❌ Impossible | ⚠️ Per OpenAI policy |
-| Offline operation | ✅ Full functionality | ❌ Network required |
-| GDPR compliance | ✅ Inherent (no data sharing) | ⚠️ Requires configuration |
-| HIPAA compliance | ✅ Inherent (local processing) | ⚠️ Requires BAA |
-| Data residency | ✅ Local only | ⚠️ Cloud infrastructure |
+| Privacy Aspect     | Chrome Nano AI                 | GPT-4                     |
+| ------------------ | ------------------------------ | ------------------------- |
+| Data leaves device | ❌ Never                       | ✅ Always                 |
+| Request logging    | ❌ None                        | ✅ 30-day retention       |
+| Metadata tracking  | ❌ None                        | ✅ Yes (usage analytics)  |
+| Third-party access | ❌ Impossible                  | ⚠️ Per OpenAI policy      |
+| Offline operation  | ✅ Full functionality          | ❌ Network required       |
+| GDPR compliance    | ✅ Inherent (no data sharing)  | ⚠️ Requires configuration |
+| HIPAA compliance   | ✅ Inherent (local processing) | ⚠️ Requires BAA           |
+| Data residency     | ✅ Local only                  | ⚠️ Cloud infrastructure   |
 
 ### Security Considerations
 
 **Chrome Nano AI Security Benefits:**
+
 - No API key management (no credential exposure risk)
 - No man-in-the-middle attack surface (local processing)
 - No service outage dependency
@@ -267,6 +281,7 @@ User Input → TLS Encryption → OpenAI Servers → Processing → Response
 - No rate limiting or quota management
 
 **GPT-4 Security Requirements:**
+
 - API key storage and rotation
 - TLS certificate validation
 - Rate limit handling
@@ -276,18 +291,22 @@ User Input → TLS Encryption → OpenAI Servers → Processing → Response
 ### Compliance and Regulatory Impact
 
 **Healthcare (HIPAA):**
+
 - Chrome Nano AI: Process Protected Health Information (PHI) locally without BAA
 - GPT-4: Requires Business Associate Agreement and OpenAI's HIPAA offering
 
 **Financial Services (PCI-DSS):**
+
 - Chrome Nano AI: Handle sensitive financial data locally
 - GPT-4: Requires careful data sanitization before API calls
 
 **Government/Defense:**
+
 - Chrome Nano AI: Suitable for classified/sensitive environments
 - GPT-4: May be prohibited in high-security contexts
 
 **European Union (GDPR):**
+
 - Chrome Nano AI: No cross-border data transfer concerns
 - GPT-4: Requires Standard Contractual Clauses (SCCs) compliance
 
@@ -295,39 +314,39 @@ User Input → TLS Encryption → OpenAI Servers → Processing → Response
 
 ### Core Capabilities
 
-| Feature | Chrome Nano AI | GPT-4 Turbo | GPT-4 |
-|---------|----------------|-------------|-------|
-| Text generation | ✅ Good | ✅ Excellent | ✅ Excellent |
-| Summarization | ✅ Excellent | ✅ Excellent | ✅ Excellent |
-| Question answering | ✅ Good | ✅ Excellent | ✅ Excellent |
-| Content extraction | ✅ Excellent | ✅ Excellent | ✅ Excellent |
-| Multi-step reasoning | ⚠️ Limited | ✅ Excellent | ✅ Excellent |
-| Code generation | ⚠️ Basic | ✅ Excellent | ✅ Excellent |
-| Language translation | ✅ Good | ✅ Excellent | ✅ Excellent |
-| Sentiment analysis | ✅ Good | ✅ Excellent | ✅ Excellent |
+| Feature              | Chrome Nano AI | GPT-4 Turbo  | GPT-4        |
+| -------------------- | -------------- | ------------ | ------------ |
+| Text generation      | ✅ Good        | ✅ Excellent | ✅ Excellent |
+| Summarization        | ✅ Excellent   | ✅ Excellent | ✅ Excellent |
+| Question answering   | ✅ Good        | ✅ Excellent | ✅ Excellent |
+| Content extraction   | ✅ Excellent   | ✅ Excellent | ✅ Excellent |
+| Multi-step reasoning | ⚠️ Limited     | ✅ Excellent | ✅ Excellent |
+| Code generation      | ⚠️ Basic       | ✅ Excellent | ✅ Excellent |
+| Language translation | ✅ Good        | ✅ Excellent | ✅ Excellent |
+| Sentiment analysis   | ✅ Good        | ✅ Excellent | ✅ Excellent |
 
 ### Technical Features
 
-| Feature | Chrome Nano AI | GPT-4 Turbo | GPT-4 |
-|---------|----------------|-------------|-------|
-| Context window | 2K-4K tokens | 128K tokens | 8K-32K tokens |
-| Streaming support | ✅ Yes | ✅ Yes | ✅ Yes |
-| Structured output | ⚠️ Manual parsing | ✅ Native JSON mode | ✅ Native JSON mode |
-| Function calling | ❌ No | ✅ Yes | ✅ Yes |
+| Feature             | Chrome Nano AI    | GPT-4 Turbo           | GPT-4                 |
+| ------------------- | ----------------- | --------------------- | --------------------- |
+| Context window      | 2K-4K tokens      | 128K tokens           | 8K-32K tokens         |
+| Streaming support   | ✅ Yes            | ✅ Yes                | ✅ Yes                |
+| Structured output   | ⚠️ Manual parsing | ✅ Native JSON mode   | ✅ Native JSON mode   |
+| Function calling    | ❌ No             | ✅ Yes                | ✅ Yes                |
 | Vision capabilities | ❌ No (text-only) | ✅ Yes (GPT-4 Vision) | ✅ Yes (GPT-4 Vision) |
-| Fine-tuning | ❌ No | ✅ Yes | ✅ Yes |
-| Batch processing | ⚠️ Limited | ✅ API support | ✅ API support |
+| Fine-tuning         | ❌ No             | ✅ Yes                | ✅ Yes                |
+| Batch processing    | ⚠️ Limited        | ✅ API support        | ✅ API support        |
 
 ### Integration Features
 
-| Feature | Chrome Nano AI | GPT-4 |
-|---------|----------------|-------|
-| Setup complexity | ⚠️ Simple (native API) | ⚠️ Moderate (API keys) |
-| Dependencies | ✅ None | ⚠️ External libraries |
-| Authentication | ✅ Not required | ⚠️ API key management |
-| Rate limiting | ✅ None | ⚠️ RPM/TPM limits |
-| Error handling | ⚠️ Basic | ⚠️ Complex (network, rate limits) |
-| Monitoring | ⚠️ Limited | ✅ Extensive (API dashboards) |
+| Feature          | Chrome Nano AI         | GPT-4                             |
+| ---------------- | ---------------------- | --------------------------------- |
+| Setup complexity | ⚠️ Simple (native API) | ⚠️ Moderate (API keys)            |
+| Dependencies     | ✅ None                | ⚠️ External libraries             |
+| Authentication   | ✅ Not required        | ⚠️ API key management             |
+| Rate limiting    | ✅ None                | ⚠️ RPM/TPM limits                 |
+| Error handling   | ⚠️ Basic               | ⚠️ Complex (network, rate limits) |
+| Monitoring       | ⚠️ Limited             | ✅ Extensive (API dashboards)     |
 
 ## Real-World Performance Testing
 
@@ -336,6 +355,7 @@ User Input → TLS Encryption → OpenAI Servers → Processing → Response
 We evaluated both models across common browser automation tasks:
 
 **Test Environment:**
+
 - Device: MacBook Pro M2 (16GB RAM)
 - Browser: Chrome 138.0.6723.58
 - Network: 100Mbps fiber connection
@@ -345,13 +365,13 @@ We evaluated both models across common browser automation tasks:
 
 **Test**: Summarize Wikipedia articles (500-1,000 words)
 
-| Metric | Chrome Nano AI | GPT-4 Turbo |
-|--------|----------------|-------------|
-| Avg. latency | 320ms | 1,180ms |
-| Quality score (1-10) | 7.9 | 9.2 |
-| Accuracy (key points) | 82% | 94% |
-| Cost per summary | $0 | $0.022 |
-| Success rate | 99.8% | 98.2% |
+| Metric                | Chrome Nano AI | GPT-4 Turbo |
+| --------------------- | -------------- | ----------- |
+| Avg. latency          | 320ms          | 1,180ms     |
+| Quality score (1-10)  | 7.9            | 9.2         |
+| Accuracy (key points) | 82%            | 94%         |
+| Cost per summary      | $0             | $0.022      |
+| Success rate          | 99.8%          | 98.2%       |
 
 **Winner**: Chrome Nano AI for speed/cost, GPT-4 for quality
 
@@ -361,13 +381,13 @@ We evaluated both models across common browser automation tasks:
 
 **Test**: Extract product details from e-commerce pages
 
-| Metric | Chrome Nano AI | GPT-4 Turbo |
-|--------|----------------|-------------|
-| Avg. latency | 290ms | 950ms |
-| Extraction accuracy | 91% | 96% |
-| Structured data quality | 8.3/10 | 9.1/10 |
-| Cost per extraction | $0 | $0.019 |
-| Handling edge cases | 78% | 92% |
+| Metric                  | Chrome Nano AI | GPT-4 Turbo |
+| ----------------------- | -------------- | ----------- |
+| Avg. latency            | 290ms          | 950ms       |
+| Extraction accuracy     | 91%            | 96%         |
+| Structured data quality | 8.3/10         | 9.1/10      |
+| Cost per extraction     | $0             | $0.019      |
+| Handling edge cases     | 78%            | 92%         |
 
 **Winner**: Chrome Nano AI for standard cases, GPT-4 for complex layouts
 
@@ -377,13 +397,13 @@ We evaluated both models across common browser automation tasks:
 
 **Test**: Answer questions about page content (simple factual queries)
 
-| Metric | Chrome Nano AI | GPT-4 Turbo |
-|--------|----------------|-------------|
-| Avg. latency | 245ms | 890ms |
-| Answer accuracy | 86% | 97% |
-| Context understanding | 7.8/10 | 9.3/10 |
-| Cost per query | $0 | $0.018 |
-| Hallucination rate | 4.2% | 1.1% |
+| Metric                | Chrome Nano AI | GPT-4 Turbo |
+| --------------------- | -------------- | ----------- |
+| Avg. latency          | 245ms          | 890ms       |
+| Answer accuracy       | 86%            | 97%         |
+| Context understanding | 7.8/10         | 9.3/10      |
+| Cost per query        | $0             | $0.018      |
+| Hallucination rate    | 4.2%           | 1.1%        |
 
 **Winner**: GPT-4 for accuracy, Chrome Nano AI for speed
 
@@ -393,13 +413,13 @@ We evaluated both models across common browser automation tasks:
 
 **Test**: Compare products, analyze tradeoffs, provide recommendations
 
-| Metric | Chrome Nano AI | GPT-4 Turbo |
-|--------|----------------|-------------|
-| Avg. latency | 1,250ms | 2,900ms |
-| Reasoning quality | 6.2/10 | 9.1/10 |
-| Recommendation accuracy | 71% | 93% |
-| Cost per analysis | $0 | $0.048 |
-| Consideration completeness | 68% | 94% |
+| Metric                     | Chrome Nano AI | GPT-4 Turbo |
+| -------------------------- | -------------- | ----------- |
+| Avg. latency               | 1,250ms        | 2,900ms     |
+| Reasoning quality          | 6.2/10         | 9.1/10      |
+| Recommendation accuracy    | 71%            | 93%         |
+| Cost per analysis          | $0             | $0.048      |
+| Consideration completeness | 68%            | 94%         |
 
 **Winner**: GPT-4 decisively
 
@@ -409,13 +429,13 @@ We evaluated both models across common browser automation tasks:
 
 **Test**: Generate step-by-step plans for filling complex forms
 
-| Metric | Chrome Nano AI | GPT-4 Turbo |
-|--------|----------------|-------------|
-| Avg. latency | 580ms | 1,680ms |
-| Plan completeness | 73% | 96% |
-| Edge case handling | 64% | 91% |
-| Cost per plan | $0 | $0.028 |
-| Success rate on execution | 76% | 94% |
+| Metric                    | Chrome Nano AI | GPT-4 Turbo |
+| ------------------------- | -------------- | ----------- |
+| Avg. latency              | 580ms          | 1,680ms     |
+| Plan completeness         | 73%            | 96%         |
+| Edge case handling        | 64%            | 91%         |
+| Cost per plan             | $0             | $0.028      |
+| Success rate on execution | 76%            | 94%         |
 
 **Winner**: GPT-4 for reliability
 
@@ -499,26 +519,32 @@ We evaluated both models across common browser automation tasks:
 **Optimal Hybrid Patterns:**
 
 1. **Progressive Enhancement**
+
    ```
    Start: Chrome Nano AI (fast, free)
    If quality insufficient → Retry with GPT-4
    If error detected → Validate with GPT-4
    ```
+
    **Benefit**: 70-80% tasks completed by Nano AI, GPT-4 for edge cases
 
 2. **Task Complexity Routing**
+
    ```
    Simple tasks → Chrome Nano AI
    Complex tasks → GPT-4
    ```
+
    **Example**: Use Nano AI for extraction, GPT-4 for analysis
 
 3. **Cost-Quality Optimization**
+
    ```
    Development/Testing → Chrome Nano AI
    Production (critical) → GPT-4
    Production (routine) → Chrome Nano AI
    ```
+
    **Benefit**: Minimize costs while ensuring quality where it matters
 
 4. **Privacy-Performance Split**
@@ -568,29 +594,29 @@ START: Evaluate your task
 
 ### Quick Selection Guide
 
-| Primary Concern | Recommended Choice |
-|-----------------|-------------------|
-| Privacy above all | Chrome Nano AI |
-| Highest quality | GPT-4 |
-| Cost optimization | Chrome Nano AI |
-| Complex reasoning | GPT-4 |
-| Speed/latency | Chrome Nano AI |
-| Large context | GPT-4 |
-| Offline capability | Chrome Nano AI |
-| Advanced features (vision, functions) | GPT-4 |
+| Primary Concern                       | Recommended Choice |
+| ------------------------------------- | ------------------ |
+| Privacy above all                     | Chrome Nano AI     |
+| Highest quality                       | GPT-4              |
+| Cost optimization                     | Chrome Nano AI     |
+| Complex reasoning                     | GPT-4              |
+| Speed/latency                         | Chrome Nano AI     |
+| Large context                         | GPT-4              |
+| Offline capability                    | Chrome Nano AI     |
+| Advanced features (vision, functions) | GPT-4              |
 
 ### Task-Specific Recommendations
 
-| Task Type | Chrome Nano AI | GPT-4 | Hybrid Approach |
-|-----------|----------------|-------|-----------------|
-| Web scraping simple data | ✅ Excellent | ⚠️ Overkill | Use Nano AI |
-| Web scraping complex data | ⚠️ Acceptable | ✅ Excellent | Start Nano, fallback GPT-4 |
-| Page summarization | ✅ Excellent | ✅ Excellent | Use Nano AI (cost) |
-| Product comparison | ⚠️ Limited | ✅ Excellent | Use GPT-4 |
-| Form filling automation | ✅ Good | ✅ Excellent | Use Nano AI for simple forms |
-| Research automation | ⚠️ Limited | ✅ Excellent | Use GPT-4 |
-| Content monitoring | ✅ Excellent | ⚠️ Expensive | Use Nano AI |
-| Q&A on page content | ✅ Good | ✅ Excellent | Nano AI for casual, GPT-4 for critical |
+| Task Type                 | Chrome Nano AI | GPT-4        | Hybrid Approach                        |
+| ------------------------- | -------------- | ------------ | -------------------------------------- |
+| Web scraping simple data  | ✅ Excellent   | ⚠️ Overkill  | Use Nano AI                            |
+| Web scraping complex data | ⚠️ Acceptable  | ✅ Excellent | Start Nano, fallback GPT-4             |
+| Page summarization        | ✅ Excellent   | ✅ Excellent | Use Nano AI (cost)                     |
+| Product comparison        | ⚠️ Limited     | ✅ Excellent | Use GPT-4                              |
+| Form filling automation   | ✅ Good        | ✅ Excellent | Use Nano AI for simple forms           |
+| Research automation       | ⚠️ Limited     | ✅ Excellent | Use GPT-4                              |
+| Content monitoring        | ✅ Excellent   | ⚠️ Expensive | Use Nano AI                            |
+| Q&A on page content       | ✅ Good        | ✅ Excellent | Nano AI for casual, GPT-4 for critical |
 
 ## Integration Complexity
 
@@ -599,6 +625,7 @@ START: Evaluate your task
 **Setup Effort**: Low (1-2 hours)
 
 **Basic Implementation:**
+
 ```typescript
 // 1. Check availability
 if (typeof window !== "undefined" && "LanguageModel" in window) {
@@ -608,7 +635,7 @@ if (typeof window !== "undefined" && "LanguageModel" in window) {
     // 2. Create session (requires user gesture)
     const session = await LanguageModel.create({
       temperature: 0.7,
-      topK: 5,
+      topK: 5
     });
 
     // 3. Generate response
@@ -621,18 +648,21 @@ if (typeof window !== "undefined" && "LanguageModel" in window) {
 ```
 
 **Key Considerations:**
+
 - User gesture requirement for initial session creation
 - Availability states: "readily-available", "downloadable", "downloading", "unavailable"
 - Session lifecycle management (create/destroy)
 - No external dependencies
 
 **Pros:**
+
 - No API keys or authentication
 - Zero configuration
 - Native browser API
 - Minimal code required
 
 **Cons:**
+
 - Chrome 138+ requirement
 - User must enable built-in AI features
 - Limited to Chrome/Chromium browsers
@@ -643,12 +673,13 @@ if (typeof window !== "undefined" && "LanguageModel" in window) {
 **Setup Effort**: Moderate (3-5 hours)
 
 **Basic Implementation:**
+
 ```typescript
 import { OpenAI } from "openai";
 
 // 1. Initialize client (requires API key)
 const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+  apiKey: process.env.OPENAI_API_KEY
 });
 
 // 2. Generate response
@@ -658,13 +689,14 @@ const completion = await client.chat.completions.create({
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "Your prompt here" }
   ],
-  temperature: 0.7,
+  temperature: 0.7
 });
 
 const response = completion.choices[0].message.content;
 ```
 
 **Key Considerations:**
+
 - API key management and security
 - Rate limiting (RPM, TPM, concurrent requests)
 - Error handling (network failures, rate limits, timeouts)
@@ -672,12 +704,14 @@ const response = completion.choices[0].message.content;
 - Retry logic with exponential backoff
 
 **Pros:**
+
 - Works in any environment
 - Advanced features (function calling, vision, structured output)
 - Large context windows
 - Extensive documentation and community support
 
 **Cons:**
+
 - Requires external npm packages
 - API key security concerns
 - Network dependency
@@ -686,15 +720,15 @@ const response = completion.choices[0].message.content;
 
 ### Integration Comparison
 
-| Aspect | Chrome Nano AI | GPT-4 |
-|--------|----------------|-------|
-| Setup time | 1-2 hours | 3-5 hours |
-| External dependencies | None | npm packages |
-| Authentication | Not required | API key required |
-| Error handling complexity | Low | High |
-| Monitoring requirements | Minimal | Extensive |
-| Security considerations | Low | High (API key management) |
-| Browser compatibility | Chrome 138+ only | Any browser |
+| Aspect                    | Chrome Nano AI   | GPT-4                     |
+| ------------------------- | ---------------- | ------------------------- |
+| Setup time                | 1-2 hours        | 3-5 hours                 |
+| External dependencies     | None             | npm packages              |
+| Authentication            | Not required     | API key required          |
+| Error handling complexity | Low              | High                      |
+| Monitoring requirements   | Minimal          | Extensive                 |
+| Security considerations   | Low              | High (API key management) |
+| Browser compatibility     | Chrome 138+ only | Any browser               |
 
 ## Hybrid Architecture Strategy
 
@@ -736,7 +770,10 @@ class HybridAiService {
     return await this.gpt4.process(task);
   }
 
-  private assessComplexity(task: string, options: TaskOptions): "simple" | "complex" {
+  private assessComplexity(
+    task: string,
+    options: TaskOptions
+  ): "simple" | "complex" {
     // Heuristic-based complexity assessment
     if (
       task.length < 500 &&
@@ -761,6 +798,7 @@ class HybridAiService {
 ### Routing Strategies
 
 **1. Complexity-Based Routing**
+
 ```typescript
 if (taskComplexity === "simple") {
   → Chrome Nano AI
@@ -768,23 +806,27 @@ if (taskComplexity === "simple") {
   → GPT-4
 }
 ```
+
 **Best for**: Applications with clear task complexity patterns
 
 **2. Progressive Enhancement**
+
 ```typescript
 try {
-  result = await chromeNanoAI.process(task)
+  result = await chromeNanoAI.process(task);
   if (qualityScore < threshold) {
-    throw new Error("Quality insufficient")
+    throw new Error("Quality insufficient");
   }
-  return result
+  return result;
 } catch {
-  return await gpt4.process(task)
+  return await gpt4.process(task);
 }
 ```
+
 **Best for**: Cost-sensitive applications willing to retry
 
 **3. Privacy-First Routing**
+
 ```typescript
 if (containsSensitiveData(task)) {
   → Chrome Nano AI (mandatory)
@@ -792,9 +834,11 @@ if (containsSensitiveData(task)) {
   → Complexity-based routing
 }
 ```
+
 **Best for**: Applications handling regulated data
 
 **4. Cost-Optimized Routing**
+
 ```typescript
 if (monthlyCost > budget && taskNotCritical) {
   → Chrome Nano AI
@@ -802,6 +846,7 @@ if (monthlyCost > budget && taskNotCritical) {
   → GPT-4
 }
 ```
+
 **Best for**: High-volume applications with budget constraints
 
 ### Monitoring and Optimization
@@ -829,10 +874,15 @@ class MetricsTracker {
     avgNanoAiLatency: 0,
     avgGpt4Latency: 0,
     totalCost: 0,
-    costSavings: 0,
+    costSavings: 0
   };
 
-  trackRequest(model: "nano" | "gpt4", latency: number, success: boolean, cost: number) {
+  trackRequest(
+    model: "nano" | "gpt4",
+    latency: number,
+    success: boolean,
+    cost: number
+  ) {
     if (model === "nano") {
       this.metrics.nanoAiRequests++;
       // Update success rate and latency
@@ -843,20 +893,22 @@ class MetricsTracker {
 
     // Calculate savings: what would we have paid if all requests used GPT-4
     this.metrics.costSavings =
-      (this.metrics.nanoAiRequests * 0.024) - this.metrics.totalCost;
+      this.metrics.nanoAiRequests * 0.024 - this.metrics.totalCost;
   }
 
   getOptimizationSuggestions(): string[] {
     const suggestions: string[] = [];
 
     // If Nano AI success rate is high, increase routing to it
-    if (this.metrics.nanoAiSuccessRate > 0.90) {
+    if (this.metrics.nanoAiSuccessRate > 0.9) {
       suggestions.push("Increase Nano AI usage - high success rate detected");
     }
 
     // If cost is high relative to request count, optimize routing
-    if (this.metrics.totalCost > (this.metrics.gpt4Requests * 0.015)) {
-      suggestions.push("Consider more aggressive Nano AI routing for cost optimization");
+    if (this.metrics.totalCost > this.metrics.gpt4Requests * 0.015) {
+      suggestions.push(
+        "Consider more aggressive Nano AI routing for cost optimization"
+      );
     }
 
     return suggestions;
@@ -871,12 +923,14 @@ class MetricsTracker {
 Onpiste implements a hybrid architecture for [browser automation tasks](/blogs/02-natural-language-automation):
 
 **Routing Configuration:**
+
 - Simple content extraction → Chrome Nano AI (95% of cases)
 - Page summarization → Chrome Nano AI (80% of cases)
 - Multi-step planning → GPT-4 (100% of cases)
 - Complex reasoning → GPT-4 (100% of cases)
 
 **Results (30-day period, 100,000 requests):**
+
 - Chrome Nano AI: 68,000 requests (68%)
 - GPT-4: 32,000 requests (32%)
 - Total cost: $768 (vs $2,400 for pure GPT-4)
@@ -948,21 +1002,25 @@ Onpiste implements a hybrid architecture for [browser automation tasks](/blogs/0
 ### Industry Trends
 
 **1. Hybrid Architectures Becoming Standard**
+
 - 80%+ of production AI applications will use hybrid approaches by end of 2026
 - Intelligent routing will be table-stakes for cost-effective AI deployment
 - Framework and library support for hybrid patterns will mature
 
 **2. On-Device AI Expansion**
+
 - More browser-based AI APIs (summarization, translation, classification)
 - Safari and Firefox may introduce similar capabilities
 - Mobile devices gaining on-device AI capabilities
 
 **3. Specialized Models**
+
 - Task-specific models optimized for domains (legal, medical, financial)
 - Smaller, faster models for specific use cases
 - Better model selection APIs
 
 **4. Privacy Regulations Driving Adoption**
+
 - Stricter data residency requirements
 - Increased penalties for data breaches
 - On-device AI as compliance strategy
@@ -980,6 +1038,7 @@ A: No, not completely. Chrome Nano AI excels at simple tasks (summarization, ext
 **Q: How much can I actually save with Chrome Nano AI?**
 
 A: Cost savings depend on your usage patterns. For applications where 70% of tasks are simple enough for Nano AI:
+
 - 100 requests/day: Save ~$600/year
 - 1,000 requests/day: Save ~$6,000/year
 - 10,000 requests/day: Save ~$60,000/year
@@ -995,6 +1054,7 @@ A: Yes, after the initial model download. Once Gemini Nano is downloaded to your
 **Q: What's the actual quality difference between Nano AI and GPT-4?**
 
 A: In our benchmarks:
+
 - Simple tasks (summarization, extraction): Nano AI scores 7.8-8.2/10, GPT-4 scores 9.1-9.4/10 (10-15% quality gap)
 - Complex tasks (reasoning, analysis): Nano AI scores 5.8-6.2/10, GPT-4 scores 9.0-9.3/10 (35-40% quality gap)
 
@@ -1009,7 +1069,7 @@ A: Yes, and you should. The [hybrid architecture pattern](#hybrid-architecture-s
 A: Session creation must occur synchronously within a user gesture handler (click, keyboard, etc.). The solution:
 
 ```typescript
-button.addEventListener('click', async () => {
+button.addEventListener("click", async () => {
   // Create session immediately (in gesture context)
   const session = await LanguageModel.create();
 
@@ -1024,6 +1084,7 @@ See our [Chrome Nano AI integration guide](/blogs/13-chrome-nano-ai) for detaile
 **Q: What are the token limits for each model?**
 
 A: Context window sizes:
+
 - Chrome Nano AI: 2,048-4,096 tokens (~1,500-3,000 words)
 - GPT-4 (8K): 8,192 tokens (~6,000 words)
 - GPT-4 (32K): 32,768 tokens (~24,000 words)
@@ -1042,6 +1103,7 @@ However, Chrome itself collects usage telemetry. If privacy is critical, review 
 **Q: Can I use GPT-4 for HIPAA-compliant applications?**
 
 A: Yes, but with additional configuration. OpenAI offers a HIPAA-compliant tier that requires:
+
 - Business Associate Agreement (BAA)
 - API usage via HIPAA-compliant endpoints
 - Additional security configurations
@@ -1052,6 +1114,7 @@ Chrome Nano AI, processing locally, is inherently HIPAA-compliant for Protected 
 **Q: What happens to my data when I use GPT-4?**
 
 A: When you call GPT-4:
+
 1. Your input is transmitted to OpenAI servers via TLS
 2. OpenAI processes the request
 3. Requests are logged for 30 days (as of January 2026)
@@ -1067,6 +1130,7 @@ For sensitive data, carefully review OpenAI's data usage policy or use Chrome Na
 A: Use this guide:
 
 **Chrome Nano AI (Best for):**
+
 - Page summarization
 - Content extraction
 - Simple Q&A
@@ -1076,6 +1140,7 @@ A: Use this guide:
 - Offline scenarios
 
 **GPT-4 (Best for):**
+
 - Multi-step reasoning
 - Complex analysis
 - Strategic planning
@@ -1084,6 +1149,7 @@ A: Use this guide:
 - Large context (>4K tokens)
 
 **Hybrid (Route dynamically):**
+
 - Form automation
 - Web scraping
 - Research tasks
@@ -1091,6 +1157,7 @@ A: Use this guide:
 **Q: How fast is Chrome Nano AI compared to GPT-4?**
 
 A: Benchmark results:
+
 - Simple tasks: Nano AI is 3-6x faster (280ms vs 1,240ms average)
 - Complex tasks: Gap narrows to 2-3x faster (1,100ms vs 2,800ms)
 - Network latency accounts for 200-500ms of GPT-4's baseline delay
@@ -1100,6 +1167,7 @@ For high-frequency operations, Nano AI's speed advantage is significant.
 **Q: Will Chrome Nano AI improve over time?**
 
 A: Yes. Chrome automatically updates Gemini Nano as Google releases improvements. Expect:
+
 - Better quality (especially for complex tasks)
 - Larger context windows (targeting 8-16K tokens)
 - New capabilities (vision, structured output)
@@ -1145,6 +1213,7 @@ See our [flexible LLM provider guide](/blogs/06-flexible-llm-providers) for comp
 Chrome Nano AI and GPT-4 represent two complementary approaches to AI-powered browser automation, each with distinct advantages:
 
 **Chrome Nano AI (Gemini Nano)** excels in:
+
 - Speed (3-6x faster for simple tasks)
 - Cost (zero operational costs)
 - Privacy (100% local processing)
@@ -1152,6 +1221,7 @@ Chrome Nano AI and GPT-4 represent two complementary approaches to AI-powered br
 - Simple content tasks (8.0+ quality scores)
 
 **GPT-4** excels in:
+
 - Advanced reasoning (9.0+ quality scores)
 - Complex multi-step tasks
 - Large context windows (128K tokens)
@@ -1193,6 +1263,7 @@ Chrome Nano AI and GPT-4 represent two complementary approaches to AI-powered br
 The future of browser automation isn't about choosing between on-device AI and cloud LLMs—it's about intelligently combining them. Chrome Nano AI handles the majority of routine operations privately and cost-effectively, while GPT-4 provides sophisticated reasoning for complex edge cases.
 
 By implementing a hybrid architecture with intelligent routing, you can achieve:
+
 - **60-70% cost savings** through efficient Nano AI usage
 - **3-5x faster performance** for simple operations
 - **Complete privacy** for sensitive data processing

@@ -1,16 +1,18 @@
-import { defineConfig } from "vite";
-import { watchRebuildPlugin } from "@onpiste/hmr";
 import react from "@vitejs/plugin-react-swc";
 import deepmerge from "deepmerge";
-import { isDev, isProduction } from "./env.mjs";
+import { defineConfig } from "vite";
+
+import { watchRebuildPlugin } from "@cot/extension-hmr";
+
+import { cotUrl, isDev, isProduction } from "./env.mjs";
 
 export const watchOption = isDev
   ? {
-    buildDelay: 100,
-    chokidar: {
-      ignored: [/\/packages\/.*\.map$/],
-    },
-  }
+      buildDelay: 100,
+      chokidar: {
+        ignored: [/\/packages\/.*\.map$/]
+      }
+    }
   : undefined;
 
 /**
@@ -25,7 +27,7 @@ export function withPageConfig(config) {
         base: "",
         plugins: [react(), isDev && watchRebuildPlugin({ refresh: true })],
         server: {
-          sourcemapIgnoreList: false,
+          sourcemapIgnoreList: false
         },
         build: {
           sourcemap: isDev,
@@ -34,16 +36,17 @@ export function withPageConfig(config) {
           emptyOutDir: isProduction,
           watch: watchOption,
           rollupOptions: {
-            external: ["chrome"],
-          },
+            external: ["chrome"]
+          }
         },
         define: {
           __DEV__: JSON.stringify(isDev),
-          "process.env.NODE_ENV": isDev ? `"development"` : `"production"`,
+          __COT_URL__: JSON.stringify(cotUrl),
+          "process.env.NODE_ENV": isDev ? `"development"` : `"production"`
         },
-        envDir: "../..",
+        envDir: "../.."
       },
-      config,
-    ),
+      config
+    )
   );
 }

@@ -14,7 +14,7 @@ function addRefresh() {
         return;
       }
       reload();
-    },
+    }
   });
 
   // reload

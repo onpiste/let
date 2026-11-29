@@ -8,6 +8,7 @@ import { router } from "./http/router";
 import { handleIncomingEmail } from "./integrations/email/handler";
 
 export { Assistant } from "./agents/think/assistant";
+export { BrowserLink } from "./browser-link/link";
 // One conversation, a facet of Assistant (no binding or migration needed).
 export { Chat } from "./agents/think/chat";
 export { EmailAddresses } from "./integrations/email/addresses";

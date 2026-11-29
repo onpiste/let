@@ -49,7 +49,7 @@ function findTablesOnPage() {
       selector: selector,
       goodClasses: analysis.goodClasses,
       score: score,
-      element: element,
+      element: element
     });
   });
 
@@ -70,7 +70,7 @@ function analyzeChildren(element) {
   children.forEach((child) => {
     if (
       ["script", "img", "meta", "style", "svg", "path", "rect"].includes(
-        child.nodeName.toLowerCase(),
+        child.nodeName.toLowerCase()
       )
     ) {
       return; // Skip non-content elements
@@ -115,7 +115,7 @@ function analyzeChildren(element) {
   const matchingChildren = children.filter((child) => {
     if (
       ["script", "img", "meta", "style", "svg", "path", "rect"].includes(
-        child.tagName.toLowerCase(),
+        child.tagName.toLowerCase()
       )
     ) {
       return false;
@@ -133,7 +133,7 @@ function analyzeChildren(element) {
 
   return {
     children: matchingChildren,
-    goodClasses: goodClasses,
+    goodClasses: goodClasses
   };
 }
 
@@ -145,7 +145,11 @@ function generateSelector(element) {
   const parts = [];
   let current = element;
 
-  while (current && current !== document.body && current !== document.documentElement) {
+  while (
+    current &&
+    current !== document.body &&
+    current !== document.documentElement
+  ) {
     let selector = current.tagName.toLowerCase();
 
     // Add ID if present and not numeric
@@ -154,7 +158,7 @@ function generateSelector(element) {
     }
     if (
       ["script", "img", "meta", "style", "svg", "path", "rect"].includes(
-        current.tagName.toLowerCase(),
+        current.tagName.toLowerCase()
       )
     ) {
       return parts.join(" > ");
@@ -191,11 +195,17 @@ function escapeCssSelector(className) {
  * @param {boolean} skipVisitedCheck - If true, skip the visited check (for initial load)
  */
 async function extractTableData(goodClasses, skipVisitedCheck = false) {
+  // Rows without a class give the class "" (e.g. plain <tr>); without this
+  // filter no selector matches and the direct-children fallback never runs.
+  goodClasses = goodClasses.filter((c) => c.trim().length > 0);
   // Always use the highlighted table selector
   const selector = ".tablescraper-selected-table";
   const tableElement = document.querySelector(selector);
   if (!tableElement) {
-    console.error("[extractTableData] Table element not found for selector:", selector);
+    console.error(
+      "[extractTableData] Table element not found for selector:",
+      selector
+    );
     throw new Error("Table element not found");
   }
 
@@ -203,11 +213,15 @@ async function extractTableData(goodClasses, skipVisitedCheck = false) {
   const rows = [];
   if (goodClasses.length > 0) {
     goodClasses.forEach((goodClass) => {
-      const classParts = goodClass.split(" ").filter((part) => part.trim().length > 0);
+      const classParts = goodClass
+        .split(" ")
+        .filter((part) => part.trim().length > 0);
       if (classParts.length === 0) {
         return; // Skip empty or whitespace-only class names
       }
-      const classSelector = classParts.map((part) => `.${escapeCssSelector(part)}`).join("");
+      const classSelector = classParts
+        .map((part) => `.${escapeCssSelector(part)}`)
+        .join("");
       const elements = tableElement.querySelectorAll(classSelector);
       rows.push(...Array.from(elements));
     });
@@ -222,14 +236,18 @@ async function extractTableData(goodClasses, skipVisitedCheck = false) {
   // Check if content was recently visited to avoid duplicate scraping
   // Skip this check for initial load (extractFirstPage)
   if (!skipVisitedCheck) {
-    const pageContent = uniqueRows.map((row) => row.textContent?.trim() || "").join("\n");
+    const pageContent = uniqueRows
+      .map((row) => row.textContent?.trim() || "")
+      .join("\n");
 
     const isVisited = await isRecentlyVisited(pageContent);
 
     if (isVisited) {
-      console.warn("[extractTableData] Content already visited, throwing error");
+      console.warn(
+        "[extractTableData] Content already visited, throwing error"
+      );
       throw new Error(
-        "Table not changed. If the last page was not reached, try to increase crawl delay.",
+        "Table not changed. If the last page was not reached, try to increase crawl delay."
       );
     }
   } else {
@@ -251,7 +269,9 @@ async function extractTableData(goodClasses, skipVisitedCheck = false) {
   // Mark this page content as visited (fire and forget)
   // Only mark as visited if we didn't skip the visited check (i.e., during crawling, not initial load)
   if (!skipVisitedCheck) {
-    const pageContent = uniqueRows.map((row) => row.textContent?.trim() || "").join("\n");
+    const pageContent = uniqueRows
+      .map((row) => row.textContent?.trim() || "")
+      .join("\n");
     markAsVisited(pageContent).catch(() => {
       // Ignore errors in marking as visited
     });
@@ -265,9 +285,11 @@ async function extractTableData(goodClasses, skipVisitedCheck = false) {
 /**
  * Recursively traverse an element to extract all text and attributes
  */
-function traverseElement(element, parentPath, rowData) {
+function traverseElement(element, parentPath, rowData, siblingIndex = 0) {
   const tagName = element.tagName.toLowerCase();
-  if (["script", "img", "meta", "style", "svg", "path", "rect"].includes(tagName)) {
+  if (
+    ["script", "img", "meta", "style", "svg", "path", "rect"].includes(tagName)
+  ) {
     return;
   }
 
@@ -276,16 +298,21 @@ function traverseElement(element, parentPath, rowData) {
     .split(/\s+/)
     .filter((c) => c.length > 0);
   const classStr =
-    classes.length > 0 ? `.${classes.map((c) => escapeCssSelector(c)).join(".")}` : "";
+    classes.length > 0
+      ? `.${classes.map((c) => escapeCssSelector(c)).join(".")}`
+      : "";
 
-  const path = `${parentPath}/${tagName}${classStr}`;
+  // Siblings with the same tag and classes (plain <td>s) need their position
+  // in the path, or each one overwrites the last.
+  const position = siblingIndex > 0 ? `:${siblingIndex}` : "";
+  const path = `${parentPath}/${tagName}${position}${classStr}`;
 
   // Get direct child elements (excluding non-content elements)
   const childElements = Array.from(element.children || []).filter(
     (child) =>
       !["script", "img", "meta", "style", "svg", "path", "rect"].includes(
-        child.tagName.toLowerCase(),
-      ),
+        child.tagName.toLowerCase()
+      )
   );
 
   // Check if element has any text-containing child elements
@@ -339,8 +366,17 @@ function traverseElement(element, parentPath, rowData) {
   }
 
   // Recursively process children
+  const signature = (child) =>
+    `${child.tagName}.${(child.className || "").toString().trim()}`;
+  const counts = {};
   childElements.forEach((child) => {
-    traverseElement(child, path, rowData);
+    counts[signature(child)] = (counts[signature(child)] || 0) + 1;
+  });
+  const seen = {};
+  childElements.forEach((child) => {
+    const key = signature(child);
+    seen[key] = (seen[key] || 0) + 1;
+    traverseElement(child, path, rowData, counts[key] > 1 ? seen[key] : 0);
   });
 }
 
@@ -370,7 +406,9 @@ function processRawData(rawData) {
     if (selector in classCache) {
       return classCache[selector];
     }
-    classCache[selector] = document.querySelectorAll(`.${escapeCssSelector(selector)}`).length;
+    classCache[selector] = document.querySelectorAll(
+      `.${escapeCssSelector(selector)}`
+    ).length;
     return classCache[selector];
   }
 
@@ -400,8 +438,12 @@ function processRawData(rawData) {
             if (minCount < 2 * dataLength) {
               return; // Performance optimization
             }
-            // Skip empty class names
-            if (!className || className.trim().length === 0) {
+            // Skip empty class names and the scraper's own highlight classes
+            if (
+              !className ||
+              className.trim().length === 0 ||
+              className.startsWith("tablescraper-")
+            ) {
               return;
             }
             const count = getSelectorCount(className);
@@ -411,6 +453,12 @@ function processRawData(rawData) {
             }
           });
       });
+
+    // No usable class (plain cells): name the column after its tag.
+    if (!bestClassName) {
+      const last = path.split(" ")[0].split("/").pop() || "";
+      bestClassName = last.split(".")[0].split(":")[0];
+    }
 
     // Handle attributes (href, src, etc.)
     const attribute = path.split(" ")[1];
@@ -441,9 +489,9 @@ function processRawData(rawData) {
 
       if (foundSlot) {
         // Merge data into existing slot
-        columnDataPresence[bestClassName][suffix - 1] = columnDataPresence[bestClassName][
-          suffix - 1
-        ].map((hasData, i) => rowPresence[i] || hasData);
+        columnDataPresence[bestClassName][suffix - 1] = columnDataPresence[
+          bestClassName
+        ][suffix - 1].map((hasData, i) => rowPresence[i] || hasData);
       } else {
         // Create new slot
         columnDataPresence[bestClassName].push(rowPresence);
@@ -464,7 +512,8 @@ function processRawData(rawData) {
     columnPaths[bestClassName].push(path);
 
     // Calculate column weight
-    columnWeight[bestClassName] = (columnWeight[bestClassName] || 0) + pathFrequency[path];
+    columnWeight[bestClassName] =
+      (columnWeight[bestClassName] || 0) + pathFrequency[path];
   });
 
   // Step 4: Filter out irrelevant or duplicate columns
@@ -567,13 +616,15 @@ function processRawData(rawData) {
     // If we filtered out some columns, rebuild finalData and finalFields
     if (columnsToKeep.length < finalFields.length) {
       finalFields = columnsToKeep.map((index) => finalFields[index]);
-      finalData = finalData.map((row) => columnsToKeep.map((index) => row[index]));
+      finalData = finalData.map((row) =>
+        columnsToKeep.map((index) => row[index])
+      );
     }
   }
 
   return {
     fields: finalFields,
-    data: finalData,
+    data: finalData
   };
 }
 
@@ -617,7 +668,9 @@ function startNextButtonMarkingMode() {
         });
 
         // Add hover to current element
-        const elementWithSelector = document.querySelector(generateSelector(target));
+        const elementWithSelector = document.querySelector(
+          generateSelector(target)
+        );
         if (elementWithSelector) {
           elementWithSelector.classList.add("tablescraper-hover");
         }
@@ -634,7 +687,11 @@ function startNextButtonMarkingMode() {
       e.stopPropagation();
 
       const target = e.target;
-      if (target && target !== document.body && target !== document.documentElement) {
+      if (
+        target &&
+        target !== document.body &&
+        target !== document.documentElement
+      ) {
         // Clean up event handlers
         cleanup();
 
@@ -694,12 +751,23 @@ function clickNextButton(selector) {
   // If element not found with progressive shortening, try alternative strategies
   if (!element || !(element instanceof HTMLElement)) {
     console.warn(
-      "[clickNextButton] Element not found with progressive shortening, trying alternatives",
+      "[clickNextButton] Element not found with progressive shortening, trying alternatives"
     );
 
     // Strategy 1: Try finding by visible text content (common patterns)
-    const nextPatterns = ["next", "next page", ">", ">>", "siguiente", "suivant", "下一页", "次へ"];
-    const links = document.querySelectorAll('a, button, [role="button"], .pagination *');
+    const nextPatterns = [
+      "next",
+      "next page",
+      ">",
+      ">>",
+      "siguiente",
+      "suivant",
+      "下一页",
+      "次へ"
+    ];
+    const links = document.querySelectorAll(
+      'a, button, [role="button"], .pagination *'
+    );
 
     for (const link of links) {
       const text = (link.textContent || "").trim().toLowerCase();
@@ -726,7 +794,7 @@ function clickNextButton(selector) {
   if (!element || !(element instanceof HTMLElement)) {
     console.error(
       "[clickNextButton] Element not found after all strategies for selector:",
-      selector,
+      selector
     );
     return false;
   }
@@ -742,9 +810,15 @@ function clickNextButton(selector) {
     parseFloat(style.opacity) > 0;
 
   if (!isVisible) {
-    console.warn("[clickNextButton] Element is not visible, scrolling into view");
+    console.warn(
+      "[clickNextButton] Element is not visible, scrolling into view"
+    );
     // Scroll element into view
-    element.scrollIntoView({ behavior: "instant", block: "center", inline: "center" });
+    element.scrollIntoView({
+      behavior: "instant",
+      block: "center",
+      inline: "center"
+    });
     // Wait a bit for scroll to complete
     setTimeout(() => {
       performClick(element);
@@ -773,7 +847,9 @@ function performClick(element) {
     style.cursor === "not-allowed";
 
   if (isDisabled) {
-    console.warn("[performClick] Element appears to be disabled, attempting to enable");
+    console.warn(
+      "[performClick] Element appears to be disabled, attempting to enable"
+    );
     // Try to enable it (remove disabled attribute)
     if (element.hasAttribute("disabled")) {
       element.removeAttribute("disabled");
@@ -785,11 +861,22 @@ function performClick(element) {
 
   // Strategy 1: Scroll into view first if needed
   const rect = element.getBoundingClientRect();
-  const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-  const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+  const viewportHeight =
+    window.innerHeight || document.documentElement.clientHeight;
+  const viewportWidth =
+    window.innerWidth || document.documentElement.clientWidth;
 
-  if (rect.top < 0 || rect.bottom > viewportHeight || rect.left < 0 || rect.right > viewportWidth) {
-    element.scrollIntoView({ behavior: "instant", block: "center", inline: "center" });
+  if (
+    rect.top < 0 ||
+    rect.bottom > viewportHeight ||
+    rect.left < 0 ||
+    rect.right > viewportWidth
+  ) {
+    element.scrollIntoView({
+      behavior: "instant",
+      block: "center",
+      inline: "center"
+    });
     // Wait a bit for scroll to complete
     setTimeout(() => {
       continueClick(element);
@@ -823,7 +910,9 @@ function continueClick(element) {
   let nativeClickWorked = false;
   try {
     // For Vue/React SPAs: Try clicking on child elements first
-    const clickableChildren = element.querySelectorAll('button, a, span, [role="button"]');
+    const clickableChildren = element.querySelectorAll(
+      'button, a, span, [role="button"]'
+    );
     if (clickableChildren.length > 0) {
       clickableChildren[0].click();
     }
@@ -857,7 +946,7 @@ function continueClick(element) {
         clientY: rect.top + rect.height / 2,
         screenX: x,
         screenY: y,
-        isTrusted: false, // Vue/React might check this, but we can't fake it
+        isTrusted: false // Vue/React might check this, but we can't fake it
       });
       element.dispatchEvent(realClickEvent);
     }, 50);
@@ -865,7 +954,10 @@ function continueClick(element) {
     // Check if page changed (URL or content)
     setTimeout(() => {
       const contentAfter = document.body.innerHTML.length;
-      if (window.location.href !== urlBefore || Math.abs(contentAfter - contentBefore) > 1000) {
+      if (
+        window.location.href !== urlBefore ||
+        Math.abs(contentAfter - contentBefore) > 1000
+      ) {
         nativeClickWorked = true;
       }
     }, 300);
@@ -887,7 +979,7 @@ function continueClick(element) {
       { name: "pointerover", delay: 0 },
       { name: "pointerenter", delay: 5 },
       { name: "pointerdown", delay: 10 },
-      { name: "pointerup", delay: 100 },
+      { name: "pointerup", delay: 100 }
     ];
 
     pointerEventSequence.forEach(({ name, delay }) => {
@@ -904,7 +996,7 @@ function continueClick(element) {
           screenY: y + window.screenY,
           pointerId: 1,
           pointerType: "mouse",
-          isPrimary: true,
+          isPrimary: true
         });
         element.dispatchEvent(event);
       }, delay);
@@ -916,7 +1008,7 @@ function continueClick(element) {
       { name: "mouseover", delay: 115 },
       { name: "mousedown", delay: 120 },
       { name: "mouseup", delay: 200 },
-      { name: "click", delay: 205 },
+      { name: "click", delay: 205 }
     ];
 
     eventSequence.forEach(({ name, delay }) => {
@@ -930,7 +1022,7 @@ function continueClick(element) {
           clientX: x,
           clientY: y,
           screenX: x + window.screenX,
-          screenY: y + window.screenY,
+          screenY: y + window.screenY
         });
         element.dispatchEvent(event);
       }, delay);
@@ -955,7 +1047,7 @@ function continueClick(element) {
               key: "Enter",
               code: "Enter",
               keyCode: 13,
-              which: 13,
+              which: 13
             });
             element.dispatchEvent(keyEvent);
           }, index * 50);
@@ -996,7 +1088,8 @@ function continueClick(element) {
     let navigated = false;
 
     // Try common pagination patterns
-    const pageParam = currentUrl.searchParams.get("page") || currentUrl.searchParams.get("p");
+    const pageParam =
+      currentUrl.searchParams.get("page") || currentUrl.searchParams.get("p");
     if (pageParam) {
       const currentPage = parseInt(pageParam, 10) || 1;
       const nextPage = currentPage + 1;
@@ -1011,7 +1104,10 @@ function continueClick(element) {
       if (match) {
         const currentPage = parseInt(match[1], 10);
         const nextPage = currentPage + 1;
-        const newHash = window.location.hash.replace(currentPage.toString(), nextPage.toString());
+        const newHash = window.location.hash.replace(
+          currentPage.toString(),
+          nextPage.toString()
+        );
         window.location.hash = newHash;
         navigated = true;
       }
@@ -1058,7 +1154,7 @@ function _simulateMouseInteraction(element) {
     view: window,
     button: 0,
     clientX: x,
-    clientY: y,
+    clientY: y
   });
   element.dispatchEvent(mouseDownEvent);
 
@@ -1069,7 +1165,7 @@ function _simulateMouseInteraction(element) {
     view: window,
     button: 0,
     clientX: x,
-    clientY: y,
+    clientY: y
   });
   element.dispatchEvent(clickEvent);
 
@@ -1080,7 +1176,7 @@ function _simulateMouseInteraction(element) {
     view: window,
     button: 0,
     clientX: x,
-    clientY: y,
+    clientY: y
   });
   element.dispatchEvent(mouseUpEvent);
 
@@ -1270,14 +1366,19 @@ function injectHighlightStyles() {
  * Get children elements for a table (rows) based on good classes
  */
 function getTableChildren(tableElement, goodClasses) {
+  goodClasses = goodClasses.filter((c) => c.trim().length > 0);
   const children = [];
   if (goodClasses.length > 0) {
     goodClasses.forEach((goodClass) => {
-      const classParts = goodClass.split(" ").filter((part) => part.trim().length > 0);
+      const classParts = goodClass
+        .split(" ")
+        .filter((part) => part.trim().length > 0);
       if (classParts.length === 0) {
         return;
       }
-      const classSelector = classParts.map((part) => `.${escapeCssSelector(part)}`).join("");
+      const classSelector = classParts
+        .map((part) => `.${escapeCssSelector(part)}`)
+        .join("");
       const elements = tableElement.querySelectorAll(classSelector);
       children.push(...Array.from(elements));
     });
@@ -1312,7 +1413,10 @@ function highlightCurrentTable() {
     currentTable.table.classList.add("tablescraper-selected-table");
 
     // Highlight rows (children)
-    const children = getTableChildren(currentTable.table, currentTable.goodClasses);
+    const children = getTableChildren(
+      currentTable.table,
+      currentTable.goodClasses
+    );
     children.forEach((child) => {
       if (child instanceof HTMLElement) {
         child.classList.add("tablescraper-selected-row");
@@ -1348,7 +1452,7 @@ function findDataTables() {
     goodClasses: table.goodClasses,
     selector: table.selector,
     score: table.score,
-    tableId: index,
+    tableId: index
   }));
   currentTableIndex = 0;
 
@@ -1381,8 +1485,10 @@ function startNextButtonDetection(callback) {
 function handleNextButton(selector, callback, markOnly = false) {
   if (!selector) {
     callback({
-      error: markOnly ? "Next button not found" : "No more next buttons: Finished crawling",
-      errorId: markOnly ? "error" : "finished",
+      error: markOnly
+        ? "Next button not found"
+        : "No more next buttons: Finished crawling",
+      errorId: markOnly ? "error" : "finished"
     });
     return;
   }
@@ -1400,14 +1506,16 @@ function handleNextButton(selector, callback, markOnly = false) {
       } else {
         callback({
           error: "Failed to click next button",
-          errorId: "error",
+          errorId: "error"
         });
       }
     }
   } else {
     callback({
-      error: markOnly ? "Next button not found" : "No more next buttons: Finished crawling",
-      errorId: markOnly ? "error" : "finished",
+      error: markOnly
+        ? "Next button not found"
+        : "No more next buttons: Finished crawling",
+      errorId: markOnly ? "error" : "finished"
     });
   }
 }
@@ -1487,7 +1595,9 @@ async function waitForPageStability(options = {}) {
 
       // Check if URL changed (indicates navigation)
       const urlChanged = window.location.href !== initialUrl;
-      const currentContentHash = await generateContentHash(document.body.innerHTML);
+      const currentContentHash = await generateContentHash(
+        document.body.innerHTML
+      );
       const contentChanged = currentContentHash !== initialContentHash;
 
       // Log current state for debugging
@@ -1544,7 +1654,7 @@ async function waitForPageStability(options = {}) {
       childList: true,
       subtree: true,
       attributes: true,
-      characterData: true,
+      characterData: true
     });
 
     // Check stability periodically
@@ -1573,7 +1683,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         tableSelector: foundTables[currentTableIndex].selector,
         goodClasses: foundTables[currentTableIndex].goodClasses,
         href: window.location.href,
-        hostname: window.location.hostname,
+        hostname: window.location.hostname
       });
       return true;
     }
@@ -1596,7 +1706,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         tableSelector: foundTables[currentTableIndex].selector,
         goodClasses: foundTables[currentTableIndex].goodClasses,
         href: window.location.href,
-        hostname: window.location.hostname,
+        hostname: window.location.hostname
       });
       return true;
     }
@@ -1621,15 +1731,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             tableElement = document.querySelector(selector);
             if (!tableElement) {
               console.error(
-                "[scraper-inject] getTableData: No selected table found after re-finding",
+                "[scraper-inject] getTableData: No selected table found after re-finding"
               );
               console.error(
-                `[scraper-inject] getTableData: foundTables.length=${foundTables.length}, currentTableIndex=${currentTableIndex}`,
+                `[scraper-inject] getTableData: foundTables.length=${foundTables.length}, currentTableIndex=${currentTableIndex}`
               );
               if (foundTables.length > 0 && foundTables[currentTableIndex]) {
                 console.error(
                   `[scraper-inject] getTableData: Table exists but not highlighted:`,
-                  foundTables[currentTableIndex].selector,
+                  foundTables[currentTableIndex].selector
                 );
               }
               sendResponse({ error: "No selected table found" });
@@ -1657,21 +1767,29 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 data: data.data,
                 fields: data.fields,
                 tableSelector: ".tablescraper-selected-table",
-                goodClasses: foundTables[currentTableIndex]?.goodClasses || [],
+                goodClasses: foundTables[currentTableIndex]?.goodClasses || []
               });
             })
             .catch((error) => {
-              console.error("[scraper-inject] getTableData: Extraction error:", error);
+              console.error(
+                "[scraper-inject] getTableData: Extraction error:",
+                error
+              );
               sendResponse({
                 error: error.message || "Failed to extract table data",
-                errorId: error.message?.includes("not changed") ? "finished" : "error",
+                errorId: error.message?.includes("not changed")
+                  ? "finished"
+                  : "error"
               });
             });
         } catch (error) {
-          console.error("[scraper-inject] getTableData: Unexpected error:", error);
+          console.error(
+            "[scraper-inject] getTableData: Unexpected error:",
+            error
+          );
           sendResponse({
             error: error.message || "Unexpected error in getTableData",
-            errorId: "error",
+            errorId: "error"
           });
         }
       })();
@@ -1689,7 +1807,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
 
     case "scrollDown": {
-      const selector = message.selector || foundTables[currentTableIndex]?.selector;
+      const selector =
+        message.selector || foundTables[currentTableIndex]?.selector;
       if (!selector) {
         sendResponse({ error: "No table selector provided" });
         return false;
@@ -1719,10 +1838,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
       if (!clicked) {
         justClickedNext = false;
-        console.error("[scraper-inject] clickNextAndWait: Failed to click next button");
+        console.error(
+          "[scraper-inject] clickNextAndWait: Failed to click next button"
+        );
         sendResponse({
           error: "Failed to click next button",
-          errorId: "error",
+          errorId: "error"
         });
         return false;
       }
@@ -1732,7 +1853,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         // Check if page changed immediately (URL or scroll change)
         const urlChanged = window.location.href !== initialUrl;
         const scrollChanged =
-          window.scrollY !== initialScrollY || window.scrollX !== initialScrollX;
+          window.scrollY !== initialScrollY ||
+          window.scrollX !== initialScrollX;
 
         if (urlChanged) {
           // Wait for page to load after navigation
@@ -1746,7 +1868,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               }, 5000);
               sendResponse({ success: true });
             },
-            { once: true },
+            { once: true }
           );
           // Also set a timeout in case load event doesn't fire
           setTimeout(() => {
@@ -1769,7 +1891,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
             if (!urlChanged && !scrollChanged) {
               console.warn(
-                "[scraper-inject] clickNextAndWait: Page stable but no URL/scroll change detected",
+                "[scraper-inject] clickNextAndWait: Page stable but no URL/scroll change detected"
               );
             } else {
             }
@@ -1783,14 +1905,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           .catch((error) => {
             console.error(
               "[scraper-inject] clickNextAndWait: Failed to wait for stability:",
-              error,
+              error
             );
             // Still clear visited even on error
             localStorage.removeItem("visited");
             justClickedNext = false;
             sendResponse({
               error: error.message || "Failed to wait for page stability",
-              errorId: "error",
+              errorId: "error"
             });
           });
       }, 300); // Increased delay to let click register
@@ -1800,24 +1922,27 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     case "scrollDownAndWait": {
       // Scroll and wait for page to stabilize
-      scrollElementToLoadContentWithCallback(message.selector, (scrollResponse) => {
-        if (scrollResponse.error) {
-          sendResponse(scrollResponse);
-          return;
-        }
+      scrollElementToLoadContentWithCallback(
+        message.selector,
+        (scrollResponse) => {
+          if (scrollResponse.error) {
+            sendResponse(scrollResponse);
+            return;
+          }
 
-        // Wait for page to stabilize after scroll
-        waitForPageStability(message.waitOptions || {})
-          .then(() => {
-            sendResponse({});
-          })
-          .catch((error) => {
-            sendResponse({
-              error: error.message || "Failed to wait for page stability",
-              errorId: "error",
+          // Wait for page to stabilize after scroll
+          waitForPageStability(message.waitOptions || {})
+            .then(() => {
+              sendResponse({});
+            })
+            .catch((error) => {
+              sendResponse({
+                error: error.message || "Failed to wait for page stability",
+                errorId: "error"
+              });
             });
-          });
-      });
+        }
+      );
       return true; // Keep channel open for async response
     }
 

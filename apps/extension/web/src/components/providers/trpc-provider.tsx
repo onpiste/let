@@ -1,9 +1,9 @@
 "use client";
+import { trpc } from "@/lib/trpc";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchLink, loggerLink } from "@trpc/client";
 import { useState } from "react";
 import superjson from "superjson";
-import { trpc } from "@/lib/trpc";
 
 export function TRPCProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -12,10 +12,10 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
         defaultOptions: {
           queries: {
             retry: 1, // Reduce retry count
-            refetchOnWindowFocus: false, // Do not refetch when window regains focus
-          },
-        },
-      }),
+            refetchOnWindowFocus: false // Do not refetch when window regains focus
+          }
+        }
+      })
   );
 
   const [trpcClient] = useState(() =>
@@ -23,7 +23,8 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
       transformer: superjson,
       links: [
         loggerLink({
-          enabled: (opts) => opts.direction === "down" && opts.result instanceof Error,
+          enabled: (opts) =>
+            opts.direction === "down" && opts.result instanceof Error
         }),
         httpBatchLink({
           url: "/api/trpc",
@@ -94,7 +95,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
             // For payment operations, do not set a timeout
             if (isPaymentOperation) {
               return fetch(url, {
-                ...options,
+                ...options
               });
             }
 
@@ -106,7 +107,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
 
             return fetch(url, {
               ...options,
-              signal: controller.signal,
+              signal: controller.signal
             })
               .then((response) => {
                 clearTimeout(timeoutId);
@@ -116,10 +117,10 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
                 clearTimeout(timeoutId);
                 throw err;
               });
-          },
-        }),
-      ],
-    }),
+          }
+        })
+      ]
+    })
   );
 
   return (

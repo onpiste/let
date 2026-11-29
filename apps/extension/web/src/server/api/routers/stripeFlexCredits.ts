@@ -1,13 +1,14 @@
-import { PLAN_TYPES } from "@onpiste/shared/lib/utils/planConfig";
+import { env } from "@/env.mjs";
+import { users } from "@/server/db/schema/auth";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import Stripe from "stripe";
-import { env } from "@/env.mjs";
-import { users } from "@/server/db/schema/auth";
+
+import { PLAN_TYPES } from "@cot/extension-shared/lib/utils/planConfig";
 
 // Initialize Stripe
 const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-02-24.acacia",
+  apiVersion: "2025-02-24.acacia"
 });
 
 /**
@@ -30,7 +31,7 @@ export async function createFlexibleCreditsCheckout({
   userId,
   creditsAmount,
   db,
-  hostName = env.HOST_NAME,
+  hostName = env.HOST_NAME
 }: {
   userId: string;
   creditsAmount: number;
@@ -39,13 +40,16 @@ export async function createFlexibleCreditsCheckout({
 }) {
   try {
     // Get user information
-    const userResults = await db.select().from(users).where(eq(users.id, userId));
+    const userResults = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId));
 
     const user = userResults[0];
     if (!user) {
       throw new TRPCError({
         code: "NOT_FOUND",
-        message: "User not found",
+        message: "User not found"
       });
     }
 
@@ -54,7 +58,7 @@ export async function createFlexibleCreditsCheckout({
     if (user.planType !== PLAN_TYPES.PRO && user.planType !== PLAN_TYPES.MAX) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: "Only Pro or Max plan users can purchase flexible credits",
+        message: "Only Pro or Max plan users can purchase flexible credits"
       });
     }
 
@@ -62,7 +66,8 @@ export async function createFlexibleCreditsCheckout({
     if (!user.stripeCustomerId || !user.stripeSubscriptionId) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: "Only users with a subscription history can purchase flexible credits",
+        message:
+          "Only users with a subscription history can purchase flexible credits"
       });
     }
 
@@ -91,7 +96,7 @@ export async function createFlexibleCreditsCheckout({
       // This should not happen due to the check above, but handle gracefully
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
-        message: "Invalid plan type for flexible credits purchase",
+        message: "Invalid plan type for flexible credits purchase"
       });
     }
 
@@ -112,9 +117,9 @@ export async function createFlexibleCreditsCheckout({
           adjustable_quantity: {
             enabled: true,
             minimum: 1,
-            maximum: 10, // Allow purchasing up to 10 credit packages
-          },
-        },
+            maximum: 10 // Allow purchasing up to 10 credit packages
+          }
+        }
       ],
       mode: "payment",
       // Use helper function to ensure correct protocol
@@ -123,8 +128,8 @@ export async function createFlexibleCreditsCheckout({
       metadata: {
         userId: userId,
         pointsPerUnit: pointsPerUnit.toString(), // Store the number of credits per unit
-        planType: user.planType,
-      },
+        planType: user.planType
+      }
     });
 
     return { url: session.url, sessionId: session.id };
@@ -132,7 +137,7 @@ export async function createFlexibleCreditsCheckout({
     console.error("Error creating flexible credits checkout:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
-      message: `Error creating checkout session: ${(error as Error).message}`,
+      message: `Error creating checkout session: ${(error as Error).message}`
     });
   }
 }
@@ -144,7 +149,7 @@ export async function addFlexibleCredits({
   userId,
   creditsAmount,
   description,
-  db,
+  db
 }: {
   userId: string;
   creditsAmount: number;
@@ -153,18 +158,22 @@ export async function addFlexibleCredits({
 }) {
   try {
     // Get user information
-    const userResults = await db.select().from(users).where(eq(users.id, userId));
+    const userResults = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId));
 
     const user = userResults[0];
     if (!user) {
       throw new TRPCError({
         code: "NOT_FOUND",
-        message: "User not found",
+        message: "User not found"
       });
     }
 
     // Import flexible credits table
-    const { flexibleCredits, flexibleCreditLogs } = await import("@/server/db/schema/premium");
+    const { flexibleCredits, flexibleCreditLogs } =
+      await import("@/server/db/schema/premium");
 
     // Query user's flexible credit records
     const flexibleCreditResults = await db
@@ -187,8 +196,9 @@ export async function addFlexibleCredits({
           .update(flexibleCredits)
           .set({
             amount: currentAmount + creditsAmount,
-            totalPurchased: (flexibleCreditResults[0]?.totalPurchased ?? 0) + creditsAmount,
-            updatedAt: new Date(),
+            totalPurchased:
+              (flexibleCreditResults[0]?.totalPurchased ?? 0) + creditsAmount,
+            updatedAt: new Date()
           })
           .where(eq(flexibleCredits.id, flexibleCreditId));
       }
@@ -200,7 +210,7 @@ export async function addFlexibleCredits({
           userId: userId,
           amount: creditsAmount,
           totalPurchased: creditsAmount,
-          totalUsed: 0,
+          totalUsed: 0
         })
         .returning();
 
@@ -218,19 +228,19 @@ export async function addFlexibleCredits({
       amount: creditsAmount,
       balance: newAmount,
       action: "PURCHASE",
-      description: description || `Purchased ${creditsAmount} flexible credits`,
+      description: description || `Purchased ${creditsAmount} flexible credits`
     });
 
     return {
       success: true,
       newBalance: newAmount,
-      message: `Added ${creditsAmount} flexible credits to user account`,
+      message: `Added ${creditsAmount} flexible credits to user account`
     };
   } catch (error) {
     console.error("Error adding flexible credits:", error);
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
-      message: `Error adding flexible credits: ${(error as Error).message}`,
+      message: `Error adding flexible credits: ${(error as Error).message}`
     });
   }
 }

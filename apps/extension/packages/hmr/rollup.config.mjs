@@ -3,8 +3,8 @@ import sucrase from "@rollup/plugin-sucrase";
 const plugins = [
   sucrase({
     exclude: ["node_modules/**"],
-    transforms: ["typescript"],
-  }),
+    transforms: ["typescript"]
+  })
 ];
 
 /**
@@ -16,15 +16,15 @@ export default [
     input: "lib/injections/reload.ts",
     output: {
       format: "iife",
-      file: "build/injections/reload.js",
-    },
+      file: "build/injections/reload.js"
+    }
   },
   {
     plugins,
     input: "lib/injections/refresh.ts",
     output: {
       format: "iife",
-      file: "build/injections/refresh.js",
-    },
-  },
+      file: "build/injections/refresh.js"
+    }
+  }
 ];

@@ -26,6 +26,7 @@ authors:
 # Click to Extract: Visual Scraping Makes Data Extraction as Easy as Pointing and Clicking
 
 ## Table of Contents
+
 - [The Visual Scraping Revolution](#the-visual-scraping-revolution)
 - [How Visual Scraping Works](#how-visual-scraping-works)
 - [Real-World Scraping Scenarios](#real-world-scraping-scenarios)
@@ -43,6 +44,7 @@ That's visual scraping—and it's revolutionizing how people extract information
 ## The Visual Scraping Revolution
 
 Traditional scraping requires you to:
+
 - Understand HTML structure
 - Write CSS selectors or XPath
 - Handle edge cases in code
@@ -82,6 +84,7 @@ When you click on a page element, the visual scraper:
 ### Preview Before Export
 
 Before finalizing, you see a preview:
+
 - All detected rows
 - Extracted data in a table format
 - Field names and types
@@ -96,6 +99,7 @@ You can adjust, refine, or confirm before exporting.
 **Scenario:** Extract product information from an online store
 
 **Visual process:**
+
 1. Navigate to product listing page
 2. Click on one product card
 3. Scraper highlights all product cards
@@ -110,6 +114,7 @@ You can adjust, refine, or confirm before exporting.
 **Scenario:** Collect job postings from a job board
 
 **Visual process:**
+
 1. Go to job listings page
 2. Click on one job posting
 3. Scraper detects all listings
@@ -124,6 +129,7 @@ You can adjust, refine, or confirm before exporting.
 **Scenario:** Extract headlines and summaries from a news site
 
 **Visual process:**
+
 1. Navigate to news homepage
 2. Click on one article headline
 3. Scraper finds all headlines on the page
@@ -136,6 +142,7 @@ You can adjust, refine, or confirm before exporting.
 **Scenario:** Get business information from a directory
 
 **Visual process:**
+
 1. Go to directory page
 2. Click on one business listing
 3. Scraper identifies all listings
@@ -148,6 +155,7 @@ You can adjust, refine, or confirm before exporting.
 ### Automatic Table Detection
 
 Click anywhere in a table, and the scraper:
+
 - Detects table boundaries
 - Identifies headers
 - Recognizes rows and columns
@@ -156,6 +164,7 @@ Click anywhere in a table, and the scraper:
 ### Pagination Handling
 
 For multi-page results:
+
 - Click "Next" button once
 - Scraper learns the pattern
 - Automatically continues through pages
@@ -164,6 +173,7 @@ For multi-page results:
 ### Field Customization
 
 After initial detection, you can:
+
 - Add more fields: "Also extract the product image URL"
 - Remove unwanted fields: "Don't need the description"
 - Rename fields: "Call it 'Price' instead of 'Cost'"
@@ -172,6 +182,7 @@ After initial detection, you can:
 ### Data Cleaning
 
 Visual scrapers often include:
+
 - Duplicate removal
 - Format normalization (dates, prices, etc.)
 - Empty field handling
@@ -180,6 +191,7 @@ Visual scrapers often include:
 ### Export Options
 
 Export to:
+
 - CSV (for Excel, Google Sheets)
 - [JSON](https://www.json.org/json-en.html) (for developers)
 - Excel format (.xlsx)
@@ -188,23 +200,29 @@ Export to:
 ## Advantages Over Traditional Scraping
 
 ### No Coding Required
+
 Anyone can extract data, not just developers. Marketing teams, researchers, analysts—all can use visual scraping. It's the perfect complement to [flexible LLM providers](/blogs/06-flexible-llm-providers) for complete automation control.
 
 ### Immediate Results
+
 See your data in seconds, not hours of development time.
 
 ### Visual Confirmation
+
 Preview exactly what will be extracted before committing.
 
 ### Adaptive to Changes
+
 When websites update their structure, visual scrapers adapt more easily than code-based solutions.
 
 ### User-Friendly
+
 Intuitive interface that doesn't require technical knowledge.
 
 ## When to Use Visual Scraping
 
 **Perfect for:**
+
 - One-time or occasional data extraction
 - Non-technical users who need data
 - Quick research and analysis
@@ -212,6 +230,7 @@ Intuitive interface that doesn't require technical knowledge.
 - Extracting from sites with complex, changing structures
 
 **Consider alternatives for:**
+
 - Very high-volume, repetitive scraping (automated scripts might be better)
 - Sites requiring complex authentication flows
 - Data that needs heavy post-processing
@@ -220,32 +239,41 @@ Intuitive interface that doesn't require technical knowledge.
 ## Best Practices
 
 ### Start with a Single Element
+
 Click on one representative item first to see what the scraper detects.
 
 ### Review the Preview
+
 Always check the preview before extracting large amounts of data.
 
 ### Test Pagination
+
 If you need multiple pages, test pagination on a small scale first.
 
 ### Clean Data Early
+
 Use built-in cleaning features to normalize data before export.
 
 ### Verify Exports
+
 Spot-check exported data to ensure accuracy, especially for important projects.
 
 ## Limitations
 
 ### Manual Interaction Required
+
 Visual scraping requires you to be present and clicking. It's not fully automated.
 
 ### Complex Structures
+
 Very nested or unusual page structures might need multiple clicks or adjustments.
 
 ### Dynamic Content
+
 Pages that load content via complex JavaScript might need the content to load first.
 
 ### Rate Limiting
+
 Like any scraping, respect website policies and avoid overwhelming servers.
 
 ## The Future of Visual Scraping
@@ -316,7 +344,6 @@ A: Yes! Combine visual scraping with [natural language automation](/blogs/02-nat
 
 ---
 
-*Extract data with a click. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and experience visual scraping that makes data extraction as easy as pointing and clicking.*
+_Extract data with a click. [Try Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and experience visual scraping that makes data extraction as easy as pointing and clicking._
 
-*For more AI automation tips, tutorials, and use cases, visit [www.aicmag.com](https://www.aicmag.com)*
-
+_For more AI automation tips, tutorials, and use cases, visit [www.aicmag.com](https://www.aicmag.com)_

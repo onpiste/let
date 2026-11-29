@@ -1,3 +1,9 @@
+import Image from "@/components/markdown/image";
+import Link from "@/components/markdown/link";
+import Note from "@/components/markdown/note";
+import Pre from "@/components/markdown/pre";
+import { Stepper, StepperItem } from "@/components/markdown/stepper";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import matter from "gray-matter";
 import * as prod from "react/jsx-runtime";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
@@ -11,12 +17,6 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
-import Image from "@/components/markdown/image";
-import Link from "@/components/markdown/link";
-import Note from "@/components/markdown/note";
-import Pre from "@/components/markdown/pre";
-import { Stepper, StepperItem } from "@/components/markdown/stepper";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const production = { Fragment: prod.Fragment, jsx: prod.jsx, jsxs: prod.jsxs };
 
@@ -31,7 +31,7 @@ const components = {
   Stepper,
   StepperItem,
   img: Image,
-  a: Link,
+  a: Link
 };
 
 // Preprocessing plugin - for code copy functionality
@@ -81,12 +81,12 @@ export async function parseMarkdown<Frontmatter>(rawMarkdown: string) {
     .use(postProcess) // Custom postprocessing
     .use(rehypeReact, {
       ...production,
-      components,
+      components
     } as any) // Convert to React element
     .process(content);
 
   return {
     frontmatter: frontmatter as Frontmatter,
-    content: file.result as React.ReactElement,
+    content: file.result as React.ReactElement
   };
 }

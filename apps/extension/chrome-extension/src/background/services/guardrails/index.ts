@@ -3,7 +3,8 @@
  * Provides content sanitization and basic security checks
  */
 
-import { createLogger } from "@onpiste/logger";
+import { createLogger } from "@cot/extension-logger";
+
 import { cleanEmptyTags, detectThreats, sanitizeContent } from "./sanitizer";
 import type { SanitizationResult, ValidationResult } from "./types";
 import { ThreatType } from "./types";
@@ -14,7 +15,7 @@ const logger = createLogger("SecurityGuardrails");
  * Main security guardrails service
  * Kept simple for v1 with room for expansion
  */
-export class SecurityGuardrails {
+class SecurityGuardrails {
   private strictMode = false;
   private enabled = true;
 
@@ -27,7 +28,7 @@ export class SecurityGuardrails {
     }
 
     logger.info(
-      `Security guardrails initialized - enabled: ${this.enabled}, strict: ${this.strictMode}`,
+      `Security guardrails initialized - enabled: ${this.enabled}, strict: ${this.strictMode}`
     );
   }
 
@@ -37,12 +38,15 @@ export class SecurityGuardrails {
    * @param options - Configuration options including strict mode
    * @returns Sanitization result with cleaned content and threat information
    */
-  sanitize(content: string | undefined, options?: { strict?: boolean }): SanitizationResult {
+  sanitize(
+    content: string | undefined,
+    options?: { strict?: boolean }
+  ): SanitizationResult {
     if (!this.enabled) {
       return {
         sanitized: content || "",
         threats: [],
-        modified: false,
+        modified: false
       };
     }
 
@@ -93,13 +97,13 @@ export class SecurityGuardrails {
       return {
         isValid: false,
         threats,
-        message: `Content contains ${threats.length} security threat(s)`,
+        message: `Content contains ${threats.length} security threat(s)`
       };
     }
 
     // In normal mode, only critical threats are invalid
     const criticalThreats = threats.filter(
-      (t) => t === ThreatType.TASK_OVERRIDE || t === ThreatType.DANGEROUS_ACTION,
+      (t) => t === ThreatType.TASK_OVERRIDE || t === ThreatType.DANGEROUS_ACTION
     );
 
     return {
@@ -108,7 +112,7 @@ export class SecurityGuardrails {
       message:
         criticalThreats.length > 0
           ? `Content contains ${criticalThreats.length} critical threat(s)`
-          : `Content contains ${threats.length} non-critical threat(s)`,
+          : `Content contains ${threats.length} non-critical threat(s)`
     };
   }
 

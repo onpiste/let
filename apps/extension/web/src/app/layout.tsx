@@ -1,12 +1,14 @@
-import type { Metadata } from "next";
-import { Onest } from "next/font/google";
-import "@workspace/ui/globals.css";
-import Script from "next/script";
-import type { ReactNode } from "react";
 // import { CookiesProvider } from "@/app/cookies-provider";
 import { TRPCProvider } from "@/components/providers/trpc-provider";
 import { BRAND_CONFIG } from "@/config/brand.config";
+
+import "@cot/extension-ui/globals.css";
 import { DEFAULT_THEME, ThemeScript } from "@/lib/theme/theme-script";
+import type { Metadata } from "next";
+import { Onest } from "next/font/google";
+import Script from "next/script";
+import type { ReactNode } from "react";
+
 import Providers from "./providers";
 
 const onest = Onest({ subsets: ["latin"] });
@@ -25,28 +27,36 @@ export const metadata: Metadata = {
     "automation tool",
     "browser ai",
     "web scraping",
-    "productivity tools",
+    "productivity tools"
   ],
   alternates: {
-    canonical: "/",
+    canonical: "/"
   },
   openGraph: {
     siteName: "OnPiste",
-    url: "https://onpiste.work",
-  },
+    url: "https://onpiste.work"
+  }
   // favicon, manifest, etc. can be configured in public directory or _document
 };
 
 export default function RootLayout({
-  children,
+  children
 }: Readonly<{
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme={DEFAULT_THEME} className={DEFAULT_THEME} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme={DEFAULT_THEME}
+      className={DEFAULT_THEME}
+      suppressHydrationWarning
+    >
       <head>
         <ThemeScript />
-        <meta name="google-signin-client_id" content={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID} />
+        <meta
+          name="google-signin-client_id"
+          content={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
+        />
       </head>
       <body className={onest.className}>
         <TRPCProvider>
@@ -99,9 +109,9 @@ export default function RootLayout({
               sameAs: [
                 BRAND_CONFIG.url.discord,
                 BRAND_CONFIG.social.twitter.url,
-                BRAND_CONFIG.social.github.url,
-              ],
-            }),
+                BRAND_CONFIG.social.github.url
+              ]
+            })
           }}
         />
 
@@ -119,9 +129,9 @@ export default function RootLayout({
               potentialAction: {
                 "@type": "SearchAction",
                 target: "https://onpiste.work/search?q={search_term_string}",
-                "query-input": "required name=search_term_string",
-              },
-            }),
+                "query-input": "required name=search_term_string"
+              }
+            })
           }}
         />
 
@@ -140,41 +150,44 @@ export default function RootLayout({
                 {
                   "@type": "SiteNavigationElement",
                   name: "Features",
-                  description: "Discover OnPiste's powerful AI browser automation features",
-                  url: "https://onpiste.work/#features",
+                  description:
+                    "Discover OnPiste's powerful AI browser automation features",
+                  url: "https://onpiste.work/#features"
                 },
                 {
                   "@type": "SiteNavigationElement",
                   name: "Documentation",
                   description: "Learn how to use OnPiste Chrome extension",
-                  url: "https://onpiste.work/docs",
+                  url: "https://onpiste.work/docs"
                 },
                 {
                   "@type": "SiteNavigationElement",
                   name: "Pricing",
                   description: "Flexible pricing plans for OnPiste users",
-                  url: "https://onpiste.work/pricing",
+                  url: "https://onpiste.work/pricing"
                 },
                 {
                   "@type": "SiteNavigationElement",
                   name: "Integrations",
-                  description: "Explore integrations for OnPiste browser automation workflows",
-                  url: "https://onpiste.work/integrations",
+                  description:
+                    "Explore integrations for OnPiste browser automation workflows",
+                  url: "https://onpiste.work/integrations"
                 },
                 {
                   "@type": "SiteNavigationElement",
                   name: "Blog",
-                  description: "Tips, tutorials, and insights about AI browser automation",
-                  url: "https://onpiste.work/blogs",
+                  description:
+                    "Tips, tutorials, and insights about AI browser automation",
+                  url: "https://onpiste.work/blogs"
                 },
                 {
                   "@type": "SiteNavigationElement",
                   name: "Community",
                   description: "Join the OnPiste community on Discord",
-                  url: BRAND_CONFIG.url.discord,
-                },
-              ],
-            }),
+                  url: BRAND_CONFIG.url.discord
+                }
+              ]
+            })
           }}
         />
 
@@ -193,8 +206,8 @@ export default function RootLayout({
                   name: "How do I install the OnPiste Chrome extension?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "You can install OnPiste from the Chrome Web Store. Visit the Chrome Web Store page, click 'Add to Chrome'",
-                  },
+                    text: "You can install OnPiste from the Chrome Web Store. Visit the Chrome Web Store page, click 'Add to Chrome'"
+                  }
                 },
 
                 {
@@ -202,35 +215,35 @@ export default function RootLayout({
                   name: "Is my data private when using OnPiste?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "Yes! OnPiste runs entirely in your local browser. Your credentials and browsing data never leave your machine. All automation happens client-side, and you connect directly to your chosen LLM provider.",
-                  },
+                    text: "Yes! OnPiste runs entirely in your local browser. Your credentials and browsing data never leave your machine. All automation happens client-side, and you connect directly to your chosen LLM provider."
+                  }
                 },
                 {
                   "@type": "Question",
                   name: "What is the difference between free and premium features?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "The premium plan on this website provides additional benefits like usage analytics dashboard, priority support, and advanced features for power users.",
-                  },
+                    text: "The premium plan on this website provides additional benefits like usage analytics dashboard, priority support, and advanced features for power users."
+                  }
                 },
                 {
                   "@type": "Question",
                   name: "How do the AI agents work together?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "OnPiste uses a multi-agent system where the Navigator handles web interactions, the Planner creates and adjusts task strategies, and the Validator ensures task completion. These agents collaborate through Chrome's messaging APIs to accomplish complex web automation tasks.",
-                  },
+                    text: "OnPiste uses a multi-agent system where the Navigator handles web interactions, the Planner creates and adjusts task strategies, and the Validator ensures task completion. These agents collaborate through Chrome's messaging APIs to accomplish complex web automation tasks."
+                  }
                 },
                 {
                   "@type": "Question",
                   name: "Which browsers are supported?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "OnPiste officially supports Chrome and Edge browsers. While it may work on other Chromium-based browsers, we recommend using Chrome or Edge for the best experience and guaranteed compatibility.",
-                  },
-                },
-              ],
-            }),
+                    text: "OnPiste officially supports Chrome and Edge browsers. While it may work on other Chromium-based browsers, we recommend using Chrome or Edge for the best experience and guaranteed compatibility."
+                  }
+                }
+              ]
+            })
           }}
         />
 
@@ -252,14 +265,14 @@ export default function RootLayout({
               offers: {
                 "@type": "Offer",
                 price: "0",
-                priceCurrency: "USD",
+                priceCurrency: "USD"
               },
               aggregateRating: {
                 "@type": "AggregateRating",
                 ratingValue: "4.8",
-                ratingCount: "100",
-              },
-            }),
+                ratingCount: "100"
+              }
+            })
           }}
         />
       </body>

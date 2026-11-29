@@ -60,7 +60,7 @@ Every traditional automation tool relies on selectors—CSS, XPath, ID, class na
 driver.findElement(By.id("submit-button")).click();
 
 // Puppeteer example
-await page.click('#login-form > button.submit-btn');
+await page.click("#login-form > button.submit-btn");
 
 // Playwright example
 await page.locator('[data-testid="submit"]').click();
@@ -80,6 +80,7 @@ await page.locator('[data-testid="submit"]').click();
 ```
 
 **Industry data (2026):**
+
 - Average website redesign frequency: Every 6-12 months
 - Automation scripts that break: 70-85% per redesign
 - Time to fix broken scripts: 2-4 hours per script
@@ -92,15 +93,17 @@ Traditional tools don't "understand" pages—they just follow instructions.
 **Example: Finding a product's "Add to Cart" button**
 
 **Traditional approach:**
+
 ```javascript
 // You must specify exact location
 const button = await page.$eval(
-  'div.product-card > div.actions > button.add-to-cart',
-  el => el
+  "div.product-card > div.actions > button.add-to-cart",
+  (el) => el
 );
 ```
 
 **What if:**
+
 - The button is in a modal?
 - It's rendered by JavaScript after page load?
 - The layout changed from grid to list view?
@@ -115,15 +118,17 @@ Traditional automation follows predetermined paths—no adaptation.
 **Scenario: Login flow**
 
 **Traditional:**
+
 ```javascript
-await page.goto('https://example.com');
-await page.type('#username', 'user@example.com');
-await page.type('#password', 'password123');
-await page.click('#login-button');
+await page.goto("https://example.com");
+await page.type("#username", "user@example.com");
+await page.type("#password", "password123");
+await page.click("#login-button");
 await page.waitForNavigation();
 ```
 
 **What if:**
+
 - Site shows a CAPTCHA?
 - Two-factor authentication is required?
 - "Remember me" checkbox appears?
@@ -136,6 +141,7 @@ await page.waitForNavigation();
 When traditional automation fails, it stops. No recovery. No adaptation.
 
 **Failure cascade:**
+
 ```
 Step 1: Navigate to page ✓
 Step 2: Click button ✗ (element not found)
@@ -148,6 +154,7 @@ Manual intervention required: Yes
 ```
 
 **LLM-powered alternative:**
+
 ```
 Step 1: Navigate to page ✓
 Step 2: Click button ✗ (element not found)
@@ -167,16 +174,19 @@ Manual intervention required: No
 ### The Paradigm Shift
 
 **Traditional: Imperative**
+
 ```
 "Click the element with ID 'submit'"
 ```
 
 **LLM-Powered: Declarative**
+
 ```
 "Submit the form"
 ```
 
 **The agent figures out:**
+
 - Where is the form?
 - Which button submits it?
 - How to click it?
@@ -206,6 +216,7 @@ Results (with confidence scores)
 ### How Agents "See" Web Pages
 
 **Traditional tools see:**
+
 ```html
 <div class="product" data-id="12345">
   <h2 class="title">Product Name</h2>
@@ -214,6 +225,7 @@ Results (with confidence scores)
 ```
 
 **LLM agents understand:**
+
 ```
 📦 Product Card
    ├─ Title: "Product Name"
@@ -224,6 +236,7 @@ Results (with confidence scores)
 ```
 
 **Agents use:**
+
 1. **Visual analysis** (screenshot understanding)
 2. **DOM structure** (HTML semantics)
 3. **Text content** (natural language understanding)
@@ -235,6 +248,7 @@ Results (with confidence scores)
 **Input:** "Find the most expensive product"
 
 **LLM reasoning:**
+
 ```
 Step 1: Identify all products on page
   → Found 24 product cards
@@ -253,14 +267,15 @@ Step 5: Return result
 ```
 
 **Generated actions:**
+
 ```javascript
 // Agent generates these dynamically
 [
-  { type: 'scroll', target: 'bottom' },
-  { type: 'extract', selector: '.product-card', fields: ['name', 'price'] },
-  { type: 'analyze', operation: 'find_max', field: 'price' },
-  { type: 'return', data: result }
-]
+  { type: "scroll", target: "bottom" },
+  { type: "extract", selector: ".product-card", fields: ["name", "price"] },
+  { type: "analyze", operation: "find_max", field: "price" },
+  { type: "return", data: result }
+];
 ```
 
 **Key difference:** Actions are generated based on page state, not hardcoded.
@@ -313,6 +328,7 @@ for product in products:
 ```
 
 **Problems:**
+
 - 5 different selector sets (one per site)
 - Must handle missing elements manually
 - No adaptation if layout changes
@@ -323,26 +339,27 @@ for product in products:
 #### LLM-Powered Approach
 
 ```typescript
-import { OnPisteAgent } from '@onpiste/core';
+import { OnPisteAgent } from "@onpiste/core";
 
 const agent = new OnPisteAgent();
 
 const sites = [
-  'https://www.amazon.com/s?k=laptop',
-  'https://www.ebay.com/sch/i.html?_nkw=laptop',
-  'https://www.walmart.com/search?q=laptop',
-  'https://www.bestbuy.com/site/searchpage.jsp?st=laptop',
-  'https://www.newegg.com/p/pl?d=laptop'
+  "https://www.amazon.com/s?k=laptop",
+  "https://www.ebay.com/sch/i.html?_nkw=laptop",
+  "https://www.walmart.com/search?q=laptop",
+  "https://www.bestbuy.com/site/searchpage.jsp?st=laptop",
+  "https://www.newegg.com/p/pl?d=laptop"
 ];
 
 const results = await agent.execute({
   task: "Extract product name, price, rating, and availability",
   sites: sites,
-  format: 'json'
+  format: "json"
 });
 ```
 
 **Advantages:**
+
 - Same code works on all sites
 - Adapts to different layouts automatically
 - Handles missing fields gracefully
@@ -352,15 +369,15 @@ const results = await agent.execute({
 
 ### Performance Metrics
 
-| Metric | Selenium/Puppeteer | LLM-Powered | Winner |
-|--------|-------------------|-------------|---------|
-| Development time | 40 hours | 2 hours | **LLM (20x faster)** |
-| Lines of code | 1,200 | 15 | **LLM (80x less)** |
-| Maintenance/year | 80 hours | 5 hours | **LLM (16x less)** |
-| Success rate (initial) | 85% | 92% | **LLM** |
-| Success rate (after 6 months) | 45% | 89% | **LLM (2x better)** |
-| Adaptation to changes | Manual | Automatic | **LLM** |
-| Cross-site compatibility | Site-specific | Universal | **LLM** |
+| Metric                        | Selenium/Puppeteer | LLM-Powered | Winner               |
+| ----------------------------- | ------------------ | ----------- | -------------------- |
+| Development time              | 40 hours           | 2 hours     | **LLM (20x faster)** |
+| Lines of code                 | 1,200              | 15          | **LLM (80x less)**   |
+| Maintenance/year              | 80 hours           | 5 hours     | **LLM (16x less)**   |
+| Success rate (initial)        | 85%                | 92%         | **LLM**              |
+| Success rate (after 6 months) | 45%                | 89%         | **LLM (2x better)**  |
+| Adaptation to changes         | Manual             | Automatic   | **LLM**              |
+| Cross-site compatibility      | Site-specific      | Universal   | **LLM**              |
 
 ### Reliability Test: Site Redesign Resilience
 
@@ -399,18 +416,21 @@ const results = await agent.execute({
 **Challenge:** Monitor competitor pricing across 50 websites
 
 **Before (Selenium):**
+
 - 50 separate scripts (one per site)
 - 12 developers maintaining scripts
 - 60% uptime (constant breakages)
 - $180,000/year maintenance cost
 
 **After (LLM-powered):**
+
 - 1 unified script
 - 2 developers for oversight
 - 94% uptime
 - $30,000/year maintenance cost
 
 **ROI:**
+
 - **$150,000/year savings**
 - 10x improvement in reliability
 - 85% reduction in developer time
@@ -421,31 +441,37 @@ const results = await agent.execute({
 **Challenge:** Cross-browser testing across 200 user flows
 
 **Before (Playwright):**
+
 ```javascript
 // Example test - breaks frequently
-test('user can checkout', async ({ page }) => {
-  await page.goto('/products');
-  await page.click('[data-testid="add-to-cart"]');  // Breaks when testid changes
-  await page.click('[data-testid="checkout"]');     // Breaks when testid changes
-  await page.fill('#email', 'test@example.com');    // Breaks when id changes
+test("user can checkout", async ({ page }) => {
+  await page.goto("/products");
+  await page.click('[data-testid="add-to-cart"]'); // Breaks when testid changes
+  await page.click('[data-testid="checkout"]'); // Breaks when testid changes
+  await page.fill("#email", "test@example.com"); // Breaks when id changes
   // ... 20 more brittle selectors
 });
 ```
 
 **Maintenance burden:**
+
 - 40% of tests fail after each deployment
 - 3 QA engineers spend 20 hours/week fixing tests
 - Testing bottleneck delays releases
 
 **After (LLM-powered):**
+
 ```javascript
 // Tests described in natural language
-test('user can checkout', async ({ agent }) => {
-  await agent.execute('Add a product to cart and complete checkout with email test@example.com');
+test("user can checkout", async ({ agent }) => {
+  await agent.execute(
+    "Add a product to cart and complete checkout with email test@example.com"
+  );
 });
 ```
 
 **Results:**
+
 - 92% test stability (vs 60% before)
 - 85% reduction in test maintenance time
 - Deployment velocity increased 3x
@@ -456,16 +482,19 @@ test('user can checkout', async ({ agent }) => {
 **Challenge:** Migrate patient records from legacy system to modern EHR
 
 **Before (Puppeteer):**
+
 - Manual script for each record type
 - Frequent failures requiring manual intervention
 - 6 months estimated completion time
 
 **After (LLM-powered):**
+
 - Adaptive agent handles all record types
 - Automatic error recovery
 - **Completed in 6 weeks** (4x faster)
 
 **Impact:**
+
 - $2.4M cost savings
 - Zero data loss (validated)
 - Staff productivity increased immediately
@@ -479,6 +508,7 @@ LLM-powered automation isn't always the answer. Traditional tools excel in speci
 **1. Extreme Performance Requirements**
 
 Traditional tools are faster:
+
 - **Selenium:** ~50ms per action
 - **LLM-powered:** ~500-1500ms per action (due to LLM inference time)
 
@@ -496,8 +526,8 @@ LLM-powered tools often require API calls to cloud models.
 
 ```javascript
 // Traditional is fine here
-await page.goto('https://internal-dashboard.com');
-await page.click('#download-report');
+await page.goto("https://internal-dashboard.com");
+await page.click("#download-report");
 ```
 
 **No need for AI** when the task is trivial and stable.
@@ -505,10 +535,12 @@ await page.click('#download-report');
 **4. Cost-Sensitive, High-Volume Operations**
 
 **LLM API costs:**
+
 - GPT-4: $0.03 per 1K tokens (input) + $0.06 per 1K tokens (output)
 - Claude: $0.015 per 1K tokens
 
 **For 1 million operations:**
+
 - Traditional: Infrastructure costs only (~$100/month)
 - LLM-powered: $5,000-$15,000/month (depending on complexity)
 
@@ -543,6 +575,7 @@ Some industries require deterministic, auditable automation.
 ```
 
 **Prioritize migrations:**
+
 1. High failure rate + High business impact = **Migrate first**
 2. High complexity + Frequent changes = **Strong candidate**
 3. Low failure + Stable = **Keep traditional**
@@ -555,10 +588,10 @@ Some industries require deterministic, auditable automation.
 
 ```javascript
 // Before: 200 lines of brittle Selenium code
-const products = await driver.findElements(By.css('.product-card'));
+const products = await driver.findElements(By.css(".product-card"));
 for (const product of products) {
-  const name = await product.findElement(By.css('.name')).getText();
-  const price = await product.findElement(By.css('.price')).getText();
+  const name = await product.findElement(By.css(".name")).getText();
+  const price = await product.findElement(By.css(".price")).getText();
   // ... 20 more lines per product
 }
 
@@ -570,6 +603,7 @@ const products = await agent.execute({
 ```
 
 **Measure:**
+
 - Development time saved
 - Code reduction percentage
 - Reliability improvement
@@ -588,6 +622,7 @@ Low Impact   │ [Migrate Soon] │ [Keep Traditional]
 ```
 
 **Rollout strategy:**
+
 1. Migrate critical, high-failure scripts first
 2. Run new and old in parallel (validate results match)
 3. Gradually increase LLM-powered percentage
@@ -601,10 +636,10 @@ Low Impact   │ [Migrate Soon] │ [Keep Traditional]
 // Add business-specific context
 const agent = new OnPisteAgent({
   context: {
-    domain: 'e-commerce',
-    brand: 'Example Corp',
+    domain: "e-commerce",
+    brand: "Example Corp",
     customSelectors: {
-      productCard: '.custom-product-element',
+      productCard: ".custom-product-element",
       addToCart: '[data-action="add"]'
     }
   }
@@ -612,6 +647,7 @@ const agent = new OnPisteAgent({
 ```
 
 **Benefits:**
+
 - Faster execution (agent learns your sites)
 - Higher accuracy (domain-specific knowledge)
 - Lower costs (fewer retries needed)
@@ -625,12 +661,14 @@ const agent = new OnPisteAgent({
 #### Traditional Automation (Selenium + Playwright)
 
 **Year 1:**
+
 - Development: 3 developers × $120k = $360k
 - Infrastructure: $12k
 - Tooling/licenses: $5k
 - **Total: $377k**
 
 **Year 2-3 (each year):**
+
 - Maintenance: 2 developers × $120k = $240k
 - Infrastructure: $15k
 - Script rewrites (after redesigns): $80k
@@ -641,12 +679,14 @@ const agent = new OnPisteAgent({
 #### LLM-Powered Automation
 
 **Year 1:**
+
 - Development: 1 developer × $120k = $120k
 - LLM API costs: $24k ($2k/month)
 - Platform costs: $12k
 - **Total: $156k**
 
 **Year 2-3 (each year):**
+
 - Maintenance: 0.5 developer × $120k = $60k
 - LLM API costs: $24k
 - Platform costs: $12k
@@ -719,16 +759,16 @@ class HybridExecutor {
 
 ### Decision Matrix
 
-| Task Type | Recommended Approach | Reasoning |
-|-----------|---------------------|-----------|
-| Login to known site | Traditional | Stable selectors, speed matters |
-| Navigate complex multi-step | LLM | Adaptation needed |
-| Extract data from table | Traditional | Simple, fast, deterministic |
-| Extract data from varied layouts | LLM | Requires understanding |
-| Fill form (known structure) | Traditional | Fast, no intelligence needed |
-| Fill form (unknown structure) | LLM | Must understand fields |
-| Click through wizard | Hybrid | LLM plans, traditional executes |
-| Handle errors | LLM | Requires reasoning |
+| Task Type                        | Recommended Approach | Reasoning                       |
+| -------------------------------- | -------------------- | ------------------------------- |
+| Login to known site              | Traditional          | Stable selectors, speed matters |
+| Navigate complex multi-step      | LLM                  | Adaptation needed               |
+| Extract data from table          | Traditional          | Simple, fast, deterministic     |
+| Extract data from varied layouts | LLM                  | Requires understanding          |
+| Fill form (known structure)      | Traditional          | Fast, no intelligence needed    |
+| Fill form (unknown structure)    | LLM                  | Must understand fields          |
+| Click through wizard             | Hybrid               | LLM plans, traditional executes |
+| Handle errors                    | LLM                  | Requires reasoning              |
 
 ### Example Hybrid Implementation
 
@@ -744,8 +784,8 @@ async function scrapeProducts(url: string) {
   });
 
   // Traditional: Fast extraction with LLM-discovered selectors
-  const products = await page.$$eval(structure.selector, elements =>
-    elements.map(el => ({
+  const products = await page.$$eval(structure.selector, (elements) =>
+    elements.map((el) => ({
       name: el.querySelector(structure.nameSelector)?.textContent,
       price: el.querySelector(structure.priceSelector)?.textContent,
       rating: el.querySelector(structure.ratingSelector)?.textContent
@@ -757,6 +797,7 @@ async function scrapeProducts(url: string) {
 ```
 
 **Benefits:**
+
 - LLM intelligence for discovery
 - Traditional speed for execution
 - 80% cost savings vs pure LLM
@@ -767,11 +808,13 @@ async function scrapeProducts(url: string) {
 ### Current Adoption Rates (2026)
 
 **Enterprise adoption:**
+
 - 38% using LLM-powered automation in production
 - 62% evaluating or piloting
 - 85% expect to adopt within 2 years
 
 **Market trends:**
+
 - Traditional tool usage declining 15% year-over-year
 - LLM automation market growing 180% year-over-year
 - $12.4B market size expected by 2027
@@ -781,6 +824,7 @@ async function scrapeProducts(url: string) {
 **1. Multimodal Understanding**
 
 Future agents combine:
+
 - Text analysis
 - Visual recognition (screenshots)
 - Audio understanding (video content)
@@ -809,6 +853,7 @@ class LearningAgent extends Agent {
 **3. Cross-Platform Unification**
 
 One agent for:
+
 - Web browsers
 - Mobile apps
 - Desktop applications
@@ -819,9 +864,9 @@ One agent for:
 
 ```javascript
 // Future testing
-describe('E-commerce checkout flow', () => {
-  test('User should be able to complete purchase', async ({ agent }) => {
-    await agent.execute('Complete a purchase with test payment details');
+describe("E-commerce checkout flow", () => {
+  test("User should be able to complete purchase", async ({ agent }) => {
+    await agent.execute("Complete a purchase with test payment details");
   });
 
   // Agent:
@@ -837,12 +882,14 @@ describe('E-commerce checkout flow', () => {
 ### Industry Predictions
 
 **By 2027:**
+
 - 70% of new automation projects will use LLM-powered tools
 - Traditional tools relegated to legacy systems and edge cases
 - Hybrid approaches become standard
 - Developer productivity increases 5-10x
 
 **By 2028:**
+
 - Natural language becomes primary automation interface
 - Traditional selector-based approaches seen as "legacy"
 - AI agents autonomously maintain and update automation
@@ -855,6 +902,7 @@ describe('E-commerce checkout flow', () => {
 **Yes, with caveats.**
 
 **Production-ready for:**
+
 - ✅ Data scraping and extraction
 - ✅ Testing automation (non-critical flows)
 - ✅ Data migration projects
@@ -862,6 +910,7 @@ describe('E-commerce checkout flow', () => {
 - ✅ Internal workflow automation
 
 **Use with caution for:**
+
 - ⚠️ Financial transactions (validate rigorously)
 - ⚠️ Healthcare/regulated industries (compliance review needed)
 - ⚠️ High-security environments (data privacy considerations)
@@ -873,6 +922,7 @@ describe('E-commerce checkout flow', () => {
 **Mitigation strategies:**
 
 **1. Fallback to cached strategies:**
+
 ```typescript
 class ResilientAgent {
   async execute(task: Task) {
@@ -887,17 +937,19 @@ class ResilientAgent {
 ```
 
 **2. Multi-provider redundancy:**
+
 ```typescript
 const agent = new Agent({
   providers: [
-    { name: 'openai', priority: 1 },
-    { name: 'anthropic', priority: 2 },
-    { name: 'local-model', priority: 3 }
+    { name: "openai", priority: 1 },
+    { name: "anthropic", priority: 2 },
+    { name: "local-model", priority: 3 }
   ]
 });
 ```
 
 **3. Hybrid mode:**
+
 - LLM for strategy
 - Traditional for execution
 - Works even if LLM unavailable
@@ -907,27 +959,30 @@ const agent = new Agent({
 **Options:**
 
 **1. Local models:**
+
 ```typescript
 // Run LLM entirely on your infrastructure
 const agent = new Agent({
-  provider: 'local',
-  model: 'llama-3-70b',
-  endpoint: 'http://localhost:8080'
+  provider: "local",
+  model: "llama-3-70b",
+  endpoint: "http://localhost:8080"
 });
 ```
 
 **2. Anonymization:**
+
 ```typescript
 const agent = new Agent({
   privacy: {
     anonymize: true,
-    excludeFields: ['email', 'ssn', 'credit_card'],
+    excludeFields: ["email", "ssn", "credit_card"],
     hashSensitiveData: true
   }
 });
 ```
 
 **3. On-device processing:**
+
 - Chrome extensions with local AI (e.g., OnPiste with Gemini Nano)
 - All processing in browser
 - No data sent externally
@@ -949,19 +1004,21 @@ const agent = new Agent({
 **Testing strategies:**
 
 **1. Output validation:**
+
 ```typescript
-test('data extraction accuracy', async () => {
-  const result = await agent.execute('Extract product prices');
+test("data extraction accuracy", async () => {
+  const result = await agent.execute("Extract product prices");
 
   expect(result.data).toHaveLength(50);
-  expect(result.data[0]).toHaveProperty('price');
+  expect(result.data[0]).toHaveProperty("price");
   expect(result.data[0].price).toMatch(/^\$\d+\.\d{2}$/);
 });
 ```
 
 **2. Comparison testing:**
+
 ```typescript
-test('matches traditional output', async () => {
+test("matches traditional output", async () => {
   const llmResult = await llmAgent.execute(task);
   const traditionalResult = await traditionalScript.execute(task);
 
@@ -970,6 +1027,7 @@ test('matches traditional output', async () => {
 ```
 
 **3. Confidence scoring:**
+
 ```typescript
 const result = await agent.execute(task);
 
@@ -993,6 +1051,7 @@ The shift from traditional automation to LLM-powered systems represents the bigg
 - ✅ Production-ready for most use cases
 
 **Recommendation:**
+
 - Start with hybrid approach (minimize risk)
 - Migrate high-maintenance scripts first (maximize impact)
 - Run parallel validation initially (build confidence)

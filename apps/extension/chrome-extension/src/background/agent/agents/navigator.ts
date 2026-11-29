@@ -6,16 +6,18 @@
  * as tools and the LLM decides which tool to call.
  */
 
-import { createLogger } from "@onpiste/logger";
 import { HistoryTreeProcessor } from "@src/background/browser/dom/history/service";
 import { calcBranchPathHashSet } from "@src/background/browser/dom/views";
 import {
   type BrowserState,
   BrowserStateHistory,
-  URLNotAllowedError,
+  URLNotAllowedError
 } from "@src/background/browser/views";
 import { repairJsonString } from "@src/background/utils";
 import { z } from "zod";
+
+import { createLogger } from "@cot/extension-logger";
+
 import type { Action } from "../actions/builder";
 import { toolRegistry } from "../actions/tool-registry";
 import { Actors, ExecutionState } from "../event/types";
@@ -26,9 +28,14 @@ import {
   ActionResult,
   type AgentOutput,
   agentBrainSchema,
-  type WrappedActionResult,
+  type WrappedActionResult
 } from "../types";
-import { BaseAgent, type BaseAgentOptions, type ExtraAgentOptions } from "./base";
+import { expandAgentOutputCalls } from "./agent-output";
+import {
+  BaseAgent,
+  type BaseAgentOptions,
+  type ExtraAgentOptions
+} from "./base";
 import {
   ChatModelAuthError,
   ChatModelBadRequestError,
@@ -41,7 +48,7 @@ import {
   isExtensionConflictError,
   isForbiddenError,
   LLM_FORBIDDEN_ERROR_MESSAGE,
-  RequestCancelledError,
+  RequestCancelledError
 } from "./errors";
 
 const logger = createLogger("NavigatorAgent");
@@ -60,7 +67,7 @@ const PAGE_CHANGE_ACTIONS = new Set([
   "go_forward",
   "open_tab",
   "search_google",
-  "refresh_page",
+  "refresh_page"
 ]);
 
 /**
@@ -78,7 +85,7 @@ const NAVIGATION_ACTIONS = new Set([
   "open_tab",
   "refresh_page",
   "click_element",
-  "switch_tab",
+  "switch_tab"
 ]);
 
 const READ_ONLY_ACTIONS = new Set([
@@ -89,7 +96,7 @@ const READ_ONLY_ACTIONS = new Set([
   "get_url",
   "get_title",
   "screenshot",
-  "wait",
+  "wait"
 ]);
 
 /**
@@ -97,7 +104,7 @@ const READ_ONLY_ACTIONS = new Set([
  */
 const navigatorOutputSchema = z.object({
   current_state: agentBrainSchema,
-  action: z.array(z.record(z.unknown())),
+  action: z.array(z.record(z.unknown()))
 });
 
 type NavigatorOutput = z.infer<typeof navigatorOutputSchema>;
@@ -112,11 +119,14 @@ export interface NavigatorResult {
 /**
  * NavigatorAgent using OpenAI SDK with native tool calling
  */
-export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, NavigatorResult> {
+export class NavigatorAgent extends BaseAgent<
+  typeof navigatorOutputSchema,
+  NavigatorResult
+> {
   constructor(
     actions: Action[],
     options: BaseAgentOptions,
-    extraOptions?: Partial<ExtraAgentOptions>,
+    extraOptions?: Partial<ExtraAgentOptions>
   ) {
     super(navigatorOutputSchema, options, { ...extraOptions, id: "navigator" });
     // Note: Actions are registered in Executor constructor to avoid duplicate registration
@@ -134,7 +144,7 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
    */
   async execute(): Promise<AgentOutput<NavigatorResult>> {
     const agentOutput: AgentOutput<NavigatorResult> = {
-      id: this.id,
+      id: this.id
     };
 
     let cancelled = false;
@@ -143,7 +153,11 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
     let actionResults: ActionResult[] = [];
 
     try {
-      this.context.emitEvent(Actors.NAVIGATOR, ExecutionState.STEP_START, "Navigating...");
+      this.context.emitEvent(
+        Actors.NAVIGATOR,
+        ExecutionState.STEP_START,
+        "Navigating..."
+      );
 
       const messageManager = this.context.messageManager;
 
@@ -166,7 +180,11 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
       const tools = this.getToolsForOpenAI();
 
       // Invoke the model with tools
-      const result = await this.invokeWithTools(messages, tools);
+      const raw = await this.invokeWithTools(messages, tools);
+      const result = {
+        ...raw,
+        toolCalls: expandAgentOutputCalls(raw.toolCalls)
+      };
 
       // Check if the task is paused or stopped
       if (this.context.paused || this.context.stopped) {
@@ -179,27 +197,33 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
         const planFromTools = {
           evaluation_previous_goal: "Tool call executed",
           memory: result.content ?? "",
-          next_goal: "Continue with next action",
+          next_goal: "Continue with next action"
         };
         const actionsFromTools = result.toolCalls.map((tc) => ({
           name: tc.function.name,
-          args: JSON.parse(tc.function.arguments),
+          args: JSON.parse(tc.function.arguments)
         }));
         logger.info("[Navigator] plan from chat/completions (tool calls)", {
           current_state: planFromTools,
-          actions: actionsFromTools,
+          actions: actionsFromTools
         });
 
         logger.info(`[TRACE:${this.context.traceId}] NAVIGATOR_ACTIONS`, {
           step: this.context.nSteps,
           mode: "tool_calls",
           actionCount: actionsFromTools.length,
-          actions: actionsFromTools.map((a) => ({ name: a.name, args: a.args })),
-          tokenUsage: result.tokenUsage,
+          actions: actionsFromTools.map((a) => ({
+            name: a.name,
+            args: a.args
+          })),
+          tokenUsage: result.tokenUsage
         });
 
         // Execute tool calls
-        const toolResults = await this.executeToolCallsWithContext(result.toolCalls, currentState);
+        const toolResults = await this.executeToolCallsWithContext(
+          result.toolCalls,
+          currentState
+        );
         actionResults = toolResults.map(
           (r) =>
             new ActionResult({
@@ -208,8 +232,8 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
               extractedContent: r.extractedContent,
               error: r.error,
               includeInMemory: r.includeInMemory,
-              interactedElement: r.interactedElement,
-            }),
+              interactedElement: r.interactedElement
+            })
         );
 
         // Build a NavigatorOutput from tool-call results so memory is persisted to message history.
@@ -228,11 +252,11 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
           current_state: {
             evaluation_previous_goal: planFromTools.evaluation_previous_goal,
             memory: planFromTools.memory || `Executed: ${actionSummary}`,
-            next_goal: planFromTools.next_goal,
+            next_goal: planFromTools.next_goal
           },
           action: result.toolCalls.map((tc) => ({
-            [tc.function.name]: JSON.parse(tc.function.arguments),
-          })),
+            [tc.function.name]: JSON.parse(tc.function.arguments)
+          }))
         };
 
         modelOutputString = JSON.stringify(result.output);
@@ -244,7 +268,7 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
 
         logger.info("[Navigator] plan from chat/completions (JSON mode)", {
           current_state: result.output.current_state,
-          actions: result.output.action,
+          actions: result.output.action
         });
 
         logger.info(`[TRACE:${this.context.traceId}] NAVIGATOR_ACTIONS`, {
@@ -255,7 +279,7 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
             const entry = Object.entries(a).find(([, v]) => v !== null);
             return entry ? { name: entry[0], args: entry[1] } : a;
           }),
-          tokenUsage: result.tokenUsage,
+          tokenUsage: result.tokenUsage
         });
 
         // Execute actions
@@ -279,10 +303,17 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
       }
 
       // Emit event
-      this.context.emitEvent(Actors.NAVIGATOR, ExecutionState.STEP_OK, "Navigation done");
+      this.context.emitEvent(
+        Actors.NAVIGATOR,
+        ExecutionState.STEP_OK,
+        "Navigation done"
+      );
 
       let done = false;
-      if (actionResults.length > 0 && actionResults[actionResults.length - 1].isDone) {
+      if (
+        actionResults.length > 0 &&
+        actionResults[actionResults.length - 1].isDone
+      ) {
         done = true;
       }
 
@@ -291,7 +322,8 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
       return agentOutput;
     } catch (error) {
       this.removeLastStateMessageFromMemory();
-      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
 
       // Check error types
       if (isAuthenticationError(error)) {
@@ -301,7 +333,10 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
       } else if (isAbortedError(error)) {
         throw new RequestCancelledError(errorMessage);
       } else if (isExtensionConflictError(error)) {
-        throw new ExtensionConflictError(EXTENSION_CONFLICT_ERROR_MESSAGE, error);
+        throw new ExtensionConflictError(
+          EXTENSION_CONFLICT_ERROR_MESSAGE,
+          error
+        );
       } else if (isForbiddenError(error)) {
         throw new ChatModelForbiddenError(LLM_FORBIDDEN_ERROR_MESSAGE, error);
       } else if (error instanceof URLNotAllowedError) {
@@ -310,7 +345,11 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
 
       const errorString = `Navigation failed: ${errorMessage}`;
       logger.error(errorString);
-      this.context.emitEvent(Actors.NAVIGATOR, ExecutionState.STEP_FAIL, errorString);
+      this.context.emitEvent(
+        Actors.NAVIGATOR,
+        ExecutionState.STEP_FAIL,
+        errorString
+      );
       agentOutput.error = errorMessage;
       agentOutput.tokenUsage = this.context.lastTokenUsage;
       return agentOutput;
@@ -320,7 +359,7 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
         this.context.emitEvent(
           Actors.NAVIGATOR,
           ExecutionState.STEP_CANCEL,
-          "Navigation cancelled",
+          "Navigation cancelled"
         );
       }
 
@@ -332,14 +371,14 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
             extractedContent: result.extractedContent,
             error: result.error,
             includeInMemory: result.includeInMemory,
-            interactedElement: result.interactedElement,
+            interactedElement: result.interactedElement
           });
         });
 
         const history = new AgentStepRecord(
           modelOutputString,
           actionResultsCopy,
-          browserStateHistory,
+          browserStateHistory
         );
         this.context.history.history.push(history);
       }
@@ -365,7 +404,7 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
       try {
         await Promise.race([
           page.waitForPageAndFramesLoad(),
-          new Promise<void>((resolve) => setTimeout(resolve, 2000)),
+          new Promise<void>((resolve) => setTimeout(resolve, 2000))
         ]);
       } catch (error) {
         if (error instanceof URLNotAllowedError) {
@@ -385,7 +424,7 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
    */
   private async executeToolCallsWithContext(
     toolCalls: ToolCall[],
-    browserState: BrowserState | null,
+    browserState: BrowserState | null
   ): Promise<WrappedActionResult[]> {
     const results: WrappedActionResult[] = [];
     let errCount = 0;
@@ -433,9 +472,9 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
             results.push({
               ...new ActionResult({
                 extractedContent: msg,
-                includeInMemory: true,
+                includeInMemory: true
               }),
-              toolCallId: toolCall.id,
+              toolCallId: toolCall.id
             });
             break;
           }
@@ -452,14 +491,16 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
           const domElement = browserState.selectorMap.get(indexArg);
           if (domElement) {
             const interactedElement =
-              HistoryTreeProcessor.convertDomElementToHistoryElement(domElement);
+              HistoryTreeProcessor.convertDomElementToHistoryElement(
+                domElement
+              );
             result.interactedElement = interactedElement;
           }
         }
 
         results.push({
           ...result,
-          toolCallId: toolCall.id,
+          toolCallId: toolCall.id
         });
 
         // Track whether this action intentionally changes the page context so the
@@ -467,7 +508,8 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
         // new page elements as an unexpected change. This covers both explicit
         // navigation actions (switch_tab, go_to_url, …) and click_element when
         // it automatically opened and switched to a new tab.
-        prevActionWasNavigation = PAGE_CHANGE_ACTIONS.has(actionName) || result.tabChanged;
+        prevActionWasNavigation =
+          PAGE_CHANGE_ACTIONS.has(actionName) || result.tabChanged;
 
         // Check if the task is paused or stopped
         if (this.context.paused || this.context.stopped) {
@@ -481,23 +523,28 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
           throw error;
         }
 
-        const errorMessage = error instanceof Error ? error.message : String(error);
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
         logger.error("Tool call error", toolCall.function.name, errorMessage);
 
-        this.context.emitEvent(Actors.NAVIGATOR, ExecutionState.ACT_FAIL, errorMessage);
+        this.context.emitEvent(
+          Actors.NAVIGATOR,
+          ExecutionState.ACT_FAIL,
+          errorMessage
+        );
         errCount++;
 
         if (errCount > 3) {
-          throw new Error("Too many errors in tool calls");
+          throw new Error("Too many errors in tool calls", { cause: error });
         }
 
         results.push({
           ...new ActionResult({
             error: errorMessage,
             isDone: false,
-            includeInMemory: true,
+            includeInMemory: true
           }),
-          toolCallId: toolCall.id,
+          toolCallId: toolCall.id
         });
         prevActionWasNavigation = false;
       }
@@ -522,7 +569,9 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
       for (const r of this.context.actionResults) {
         if (r.includeInMemory) {
           if (r.extractedContent) {
-            const msg = createHumanMessage(`Action result: ${r.extractedContent}`);
+            const msg = createHumanMessage(
+              `Action result: ${r.extractedContent}`
+            );
             messageManager.addMessageWithTokens(msg);
           }
           if (r.error) {
@@ -569,10 +618,7 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
   private fixActions(response: NavigatorOutput): Record<string, unknown>[] {
     let actions: Record<string, unknown>[] = [];
     if (Array.isArray(response.action)) {
-      actions = response.action.filter((item: unknown) => item !== null) as Record<
-        string,
-        unknown
-      >[];
+      actions = response.action.filter((item: unknown) => item !== null);
       if (actions.length === 0) {
         logger.warning("No valid actions found", response.action);
       }
@@ -586,12 +632,15 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
           logger.info("Fixed action string", fixedAction);
           actions = JSON.parse(fixedAction);
         } catch {
-          logger.error("Invalid action format even after repair attempt", response.action);
+          logger.error(
+            "Invalid action format even after repair attempt",
+            response.action
+          );
           throw new Error("Invalid action output format");
         }
       }
     } else {
-      actions = [response.action as Record<string, unknown>];
+      actions = [response.action];
     }
     return actions;
   }
@@ -601,7 +650,7 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
    */
   private async doMultiAction(
     actions: Record<string, unknown>[],
-    browserState: BrowserState | null,
+    browserState: BrowserState | null
   ): Promise<ActionResult[]> {
     const results: ActionResult[] = [];
     let errCount = 0;
@@ -616,7 +665,9 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
 
     let prevActionWasNavigation = false;
     for (const [i, action] of actions.entries()) {
-      const actionEntry = Object.entries(action).find(([, value]) => value !== null);
+      const actionEntry = Object.entries(action).find(
+        ([, value]) => value !== null
+      );
       if (!actionEntry) {
         logger.warning("No valid action found in action object", action);
         continue;
@@ -653,8 +704,8 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
             results.push(
               new ActionResult({
                 extractedContent: msg,
-                includeInMemory: true,
-              }),
+                includeInMemory: true
+              })
             );
             break;
           }
@@ -669,7 +720,9 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
           const domElement = browserState.selectorMap.get(indexArg);
           if (domElement) {
             const interactedElement =
-              HistoryTreeProcessor.convertDomElementToHistoryElement(domElement);
+              HistoryTreeProcessor.convertDomElementToHistoryElement(
+                domElement
+              );
             result.interactedElement = interactedElement;
             logger.info("Interacted element", interactedElement);
           }
@@ -681,7 +734,8 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
         // new page elements as an unexpected change. This covers both explicit
         // navigation actions (switch_tab, go_to_url, …) and click_element when
         // it automatically opened and switched to a new tab.
-        prevActionWasNavigation = PAGE_CHANGE_ACTIONS.has(actionName) || result.tabChanged;
+        prevActionWasNavigation =
+          PAGE_CHANGE_ACTIONS.has(actionName) || result.tabChanged;
 
         if (this.context.paused || this.context.stopped) {
           return results;
@@ -693,24 +747,29 @@ export class NavigatorAgent extends BaseAgent<typeof navigatorOutputSchema, Navi
         if (error instanceof URLNotAllowedError) {
           throw error;
         }
-        const errorMessage = error instanceof Error ? error.message : String(error);
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
         logger.error(
           "doAction error",
           actionName,
           JSON.stringify(actionArgs, null, 2),
-          JSON.stringify(errorMessage, null, 2),
+          JSON.stringify(errorMessage, null, 2)
         );
-        this.context.emitEvent(Actors.NAVIGATOR, ExecutionState.ACT_FAIL, errorMessage);
+        this.context.emitEvent(
+          Actors.NAVIGATOR,
+          ExecutionState.ACT_FAIL,
+          errorMessage
+        );
         errCount++;
         if (errCount > 3) {
-          throw new Error("Too many errors in actions");
+          throw new Error("Too many errors in actions", { cause: error });
         }
         results.push(
           new ActionResult({
             error: errorMessage,
             isDone: false,
-            includeInMemory: true,
-          }),
+            includeInMemory: true
+          })
         );
         prevActionWasNavigation = false;
       }

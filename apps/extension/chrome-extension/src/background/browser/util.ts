@@ -5,7 +5,11 @@
  * @param denyList The deny list
  * @returns True if the URL is allowed, false otherwise
  */
-export function isUrlAllowed(url: string, allowList: string[], denyList: string[]): boolean {
+export function isUrlAllowed(
+  url: string,
+  allowList: string[],
+  denyList: string[]
+): boolean {
   // Normalize and validate input
   const trimmedUrl = url.trim();
   if (trimmedUrl.length === 0) {
@@ -24,7 +28,7 @@ export function isUrlAllowed(url: string, allowList: string[], denyList: string[
     "file:",
     "vbscript:",
     "ws:",
-    "wss:",
+    "wss:"
   ];
 
   if (DANGEROUS_PREFIXES.some((prefix) => lowerCaseUrl.startsWith(prefix))) {
@@ -95,7 +99,9 @@ export function isUrlAllowed(url: string, allowList: string[], denyList: string[
 // Check if a URL is a new tab page (about:blank or chrome://new-tab-page).
 export function isNewTabPage(url: string): boolean {
   return (
-    url === "about:blank" || url === "chrome://new-tab-page" || url === "chrome://new-tab-page/"
+    url === "about:blank" ||
+    url === "chrome://new-tab-page" ||
+    url === "chrome://new-tab-page/"
   );
 }
 

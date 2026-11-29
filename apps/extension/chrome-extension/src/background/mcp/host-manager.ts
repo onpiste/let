@@ -64,7 +64,7 @@ export interface RpcRequestOptions {
 export type RpcHandler = (request: RpcRequest) => Promise<RpcResponse>;
 
 // Define the MCP Host status interface
-export interface McpHostStatus {
+interface McpHostStatus {
   isConnected: boolean;
   startTime: number | null;
   lastHeartbeat: number | null;
@@ -73,7 +73,7 @@ export interface McpHostStatus {
 }
 
 // Define the MCP Host configuration options
-export interface McpHostOptions {
+interface McpHostOptions {
   runMode: string;
   port?: number;
   logLevel?: string;

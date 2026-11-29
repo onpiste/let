@@ -1,7 +1,10 @@
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Context } from "@/context";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
-export async function captureAriaSnapshot(context: Context, status = ""): Promise<CallToolResult> {
+export async function captureAriaSnapshot(
+  context: Context,
+  status = ""
+): Promise<CallToolResult> {
   const url = await context.sendSocketMessage("getUrl", undefined);
   const title = await context.sendSocketMessage("getTitle", undefined);
   const snapshot = await context.sendSocketMessage("browser_snapshot", {});
@@ -16,8 +19,8 @@ export async function captureAriaSnapshot(context: Context, status = ""): Promis
 \`\`\`yaml
 ${snapshot}
 \`\`\`
-`,
-      },
-    ],
+`
+      }
+    ]
   };
 }

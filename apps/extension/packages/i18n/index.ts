@@ -1,4 +1,3 @@
-import { t as t_dev_or_prod } from "./lib/i18n";
-import type { t as t_dev } from "./lib/i18n-dev";
-
-export const t = t_dev_or_prod as unknown as typeof t_dev;
+// build.mjs resolves this import to lib/i18n-prod.ts in production builds,
+// which uses chrome.i18n instead of bundling every locale.
+export { t } from "./lib/i18n-dev";

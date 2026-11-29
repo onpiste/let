@@ -1,4 +1,5 @@
 import fs from "node:fs";
+
 import deepmerge from "deepmerge";
 
 const packageJson = JSON.parse(fs.readFileSync("../package.json", "utf8"));
@@ -20,9 +21,9 @@ function withSidePanel(manifest) {
   }
   return deepmerge(manifest, {
     side_panel: {
-      default_path: "side-panel/index.html",
+      default_path: "side-panel/index.html"
     },
-    permissions: ["sidePanel"],
+    permissions: ["sidePanel"]
   });
 }
 
@@ -39,9 +40,9 @@ function withOperaSidebar(manifest) {
   return deepmerge(manifest, {
     sidebar_action: {
       default_panel: "side-panel/index.html",
-      default_title: "Onpiste",
-      default_icon: "icon-128.png",
-    },
+      default_title: "Cot",
+      default_icon: "icon-128.png"
+    }
   });
 }
 
@@ -60,48 +61,47 @@ const manifest = withOperaSidebar(
     name: "__MSG_app_metadata_name__",
     version: packageJson.version,
     description: "__MSG_app_metadata_description__",
-    // API URL defined in packages/storage/lib/constants.ts
+    // All sites, which includes the Cot deployment (VITE_COT_URL).
     host_permissions: [
       "*://*/*",
-      "https://onpiste.work/*",
-      "http://localhost:8788/*",
       "http://localhost:19668/*",
-      "http://127.0.0.1:12315/*",
+      "http://127.0.0.1:12315/*"
     ],
     permissions: [
       "storage",
+      // Cot sign-in (chrome.identity.launchWebAuthFlow).
+      "identity",
       "scripting",
       "tabs",
       "activeTab",
       "debugger",
       "unlimitedStorage",
-      "webNavigation",
-      "alarms",
+      "webNavigation"
     ],
     minimum_chrome_version: "120",
     options_page: "options/index.html",
     background: {
       service_worker: "background.iife.js",
-      type: "module",
+      type: "module"
     },
     action: {
-      default_icon: "icon-128.png",
+      default_icon: "icon-128.png"
     },
     icons: {
-      128: "icon-128.png",
+      128: "icon-128.png"
     },
     content_scripts: [
       {
         matches: ["http://*/*", "https://*/*"],
         js: ["fab.js"],
-        run_at: "document_end",
+        run_at: "document_end"
       },
       {
         matches: ["*://*.youtube.com/*"],
         js: ["youtube-transcript.js"],
         run_at: "document_end",
-        world: "MAIN",
-      },
+        world: "MAIN"
+      }
     ],
     web_accessible_resources: [
       {
@@ -111,15 +111,12 @@ const manifest = withOperaSidebar(
           "*.svg",
           "icon-128.png",
           "permission/index.html",
-          "permission/permission.js",
+          "permission/permission.js"
         ],
-        matches: ["*://*/*"],
-      },
-    ],
-    externally_connectable: {
-      matches: ["https://onpiste.work/*", "http://localhost:8788/*"],
-    },
-  }),
+        matches: ["*://*/*"]
+      }
+    ]
+  })
 );
 
 export default manifest;

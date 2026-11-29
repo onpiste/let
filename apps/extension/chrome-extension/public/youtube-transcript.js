@@ -76,7 +76,7 @@
             potTokenCache.set(cacheKey, pot);
           }
         },
-        { once: true },
+        { once: true }
       );
 
       ccButton.click();
@@ -119,11 +119,12 @@
         const text = script.textContent || "";
         if (text.includes("ytInitialPlayerResponse")) {
           const match = text.match(
-            /ytInitialPlayerResponse\s*=\s*(\{.+?\});\s*(?:var|let|const|<\/script>)/s,
+            /ytInitialPlayerResponse\s*=\s*(\{.+?\});\s*(?:var|let|const|<\/script>)/s
           );
           if (match) {
             const data = JSON.parse(match[1]);
-            const tracks = data?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+            const tracks =
+              data?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
             if (tracks?.[0]?.baseUrl) {
               return tracks[0].baseUrl;
             }
@@ -136,7 +137,7 @@
         const text = script.textContent || "";
         if (text.includes('"baseUrl"') && text.includes("timedtext")) {
           const match = text.match(
-            /"baseUrl"\s*:\s*"(https:\/\/www\.youtube\.com\/api\/timedtext[^"]+)"/,
+            /"baseUrl"\s*:\s*"(https:\/\/www\.youtube\.com\/api\/timedtext[^"]+)"/
           );
           if (match) {
             return match[1].replace(/\\u0026/g, "&");
@@ -186,7 +187,7 @@
       'button[aria-label="Show transcript"]',
       '#button[aria-label="Show transcript"]',
       "ytd-video-description-transcript-section-renderer #primary-button button",
-      "#primary-button > ytd-button-renderer > yt-button-shape > button",
+      "#primary-button > ytd-button-renderer > yt-button-shape > button"
     ];
 
     let button = null;
@@ -202,7 +203,8 @@
 
     button.click();
 
-    const segmentSelector = "#segments-container > ytd-transcript-segment-renderer";
+    const segmentSelector =
+      "#segments-container > ytd-transcript-segment-renderer";
     const found = await waitForElement(segmentSelector, 3000);
     if (!found) {
       return null;
@@ -217,12 +219,16 @@
 
     const transcriptData = [];
     segments.forEach((seg) => {
-      const timestamp = seg.querySelector("div.segment-timestamp")?.textContent?.trim();
-      const text = seg.querySelector("yt-formatted-string")?.textContent?.trim();
+      const timestamp = seg
+        .querySelector("div.segment-timestamp")
+        ?.textContent?.trim();
+      const text = seg
+        .querySelector("yt-formatted-string")
+        ?.textContent?.trim();
       if (timestamp && text) {
         transcriptData.push({
           tStartMs: parseTimestampToMs(timestamp),
-          segs: [{ utf8: text }],
+          segs: [{ utf8: text }]
         });
       }
     });
@@ -252,7 +258,7 @@
     const regexes = [
       new RegExp(`window\\["${key}"\\]\\s*=\\s*({[\\s\\S]+?})\\s*;`),
       new RegExp(`var ${key}\\s*=\\s*({[\\s\\S]+?})\\s*;`),
-      new RegExp(`${key}\\s*=\\s*({[\\s\\S]+?})\\s*;`),
+      new RegExp(`${key}\\s*=\\s*({[\\s\\S]+?})\\s*;`)
     ];
 
     for (const regex of regexes) {
@@ -322,12 +328,18 @@
         const panels = ytData?.engagementPanels || [];
         const hasTranscriptPanel = panels.some(
           (p) =>
-            p.engagementPanelSectionListRenderer?.content?.continuationItemRenderer
-              ?.continuationEndpoint?.getTranscriptEndpoint,
+            p.engagementPanelSectionListRenderer?.content
+              ?.continuationItemRenderer?.continuationEndpoint
+              ?.getTranscriptEndpoint
         );
 
         if (hasTranscriptPanel) {
-          return { title, ytData, dataKey: "ytInitialData", resolvedType: "regular" };
+          return {
+            title,
+            ytData,
+            dataKey: "ytInitialData",
+            resolvedType: "regular"
+          };
         }
       }
     } catch (e) {
@@ -339,13 +351,14 @@
       if (playerData) {
         const title =
           playerData?.videoDetails?.title ||
-          playerData?.microformat?.playerMicroformatRenderer?.title?.simpleText ||
+          playerData?.microformat?.playerMicroformatRenderer?.title
+            ?.simpleText ||
           "Untitled";
         return {
           title,
           ytData: playerData,
           dataKey: "ytInitialPlayerResponse",
-          resolvedType: "shorts",
+          resolvedType: "shorts"
         };
       }
     } catch (e) {
@@ -361,7 +374,9 @@
     try {
       html = await fetch(videoUrl).then((res) => res.text());
     } catch (fetchErr) {
-      throw new Error(`Failed to fetch video page: ${fetchErr.message}`);
+      throw new Error(`Failed to fetch video page: ${fetchErr.message}`, {
+        cause: fetchErr
+      });
     }
 
     let ytData;
@@ -369,45 +384,53 @@
       ytData = extractJsonFromHtml(html, dataKey);
     } catch (_e) {
       try {
-        const fallbackData = extractJsonFromHtml(html, "ytInitialPlayerResponse");
+        const fallbackData = extractJsonFromHtml(
+          html,
+          "ytInitialPlayerResponse"
+        );
         return {
           title: fallbackData?.videoDetails?.title || "Untitled",
           ytData: fallbackData,
           dataKey: "ytInitialPlayerResponse",
-          resolvedType: "shorts",
+          resolvedType: "shorts"
         };
       } catch (_fallbackErr) {
         throw new Error(
           "Couldn't access video data. The video may be private, age-restricted, or unavailable.",
+          { cause: _fallbackErr }
         );
       }
     }
 
     const title =
       ytData?.videoDetails?.title ||
-      ytData?.playerOverlays?.playerOverlayRenderer?.videoDetails?.playerOverlayVideoDetailsRenderer
-        ?.title?.simpleText ||
+      ytData?.playerOverlays?.playerOverlayRenderer?.videoDetails
+        ?.playerOverlayVideoDetailsRenderer?.title?.simpleText ||
       "Untitled";
 
     const panels = ytData?.engagementPanels || [];
     const hasTranscriptPanel = panels.some(
       (p) =>
         p.engagementPanelSectionListRenderer?.content?.continuationItemRenderer
-          ?.continuationEndpoint?.getTranscriptEndpoint,
+          ?.continuationEndpoint?.getTranscriptEndpoint
     );
 
     if (!hasTranscriptPanel) {
       try {
-        const fallbackData = extractJsonFromHtml(html, "ytInitialPlayerResponse");
+        const fallbackData = extractJsonFromHtml(
+          html,
+          "ytInitialPlayerResponse"
+        );
         return {
           title: title || fallbackData?.videoDetails?.title || "Untitled",
           ytData: fallbackData,
           dataKey: "ytInitialPlayerResponse",
-          resolvedType: "shorts",
+          resolvedType: "shorts"
         };
       } catch (_e) {
         throw new Error(
           "This video doesn't have a transcript available. It may be too new or have captions disabled.",
+          { cause: _e }
         );
       }
     }
@@ -427,12 +450,15 @@
         const html = await fetch(window.location.href).then((r) => r.text());
         const playerData = extractJsonFromHtml(html, "ytInitialPlayerResponse");
         baseUrl =
-          playerData?.captions?.playerCaptionsTracklistRenderer?.captionTracks?.[0]?.baseUrl;
+          playerData?.captions?.playerCaptionsTracklistRenderer
+            ?.captionTracks?.[0]?.baseUrl;
       }
 
       if (baseUrl) {
         const pot = videoId ? await getPotToken(videoId) : "";
-        const captionUrl = pot ? `${baseUrl}&fmt=json3&pot=${pot}&c=WEB` : `${baseUrl}&fmt=json3`;
+        const captionUrl = pot
+          ? `${baseUrl}&fmt=json3&pot=${pot}&c=WEB`
+          : `${baseUrl}&fmt=json3`;
 
         const captionRes = await fetch(captionUrl);
         if (captionRes.ok) {
@@ -460,16 +486,17 @@
     const continuationParams = ytData.engagementPanels?.find(
       (p) =>
         p.engagementPanelSectionListRenderer?.content?.continuationItemRenderer
-          ?.continuationEndpoint?.getTranscriptEndpoint,
-    )?.engagementPanelSectionListRenderer?.content?.continuationItemRenderer?.continuationEndpoint
-      ?.getTranscriptEndpoint?.params;
+          ?.continuationEndpoint?.getTranscriptEndpoint
+    )?.engagementPanelSectionListRenderer?.content?.continuationItemRenderer
+      ?.continuationEndpoint?.getTranscriptEndpoint?.params;
 
     if (continuationParams) {
       const hl =
-        ytData.topbar?.desktopTopbarRenderer?.searchbox?.fusionSearchboxRenderer?.config
-          ?.webSearchboxConfig?.requestLanguage || "en";
+        ytData.topbar?.desktopTopbarRenderer?.searchbox?.fusionSearchboxRenderer
+          ?.config?.webSearchboxConfig?.requestLanguage || "en";
       const visitorData =
-        ytData.responseContext?.webResponseContextExtensionData?.ytConfigData?.visitorData;
+        ytData.responseContext?.webResponseContextExtensionData?.ytConfigData
+          ?.visitorData;
 
       const body = {
         context: {
@@ -477,11 +504,11 @@
             hl,
             visitorData,
             clientName: "WEB",
-            clientVersion: getClientVersion(),
+            clientVersion: getClientVersion()
           },
-          request: { useSsl: true },
+          request: { useSsl: true }
         },
-        params: continuationParams,
+        params: continuationParams
       };
 
       try {
@@ -490,16 +517,16 @@
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-          },
+            body: JSON.stringify(body)
+          }
         );
 
         if (res.ok) {
           const json = await res.json();
           const segments =
-            json.actions?.[0]?.updateEngagementPanelAction?.content?.transcriptRenderer?.content
-              ?.transcriptSearchPanelRenderer?.body?.transcriptSegmentListRenderer
-              ?.initialSegments || [];
+            json.actions?.[0]?.updateEngagementPanelAction?.content
+              ?.transcriptRenderer?.content?.transcriptSearchPanelRenderer?.body
+              ?.transcriptSegmentListRenderer?.initialSegments || [];
           if (segments.length > 0) {
             return segments;
           }
@@ -512,7 +539,8 @@
     // METHOD 4 (Last resort): Direct caption URL without POT (may fail on some videos)
     if (dataKey === "ytInitialPlayerResponse") {
       const baseUrl =
-        ytData?.captions?.playerCaptionsTracklistRenderer?.captionTracks?.[0]?.baseUrl;
+        ytData?.captions?.playerCaptionsTracklistRenderer?.captionTracks?.[0]
+          ?.baseUrl;
       if (baseUrl) {
         try {
           const captionUrl = `${baseUrl}&fmt=json3`;
@@ -532,7 +560,7 @@
     }
 
     throw new Error(
-      "No captions found. This video doesn't have subtitles or auto-generated captions.",
+      "No captions found. This video doesn't have subtitles or auto-generated captions."
     );
   }
 
@@ -553,7 +581,8 @@
           throw new Error(`Failed to fetch transformed URL: ${res.status}`);
         }
         const html = await res.text();
-        const { title, ytData, dataKey, resolvedType } = await resolveYouTubeDataFromHtml(html);
+        const { title, ytData, dataKey, resolvedType } =
+          await resolveYouTubeDataFromHtml(html);
         const segments = await getTranscriptItems(ytData, dataKey, videoId);
 
         if (!segments.length) {
@@ -566,12 +595,14 @@
         console.error("[Transcript] Error with Shorts transcript:", error);
         throw new Error(
           "This Short doesn't have captions. Not all Shorts have auto-generated transcripts.",
+          { cause: error }
         );
       }
     }
 
     // Regular video
-    const { title, ytData, dataKey, resolvedType } = await resolveYouTubeData(videoUrl);
+    const { title, ytData, dataKey, resolvedType } =
+      await resolveYouTubeData(videoUrl);
     const segments = await getTranscriptItems(ytData, dataKey, videoId);
 
     if (!segments.length) {
@@ -593,8 +624,12 @@
   window.getYouTubeTranscript = async function getYouTubeTranscript() {
     const videoUrl = window.location.href;
 
-    if (!videoUrl.includes("youtube.com/watch") && !videoUrl.includes("youtube.com/shorts/")) {
-      const msg = "Not on a YouTube video page. Navigate to a YouTube video first.";
+    if (
+      !videoUrl.includes("youtube.com/watch") &&
+      !videoUrl.includes("youtube.com/shorts/")
+    ) {
+      const msg =
+        "Not on a YouTube video page. Navigate to a YouTube video first.";
       console.error(`[Transcript] ${msg}`);
       throw new Error(msg);
     }

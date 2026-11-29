@@ -48,20 +48,20 @@ This comprehensive comparison examines [MCP browser automation](/blogs/10-mcp-in
 
 ## Quick Comparison Matrix
 
-| Feature | MCP | Selenium | Puppeteer | Playwright |
-|---------|-----|----------|-----------|------------|
-| **Learning Curve** | Low (natural language) | High | Medium | Medium |
-| **Setup Time** | <5 minutes | 15-30 minutes | 10-15 minutes | 10-15 minutes |
-| **Code Required** | No | Yes (Java/Python/etc) | Yes (JavaScript/TypeScript) | Yes (JS/TS/Python) |
-| **Browser Support** | Chrome/Edge | All major browsers | Chrome/Chromium | All major browsers |
-| **Speed** | Fast (local) | Medium | Fast | Fast |
-| **Logged-in Sessions** | Yes (uses your profile) | No (requires automation) | No (requires automation) | No (requires automation) |
-| **IDE Integration** | Native | External scripts | External scripts | External scripts |
-| **Maintenance** | Low | High | Medium | Medium |
-| **Debugging** | Natural language feedback | Complex | DevTools | DevTools |
-| **CI/CD Integration** | Yes | Yes | Yes | Yes |
-| **Best For** | Quick automation, testing, research | Cross-browser testing | Node.js projects | Modern web apps |
-| **Pricing** | Pay-as-you-go API | Free (open source) | Free (open source) | Free (open source) |
+| Feature                | MCP                                 | Selenium                 | Puppeteer                   | Playwright               |
+| ---------------------- | ----------------------------------- | ------------------------ | --------------------------- | ------------------------ |
+| **Learning Curve**     | Low (natural language)              | High                     | Medium                      | Medium                   |
+| **Setup Time**         | <5 minutes                          | 15-30 minutes            | 10-15 minutes               | 10-15 minutes            |
+| **Code Required**      | No                                  | Yes (Java/Python/etc)    | Yes (JavaScript/TypeScript) | Yes (JS/TS/Python)       |
+| **Browser Support**    | Chrome/Edge                         | All major browsers       | Chrome/Chromium             | All major browsers       |
+| **Speed**              | Fast (local)                        | Medium                   | Fast                        | Fast                     |
+| **Logged-in Sessions** | Yes (uses your profile)             | No (requires automation) | No (requires automation)    | No (requires automation) |
+| **IDE Integration**    | Native                              | External scripts         | External scripts            | External scripts         |
+| **Maintenance**        | Low                                 | High                     | Medium                      | Medium                   |
+| **Debugging**          | Natural language feedback           | Complex                  | DevTools                    | DevTools                 |
+| **CI/CD Integration**  | Yes                                 | Yes                      | Yes                         | Yes                      |
+| **Best For**           | Quick automation, testing, research | Cross-browser testing    | Node.js projects            | Modern web apps          |
+| **Pricing**            | Pay-as-you-go API                   | Free (open source)       | Free (open source)          | Free (open source)       |
 
 ---
 
@@ -73,6 +73,7 @@ This comprehensive comparison examines [MCP browser automation](/blogs/10-mcp-in
 Model Context Protocol integration that brings [browser automation into your IDE](/blogs/10-mcp-integration). Control Chrome through natural language commands in Cursor, VS Code, or Claude Desktop.
 
 **Key Characteristics:**
+
 - Natural language interface
 - Uses your real browser profile
 - No code required
@@ -80,6 +81,7 @@ Model Context Protocol integration that brings [browser automation into your IDE
 - Local execution
 
 **Ideal For:**
+
 - Quick automation tasks
 - Manual testing replacement
 - Competitive research
@@ -87,6 +89,7 @@ Model Context Protocol integration that brings [browser automation into your IDE
 - Developers who want fast results
 
 **Example:**
+
 ```
 Navigate to localhost:3000,
 test the login form with test@example.com,
@@ -103,6 +106,7 @@ For a deeper dive, read our [MCP integration guide](/blogs/10-mcp-integration).
 The original browser automation framework, released in 2004. Industry standard for cross-browser testing.
 
 **Key Characteristics:**
+
 - Supports all major browsers
 - Multiple language bindings (Java, Python, C#, Ruby, JavaScript)
 - Mature ecosystem
@@ -110,6 +114,7 @@ The original browser automation framework, released in 2004. Industry standard f
 - Large community
 
 **Ideal For:**
+
 - Cross-browser testing
 - Enterprise test automation
 - Teams with existing Selenium expertise
@@ -117,6 +122,7 @@ The original browser automation framework, released in 2004. Industry standard f
 - Regulated industries requiring established tools
 
 **Example:**
+
 ```python
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -144,6 +150,7 @@ driver.quit()
 Google's Node.js library for controlling headless Chrome/Chromium, released in 2017.
 
 **Key Characteristics:**
+
 - Official Chrome DevTools Protocol implementation
 - JavaScript/TypeScript only
 - Excellent Chrome/Chromium support
@@ -151,6 +158,7 @@ Google's Node.js library for controlling headless Chrome/Chromium, released in 2
 - Great for PDF generation and screenshots
 
 **Ideal For:**
+
 - Node.js projects
 - Headless Chrome automation
 - Web scraping
@@ -158,21 +166,22 @@ Google's Node.js library for controlling headless Chrome/Chromium, released in 2
 - Screenshot automation
 
 **Example:**
+
 ```javascript
-const puppeteer = require('puppeteer');
+const puppeteer = require("puppeteer");
 
 (async () => {
   const browser = await puppeteer.launch();
   const page = await browser.newPage();
-  await page.goto('http://localhost:3000');
+  await page.goto("http://localhost:3000");
 
-  await page.type('#username', 'test@example.com');
-  await page.type('#password', 'password123');
+  await page.type("#username", "test@example.com");
+  await page.type("#password", "password123");
   await page.click('button[type="submit"]');
 
   await page.waitForNavigation();
   const url = page.url();
-  console.assert(url.includes('/dashboard'));
+  console.assert(url.includes("/dashboard"));
 
   await browser.close();
 })();
@@ -188,6 +197,7 @@ For data extraction use cases, see our [web scraping guide](/blogs/05-web-scrapi
 Microsoft's modern browser automation framework, released in 2020 as an evolution beyond Puppeteer.
 
 **Key Characteristics:**
+
 - Multi-browser support (Chromium, Firefox, WebKit)
 - Multiple language bindings (JS/TS, Python, .NET, Java)
 - Auto-waiting capabilities
@@ -195,6 +205,7 @@ Microsoft's modern browser automation framework, released in 2020 as an evolutio
 - Modern API design
 
 **Ideal For:**
+
 - Modern web application testing
 - Cross-browser testing
 - Teams wanting latest features
@@ -202,19 +213,20 @@ Microsoft's modern browser automation framework, released in 2020 as an evolutio
 - Projects needing WebKit testing
 
 **Example:**
+
 ```javascript
-const { chromium } = require('playwright');
+const { chromium } = require("playwright");
 
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.goto('http://localhost:3000');
+  await page.goto("http://localhost:3000");
 
-  await page.fill('#username', 'test@example.com');
-  await page.fill('#password', 'password123');
+  await page.fill("#username", "test@example.com");
+  await page.fill("#password", "password123");
   await page.click('button[type="submit"]');
 
-  await page.waitForURL('**/dashboard');
+  await page.waitForURL("**/dashboard");
 
   await browser.close();
 })();
@@ -227,37 +239,45 @@ const { chromium } = require('playwright');
 ### Setup & Installation
 
 **MCP (Onpiste):**
+
 ```bash
 # 1. Install extension
 # 2. Add MCP config to IDE
-claude mcp add onpiste -- npx -y @onpiste/mcp@latest
+claude mcp add onpiste -- npx -y @cot/extension-mcp@latest
 # 3. Start using
 ```
+
 ⏱️ **Time:** 2-5 minutes
 
 **Selenium:**
+
 ```bash
 pip install selenium
 # Download browser driver
 # Configure driver path
 # Write test code
 ```
+
 ⏱️ **Time:** 15-30 minutes
 
 **Puppeteer:**
+
 ```bash
 npm install puppeteer
 # Chromium downloads automatically
 # Write automation code
 ```
+
 ⏱️ **Time:** 10-15 minutes
 
 **Playwright:**
+
 ```bash
 npm init playwright@latest
 # Browsers download automatically
 # Write test code
 ```
+
 ⏱️ **Time:** 10-15 minutes
 
 **Winner:** MCP (fastest, no driver management)
@@ -267,34 +287,42 @@ npm init playwright@latest
 ### Ease of Use
 
 **MCP:**
+
 ```
 Navigate to google.com, search for "browser automation",
 and extract the top 5 results
 ```
+
 ✅ **Pros:** Natural language, no syntax to learn
 ❌ **Cons:** Less precise control than code
 
 **Selenium:**
+
 ```python
 driver.find_element(By.CSS_SELECTOR, ".search-input").send_keys("browser automation")
 driver.find_element(By.CSS_SELECTOR, ".search-button").click()
 ```
+
 ✅ **Pros:** Explicit control
 ❌ **Cons:** Verbose, requires coding knowledge
 
 **Puppeteer:**
+
 ```javascript
-await page.type('.search-input', 'browser automation');
-await page.click('.search-button');
+await page.type(".search-input", "browser automation");
+await page.click(".search-button");
 ```
+
 ✅ **Pros:** Clean async/await syntax
 ❌ **Cons:** JavaScript knowledge required
 
 **Playwright:**
+
 ```javascript
-await page.fill('.search-input', 'browser automation');
-await page.click('.search-button');
+await page.fill(".search-input", "browser automation");
+await page.click(".search-button");
 ```
+
 ✅ **Pros:** Modern API, auto-waiting
 ❌ **Cons:** Learning curve for new users
 
@@ -304,12 +332,12 @@ await page.click('.search-button');
 
 ### Browser Support
 
-| Tool | Chrome | Firefox | Safari | Edge |
-|------|--------|---------|--------|------|
-| **MCP** | ✅ | ❌ | ❌ | ✅ |
-| **Selenium** | ✅ | ✅ | ✅ | ✅ |
-| **Puppeteer** | ✅ | ❌ (experimental) | ❌ | ✅ |
-| **Playwright** | ✅ | ✅ | ✅ (WebKit) | ✅ |
+| Tool           | Chrome | Firefox           | Safari      | Edge |
+| -------------- | ------ | ----------------- | ----------- | ---- |
+| **MCP**        | ✅     | ❌                | ❌          | ✅   |
+| **Selenium**   | ✅     | ✅                | ✅          | ✅   |
+| **Puppeteer**  | ✅     | ❌ (experimental) | ❌          | ✅   |
+| **Playwright** | ✅     | ✅                | ✅ (WebKit) | ✅   |
 
 **Winner:** Selenium and Playwright (full cross-browser support)
 
@@ -318,12 +346,14 @@ await page.click('.search-button');
 ### Authentication & Sessions
 
 **MCP:**
+
 - Uses your real browser profile
 - Already logged into all sites
 - No authentication automation needed
 - Perfect for testing authenticated areas
 
 **Traditional Tools:**
+
 - Start with clean browser state
 - Must automate login process
 - Need to manage cookies/sessions
@@ -333,12 +363,15 @@ await page.click('.search-button');
 Testing your Gmail filters configuration.
 
 **MCP:**
+
 ```
 Navigate to Gmail settings and show me my filters
 ```
+
 ✅ Already logged in with your account
 
 **Selenium:**
+
 ```python
 # Must automate login
 driver.get("https://accounts.google.com")
@@ -346,6 +379,7 @@ driver.find_element(By.ID, "identifierId").send_keys("your-email")
 # Handle 2FA, password, etc.
 # Complex authentication flow
 ```
+
 ❌ Must handle authentication automation
 
 **Winner:** MCP (uses existing sessions)
@@ -355,24 +389,29 @@ driver.find_element(By.ID, "identifierId").send_keys("your-email")
 ### Debugging Experience
 
 **MCP:**
+
 - Natural language error messages
 - AI explains what went wrong
 - Suggests fixes automatically
 - See actions happen in real browser
 
 **Selenium:**
+
 ```
 NoSuchElementException: Unable to locate element: {"method":"css selector","selector":".login-btn"}
 ```
+
 Requires understanding of WebDriver exceptions
 
 **Puppeteer/Playwright:**
+
 ```
 Error: Timeout 30000ms exceeded.
 =========================== logs ===========================
 waiting for selector ".login-btn"
 ============================================================
 ```
+
 Better errors, but still technical
 
 **Winner:** MCP (natural language explanations)
@@ -383,14 +422,15 @@ Better errors, but still technical
 
 **Benchmark:** Navigate to site, fill form, submit, verify result
 
-| Tool | Headless | With UI |
-|------|----------|---------|
-| MCP | N/A | 2.3s |
-| Selenium | 3.8s | 4.2s |
-| Puppeteer | 1.8s | 2.5s |
-| Playwright | 1.9s | 2.6s |
+| Tool       | Headless | With UI |
+| ---------- | -------- | ------- |
+| MCP        | N/A      | 2.3s    |
+| Selenium   | 3.8s     | 4.2s    |
+| Puppeteer  | 1.8s     | 2.5s    |
+| Playwright | 1.9s     | 2.6s    |
 
 **Notes:**
+
 - MCP uses real browser (always with UI)
 - Puppeteer/Playwright faster in headless mode
 - Selenium slowest due to WebDriver overhead
@@ -403,22 +443,26 @@ Better errors, but still technical
 ### Maintenance & Reliability
 
 **MCP:**
+
 - AI adapts to minor page changes
 - Natural language instructions remain valid
 - Less brittle than selector-based tests
 - Updates automatically with extension
 
 **Traditional Tools:**
+
 ```javascript
 // Breaks when class names change
-await page.click('.btn-primary-login-submit-v2');
+await page.click(".btn-primary-login-submit-v2");
 
 // Breaks when ID changes
-await page.click('#user-login-button-2024');
+await page.click("#user-login-button-2024");
 ```
+
 Hard-coded selectors break frequently
 
 **Maintenance Burden:**
+
 - MCP: **Low** - AI adapts to changes
 - Selenium: **High** - frequent selector updates
 - Puppeteer: **Medium** - requires maintenance
@@ -495,31 +539,31 @@ test_login()
 ### Puppeteer Approach
 
 ```javascript
-const puppeteer = require('puppeteer');
+const puppeteer = require("puppeteer");
 
 async function testLogin() {
   const browser = await puppeteer.launch({ headless: false });
   const page = await browser.newPage();
 
   try {
-    await page.goto('http://localhost:3000', { waitUntil: 'networkidle2' });
+    await page.goto("http://localhost:3000", { waitUntil: "networkidle2" });
 
     // Fill form
-    await page.type('#email', 'test@example.com');
-    await page.type('#password', 'password123');
+    await page.type("#email", "test@example.com");
+    await page.type("#password", "password123");
 
     // Submit
     await Promise.all([
-      page.waitForNavigation({ waitUntil: 'networkidle2' }),
+      page.waitForNavigation({ waitUntil: "networkidle2" }),
       page.click('button[type="submit"]')
     ]);
 
     // Verify
     const url = page.url();
-    if (url.includes('/dashboard')) {
-      console.log('✅ Login test passed');
+    if (url.includes("/dashboard")) {
+      console.log("✅ Login test passed");
     } else {
-      console.error('❌ Login test failed: wrong URL');
+      console.error("❌ Login test failed: wrong URL");
     }
   } catch (error) {
     console.error(`❌ Login test failed: ${error.message}`);
@@ -538,14 +582,14 @@ testLogin();
 ### Playwright Approach
 
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require("@playwright/test");
 
-test('login flow', async ({ page }) => {
-  await page.goto('http://localhost:3000');
+test("login flow", async ({ page }) => {
+  await page.goto("http://localhost:3000");
 
   // Fill form (auto-waits for elements)
-  await page.fill('#email', 'test@example.com');
-  await page.fill('#password', 'password123');
+  await page.fill("#email", "test@example.com");
+  await page.fill("#password", "password123");
 
   // Submit
   await page.click('button[type="submit"]');
@@ -553,7 +597,7 @@ test('login flow', async ({ page }) => {
   // Verify redirect
   await expect(page).toHaveURL(/.*dashboard/);
 
-  console.log('✅ Login test passed');
+  console.log("✅ Login test passed");
 });
 ```
 
@@ -563,13 +607,13 @@ test('login flow', async ({ page }) => {
 
 ### Comparison Summary
 
-| Metric | MCP | Selenium | Puppeteer | Playwright |
-|--------|-----|----------|-----------|------------|
-| Lines of Code | 0 | 33 | 27 | 12 |
-| Time to Write | 30s | 15min | 12min | 8min |
-| Readability | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ |
-| Maintenance | Low | High | Medium | Medium |
-| Flexibility | Medium | High | High | High |
+| Metric        | MCP        | Selenium | Puppeteer | Playwright |
+| ------------- | ---------- | -------- | --------- | ---------- |
+| Lines of Code | 0          | 33       | 27        | 12         |
+| Time to Write | 30s        | 15min    | 12min     | 8min       |
+| Readability   | ⭐⭐⭐⭐⭐ | ⭐⭐     | ⭐⭐⭐    | ⭐⭐⭐⭐   |
+| Maintenance   | Low        | High     | Medium    | Medium     |
+| Flexibility   | Medium     | High     | High      | High       |
 
 ---
 
@@ -586,6 +630,7 @@ test('login flow', async ({ page }) => {
 ✅ Want to reduce maintenance burden
 
 **Example Scenarios:**
+
 - Deployment verification
 - Quick competitive research
 - Manual testing replacement
@@ -606,6 +651,7 @@ Explore [15 MCP use cases](/blogs/24-mcp-browser-automation-use-cases) for inspi
 ✅ Need grid/cloud testing (Sauce Labs, BrowserStack)
 
 **Example Scenarios:**
+
 - Comprehensive cross-browser test suites
 - Regulated industries requiring proven tools
 - Large enterprises with existing Selenium investment
@@ -623,6 +669,7 @@ Explore [15 MCP use cases](/blogs/24-mcp-browser-automation-use-cases) for inspi
 ✅ Performance is critical (headless mode)
 
 **Example Scenarios:**
+
 - [Web scraping Chrome sites](/blogs/20-ai-web-scraping-2026)
 - PDF report generation
 - Screenshot services
@@ -642,6 +689,7 @@ Explore [15 MCP use cases](/blogs/24-mcp-browser-automation-use-cases) for inspi
 ✅ Want video recording of tests
 
 **Example Scenarios:**
+
 - Modern SPA testing
 - Component testing
 - API + UI testing
@@ -658,14 +706,15 @@ For comprehensive testing strategies, see our [automated testing guide](/blogs/2
 
 **Scenario:** 10 tests covering browse → add to cart → checkout
 
-| Tool | Total Time | Avg Per Test | Memory Usage |
-|------|-----------|--------------|--------------|
-| MCP | 45s | 4.5s | 180 MB |
-| Selenium | 125s | 12.5s | 320 MB |
-| Puppeteer (headless) | 38s | 3.8s | 150 MB |
-| Playwright (headless) | 40s | 4.0s | 160 MB |
+| Tool                  | Total Time | Avg Per Test | Memory Usage |
+| --------------------- | ---------- | ------------ | ------------ |
+| MCP                   | 45s        | 4.5s         | 180 MB       |
+| Selenium              | 125s       | 12.5s        | 320 MB       |
+| Puppeteer (headless)  | 38s        | 3.8s         | 150 MB       |
+| Playwright (headless) | 40s        | 4.0s         | 160 MB       |
 
 **Observations:**
+
 - Puppeteer fastest in headless mode
 - MCP competitive for UI automation
 - Selenium significantly slower
@@ -677,12 +726,12 @@ For comprehensive testing strategies, see our [automated testing guide](/blogs/2
 
 **Test:** Login flow with network delays
 
-| Tool | Success Rate | Flaky Fails | Timeout Fails |
-|------|-------------|-------------|---------------|
-| MCP | 97% | 2 | 1 |
-| Selenium | 89% | 7 | 4 |
-| Puppeteer | 93% | 5 | 2 |
-| Playwright | 96% | 3 | 1 |
+| Tool       | Success Rate | Flaky Fails | Timeout Fails |
+| ---------- | ------------ | ----------- | ------------- |
+| MCP        | 97%          | 2           | 1             |
+| Selenium   | 89%          | 7           | 4             |
+| Puppeteer  | 93%          | 5           | 2             |
+| Playwright | 96%          | 3           | 1             |
 
 **Winner:** MCP and Playwright (most reliable)
 
@@ -693,11 +742,13 @@ For comprehensive testing strategies, see our [automated testing guide](/blogs/2
 ### From Selenium to MCP
 
 **When to Consider:**
+
 - High maintenance burden on test suite
 - Simple test scenarios don't need cross-browser coverage
 - Team struggles with Selenium complexity
 
 **Migration Approach:**
+
 1. **Identify candidates:** Simple, repetitive tests
 2. **Parallel run:** Keep Selenium for complex tests
 3. **Convert gradually:** Start with smoke tests
@@ -706,6 +757,7 @@ For comprehensive testing strategies, see our [automated testing guide](/blogs/2
 **Example Conversion:**
 
 **Before (Selenium):**
+
 ```python
 def test_homepage_loads():
     driver = webdriver.Chrome()
@@ -715,6 +767,7 @@ def test_homepage_loads():
 ```
 
 **After (MCP):**
+
 ```
 Navigate to example.com and verify "Welcome" appears
 ```
@@ -726,17 +779,20 @@ Navigate to example.com and verify "Welcome" appears
 ### From Puppeteer/Playwright to MCP
 
 **When to Consider:**
+
 - Maintenance burden too high
 - Non-developers need to create tests
 - Simple automation doesn't justify code
 
 **Hybrid Approach:**
 Keep Puppeteer/Playwright for:
+
 - Complex interactions
 - Performance-critical scripts
 - Custom browser instrumentation
 
 Use MCP for:
+
 - Smoke tests
 - Ad-hoc automation
 - Quick validations
@@ -756,12 +812,13 @@ Daily Workflow:
 ```
 
 **Example CI/CD Pipeline:**
+
 ```yaml
 test:
   stages:
-    - mcp-smoke-tests      # Fast checks (1 min)
-    - playwright-suite     # Full testing (10 min)
-    - selenium-cross-browser  # Weekly (30 min)
+    - mcp-smoke-tests # Fast checks (1 min)
+    - playwright-suite # Full testing (10 min)
+    - selenium-cross-browser # Weekly (30 min)
 ```
 
 ---
@@ -785,6 +842,7 @@ For privacy benefits, explore [on-device AI](/blogs/13-chrome-nano-ai) with zero
 
 **Framework:** Free (open source)
 **Infrastructure:** Self-hosted or cloud
+
 - Self-hosted: Server costs
 - Cloud (Sauce Labs, BrowserStack): $150-500/month
 
@@ -843,16 +901,19 @@ A: Currently, MCP automation works with a single browser instance. For parallel 
 ### Startup Testing Strategy
 
 **Phase 1 (MVP):**
+
 - Use MCP for manual testing replacement
 - Quick smoke tests on deployments
 - No dedicated QA yet
 
 **Phase 2 (Growth):**
+
 - Add Playwright for critical paths
 - MCP for ad-hoc testing
 - Begin cross-browser testing
 
 **Phase 3 (Scale):**
+
 - Playwright for comprehensive suite
 - Selenium for cross-browser coverage
 - MCP for quick validations
@@ -862,16 +923,19 @@ A: Currently, MCP automation works with a single browser instance. For parallel 
 ### Enterprise Testing Strategy
 
 **Tier 1 (Critical Paths):**
+
 - Selenium for cross-browser coverage
 - Regular regression testing
 - Cloud infrastructure
 
 **Tier 2 (Core Features):**
+
 - Playwright for modern test suite
 - Faster execution than Selenium
 - Better developer experience
 
 **Tier 3 (Smoke Tests):**
+
 - MCP for quick checks
 - Deployment verification
 - Non-developer testing
@@ -883,22 +947,26 @@ A: Currently, MCP automation works with a single browser instance. For parallel 
 ### Best Overall: It Depends on Your Needs
 
 **MCP wins for:**
+
 - Fastest time-to-automation
 - Lowest maintenance
 - Non-developers
 - Quick tasks
 
 **Playwright wins for:**
+
 - Modern web app testing
 - Best developer experience
 - Comprehensive features
 
 **Selenium wins for:**
+
 - Maximum cross-browser support
 - Enterprise requirements
 - Established teams
 
 **Puppeteer wins for:**
+
 - Chrome-specific automation
 - PDF generation
 - Node.js integration
@@ -914,6 +982,7 @@ Selenium: Cross-browser testing (5% of use cases)
 ```
 
 This provides:
+
 - ✅ Fast feedback (MCP)
 - ✅ Thorough testing (Playwright)
 - ✅ Cross-browser coverage (Selenium)
@@ -929,11 +998,13 @@ This provides:
    - [Chrome Web Store](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei)
 
 2. **Set Up MCP**
+
    ```bash
-   claude mcp add onpiste -- npx -y @onpiste/mcp@latest
+   claude mcp add onpiste -- npx -y @cot/extension-mcp@latest
    ```
 
 3. **Run Your First Test**
+
    ```
    Navigate to my localhost:3000 and verify homepage loads
    ```
@@ -958,4 +1029,4 @@ Deep dive into browser automation:
 
 ---
 
-*Choose the right browser automation tool for your needs. [Try MCP with Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) for natural language automation without code.*
+_Choose the right browser automation tool for your needs. [Try MCP with Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) for natural language automation without code._

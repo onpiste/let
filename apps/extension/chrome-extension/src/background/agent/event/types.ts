@@ -3,7 +3,7 @@ export enum Actors {
   USER = "user",
   PLANNER = "planner",
   NAVIGATOR = "navigator",
-  SUMMARY = "summary",
+  SUMMARY = "summary"
   // Note: VALIDATOR has been removed - validation is now handled by Navigator and Planner
 }
 
@@ -13,7 +13,7 @@ export enum EventType {
    *
    * For now, only execution events are supported.
    */
-  EXECUTION = "execution",
+  EXECUTION = "execution"
 }
 
 export enum ExecutionState {
@@ -48,7 +48,7 @@ export enum ExecutionState {
   // Action/Tool level states
   ACT_START = "act.start",
   ACT_OK = "act.ok",
-  ACT_FAIL = "act.fail",
+  ACT_FAIL = "act.fail"
 }
 
 export interface EventData {
@@ -73,7 +73,7 @@ export class AgentEvent {
     public state: ExecutionState,
     public data: EventData,
     public timestamp: number = Date.now(),
-    public type: EventType = EventType.EXECUTION,
+    public type: EventType = EventType.EXECUTION
   ) {}
 }
 

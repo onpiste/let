@@ -1,15 +1,16 @@
+import { Context } from "@/context";
+import type { Resource } from "@/resources/resource";
+import type { Tool } from "@/tools/tool";
+import { createWebSocketServer } from "@/ws";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {
   CallToolRequestSchema,
   ListResourcesRequestSchema,
   ListToolsRequestSchema,
-  ReadResourceRequestSchema,
+  ReadResourceRequestSchema
 } from "@modelcontextprotocol/sdk/types.js";
-import { createLogger } from "@onpiste/logger";
-import { Context } from "@/context";
-import type { Resource } from "@/resources/resource";
-import type { Tool } from "@/tools/tool";
-import { createWebSocketServer } from "@/ws";
+
+import { createLogger } from "@cot/extension-logger";
 
 const logger = createLogger("mcp:server");
 type Options = {
@@ -24,7 +25,7 @@ function notifyProgress(
   progressToken: string,
   progress: number,
   total?: number,
-  message?: string,
+  message?: string
 ) {
   server.notification({
     method: "notifications/progress",
@@ -32,8 +33,8 @@ function notifyProgress(
       progressToken,
       progress,
       total,
-      message,
-    },
+      message
+    }
   });
 }
 export async function createServerWithTools(options: Options): Promise<Server> {
@@ -44,7 +45,7 @@ export async function createServerWithTools(options: Options): Promise<Server> {
     name,
     version,
     toolsCount: tools.length,
-    resourcesCount: resources.length,
+    resourcesCount: resources.length
   });
 
   const server = new Server(
@@ -52,9 +53,9 @@ export async function createServerWithTools(options: Options): Promise<Server> {
     {
       capabilities: {
         tools: {},
-        resources: {},
-      },
-    },
+        resources: {}
+      }
+    }
   );
   const enableProgressNotifications =
     process.env.ONPISTE_MCP_ENABLE_PROGRESS_NOTIFICATIONS === "true";
@@ -84,14 +85,14 @@ export async function createServerWithTools(options: Options): Promise<Server> {
     await logger.info("Tool call requested", {
       toolName,
       request,
-      arguments: request.params.arguments,
+      arguments: request.params.arguments
     });
 
     if (!tool) {
       await logger.warn("Tool not found", { toolName });
       return {
         content: [{ type: "text", text: `Tool "${toolName}" not found` }],
-        isError: true,
+        isError: true
       };
     }
 
@@ -107,38 +108,52 @@ export async function createServerWithTools(options: Options): Promise<Server> {
           ? null
           : String(rawProgressToken);
       if (enableProgressNotifications && progressToken) {
-        notifyProgress(server, progressToken, 0, 1, `Executing tool ${toolName}...`);
+        notifyProgress(
+          server,
+          progressToken,
+          0,
+          1,
+          `Executing tool ${toolName}...`
+        );
       }
 
       const result = await tool.handle(context, request.params.arguments);
 
       if (enableProgressNotifications && progressToken) {
-        notifyProgress(server, progressToken, 1, 1, `Tool ${toolName} execution completed`);
+        notifyProgress(
+          server,
+          progressToken,
+          1,
+          1,
+          `Tool ${toolName} execution completed`
+        );
       }
 
       const executionTime = Date.now() - startTime;
       await logger.info("Tool execution completed", {
         toolName,
         executionTime,
-        success: !result.isError,
+        success: !result.isError
       });
 
       return result;
     } catch (error) {
-      await logger.error("Tool execution failed", error as Error, {
+      await logger.error("Tool execution failed", error, {
         toolName,
-        arguments: request.params.arguments,
+        arguments: request.params.arguments
       });
 
       return {
         content: [{ type: "text", text: String(error) }],
-        isError: true,
+        isError: true
       };
     }
   });
 
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
-    const resource = resources.find((resource) => resource.schema.uri === request.params.uri);
+    const resource = resources.find(
+      (resource) => resource.schema.uri === request.params.uri
+    );
     if (!resource) {
       return { contents: [] };
     }

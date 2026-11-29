@@ -50,7 +50,7 @@
           return;
         }
         reload();
-      },
+      }
     });
 
     // reload

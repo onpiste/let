@@ -88,17 +88,18 @@ Open Chrome DevTools (F12 or Cmd+Option+I on Mac) and run this quick test:
 
 ```javascript
 // Check if LanguageModel API exists
-console.log('LanguageModel available:', 'LanguageModel' in window);
+console.log("LanguageModel available:", "LanguageModel" in window);
 
 // Check model status
-if ('LanguageModel' in window) {
-  LanguageModel.availability().then(status => {
-    console.log('Model status:', status);
+if ("LanguageModel" in window) {
+  LanguageModel.availability().then((status) => {
+    console.log("Model status:", status);
   });
 }
 ```
 
 **Expected Output:**
+
 - `LanguageModel available: true`
 - `Model status: readily-available` (or `downloadable` if not yet installed)
 
@@ -128,13 +129,13 @@ If the model status was `downloadable` in Step 1.2, you need to trigger the down
 
 ```javascript
 // This requires a user gesture (must be in a click handler)
-document.getElementById('downloadBtn').addEventListener('click', async () => {
+document.getElementById("downloadBtn").addEventListener("click", async () => {
   try {
     const session = await LanguageModel.create();
-    console.log('Model downloaded and session created!');
+    console.log("Model downloaded and session created!");
     session.destroy(); // Clean up
   } catch (error) {
-    console.error('Download failed:', error.message);
+    console.error("Download failed:", error.message);
   }
 });
 ```
@@ -150,67 +151,74 @@ Now for the fun part—let's write your first Chrome Nano AI application. Create
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chrome Nano AI - Getting Started</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      max-width: 800px;
-      margin: 50px auto;
-      padding: 20px;
-    }
-    textarea, button {
-      width: 100%;
-      padding: 12px;
-      margin: 10px 0;
-      font-size: 16px;
-    }
-    textarea {
-      min-height: 100px;
-      border: 2px solid #e0e0e0;
-      border-radius: 8px;
-    }
-    button {
-      background: #1a73e8;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    button:hover {
-      background: #1557b0;
-    }
-    button:disabled {
-      background: #ccc;
-      cursor: not-allowed;
-    }
-    #result {
-      margin-top: 20px;
-      padding: 20px;
-      background: #f5f5f5;
-      border-radius: 8px;
-      white-space: pre-wrap;
-    }
-    .error {
-      color: #d32f2f;
-      background: #ffebee;
-    }
-  </style>
-</head>
-<body>
-  <h1>Chrome Nano AI Demo</h1>
-  <p>Enter a prompt and get an AI-generated response—all processed locally in your browser.</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chrome Nano AI - Getting Started</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 20px;
+      }
+      textarea,
+      button {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        font-size: 16px;
+      }
+      textarea {
+        min-height: 100px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+      }
+      button {
+        background: #1a73e8;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover {
+        background: #1557b0;
+      }
+      button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+      #result {
+        margin-top: 20px;
+        padding: 20px;
+        background: #f5f5f5;
+        border-radius: 8px;
+        white-space: pre-wrap;
+      }
+      .error {
+        color: #d32f2f;
+        background: #ffebee;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Chrome Nano AI Demo</h1>
+    <p>
+      Enter a prompt and get an AI-generated response—all processed locally in
+      your browser.
+    </p>
 
-  <textarea id="prompt" placeholder="Enter your prompt here... (e.g., 'Summarize the benefits of on-device AI')"></textarea>
-  <button id="generateBtn">Generate Response</button>
+    <textarea
+      id="prompt"
+      placeholder="Enter your prompt here... (e.g., 'Summarize the benefits of on-device AI')"
+    ></textarea>
+    <button id="generateBtn">Generate Response</button>
 
-  <div id="result"></div>
+    <div id="result"></div>
 
-  <script src="app.js"></script>
-</body>
+    <script src="app.js"></script>
+  </body>
 </html>
 ```
 
@@ -227,13 +235,13 @@ class NanoAI {
 
   // Check if API is available
   static isAvailable() {
-    return typeof window !== 'undefined' && 'LanguageModel' in window;
+    return typeof window !== "undefined" && "LanguageModel" in window;
   }
 
   // Check model availability status
   static async checkAvailability() {
     if (!NanoAI.isAvailable()) {
-      throw new Error('LanguageModel API not available in this browser');
+      throw new Error("LanguageModel API not available in this browser");
     }
     return await LanguageModel.availability();
   }
@@ -242,16 +250,18 @@ class NanoAI {
   async createSession() {
     const availability = await NanoAI.checkAvailability();
 
-    if (availability === 'unavailable') {
-      throw new Error('AI model is unavailable. Check chrome://settings/ai');
+    if (availability === "unavailable") {
+      throw new Error("AI model is unavailable. Check chrome://settings/ai");
     }
 
-    if (availability === 'downloadable') {
-      throw new Error('AI model needs to be downloaded. This requires a user click.');
+    if (availability === "downloadable") {
+      throw new Error(
+        "AI model needs to be downloaded. This requires a user click."
+      );
     }
 
-    if (availability === 'downloading') {
-      throw new Error('AI model is currently downloading. Please wait...');
+    if (availability === "downloading") {
+      throw new Error("AI model is currently downloading. Please wait...");
     }
 
     // Create session with default parameters
@@ -282,39 +292,39 @@ class NanoAI {
 
 // UI Logic
 const ai = new NanoAI();
-const promptInput = document.getElementById('prompt');
-const generateBtn = document.getElementById('generateBtn');
-const resultDiv = document.getElementById('result');
+const promptInput = document.getElementById("prompt");
+const generateBtn = document.getElementById("generateBtn");
+const resultDiv = document.getElementById("result");
 
-generateBtn.addEventListener('click', async () => {
+generateBtn.addEventListener("click", async () => {
   const prompt = promptInput.value.trim();
 
   if (!prompt) {
-    resultDiv.textContent = 'Please enter a prompt first!';
-    resultDiv.className = 'error';
+    resultDiv.textContent = "Please enter a prompt first!";
+    resultDiv.className = "error";
     return;
   }
 
   // Disable button during processing
   generateBtn.disabled = true;
-  generateBtn.textContent = 'Generating...';
-  resultDiv.textContent = 'Processing your request...';
-  resultDiv.className = '';
+  generateBtn.textContent = "Generating...";
+  resultDiv.textContent = "Processing your request...";
+  resultDiv.className = "";
 
   try {
     const response = await ai.prompt(prompt);
     resultDiv.textContent = response;
   } catch (error) {
     resultDiv.textContent = `Error: ${error.message}`;
-    resultDiv.className = 'error';
+    resultDiv.className = "error";
   } finally {
     generateBtn.disabled = false;
-    generateBtn.textContent = 'Generate Response';
+    generateBtn.textContent = "Generate Response";
   }
 });
 
 // Clean up on page unload
-window.addEventListener('beforeunload', () => {
+window.addEventListener("beforeunload", () => {
   ai.destroy();
 });
 ```
@@ -322,7 +332,7 @@ window.addEventListener('beforeunload', () => {
 ### 3.3 Test Your Application
 
 1. Open `index.html` in Chrome (you can just double-click the file)
-2. Enter a prompt like: *"Explain how on-device AI works in 3 sentences"*
+2. Enter a prompt like: _"Explain how on-device AI works in 3 sentences"_
 3. Click "Generate Response"
 4. Watch the magic happen—all processed locally on your device!
 
@@ -356,19 +366,19 @@ async *promptStreaming(text) {
 Replace the button click handler with this streaming version:
 
 ```javascript
-generateBtn.addEventListener('click', async () => {
+generateBtn.addEventListener("click", async () => {
   const prompt = promptInput.value.trim();
 
   if (!prompt) {
-    resultDiv.textContent = 'Please enter a prompt first!';
-    resultDiv.className = 'error';
+    resultDiv.textContent = "Please enter a prompt first!";
+    resultDiv.className = "error";
     return;
   }
 
   generateBtn.disabled = true;
-  generateBtn.textContent = 'Generating...';
-  resultDiv.textContent = '';
-  resultDiv.className = '';
+  generateBtn.textContent = "Generating...";
+  resultDiv.textContent = "";
+  resultDiv.className = "";
 
   try {
     // Use streaming for real-time updates
@@ -377,10 +387,10 @@ generateBtn.addEventListener('click', async () => {
     }
   } catch (error) {
     resultDiv.textContent = `Error: ${error.message}`;
-    resultDiv.className = 'error';
+    resultDiv.className = "error";
   } finally {
     generateBtn.disabled = false;
-    generateBtn.textContent = 'Generate Response';
+    generateBtn.textContent = "Generate Response";
   }
 });
 ```
@@ -407,7 +417,7 @@ async function init() {
 init();
 
 // ✅ Correct - Inside click handler
-button.addEventListener('click', async () => {
+button.addEventListener("click", async () => {
   const session = await LanguageModel.create();
 });
 ```
@@ -425,7 +435,7 @@ button.addEventListener('click', async () => {
 const session = await LanguageModel.create();
 
 try {
-  const result = await session.prompt('Your prompt');
+  const result = await session.prompt("Your prompt");
   // Use result...
 } finally {
   session.destroy(); // Always clean up
@@ -443,13 +453,13 @@ try {
 ```javascript
 // ✅ Always check before using
 if (!NanoAI.isAvailable()) {
-  console.error('Chrome Nano AI not available');
+  console.error("Chrome Nano AI not available");
   // Show fallback UI or use cloud API
   return;
 }
 
 const status = await LanguageModel.availability();
-if (status !== 'readily-available') {
+if (status !== "readily-available") {
   // Handle downloading or unavailable states
 }
 ```
@@ -467,17 +477,17 @@ async function safeCreateSession() {
   const availability = await LanguageModel.availability();
 
   switch (availability) {
-    case 'readily-available':
+    case "readily-available":
       return await LanguageModel.create();
 
-    case 'downloadable':
-      throw new Error('Model not downloaded. Requires user click to download.');
+    case "downloadable":
+      throw new Error("Model not downloaded. Requires user click to download.");
 
-    case 'downloading':
-      throw new Error('Model downloading. Please wait...');
+    case "downloading":
+      throw new Error("Model downloading. Please wait...");
 
-    case 'unavailable':
-      throw new Error('Model unavailable. Check chrome://settings/ai');
+    case "unavailable":
+      throw new Error("Model unavailable. Check chrome://settings/ai");
 
     default:
       throw new Error(`Unknown availability state: ${availability}`);
@@ -496,8 +506,8 @@ async function safeCreateSession() {
 ```javascript
 // ❌ Wrong - Session remembers previous context
 const session = await LanguageModel.create();
-await session.prompt('What is AI?');
-await session.prompt('How does it work?'); // References "AI" from previous prompt
+await session.prompt("What is AI?");
+await session.prompt("How does it work?"); // References "AI" from previous prompt
 
 // ✅ Correct - New session for independent task
 async function processTask(prompt) {
@@ -521,273 +531,298 @@ Create a new file `summarizer.html`:
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Page Summarizer - Chrome Nano AI</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page Summarizer - Chrome Nano AI</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      line-height: 1.6;
-      color: #333;
-    }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+        color: #333;
+      }
 
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 40px 20px;
-    }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
 
-    h1 {
-      font-size: 28px;
-      margin-bottom: 10px;
-      color: #1a73e8;
-    }
+      h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+        color: #1a73e8;
+      }
 
-    .subtitle {
-      color: #5f6368;
-      margin-bottom: 30px;
-    }
+      .subtitle {
+        color: #5f6368;
+        margin-bottom: 30px;
+      }
 
-    .content-section {
-      background: white;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
+      .content-section {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
 
-    textarea {
-      width: 100%;
-      min-height: 200px;
-      padding: 15px;
-      border: 2px solid #e0e0e0;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 14px;
-      resize: vertical;
-    }
+      textarea {
+        width: 100%;
+        min-height: 200px;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 14px;
+        resize: vertical;
+      }
 
-    .button-group {
-      display: flex;
-      gap: 10px;
-      margin-top: 15px;
-    }
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+      }
 
-    button {
-      padding: 12px 24px;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
+      button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
 
-    .primary-btn {
-      background: #1a73e8;
-      color: white;
-    }
+      .primary-btn {
+        background: #1a73e8;
+        color: white;
+      }
 
-    .primary-btn:hover:not(:disabled) {
-      background: #1557b0;
-    }
+      .primary-btn:hover:not(:disabled) {
+        background: #1557b0;
+      }
 
-    .secondary-btn {
-      background: #f1f3f4;
-      color: #5f6368;
-    }
+      .secondary-btn {
+        background: #f1f3f4;
+        color: #5f6368;
+      }
 
-    .secondary-btn:hover {
-      background: #e8eaed;
-    }
+      .secondary-btn:hover {
+        background: #e8eaed;
+      }
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
 
-    #summary {
-      background: #f8f9fa;
-      border-left: 4px solid #1a73e8;
-      padding: 20px;
-      border-radius: 4px;
-      white-space: pre-wrap;
-      line-height: 1.8;
-    }
+      #summary {
+        background: #f8f9fa;
+        border-left: 4px solid #1a73e8;
+        padding: 20px;
+        border-radius: 4px;
+        white-space: pre-wrap;
+        line-height: 1.8;
+      }
 
-    .empty-state {
-      text-align: center;
-      color: #5f6368;
-      padding: 40px 20px;
-    }
+      .empty-state {
+        text-align: center;
+        color: #5f6368;
+        padding: 40px 20px;
+      }
 
-    .status {
-      padding: 12px;
-      border-radius: 6px;
-      margin-bottom: 15px;
-      font-size: 14px;
-    }
+      .status {
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
 
-    .status.info { background: #e8f0fe; color: #1967d2; }
-    .status.success { background: #e6f4ea; color: #137333; }
-    .status.error { background: #fce8e6; color: #c5221f; }
+      .status.info {
+        background: #e8f0fe;
+        color: #1967d2;
+      }
+      .status.success {
+        background: #e6f4ea;
+        color: #137333;
+      }
+      .status.error {
+        background: #fce8e6;
+        color: #c5221f;
+      }
 
-    .stats {
-      display: flex;
-      gap: 20px;
-      margin-top: 10px;
-      font-size: 13px;
-      color: #5f6368;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>Page Summarizer</h1>
-    <p class="subtitle">Summarize any text content using Chrome's built-in AI</p>
+      .stats {
+        display: flex;
+        gap: 20px;
+        margin-top: 10px;
+        font-size: 13px;
+        color: #5f6368;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Page Summarizer</h1>
+      <p class="subtitle">
+        Summarize any text content using Chrome's built-in AI
+      </p>
 
-    <div class="content-section">
-      <h2 style="margin-bottom: 15px;">Input Content</h2>
-      <textarea
-        id="content"
-        placeholder="Paste article text, web page content, or any text you want to summarize...
+      <div class="content-section">
+        <h2 style="margin-bottom: 15px;">Input Content</h2>
+        <textarea
+          id="content"
+          placeholder="Paste article text, web page content, or any text you want to summarize...
 
 Example: Try pasting a Wikipedia article or news story!"
-      ></textarea>
+        ></textarea>
 
-      <div class="button-group">
-        <button class="primary-btn" id="summarizeBtn">Generate Summary</button>
-        <button class="secondary-btn" id="clearBtn">Clear</button>
+        <div class="button-group">
+          <button class="primary-btn" id="summarizeBtn">
+            Generate Summary
+          </button>
+          <button class="secondary-btn" id="clearBtn">Clear</button>
+        </div>
+
+        <div class="stats">
+          <span>Characters: <strong id="charCount">0</strong></span>
+          <span>Words: <strong id="wordCount">0</strong></span>
+        </div>
       </div>
 
-      <div class="stats">
-        <span>Characters: <strong id="charCount">0</strong></span>
-        <span>Words: <strong id="wordCount">0</strong></span>
+      <div class="content-section">
+        <h2 style="margin-bottom: 15px;">AI Summary</h2>
+        <div id="statusBar"></div>
+        <div id="summary" class="empty-state">
+          Summary will appear here after processing...
+        </div>
       </div>
     </div>
 
-    <div class="content-section">
-      <h2 style="margin-bottom: 15px;">AI Summary</h2>
-      <div id="statusBar"></div>
-      <div id="summary" class="empty-state">
-        Summary will appear here after processing...
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // NanoAI Implementation with error handling
-    class NanoAI {
-      constructor() {
-        this.session = null;
-      }
-
-      static isAvailable() {
-        return typeof window !== 'undefined' && 'LanguageModel' in window;
-      }
-
-      static async checkAvailability() {
-        if (!NanoAI.isAvailable()) {
-          throw new Error('LanguageModel API not available. Requires Chrome 138+.');
-        }
-        return await LanguageModel.availability();
-      }
-
-      async createSession() {
-        const availability = await NanoAI.checkAvailability();
-
-        const errorMessages = {
-          'unavailable': 'AI model unavailable. Enable at chrome://settings/ai',
-          'downloadable': 'AI model not downloaded. Click to trigger download.',
-          'downloading': 'AI model downloading. Please wait...'
-        };
-
-        if (errorMessages[availability]) {
-          throw new Error(errorMessages[availability]);
-        }
-
-        if (!this.session) {
-          this.session = await LanguageModel.create({
-            temperature: 0.7,
-            topK: 5
-          });
-        }
-
-        return this.session;
-      }
-
-      async *promptStreaming(text) {
-        const session = await this.createSession();
-        let accumulatedContent = '';
-
-        for await (const chunk of session.promptStreaming(text)) {
-          accumulatedContent += chunk;
-          yield accumulatedContent;
-        }
-      }
-
-      destroy() {
-        if (this.session) {
-          this.session.destroy();
+    <script>
+      // NanoAI Implementation with error handling
+      class NanoAI {
+        constructor() {
           this.session = null;
         }
+
+        static isAvailable() {
+          return typeof window !== "undefined" && "LanguageModel" in window;
+        }
+
+        static async checkAvailability() {
+          if (!NanoAI.isAvailable()) {
+            throw new Error(
+              "LanguageModel API not available. Requires Chrome 138+."
+            );
+          }
+          return await LanguageModel.availability();
+        }
+
+        async createSession() {
+          const availability = await NanoAI.checkAvailability();
+
+          const errorMessages = {
+            unavailable: "AI model unavailable. Enable at chrome://settings/ai",
+            downloadable: "AI model not downloaded. Click to trigger download.",
+            downloading: "AI model downloading. Please wait..."
+          };
+
+          if (errorMessages[availability]) {
+            throw new Error(errorMessages[availability]);
+          }
+
+          if (!this.session) {
+            this.session = await LanguageModel.create({
+              temperature: 0.7,
+              topK: 5
+            });
+          }
+
+          return this.session;
+        }
+
+        async *promptStreaming(text) {
+          const session = await this.createSession();
+          let accumulatedContent = "";
+
+          for await (const chunk of session.promptStreaming(text)) {
+            accumulatedContent += chunk;
+            yield accumulatedContent;
+          }
+        }
+
+        destroy() {
+          if (this.session) {
+            this.session.destroy();
+            this.session = null;
+          }
+        }
       }
-    }
 
-    // UI Logic
-    const ai = new NanoAI();
-    const contentInput = document.getElementById('content');
-    const summarizeBtn = document.getElementById('summarizeBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const summaryDiv = document.getElementById('summary');
-    const statusBar = document.getElementById('statusBar');
-    const charCount = document.getElementById('charCount');
-    const wordCount = document.getElementById('wordCount');
+      // UI Logic
+      const ai = new NanoAI();
+      const contentInput = document.getElementById("content");
+      const summarizeBtn = document.getElementById("summarizeBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const summaryDiv = document.getElementById("summary");
+      const statusBar = document.getElementById("statusBar");
+      const charCount = document.getElementById("charCount");
+      const wordCount = document.getElementById("wordCount");
 
-    // Update character and word counts
-    contentInput.addEventListener('input', () => {
-      const text = contentInput.value;
-      charCount.textContent = text.length;
-      wordCount.textContent = text.trim().split(/\s+/).filter(w => w).length;
-    });
+      // Update character and word counts
+      contentInput.addEventListener("input", () => {
+        const text = contentInput.value;
+        charCount.textContent = text.length;
+        wordCount.textContent = text
+          .trim()
+          .split(/\s+/)
+          .filter((w) => w).length;
+      });
 
-    // Show status message
-    function showStatus(message, type = 'info') {
-      statusBar.innerHTML = `<div class="status ${type}">${message}</div>`;
-    }
-
-    // Clear status
-    function clearStatus() {
-      statusBar.innerHTML = '';
-    }
-
-    // Summarize content
-    summarizeBtn.addEventListener('click', async () => {
-      const content = contentInput.value.trim();
-
-      if (!content) {
-        showStatus('Please enter some content to summarize', 'error');
-        return;
+      // Show status message
+      function showStatus(message, type = "info") {
+        statusBar.innerHTML = `<div class="status ${type}">${message}</div>`;
       }
 
-      if (content.length < 100) {
-        showStatus('Content is too short. Please provide at least 100 characters.', 'error');
-        return;
+      // Clear status
+      function clearStatus() {
+        statusBar.innerHTML = "";
       }
 
-      summarizeBtn.disabled = true;
-      summarizeBtn.textContent = 'Summarizing...';
-      summaryDiv.textContent = '';
-      summaryDiv.className = '';
-      showStatus('Processing with Chrome Nano AI...', 'info');
+      // Summarize content
+      summarizeBtn.addEventListener("click", async () => {
+        const content = contentInput.value.trim();
 
-      const startTime = Date.now();
+        if (!content) {
+          showStatus("Please enter some content to summarize", "error");
+          return;
+        }
 
-      try {
-        const prompt = `Summarize the following content. Provide:
+        if (content.length < 100) {
+          showStatus(
+            "Content is too short. Please provide at least 100 characters.",
+            "error"
+          );
+          return;
+        }
+
+        summarizeBtn.disabled = true;
+        summarizeBtn.textContent = "Summarizing...";
+        summaryDiv.textContent = "";
+        summaryDiv.className = "";
+        showStatus("Processing with Chrome Nano AI...", "info");
+
+        const startTime = Date.now();
+
+        try {
+          const prompt = `Summarize the following content. Provide:
 1. A brief overview (2-3 sentences)
 2. Key points (3-5 bullet points)
 3. Main takeaway (1 sentence)
@@ -795,50 +830,57 @@ Example: Try pasting a Wikipedia article or news story!"
 Content to summarize:
 ${content}`;
 
-        for await (const summary of ai.promptStreaming(prompt)) {
-          summaryDiv.textContent = summary;
+          for await (const summary of ai.promptStreaming(prompt)) {
+            summaryDiv.textContent = summary;
+          }
+
+          const duration = ((Date.now() - startTime) / 1000).toFixed(1);
+          showStatus(
+            `Summary generated successfully in ${duration}s`,
+            "success"
+          );
+        } catch (error) {
+          summaryDiv.textContent = `Error: ${error.message}`;
+          summaryDiv.className = "empty-state";
+          showStatus(error.message, "error");
+        } finally {
+          summarizeBtn.disabled = false;
+          summarizeBtn.textContent = "Generate Summary";
         }
+      });
 
-        const duration = ((Date.now() - startTime) / 1000).toFixed(1);
-        showStatus(`Summary generated successfully in ${duration}s`, 'success');
-      } catch (error) {
-        summaryDiv.textContent = `Error: ${error.message}`;
-        summaryDiv.className = 'empty-state';
-        showStatus(error.message, 'error');
-      } finally {
-        summarizeBtn.disabled = false;
-        summarizeBtn.textContent = 'Generate Summary';
-      }
-    });
+      // Clear functionality
+      clearBtn.addEventListener("click", () => {
+        contentInput.value = "";
+        summaryDiv.innerHTML =
+          '<div class="empty-state">Summary will appear here after processing...</div>';
+        clearStatus();
+        charCount.textContent = "0";
+        wordCount.textContent = "0";
+      });
 
-    // Clear functionality
-    clearBtn.addEventListener('click', () => {
-      contentInput.value = '';
-      summaryDiv.innerHTML = '<div class="empty-state">Summary will appear here after processing...</div>';
-      clearStatus();
-      charCount.textContent = '0';
-      wordCount.textContent = '0';
-    });
+      // Clean up on page unload
+      window.addEventListener("beforeunload", () => {
+        ai.destroy();
+      });
 
-    // Clean up on page unload
-    window.addEventListener('beforeunload', () => {
-      ai.destroy();
-    });
-
-    // Check availability on load
-    (async () => {
-      try {
-        const available = NanoAI.isAvailable();
-        if (!available) {
-          showStatus('Chrome Nano AI not available. This requires Chrome 138+.', 'error');
-          summarizeBtn.disabled = true;
+      // Check availability on load
+      (async () => {
+        try {
+          const available = NanoAI.isAvailable();
+          if (!available) {
+            showStatus(
+              "Chrome Nano AI not available. This requires Chrome 138+.",
+              "error"
+            );
+            summarizeBtn.disabled = true;
+          }
+        } catch (error) {
+          showStatus(error.message, "error");
         }
-      } catch (error) {
-        showStatus(error.message, 'error');
-      }
-    })();
-  </script>
-</body>
+      })();
+    </script>
+  </body>
 </html>
 ```
 
@@ -874,7 +916,7 @@ class HybridAI {
         return await this.nanoAI.prompt(text);
       }
     } catch (error) {
-      console.warn('Nano AI failed, using cloud API', error);
+      console.warn("Nano AI failed, using cloud API", error);
     }
 
     // Fallback to cloud API
@@ -924,6 +966,7 @@ For production applications, consider:
 **Symptoms**: Console shows `ReferenceError: LanguageModel is not defined`
 
 **Causes & Solutions**:
+
 1. Chrome version too old - Update to Chrome 138+
 2. AI features not enabled - Visit `chrome://settings/ai` and enable built-in AI
 3. Running in incompatible context - Ensure you're in a regular browsing context, not a service worker (without proper setup)
@@ -933,6 +976,7 @@ For production applications, consider:
 **Symptoms**: Error when calling `LanguageModel.create()`
 
 **Causes & Solutions**:
+
 1. No user gesture - Wrap session creation in a click handler
 2. Model needs download - Check availability status first
 3. Security restrictions - Ensure you're on `http://` or `https://` (not `file://`)
@@ -942,6 +986,7 @@ For production applications, consider:
 **Symptoms**: Prompts take very long or never complete
 
 **Causes & Solutions**:
+
 1. Very long input - Break content into smaller chunks (max ~8K tokens)
 2. Complex reasoning - Consider using a cloud API for complex tasks
 3. Resource constraints - Close other tabs to free up memory
@@ -952,6 +997,7 @@ For production applications, consider:
 **Symptoms**: AI responses are off-topic or low quality
 
 **Causes & Solutions**:
+
 1. Vague prompts - Be more explicit and provide clear instructions
 2. Wrong temperature setting - Lower temperature (0.3-0.5) for factual content
 3. Session state pollution - Create new sessions for independent tasks
@@ -962,6 +1008,7 @@ For production applications, consider:
 **Symptoms**: Availability status stuck on "downloading"
 
 **Causes & Solutions**:
+
 1. Download in progress - Wait 1-3 minutes for completion
 2. Network issues - Check internet connection
 3. Insufficient storage - Free up disk space (model is ~200-500MB)
@@ -984,6 +1031,7 @@ Yes! After the initial model download, Chrome Nano AI works completely offline. 
 ### Q: What's the difference between Chrome Nano AI and ChatGPT?
 
 **Chrome Nano AI:**
+
 - Runs locally on your device
 - Free and no API key required
 - Complete privacy (no data sent anywhere)
@@ -992,6 +1040,7 @@ Yes! After the initial model download, Chrome Nano AI works completely offline. 
 - Faster response times (no network latency)
 
 **ChatGPT (and similar cloud APIs):**
+
 - Runs on external servers
 - Requires API key and costs money per request
 - Data sent to OpenAI's servers
@@ -1008,6 +1057,7 @@ The Gemini Nano model requires approximately 200-500MB of disk space, depending 
 Yes, but consider these factors:
 
 **Good for production:**
+
 - Internal tools and dashboards
 - Browser extensions for end users
 - Content summarization features
@@ -1015,6 +1065,7 @@ Yes, but consider these factors:
 - Privacy-sensitive applications
 
 **Use with caution:**
+
 - Customer-facing chatbots (consider fallback to cloud APIs)
 - Complex reasoning tasks (use hybrid approach)
 - Mission-critical applications (need robust error handling)
@@ -1031,15 +1082,15 @@ Run this diagnostic test in Chrome DevTools:
 
 ```javascript
 async function testNanoAI() {
-  console.log('1. API Available:', 'LanguageModel' in window);
+  console.log("1. API Available:", "LanguageModel" in window);
 
   const status = await LanguageModel.availability();
-  console.log('2. Model Status:', status);
+  console.log("2. Model Status:", status);
 
-  if (status === 'readily-available') {
+  if (status === "readily-available") {
     const session = await LanguageModel.create();
     const response = await session.prompt('Say "working" if you can see this');
-    console.log('3. Response:', response);
+    console.log("3. Response:", response);
     session.destroy();
   }
 }

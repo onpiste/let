@@ -53,6 +53,7 @@ This guide shows you how intelligent pagination detection works, handles edge ca
 ### Why Pagination Exists
 
 Websites paginate data for good reasons:
+
 - **Performance:** Loading 10,000 products at once crashes browsers
 - **User experience:** Overwhelming users with too much data
 - **Server load:** Reducing database queries and bandwidth
@@ -62,6 +63,7 @@ Websites paginate data for good reasons:
 Traditional manual approaches fail at scale:
 
 **Manual clicking:**
+
 ```
 Page 1 → Extract data → Click next
 Page 2 → Extract data → Click next
@@ -71,12 +73,14 @@ Page 47 → Extract data → Done
 ```
 
 **Problems:**
+
 - ❌ Time-consuming (5-10 minutes per page)
 - ❌ Error-prone (miss a page, lose data)
 - ❌ Tedious and boring
 - ❌ Doesn't scale to 100+ pages
 
 **Selenium/Playwright approach:**
+
 ```python
 # Traditional code-based approach
 while True:
@@ -89,6 +93,7 @@ while True:
 ```
 
 **Problems:**
+
 - ❌ Requires coding skills
 - ❌ Brittle selectors break with site changes
 - ❌ Hard to determine when page fully loads
@@ -99,6 +104,7 @@ while True:
 ### Visual Next Button Detection
 
 **User workflow:**
+
 1. Navigate to first page of results
 2. Extract table data
 3. Click "Mark Next Button" mode
@@ -112,18 +118,16 @@ while True:
 // User clicks on next button
 async function markNextButton(tabId: number) {
   return new Promise((resolve) => {
-    chrome.tabs.sendMessage(tabId,
-      { action: "getNextButton" },
-      (response) => {
-        // System captures button selector
-        resolve(response.selector);
-      }
-    );
+    chrome.tabs.sendMessage(tabId, { action: "getNextButton" }, (response) => {
+      // System captures button selector
+      resolve(response.selector);
+    });
   });
 }
 ```
 
 **Benefits:**
+
 - ✅ No CSS knowledge required
 - ✅ Works with any button style
 - ✅ Adapts to site changes (you re-click)
@@ -134,13 +138,15 @@ async function markNextButton(tabId: number) {
 **The challenge:** How do you know when the next page finished loading?
 
 **Naive approach (unreliable):**
+
 ```javascript
-click_next_button()
-wait(2000) // Hope 2 seconds is enough
-extract_data()
+click_next_button();
+wait(2000); // Hope 2 seconds is enough
+extract_data();
 ```
 
 **Problems:**
+
 - Too short → extracts before page loads
 - Too long → wastes time
 - Network speed varies
@@ -168,6 +174,7 @@ async function clickNextAndWait(selector: string, options) {
 ```
 
 **Monitors:**
+
 1. **Network activity:** Waits until no new requests for 500ms
 2. **DOM changes:** Detects when content stops updating
 3. **Loading indicators:** Watches for spinners to disappear
@@ -178,6 +185,7 @@ async function clickNextAndWait(selector: string, options) {
 **Problem:** Same data appears on multiple pages (overlap)
 
 **Example scenario:**
+
 - Page 1: Items 1-20
 - Page 2: Items 18-40 (overlap of items 18-20)
 - Page 3: Items 38-60 (overlap of items 38-40)
@@ -197,6 +205,7 @@ function shouldExtractPage(url: string) {
 ```
 
 **Ensures:**
+
 - No duplicate records
 - Clean, unique dataset
 - Proper progress tracking
@@ -228,7 +237,7 @@ function waitForNetworkQuiet(quietMs: number) {
       }, quietMs);
     });
 
-    observer.observe({ entryTypes: ['resource'] });
+    observer.observe({ entryTypes: ["resource"] });
   });
 }
 ```
@@ -236,6 +245,7 @@ function waitForNetworkQuiet(quietMs: number) {
 **Default:** 500ms of network silence = page loaded
 
 **Works for:**
+
 - AJAX-loaded content
 - Lazy-loaded images
 - Dynamic API calls
@@ -265,6 +275,7 @@ function waitForDOMChanges() {
 ```
 
 **Detects:**
+
 - New elements added
 - Content updated
 - Re-renders complete
@@ -275,18 +286,18 @@ function waitForDOMChanges() {
 
 ```typescript
 const loadingSelectors = [
-  '.loading',
-  '.spinner',
+  ".loading",
+  ".spinner",
   '[class*="loading"]',
   '[aria-busy="true"]',
-  '.skeleton'
+  ".skeleton"
 ];
 
 function waitForLoadingIndicators() {
   return new Promise((resolve) => {
     const checkInterval = setInterval(() => {
-      const hasLoadingIndicator = loadingSelectors.some(
-        selector => document.querySelector(selector)
+      const hasLoadingIndicator = loadingSelectors.some((selector) =>
+        document.querySelector(selector)
       );
 
       if (!hasLoadingIndicator) {
@@ -299,6 +310,7 @@ function waitForLoadingIndicators() {
 ```
 
 **Recognizes:**
+
 - CSS loading spinners
 - "Loading..." text
 - Skeleton screens
@@ -310,9 +322,9 @@ function waitForLoadingIndicators() {
 
 ```typescript
 const waitOptions = {
-  minWaitMs: 1000,      // Always wait at least 1 second
-  maxWaitMs: 20000,     // Never wait more than 20 seconds
-  networkQuietMs: 500   // 500ms of network silence
+  minWaitMs: 1000, // Always wait at least 1 second
+  maxWaitMs: 20000, // Never wait more than 20 seconds
+  networkQuietMs: 500 // 500ms of network silence
 };
 
 await Promise.race([
@@ -329,6 +341,7 @@ await sleep(waitOptions.minWaitMs);
 ```
 
 **Guarantees:**
+
 - Page is stable before extraction
 - Doesn't wait unnecessarily
 - Handles slow connections
@@ -341,6 +354,7 @@ await sleep(waitOptions.minWaitMs);
 **Simplest approach:** Let user show you the button
 
 **Process:**
+
 1. User enters "Mark Next Button" mode
 2. Button highlight feature activates
 3. User clicks desired button
@@ -348,6 +362,7 @@ await sleep(waitOptions.minWaitMs);
 5. Selector stored for automation
 
 **Advantages:**
+
 - ✅ Works with any button design
 - ✅ No pattern recognition needed
 - ✅ User explicitly defines intent
@@ -359,10 +374,10 @@ await sleep(waitOptions.minWaitMs);
 
 ```typescript
 interface NextButtonInfo {
-  selector: string;         // "button.pagination-next"
-  text: string;            // "Next"
-  ariaLabel: string;       // "Next page"
-  position: {x, y};        // Visual location
+  selector: string; // "button.pagination-next"
+  text: string; // "Next"
+  ariaLabel: string; // "Next page"
+  position: { x; y }; // Visual location
 }
 ```
 
@@ -377,7 +392,7 @@ function generateSelector(element) {
 
   // Priority 2: Unique class
   if (element.className) {
-    return `.${element.className.split(' ').join('.')}`;
+    return `.${element.className.split(" ").join(".")}`;
   }
 
   // Priority 3: Element path
@@ -390,6 +405,7 @@ function generateSelector(element) {
 **Problem:** "Next" button changes when disabled
 
 **Example:**
+
 ```html
 <!-- Active state -->
 <button class="pagination-next" aria-disabled="false">Next</button>
@@ -409,14 +425,15 @@ function isNextButtonAvailable(selector) {
   // Check multiple disabled indicators
   return !(
     button.disabled ||
-    button.classList.contains('disabled') ||
-    button.getAttribute('aria-disabled') === 'true' ||
-    button.style.pointerEvents === 'none'
+    button.classList.contains("disabled") ||
+    button.getAttribute("aria-disabled") === "true" ||
+    button.style.pointerEvents === "none"
   );
 }
 ```
 
 **End-of-pagination detection:**
+
 - Button disabled → Stop scraping
 - Button missing → Stop scraping
 - Button redirects to same page → Stop scraping
@@ -426,6 +443,7 @@ function isNextButtonAvailable(selector) {
 ### Traditional Pagination (Button-Based)
 
 **Characteristics:**
+
 - "Next" or page number buttons
 - Discrete pages (Page 1, 2, 3...)
 - URL changes per page
@@ -453,6 +471,7 @@ while (hasNextPage) {
 ```
 
 **Best for:**
+
 - Product catalogs
 - Search results
 - Directory listings
@@ -461,6 +480,7 @@ while (hasNextPage) {
 ### Infinite Scroll (Scroll-to-Load)
 
 **Characteristics:**
+
 - No "Next" button
 - Scrolling triggers loading
 - Continuous feed
@@ -487,7 +507,7 @@ let currentItemCount = 0;
 let noNewContentCount = 0;
 
 while (noNewContentCount < 3) {
-  currentItemCount = document.querySelectorAll('.item').length;
+  currentItemCount = document.querySelectorAll(".item").length;
 
   if (currentItemCount === previousItemCount) {
     noNewContentCount++;
@@ -495,12 +515,13 @@ while (noNewContentCount < 3) {
     noNewContentCount = 0;
   }
 
-  await scrollToLoadMore(tabId, '.scroll-container');
+  await scrollToLoadMore(tabId, ".scroll-container");
   previousItemCount = currentItemCount;
 }
 ```
 
 **Best for:**
+
 - Social media feeds
 - News feeds
 - Product grids
@@ -509,6 +530,7 @@ while (noNewContentCount < 3) {
 ### Hybrid Scenarios
 
 **Some sites use both:**
+
 - Infinite scroll within a page
 - "Load More" button at bottom
 - Pagination after N scrolls
@@ -521,14 +543,14 @@ async function handleHybridPagination() {
   await scrollToLoadMore();
 
   // Check for "Load More" button
-  const loadMoreButton = document.querySelector('.load-more');
+  const loadMoreButton = document.querySelector(".load-more");
   if (loadMoreButton) {
     loadMoreButton.click();
     await waitForNetworkQuiet();
   }
 
   // Check for traditional next button
-  const nextButton = document.querySelector('.next-page');
+  const nextButton = document.querySelector(".next-page");
   if (nextButton) {
     await clickNextPage();
   }
@@ -540,6 +562,7 @@ async function handleHybridPagination() {
 ### Scenario 1: E-commerce Product Search (Amazon-style)
 
 **Page structure:**
+
 - 48 products per page
 - 23 pages total
 - "Next" button at bottom
@@ -558,6 +581,7 @@ async function handleHybridPagination() {
 ```
 
 **Export:**
+
 - CSV with fields: Title, Price, Rating, Review Count, URL
 - 1,104 rows
 - Ready for analysis in Excel
@@ -565,6 +589,7 @@ async function handleHybridPagination() {
 ### Scenario 2: Job Listings with Infinite Scroll (LinkedIn-style)
 
 **Page structure:**
+
 - Infinite scroll
 - ~20 jobs load per scroll
 - No traditional pagination
@@ -582,17 +607,20 @@ async function handleHybridPagination() {
 ```
 
 **Smart stopping:**
+
 - Detects when same jobs appear (no new content)
 - Stops after 3 scroll attempts with no new data
 
 ### Scenario 3: Multi-Level Navigation (Category → Subcategory → Products)
 
 **Page structure:**
+
 - Category page with subcategories
 - Each subcategory has paginated products
 - Need to scrape ALL subcategories
 
 **Manual approach required:**
+
 1. Extract category list
 2. For each category:
    a. Navigate to category page
@@ -605,6 +633,7 @@ async function handleHybridPagination() {
 ### Scenario 4: Date-Ranged Data (Transaction History)
 
 **Page structure:**
+
 - Results filtered by date
 - Pagination within each date range
 - Must maintain date context
@@ -621,6 +650,7 @@ For each month:
 ```
 
 **Data enrichment:**
+
 - Append "Month: January 2026" to each row
 - Maintains temporal context
 - Enables time-series analysis
@@ -632,6 +662,7 @@ For each month:
 **Problem:** Browser navigation uses cache, breaks message channels
 
 **Error message:**
+
 ```
 "The message port closed before a response was received"
 ```
@@ -639,11 +670,11 @@ For each month:
 **Solution:** Detect bfcache and re-inject script
 
 ```typescript
-if (error.includes('back/forward cache')) {
+if (error.includes("back/forward cache")) {
   // Wait for navigation
   while (Date.now() - startTime < maxWait) {
     const tab = await chrome.tabs.get(tabId);
-    if (tab.url !== initialUrl && tab.status === 'complete') {
+    if (tab.url !== initialUrl && tab.status === "complete") {
       // Re-inject script
       await ensureScriptInjected(tabId);
       resolve();
@@ -662,13 +693,14 @@ if (error.includes('back/forward cache')) {
 
 ```typescript
 const waitOptions = {
-  minWaitMs: 2000,      // Wait at least 2 seconds
-  maxWaitMs: 30000,     // Don't wait forever (30s max)
-  networkQuietMs: 1000  // 1 second of network silence
+  minWaitMs: 2000, // Wait at least 2 seconds
+  maxWaitMs: 30000, // Don't wait forever (30s max)
+  networkQuietMs: 1000 // 1 second of network silence
 };
 ```
 
 **Adaptive waiting:**
+
 - Fast pages: Finishes in ~2 seconds
 - Slow pages: Waits up to 30 seconds
 - Extremely slow: Times out, moves to next page
@@ -686,6 +718,7 @@ if (!document.querySelector(nextButtonSelector)) {
 ```
 
 **User action:**
+
 - Re-enter "Mark Next Button" mode
 - Click correct button
 - Resume extraction
@@ -697,6 +730,7 @@ if (!document.querySelector(nextButtonSelector)) {
 **Current limitation:** Cannot auto-solve captchas (intentional - respects site security)
 
 **User workflow:**
+
 1. Scraper detects captcha (page doesn't load)
 2. Pauses extraction
 3. Notifies user: "Please solve captcha in browser"
@@ -722,6 +756,7 @@ async function scrapeWithDelay() {
 ```
 
 **Best practices:**
+
 - 1-2 seconds between pages
 - Respect robots.txt
 - Use reasonable batch sizes (< 100 pages per session)
@@ -757,6 +792,7 @@ while (hasNextPage && pageCount < MAX_PAGES) {
 ```
 
 **Protects against:**
+
 - Infinite loops
 - Site blocking
 - Excessive resource usage
@@ -772,6 +808,7 @@ Estimated time remaining: 2 minutes
 ```
 
 **Provides:**
+
 - Confidence extraction is working
 - Ability to stop if issues arise
 - Progress tracking for large datasets
@@ -794,11 +831,12 @@ for (let page = 0; page < totalPages; page++) {
 }
 
 if (failedPages.length > 0) {
-  alert(`Extraction complete. Failed pages: ${failedPages.join(', ')}`);
+  alert(`Extraction complete. Failed pages: ${failedPages.join(", ")}`);
 }
 ```
 
 **Benefits:**
+
 - Doesn't stop entire extraction due to one failure
 - Tracks which pages failed
 - Allows retry of failed pages
@@ -822,6 +860,7 @@ Option 2: Stream to file
 ### 6. Respect Website Terms of Service
 
 **Legal and ethical considerations:**
+
 - ✅ Check robots.txt
 - ✅ Read Terms of Service
 - ✅ Use reasonable request rates
@@ -834,12 +873,14 @@ Option 2: Stream to file
 ### How fast can I scrape multiple pages?
 
 **Speed factors:**
+
 - Page load time (2-5 seconds per page)
 - Your wait settings (1-2 second delays recommended)
 - Site speed and server response
 - Network connection
 
 **Realistic speeds:**
+
 - Fast sites: 15-20 pages/minute
 - Average sites: 10-15 pages/minute
 - Slow sites: 5-10 pages/minute
@@ -851,11 +892,13 @@ Option 2: Stream to file
 **Technical limit:** No hard limit
 
 **Practical limits:**
+
 - Browser memory: ~1,000-2,000 pages before slowdown
 - Site rate limiting: Varies by website
 - Your patience: Scraping 10,000 pages takes hours
 
 **Recommendation:** Batch large scrapes
+
 - Scrape 100-500 pages per session
 - Export data
 - Continue in new session
@@ -865,6 +908,7 @@ Option 2: Stream to file
 **Current limitation:** Extension requires active tab
 
 **Workaround:**
+
 1. Start extraction on target site
 2. Use second browser window for other work
 3. Check progress periodically
@@ -876,10 +920,12 @@ Option 2: Stream to file
 **Challenge:** Some sites use form POST instead of GET links
 
 **Current solution:**
+
 - Visual "Mark Next Button" still works
 - Clicking form submit button works same as link
 
 **Advanced scenario (AJAX POST):**
+
 - May require manual page-by-page extraction
 - Or use [natural language automation](/blogs/02-natural-language-automation) to script the interaction
 
@@ -894,6 +940,7 @@ Option 2: Stream to file
 **Current limitation:** No built-in resume feature
 
 **Workaround:**
+
 1. Note last successfully extracted page
 2. Navigate to next page manually
 3. Restart extraction from there
@@ -905,6 +952,7 @@ Option 2: Stream to file
 Automatic pagination handling transforms multi-page data extraction from a tedious manual process into a fast, automated operation. By intelligently detecting next buttons, monitoring page load states, and handling edge cases, modern scrapers can extract thousands of records across unlimited pages without coding.
 
 **Key capabilities:**
+
 - ✅ Visual next button detection (point and click)
 - ✅ Intelligent page load monitoring (network + DOM + loading indicators)
 - ✅ Deduplication across pages
@@ -913,6 +961,7 @@ Automatic pagination handling transforms multi-page data extraction from a tedio
 - ✅ Graceful error recovery
 
 **When to use automatic pagination:**
+
 - Product catalogs with many pages
 - Search results across multiple pages
 - Historical data archives
@@ -920,6 +969,7 @@ Automatic pagination handling transforms multi-page data extraction from a tedio
 - Any scenario with 5+ pages
 
 **Best practices:**
+
 - Test on first 3 pages before full extraction
 - Set reasonable page limits
 - Add 1-2 second delays between pages

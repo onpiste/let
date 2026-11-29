@@ -1,18 +1,25 @@
-import { PLAN_TYPES } from "@onpiste/shared/lib/utils/planConfig";
-import { eq, sql } from "drizzle-orm";
-import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 import { env } from "@/env.mjs";
-import { extractTokenFromCustomHeader, verifyExtensionToken } from "@/lib/extensionAuth";
+import {
+  extractTokenFromCustomHeader,
+  verifyExtensionToken
+} from "@/lib/extensionAuth";
 import { getRequestDB } from "@/server/db";
 import { taskExecutions, users } from "@/server/db/schema";
 import { extractTokenUsage } from "@/utils/gatewayUsage";
+import { eq, sql } from "drizzle-orm";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+
+import { PLAN_TYPES } from "@cot/extension-shared/lib/utils/planConfig";
+
 import { createStreamingResponseHeaders } from "./streamingHeaders";
 
 /**
  * Remove sensitive fields from response data to hide backend LLM provider details
  */
-function sanitizeResponseData(data: Record<string, unknown>): Record<string, unknown> {
+function sanitizeResponseData(
+  data: Record<string, unknown>
+): Record<string, unknown> {
   const sanitized = { ...data };
   delete sanitized.provider;
   delete sanitized.model;
@@ -63,7 +70,7 @@ function createSanitizingStream(): TransformStream<Uint8Array, Uint8Array> {
       if (buffer.trim()) {
         controller.enqueue(encoder.encode(buffer));
       }
-    },
+    }
   });
 }
 
@@ -71,7 +78,13 @@ interface ErrorInfo {
   isRetryable: boolean;
   statusCode?: number;
   message: string;
-  errorType: "network" | "rate_limit" | "server" | "client" | "unknown" | "retryable_error";
+  errorType:
+    | "network"
+    | "rate_limit"
+    | "server"
+    | "client"
+    | "unknown"
+    | "retryable_error";
 }
 
 /**
@@ -80,11 +93,15 @@ interface ErrorInfo {
  */
 function analyzeError(error: any, response?: Response): ErrorInfo {
   // Network errors (timeout, connection refused, DNS failures)
-  if (error?.name === "TypeError" || error?.name === "FetchError" || error?.cause) {
+  if (
+    error?.name === "TypeError" ||
+    error?.name === "FetchError" ||
+    error?.cause
+  ) {
     return {
       isRetryable: true,
       message: `Network error: ${error.message}`,
-      errorType: "network",
+      errorType: "network"
     };
   }
 
@@ -95,7 +112,7 @@ function analyzeError(error: any, response?: Response): ErrorInfo {
       isRetryable: true,
       statusCode: status,
       message: `Response error: ${status}`,
-      errorType: "retryable_error",
+      errorType: "retryable_error"
     }; // Rate limit - definitely retry
   }
 
@@ -103,7 +120,7 @@ function analyzeError(error: any, response?: Response): ErrorInfo {
   return {
     isRetryable: true,
     message: error?.message || "Unknown error",
-    errorType: "unknown",
+    errorType: "unknown"
   };
 }
 
@@ -149,41 +166,53 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
   const token = extractTokenFromCustomHeader(authHeader);
 
   if (!token) {
-    console.warn(`[Gateway] Unauthorized: No token provided for ${gatewayPath.join("/")}`);
+    console.warn(
+      `[Gateway] Unauthorized: No token provided for ${gatewayPath.join("/")}`
+    );
     return NextResponse.json(
       { error: "Unauthorized: No authorization token provided" },
-      { status: 401 },
+      { status: 401 }
     );
   }
 
   // Validate token format before verification
   if (token.split(".").length !== 3) {
     console.error(
-      `[Gateway] Invalid token format for ${gatewayPath.join("/")}. Token length: ${token.length}, Parts: ${token.split(".").length}`,
+      `[Gateway] Invalid token format for ${gatewayPath.join("/")}. Token length: ${token.length}, Parts: ${token.split(".").length}`
     );
-    return NextResponse.json({ error: "Unauthorized: Invalid token format" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized: Invalid token format" },
+      { status: 401 }
+    );
   }
 
   const payload = await verifyExtensionToken(token);
   const t1 = performance.now();
   const tokenVerificationTime = Math.round(t1 - t0);
   console.info(
-    `[Gateway Timing] Token verification: ${tokenVerificationTime}ms [total: ${tokenVerificationTime}ms]`,
+    `[Gateway Timing] Token verification: ${tokenVerificationTime}ms [total: ${tokenVerificationTime}ms]`
   );
 
   if (!payload) {
-    console.warn(`[Gateway] Token verification failed for ${gatewayPath.join("/")}`);
-    return NextResponse.json({ error: "Unauthorized: Invalid or expired token" }, { status: 401 });
+    console.warn(
+      `[Gateway] Token verification failed for ${gatewayPath.join("/")}`
+    );
+    return NextResponse.json(
+      { error: "Unauthorized: Invalid or expired token" },
+      { status: 401 }
+    );
   }
 
   // Get use case from header
-  const useCase = request.headers.get("x-use-case") as string | null;
+  const useCase = request.headers.get("x-use-case");
 
   if (!useCase) {
-    console.warn(`[Gateway] Missing X-Use-Case header for ${gatewayPath.join("/")}`);
+    console.warn(
+      `[Gateway] Missing X-Use-Case header for ${gatewayPath.join("/")}`
+    );
     return NextResponse.json(
       { error: "Bad Request: X-Use-Case header is required" },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
@@ -195,7 +224,7 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
     const userResults = await db
       .select({
         planType: users.planType,
-        subscriptionStatus: users.subscriptionStatus,
+        subscriptionStatus: users.subscriptionStatus
       })
       .from(users)
       .where(eq(users.id, payload.userId))
@@ -214,7 +243,8 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
   // BASIC is a legacy type, treat it as FREE
   // PRO and MAX are paid plans
   const isPaidUser =
-    subscriptionStatus === "active" && (planType === PLAN_TYPES.PRO || planType === PLAN_TYPES.MAX);
+    subscriptionStatus === "active" &&
+    (planType === PLAN_TYPES.PRO || planType === PLAN_TYPES.MAX);
 
   interface ModelConfig {
     primary: string;
@@ -230,23 +260,23 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
       case "summary":
         return {
           primary: "openai/gpt-oss-20b:free",
-          fallback: "nvidia/nemotron-3-nano-30b-a3b:free",
+          fallback: "nvidia/nemotron-3-nano-30b-a3b:free"
         };
       case "planner":
       case "navigator":
         return {
           primary: "openai/gpt-5-mini",
-          fallback: "openai/gpt-oss-20b:free",
+          fallback: "openai/gpt-oss-20b:free"
         };
       case "scraper":
         return {
           primary: "openai/gpt-oss-20b:free",
-          fallback: "nvidia/nemotron-3-nano-30b-a3b:free",
+          fallback: "nvidia/nemotron-3-nano-30b-a3b:free"
         };
       default:
         return {
           primary: "qwen/qwen3-vl-8b-instruct",
-          fallback: "openai/gpt-oss-20b:free",
+          fallback: "openai/gpt-oss-20b:free"
         };
     }
   }
@@ -257,9 +287,9 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
     console.warn(`[Gateway] Invalid use case: ${useCase}`);
     return NextResponse.json(
       {
-        error: `Bad Request: Invalid X-Use-Case value. Must be one of: ${validUseCases.join(", ")}`,
+        error: `Bad Request: Invalid X-Use-Case value. Must be one of: ${validUseCases.join(", ")}`
       },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
@@ -273,7 +303,9 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
     body = await request.text();
     t2 = performance.now();
     const bodyReadTime = Math.round(t2 - t1);
-    console.info(`[Gateway Timing] Body read: ${bodyReadTime}ms [total: ${Math.round(t2 - t0)}ms]`);
+    console.info(
+      `[Gateway Timing] Body read: ${bodyReadTime}ms [total: ${Math.round(t2 - t0)}ms]`
+    );
     // Check if request body has stream: true parameter
     if (body) {
       try {
@@ -281,7 +313,10 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
         isStreamingRequest = bodyJson.stream === true;
       } catch (error) {
         // If body is not valid JSON, continue with original body
-        console.warn(`[Gateway] Failed to parse body for stream detection:`, error);
+        console.warn(
+          `[Gateway] Failed to parse body for stream detection:`,
+          error
+        );
       }
     }
   }
@@ -293,9 +328,12 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
 
   // Retry loop
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const currentModel = attempt === 1 ? modelConfig.primary : modelConfig.fallback;
+    const currentModel =
+      attempt === 1 ? modelConfig.primary : modelConfig.fallback;
 
-    console.info(`[Gateway] Attempt ${attempt}/${maxAttempts} using model: ${currentModel}`);
+    console.info(
+      `[Gateway] Attempt ${attempt}/${maxAttempts} using model: ${currentModel}`
+    );
 
     const attemptStartTime = performance.now();
 
@@ -304,12 +342,12 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
         method: request.method,
         headers: {
           "Content-Type": "application/json",
-          "cf-aig-authorization": `Bearer ${env.CLOUDFLARE_GATEWAY_API_KEY}`,
+          "cf-aig-authorization": `Bearer ${env.CLOUDFLARE_GATEWAY_API_KEY}`
         },
         body: JSON.stringify({
           ...JSON.parse(body || "{}"),
-          model: currentModel,
-        }),
+          model: currentModel
+        })
       });
 
       const fetchTime = Math.round(performance.now() - attemptStartTime);
@@ -318,7 +356,7 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
       if (!response.ok) {
         lastError = analyzeError(null, response);
         console.warn(
-          `[Gateway] Attempt ${attempt} failed (${fetchTime}ms): ${lastError.message} (${lastError.errorType})`,
+          `[Gateway] Attempt ${attempt} failed (${fetchTime}ms): ${lastError.message} (${lastError.errorType})`
         );
 
         // Non-retryable error - fail immediately
@@ -326,13 +364,15 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
           console.error(`[Gateway] Non-retryable error, aborting`);
           return NextResponse.json(
             { error: lastError.message, type: lastError.errorType },
-            { status: lastError.statusCode || 500 },
+            { status: lastError.statusCode || 500 }
           );
         }
 
         // Retryable error - try next attempt
         if (attempt < maxAttempts) {
-          console.info(`[Gateway] Waiting 1s before retry with fallback model...`);
+          console.info(
+            `[Gateway] Waiting 1s before retry with fallback model...`
+          );
           await new Promise((resolve) => setTimeout(resolve, 1000));
           continue;
         }
@@ -343,9 +383,9 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
           {
             error: `Failed after ${maxAttempts} attempts: ${lastError.message}`,
             attempts: maxAttempts,
-            lastError: lastError,
+            lastError: lastError
           },
-          { status: lastError.statusCode || 500 },
+          { status: lastError.statusCode || 500 }
         );
       }
 
@@ -362,11 +402,13 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
       if (isStreaming) {
         // Stream response - return immediately, no mid-stream retry
         console.info(`[Gateway] Streaming response, forwarding to client`);
-        const sanitizedStream = response.body?.pipeThrough(createSanitizingStream());
+        const sanitizedStream = response.body?.pipeThrough(
+          createSanitizingStream()
+        );
         const headers = createStreamingResponseHeaders(response.headers);
         return new NextResponse(sanitizedStream, {
           status: response.status,
-          headers,
+          headers
         });
       }
 
@@ -399,7 +441,7 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
             executionTimeMs: totalTime,
             url: null,
             timestamp: new Date(timestamp),
-            createdAt: new Date(timestamp),
+            createdAt: new Date(timestamp)
           });
 
           // Update user credits - MUST await!
@@ -407,12 +449,12 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
             .update(users)
             .set({
               usedCredits: sql`${users.usedCredits} + ${tokenUsage.totalTokens}`,
-              updatedAt: new Date(timestamp),
+              updatedAt: new Date(timestamp)
             })
             .where(eq(users.id, payload.userId));
 
           console.info(
-            `[Gateway] Successfully recorded ${tokenUsage.totalTokens} tokens for user ${payload.userId}`,
+            `[Gateway] Successfully recorded ${tokenUsage.totalTokens} tokens for user ${payload.userId}`
           );
         } else {
           if (!tokenUsage) {
@@ -433,7 +475,10 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
     } catch (error) {
       // Catch network errors, JSON parse errors, etc.
       lastError = analyzeError(error);
-      console.error(`[Gateway] Attempt ${attempt} exception: ${lastError.message}`, error);
+      console.error(
+        `[Gateway] Attempt ${attempt} exception: ${lastError.message}`,
+        error
+      );
 
       if (attempt < maxAttempts && lastError.isRetryable) {
         console.info(`[Gateway] Waiting 1s before retry...`);
@@ -446,13 +491,16 @@ async function proxyRequest(request: NextRequest, gatewayPath: string[]) {
         {
           error: `Request failed: ${lastError.message}`,
           attempts: attempt,
-          type: lastError.errorType,
+          type: lastError.errorType
         },
-        { status: 500 },
+        { status: 500 }
       );
     }
   }
 
   // Should never reach here, but for TypeScript completeness
-  return NextResponse.json({ error: "Unexpected error in retry loop" }, { status: 500 });
+  return NextResponse.json(
+    { error: "Unexpected error in retry loop" },
+    { status: 500 }
+  );
 }

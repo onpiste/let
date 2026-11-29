@@ -1,41 +1,40 @@
 {
-  "name": "chrome-extension",
+  "name": "@cot/extension-background",
   "version": "1.1.6",
-  "description": "Automate web workflows instantly. Onpiste's efficient multi-agent AI system handles complex tasks.",
+  "description": "Automate web workflows instantly. Cot's efficient multi-agent AI system handles complex tasks.",
   "type": "module",
   "scripts": {
     "build": "vite build",
     "dev": "cross-env __DEV__=true vite build --mode development",
-    "test": "pnpm vitest run",
-    "type-check": "tsc --noEmit"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@onpiste/i18n": "workspace:*",
-    "@onpiste/logger": "workspace:*",
-    "@onpiste/mcp": "workspace:*",
-    "@onpiste/shared": "workspace:*",
-    "@onpiste/storage": "workspace:*",
+    "@cot/extension-i18n": "workspace:*",
+    "@cot/extension-logger": "workspace:*",
+    "@cot/extension-mcp": "workspace:*",
+    "@cot/extension-shared": "workspace:*",
+    "@cot/extension-storage": "workspace:*",
+    "@cot/shared": "workspace:*",
     "jsonrepair": "^3.13.0",
     "openai": "^6.15.0",
-    "posthog-js": "^1.260.3",
     "puppeteer-core": "^24.29.0",
     "webextension-polyfill": "^0.12.0",
     "zod": "^3.25.76",
-    "zod-to-json-schema": "^3.24.6"
-  },
-  "overrides": {
-    "form-data": "^4.0.4"
+    "zod-to-json-schema": "3.24.6"
   },
   "devDependencies": {
+    "@cot/extension-hmr": "workspace:*",
+    "@cot/extension-vite-config": "workspace:*",
+    "@cot/tsconfig": "workspace:*",
     "@laynezh/vite-plugin-lib-assets": "^0.6.1",
-    "@onpiste/hmr": "workspace:*",
-    "@onpiste/tsconfig": "workspace:*",
-    "@onpiste/vite-config": "workspace:*",
     "@types/ws": "^8.5.13",
     "@vitest/coverage-v8": "^2.0.5",
     "cross-env": "^7.0.3",
     "deepmerge": "^4.3.1",
-    "vite": "6.3.5",
     "vitest": "^2.0.5"
+  },
+  "overrides": {
+    "form-data": "^4.0.4"
   }
 }

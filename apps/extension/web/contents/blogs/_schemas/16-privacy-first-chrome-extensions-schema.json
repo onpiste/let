@@ -226,7 +226,12 @@
       "name": "Building Privacy-First Browser Extensions with Chrome Nano AI",
       "headline": "Building Privacy-First Browser Extensions with Chrome Nano AI",
       "proficiencyLevel": "Expert",
-      "dependencies": ["Chrome 138+", "TypeScript", "Chrome Extensions Manifest V3", "Web APIs"],
+      "dependencies": [
+        "Chrome 138+",
+        "TypeScript",
+        "Chrome Extensions Manifest V3",
+        "Web APIs"
+      ],
       "prerequisites": [
         "Understanding of browser extension architecture",
         "Knowledge of TypeScript and async programming",

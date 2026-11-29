@@ -10,7 +10,7 @@
 export const PLAN_TYPES = {
   FREE: "FREE",
   PRO: "PRO",
-  MAX: "MAX",
+  MAX: "MAX"
 } as const;
 
 /**
@@ -26,7 +26,7 @@ export type PlanType = (typeof PLAN_TYPES)[keyof typeof PLAN_TYPES];
 export const PLAN_TOKEN_LIMITS = {
   FREE: 500_000, // 500k tokens
   PRO: 10_000_000, // 10M tokens
-  MAX: 30_000_000, // 30M tokens
+  MAX: 30_000_000 // 30M tokens
 } as const;
 
 /**
@@ -34,7 +34,9 @@ export const PLAN_TOKEN_LIMITS = {
  * @param planType - Plan type from database (FREE, BASIC, PRO, MAX, etc.)
  * @returns Token limit in tokens
  */
-export function getTokenLimitForPlan(planType: string | null | undefined): number {
+export function getTokenLimitForPlan(
+  planType: string | null | undefined
+): number {
   if (!planType) {
     return PLAN_TOKEN_LIMITS.FREE;
   }

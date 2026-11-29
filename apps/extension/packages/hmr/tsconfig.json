@@ -1,9 +1,5 @@
 {
-  "extends": "@onpiste/tsconfig/utils",
-  "compilerOptions": {
-    "baseUrl": ".",
-    "outDir": "dist",
-    "types": ["chrome"]
-  },
-  "include": ["lib", "index.ts", "rollup.config.mjs"]
+  "extends": "@cot/tsconfig/extension.json",
+  "include": ["lib", "index.ts", "rollup.config.mjs"],
+  "exclude": ["lib/injections/**/*"]
 }

@@ -1,10 +1,10 @@
 "use client";
-import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
-import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BRAND_CONFIG } from "@/config/brand.config";
+import { signIn } from "next-auth/react";
+import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
 export default function LoginClient() {
   const router = useRouter();
@@ -27,8 +27,8 @@ export default function LoginClient() {
           const response = await fetch("/api/auth/extension/generate-token", {
             method: "POST",
             headers: {
-              "Content-Type": "application/json",
-            },
+              "Content-Type": "application/json"
+            }
           });
 
           if (!response.ok) {
@@ -49,17 +49,20 @@ export default function LoginClient() {
                   type: "EXTENSION_LOGIN_SUCCESS",
                   data: {
                     token: data.token,
-                    tokenExpiry: data.tokenExpiry,
-                  },
+                    tokenExpiry: data.tokenExpiry
+                  }
                 },
                 (response: any) => {
                   if (response?.success) {
                     setLoginSuccess(true);
                     // Redirect to dashboard instead of closing tab
                   } else {
-                    console.error("Failed to send token to extension:", response?.error);
+                    console.error(
+                      "Failed to send token to extension:",
+                      response?.error
+                    );
                   }
-                },
+                }
               );
             } else {
               console.error("Chrome runtime not available");
@@ -101,16 +104,16 @@ export default function LoginClient() {
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <div className="flex min-h-screen flex-col items-center justify-center space-y-10 relative">
+      <div className="relative flex min-h-screen flex-col items-center justify-center space-y-10">
         <div className="flex flex-col items-center space-y-6">
-          <div className="text-center text-2xl flex ">
+          <div className="flex text-center text-2xl">
             Welcome to{" "}
             <Image
               src="/static/Onpiste.svg"
               alt={`${BRAND_CONFIG.name} Logo`}
               width={72}
               height={20}
-              className="h-auto rounded-md cursor-pointer ml-2"
+              className="ml-2 h-auto cursor-pointer rounded-md"
               onClick={() => router.push("/")}
             />
           </div>
@@ -120,7 +123,7 @@ export default function LoginClient() {
           <Button
             onClick={handleGoogleLogin}
             disabled={isLoading}
-            className="w-full shadow-none mb-20"
+            className="mb-20 w-full shadow-none"
             variant="secondary"
             size="lg"
           >
@@ -145,7 +148,7 @@ export default function LoginClient() {
             {isLoading ? "Signing in..." : "Continue with Google"}
           </Button>
         </div>
-        <h6 className="text-xs text-muted-foreground absolute bottom-10">
+        <h6 className="absolute bottom-10 text-xs text-muted-foreground">
           By clicking Continue, you agree to our Terms and Privacy Policy.
         </h6>
       </div>

@@ -1,9 +1,10 @@
 "use client";
 
-import { cn } from "@workspace/ui/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
+
+import { cn } from "@cot/extension-ui/lib/utils";
 
 type AnchorProps = ComponentProps<typeof Link> & {
   absolute?: boolean;
@@ -29,7 +30,9 @@ export default function Anchor({
   }
 
   if (disabled) {
-    return <div className={cn(className, "cursor-not-allowed")}>{children}</div>;
+    return (
+      <div className={cn(className, "cursor-not-allowed")}>{children}</div>
+    );
   }
   return (
     <Link className={cn(className, isMatch && activeClassName)} {...props}>

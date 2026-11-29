@@ -1,20 +1,22 @@
-import { PLAN_TYPES } from "@onpiste/shared/lib/utils/planConfig";
+import { env } from "@/env.mjs";
+import { users } from "@/server/db/schema/auth";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import Stripe from "stripe";
 import { z } from "zod";
-import { env } from "@/env.mjs";
-import { users } from "@/server/db/schema/auth";
+
+import { PLAN_TYPES } from "@cot/extension-shared/lib/utils/planConfig";
+
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
 
-export const config = {
+const config = {
   api: {
-    bodyParser: false,
-  },
+    bodyParser: false
+  }
 };
 
-export const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-02-24.acacia",
+const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
+  apiVersion: "2025-02-24.acacia"
 });
 
 /**
@@ -40,7 +42,7 @@ export const paymentRouter = createTRPCRouter({
       if (!ctx.session?.user) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
-          message: "You must be logged in to access billing portal",
+          message: "You must be logged in to access billing portal"
         });
       }
 
@@ -50,18 +52,21 @@ export const paymentRouter = createTRPCRouter({
       if (!userId) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Invalid user ID",
+          message: "Invalid user ID"
         });
       }
 
       // Get user information
-      const userResults = await ctx.db.select().from(users).where(eq(users.id, userId));
+      const userResults = await ctx.db
+        .select()
+        .from(users)
+        .where(eq(users.id, userId));
 
       const user = userResults[0];
       if (!user) {
         throw new TRPCError({
           code: "NOT_FOUND",
-          message: "User not found",
+          message: "User not found"
         });
       }
 
@@ -69,7 +74,7 @@ export const paymentRouter = createTRPCRouter({
       if (!user.stripeCustomerId) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "No Stripe customer found for this user",
+          message: "No Stripe customer found for this user"
         });
       }
 
@@ -77,7 +82,7 @@ export const paymentRouter = createTRPCRouter({
       const portalSession = await stripe.billingPortal.sessions.create({
         customer: user.stripeCustomerId,
         // Use helper function to ensure correct protocol
-        return_url: buildUrl(env.HOST_NAME, "/settings?tab=billing"),
+        return_url: buildUrl(env.HOST_NAME, "/settings?tab=billing")
       });
 
       // Return redirect URL
@@ -86,7 +91,7 @@ export const paymentRouter = createTRPCRouter({
       console.error("Error creating billing portal session:", error);
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
-        message: `Error creating billing portal session: ${(error as Error).message}`,
+        message: `Error creating billing portal session: ${(error as Error).message}`
       });
     }
   }),
@@ -95,8 +100,8 @@ export const paymentRouter = createTRPCRouter({
     .input(
       z.object({
         stripeSubscriptionId: z.string(),
-        status: z.enum(["active", "canceled", "expired"]),
-      }),
+        status: z.enum(["active", "canceled", "expired"])
+      })
     )
     .mutation(async ({ ctx, input }) => {
       try {
@@ -111,7 +116,7 @@ export const paymentRouter = createTRPCRouter({
         if (!user) {
           return {
             success: true,
-            message: "Subscription status updated, but no associated user found",
+            message: "Subscription status updated, but no associated user found"
           };
         }
 
@@ -120,7 +125,7 @@ export const paymentRouter = createTRPCRouter({
           .update(users)
           .set({
             subscriptionStatus: input.status,
-            updatedAt: new Date(),
+            updatedAt: new Date()
           })
           .where(eq(users.id, user.id));
 
@@ -132,23 +137,23 @@ export const paymentRouter = createTRPCRouter({
               planType: PLAN_TYPES.FREE,
               monthlyCredits: 20, // Free plan credit count
               usedCredits: 0, // Reset used credits to avoid negative values
-              updatedAt: new Date(),
+              updatedAt: new Date()
             })
             .where(eq(users.id, user.id));
         }
         return {
           success: true,
-          message: `User subscription status updated to ${input.status}`,
+          message: `User subscription status updated to ${input.status}`
         };
       } catch (error) {
         console.error("[updateSubscriptionStatus] Error:", {
           error: error instanceof Error ? error.message : String(error),
           stack: error instanceof Error ? error.stack : undefined,
-          input,
+          input
         });
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: `Error updating subscription status: ${(error as Error).message}`,
+          message: `Error updating subscription status: ${(error as Error).message}`
         });
       }
     }),
@@ -158,7 +163,7 @@ export const paymentRouter = createTRPCRouter({
     if (!ctx.session?.user) {
       throw new TRPCError({
         code: "UNAUTHORIZED",
-        message: "You must be logged in to cancel a subscription",
+        message: "You must be logged in to cancel a subscription"
       });
     }
 
@@ -170,14 +175,14 @@ export const paymentRouter = createTRPCRouter({
     if (!userId) {
       throw new TRPCError({
         code: "BAD_REQUEST",
-        message: "Invalid user ID",
+        message: "Invalid user ID"
       });
     }
 
     // Call the extracted function
     return await cancelSubscription({
       userId,
-      db: ctx.db,
+      db: ctx.db
     });
   }),
 
@@ -185,15 +190,15 @@ export const paymentRouter = createTRPCRouter({
     .input(
       z.object({
         plan: z.enum(["pro", "max"]),
-        period: z.enum(["monthly", "yearly"]),
-      }),
+        period: z.enum(["monthly", "yearly"])
+      })
     )
     .mutation(async ({ ctx, input }) => {
       // Ensure user is logged in
       if (!ctx.session?.user?.id) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
-          message: "You must be logged in to subscribe",
+          message: "You must be logged in to subscribe"
         });
       }
 
@@ -205,7 +210,7 @@ export const paymentRouter = createTRPCRouter({
       if (!userId) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Invalid user ID",
+          message: "Invalid user ID"
         });
       }
 
@@ -214,7 +219,7 @@ export const paymentRouter = createTRPCRouter({
         userId,
         plan: input.plan,
         period: input.period,
-        db: ctx.db, // Pass database context
+        db: ctx.db // Pass database context
       });
     }),
 
@@ -224,27 +229,28 @@ export const paymentRouter = createTRPCRouter({
       z.object({
         plan: z.enum(["pro", "max"]),
         period: z.enum(["monthly", "yearly"]),
-        returnContext: z.string().optional(),
-      }),
+        returnContext: z.string().optional()
+      })
     )
     .mutation(async ({ ctx, input }) => {
       // Ensure user is logged in
       if (!ctx.session?.user?.id) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
-          message: "You must be logged in to subscribe",
+          message: "You must be logged in to subscribe"
         });
       }
 
       // Import subscription module
-      const { createEmbeddedSubscription } = await import("./stripeSubscription");
+      const { createEmbeddedSubscription } =
+        await import("./stripeSubscription");
 
       // Ensure userId exists and is a string
       const userId = ctx.session.user.id;
       if (!userId) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Invalid user ID",
+          message: "Invalid user ID"
         });
       }
 
@@ -255,7 +261,7 @@ export const paymentRouter = createTRPCRouter({
           plan: input.plan,
           period: input.period,
           returnContext: input.returnContext,
-          db: ctx.db, // Pass database context
+          db: ctx.db // Pass database context
         });
 
         return result;
@@ -263,7 +269,7 @@ export const paymentRouter = createTRPCRouter({
         console.error("Error creating embedded subscription:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: `Error creating embedded subscription: ${(error as Error).message}`,
+          message: `Error creating embedded subscription: ${(error as Error).message}`
         });
       }
     }),
@@ -272,23 +278,25 @@ export const paymentRouter = createTRPCRouter({
   getCheckoutSession: protectedProcedure
     .input(
       z.object({
-        sessionId: z.string(),
-      }),
+        sessionId: z.string()
+      })
     )
     .query(async ({ input }) => {
       try {
-        const session = await stripe.checkout.sessions.retrieve(input.sessionId);
+        const session = await stripe.checkout.sessions.retrieve(
+          input.sessionId
+        );
         return {
           status: session.status,
           customer: session.customer,
           paymentStatus: session.payment_status,
-          metadata: session.metadata,
+          metadata: session.metadata
         };
       } catch (error) {
         console.error("Error retrieving checkout session:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: `Error retrieving checkout session: ${(error as Error).message}`,
+          message: `Error retrieving checkout session: ${(error as Error).message}`
         });
       }
     }),
@@ -296,13 +304,13 @@ export const paymentRouter = createTRPCRouter({
   getStripeSession: publicProcedure
     .input(
       z.object({
-        sessionId: z.string(),
-      }),
+        sessionId: z.string()
+      })
     )
     .query(async ({ input }) => {
       const session = await stripe.checkout.sessions.retrieve(input.sessionId);
       return {
-        email: session.customer_details?.email,
+        email: session.customer_details?.email
       };
     }),
 
@@ -311,15 +319,15 @@ export const paymentRouter = createTRPCRouter({
     .input(
       z.object({
         newPlan: z.enum(["pro", "max"]),
-        newPeriod: z.enum(["monthly", "yearly"]),
-      }),
+        newPeriod: z.enum(["monthly", "yearly"])
+      })
     )
     .mutation(async ({ ctx, input }) => {
       // Ensure user is logged in
       if (!ctx.session?.user?.id) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
-          message: "You must be logged in to upgrade subscription",
+          message: "You must be logged in to upgrade subscription"
         });
       }
 
@@ -331,7 +339,7 @@ export const paymentRouter = createTRPCRouter({
       if (!userId) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Invalid user ID",
+          message: "Invalid user ID"
         });
       }
 
@@ -340,7 +348,7 @@ export const paymentRouter = createTRPCRouter({
         userId,
         newPlan: input.newPlan,
         newPeriod: input.newPeriod,
-        db: ctx.db,
+        db: ctx.db
       });
     }),
 
@@ -355,12 +363,13 @@ export const paymentRouter = createTRPCRouter({
         planEndDate: z.number(),
         shouldResetCredits: z.string().optional(), // Changed to accept optional string
         stripeCustomerId: z.string().optional(),
-        stripeSubscriptionId: z.string().optional(),
-      }),
+        stripeSubscriptionId: z.string().optional()
+      })
     )
     .mutation(async ({ ctx, input }) => {
       // Import subscription module
-      const { updateUserPlanFromWebhook } = await import("./stripeSubscription");
+      const { updateUserPlanFromWebhook } =
+        await import("./stripeSubscription");
 
       // Call the extracted function
       return await updateUserPlanFromWebhook({
@@ -372,7 +381,7 @@ export const paymentRouter = createTRPCRouter({
         shouldResetCredits: input.shouldResetCredits,
         stripeCustomerId: input.stripeCustomerId,
         stripeSubscriptionId: input.stripeSubscriptionId,
-        db: ctx.db,
+        db: ctx.db
       });
     }),
 
@@ -392,8 +401,8 @@ export const paymentRouter = createTRPCRouter({
         paymentMethod: z.string().optional(),
         invoiceUrl: z.string().optional(),
         invoicePdf: z.string().optional(),
-        metadata: z.string().optional(),
-      }),
+        metadata: z.string().optional()
+      })
     )
     .mutation(async ({ ctx, input }) => {
       try {
@@ -415,13 +424,13 @@ export const paymentRouter = createTRPCRouter({
           invoiceUrl: input.invoiceUrl,
           invoicePdf: input.invoicePdf,
           metadata: input.metadata,
-          db: ctx.db,
+          db: ctx.db
         });
       } catch (error) {
         console.error("Error saving invoice:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: `Error saving invoice: ${error instanceof Error ? error.message : String(error)}`,
+          message: `Error saving invoice: ${error instanceof Error ? error.message : String(error)}`
         });
       }
     }),
@@ -433,7 +442,7 @@ export const paymentRouter = createTRPCRouter({
       if (!ctx.session?.user?.id) {
         throw new TRPCError({
           code: "UNAUTHORIZED",
-          message: "You must be logged in to view invoices",
+          message: "You must be logged in to view invoices"
         });
       }
 
@@ -443,13 +452,13 @@ export const paymentRouter = createTRPCRouter({
       // Call the extracted function
       return await getUserInvoices({
         userId: ctx.session.user.id,
-        db: ctx.db,
+        db: ctx.db
       });
     } catch (error) {
       console.error("Error fetching user invoices:", error);
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
-        message: `Error fetching invoices: ${error instanceof Error ? error.message : String(error)}`,
+        message: `Error fetching invoices: ${error instanceof Error ? error.message : String(error)}`
       });
     }
   }),
@@ -458,8 +467,8 @@ export const paymentRouter = createTRPCRouter({
   createFlexibleCreditsCheckout: protectedProcedure
     .input(
       z.object({
-        creditsAmount: z.number().int().positive(),
-      }),
+        creditsAmount: z.number().int().positive()
+      })
     )
     .mutation(async ({ ctx, input }) => {
       try {
@@ -467,24 +476,25 @@ export const paymentRouter = createTRPCRouter({
         if (!ctx.session?.user?.id) {
           throw new TRPCError({
             code: "UNAUTHORIZED",
-            message: "You must be logged in to purchase credits",
+            message: "You must be logged in to purchase credits"
           });
         }
 
         // Import flexible credits module
-        const { createFlexibleCreditsCheckout } = await import("./stripeFlexCredits");
+        const { createFlexibleCreditsCheckout } =
+          await import("./stripeFlexCredits");
 
         // Call the extracted function
         return await createFlexibleCreditsCheckout({
           userId: ctx.session.user.id,
           creditsAmount: input.creditsAmount,
-          db: ctx.db,
+          db: ctx.db
         });
       } catch (error) {
         console.error("Error creating flexible credits checkout:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: `Error creating checkout session: ${(error as Error).message}`,
+          message: `Error creating checkout session: ${(error as Error).message}`
         });
       }
     }),
@@ -495,8 +505,8 @@ export const paymentRouter = createTRPCRouter({
       z.object({
         userId: z.string(),
         creditsAmount: z.number().int().positive(),
-        description: z.string().optional(),
-      }),
+        description: z.string().optional()
+      })
     )
     .mutation(async ({ ctx, input }) => {
       try {
@@ -508,14 +518,14 @@ export const paymentRouter = createTRPCRouter({
           userId: input.userId,
           creditsAmount: input.creditsAmount,
           description: input.description,
-          db: ctx.db,
+          db: ctx.db
         });
       } catch (error) {
         console.error("Error adding flexible credits:", error);
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: `Error adding flexible credits: ${(error as Error).message}`,
+          message: `Error adding flexible credits: ${(error as Error).message}`
         });
       }
-    }),
+    })
 });

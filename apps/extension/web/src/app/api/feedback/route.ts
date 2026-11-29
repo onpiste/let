@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
 import { getRequestDB } from "@/server/db";
 import { feedbacks } from "@/server/db/schema";
+import { NextResponse } from "next/server";
 
 export interface FeedbackPayload {
   type: "thumbs_down" | "complaint";
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
         sessionId: body.sessionId,
         messages: body.messages,
         targetMessage: body.targetMessage,
-        userFeedback: body.userFeedback,
+        userFeedback: body.userFeedback
       });
     } catch (dbError) {
       console.error("Database error:", dbError);
@@ -47,6 +47,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to process feedback:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal Server Error" },
+      { status: 500 }
+    );
   }
 }

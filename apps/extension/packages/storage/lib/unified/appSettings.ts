@@ -1,7 +1,9 @@
-import type { Mode } from "@onpiste/shared/lib/types/mode";
+import type { Mode } from "@cot/extension-shared/lib/types/mode";
+
 import { createStorage } from "../base/base";
 import { StorageEnum } from "../base/enums";
 import type { BaseStorage } from "../base/types";
+import { AUTO_SUMMARY_PROMPT } from "../constants";
 
 // =============================================================================
 // General Settings Types
@@ -19,10 +21,11 @@ export const SUPPORTED_UI_LANGUAGES = [
   { code: "it", name: "Italiano" },
   { code: "pt_BR", name: "Português (Brasil)" },
   { code: "ru", name: "Русский" },
-  { code: "ar", name: "العربية" },
+  { code: "ar", name: "العربية" }
 ] as const;
 
-export type SupportedUILanguageCode = (typeof SUPPORTED_UI_LANGUAGES)[number]["code"];
+export type SupportedUILanguageCode =
+  (typeof SUPPORTED_UI_LANGUAGES)[number]["code"];
 
 export const SUPPORTED_LANGUAGES = [
   { code: "zh-CN", name: "中文 (简体)" },
@@ -35,10 +38,11 @@ export const SUPPORTED_LANGUAGES = [
   { code: "it-IT", name: "Italiano" },
   { code: "pt-BR", name: "Português (Brasil)" },
   { code: "ru-RU", name: "Русский" },
-  { code: "ar-SA", name: "العربية" },
+  { code: "ar-SA", name: "العربية" }
 ] as const;
 
-export type SupportedLanguageCode = (typeof SUPPORTED_LANGUAGES)[number]["code"];
+export type SupportedLanguageCode =
+  (typeof SUPPORTED_LANGUAGES)[number]["code"];
 
 export interface CustomCommand {
   id: string;
@@ -74,27 +78,12 @@ export interface GeneralSettingsConfig {
   uiLanguage: SupportedUILanguageCode;
   enableAutoSummary: boolean;
   customSummaryPrompt: string;
-  defaultOutputLanguage: SupportedLanguageCode;
+  /** The reply language for page questions; "auto" follows the question. */
+  defaultOutputLanguage: SupportedLanguageCode | "auto";
   enableBuiltInAI: boolean;
   customCommands: CustomCommand[];
   domainPrompts: DomainPrompt[];
 }
-
-// =============================================================================
-// Analytics Settings Types
-// =============================================================================
-
-export interface AnalyticsSettingsConfig {
-  enabled: boolean;
-  anonymousUserId: string;
-}
-
-export type AnalyticsSettingsStorage = BaseStorage<AnalyticsSettingsConfig> & {
-  updateSettings: (settings: Partial<AnalyticsSettingsConfig>) => Promise<void>;
-  getSettings: () => Promise<AnalyticsSettingsConfig>;
-  resetToDefaults: () => Promise<void>;
-  generateAnonymousUserId: () => string;
-};
 
 // =============================================================================
 // Firewall Settings Types
@@ -117,39 +106,6 @@ export type FirewallStorage = BaseStorage<FirewallConfig> & {
 };
 
 // =============================================================================
-// Notion Settings Types
-// =============================================================================
-
-export interface NotionSettingsConfig {
-  enabled: boolean;
-  integrationToken: string;
-  parentPageId: string;
-  databaseId: string;
-  lastValidated: number | null;
-}
-
-export type NotionSettingsStorage = BaseStorage<NotionSettingsConfig> & {
-  updateSettings: (settings: Partial<NotionSettingsConfig>) => Promise<void>;
-  getSettings: () => Promise<NotionSettingsConfig>;
-  resetToDefaults: () => Promise<void>;
-  isConfigured: () => Promise<boolean>;
-};
-
-export interface LogseqSettingsConfig {
-  enabled: boolean;
-  apiUrl: string;
-  authToken: string;
-  lastValidated: number | null;
-}
-
-export type LogseqSettingsStorage = BaseStorage<LogseqSettingsConfig> & {
-  updateSettings: (settings: Partial<LogseqSettingsConfig>) => Promise<void>;
-  getSettings: () => Promise<LogseqSettingsConfig>;
-  resetToDefaults: () => Promise<void>;
-  isConfigured: () => Promise<boolean>;
-};
-
-// =============================================================================
 // Favorites Types
 // =============================================================================
 
@@ -167,14 +123,21 @@ export interface FavoritesStorage {
 }
 
 export interface FavoritePromptsStorage {
-  addPrompt: (title: string, content: string, mode?: "agent" | "ask") => Promise<FavoritePrompt>;
+  addPrompt: (
+    title: string,
+    content: string,
+    mode?: "agent" | "ask"
+  ) => Promise<FavoritePrompt>;
   updatePrompt: (
     id: number,
     title: string,
     content: string,
-    mode?: "agent" | "ask",
+    mode?: "agent" | "ask"
   ) => Promise<FavoritePrompt | undefined>;
-  updatePromptTitle: (id: number, title: string) => Promise<FavoritePrompt | undefined>;
+  updatePromptTitle: (
+    id: number,
+    title: string
+  ) => Promise<FavoritePrompt | undefined>;
   removePrompt: (id: number) => Promise<void>;
   getAllPrompts: () => Promise<FavoritePrompt[]>;
   getPromptById: (id: number) => Promise<FavoritePrompt | undefined>;
@@ -187,22 +150,13 @@ export interface FavoritePromptsStorage {
 
 export interface UnifiedAppSettings {
   general: GeneralSettingsConfig;
-  analytics: AnalyticsSettingsConfig;
   firewall: FirewallConfig;
-  notion: NotionSettingsConfig;
-  logseq: LogseqSettingsConfig;
   favorites: FavoritesStorage;
 }
 
 // =============================================================================
 // Default Values
 // =============================================================================
-
-function getDefaultSummaryPrompt(): string {
-  return `You are a helpful assistant that summarizes web pages. 
-Provide a clear, concise summary of the main content, key points, and any important details.
-Format your response in a readable way with bullet points for key information.`;
-}
 
 export const DEFAULT_GENERAL_SETTINGS: GeneralSettingsConfig = {
   maxSteps: 100,
@@ -219,95 +173,69 @@ export const DEFAULT_GENERAL_SETTINGS: GeneralSettingsConfig = {
   uiLanguage: "en",
   enableAutoSummary: false,
   customSummaryPrompt: "",
-  defaultOutputLanguage: "en-US",
+  defaultOutputLanguage: "auto",
   enableBuiltInAI: false,
   customCommands: [
     {
       id: "insight",
       command: "@insight",
-      description: "Get insight from internet",
-      prompt: getDefaultSummaryPrompt(),
+      description: "Key insights and open questions in this page",
+      prompt:
+        "What are the key insights, implications and open questions in this page? {{userInput}}",
       enabled: true,
       createdAt: Date.now(),
-      mode: "ask" as Mode,
-      readonly: true,
+      mode: "ask",
+      readonly: true
     },
     {
       id: "summarize",
       command: "@summarize",
-      description: "Summarize the context",
-      prompt: getDefaultSummaryPrompt(),
+      description: "Summarize this page",
+      prompt: `${AUTO_SUMMARY_PROMPT} {{userInput}}`,
       enabled: true,
       createdAt: Date.now(),
-      mode: "ask" as Mode,
-      readonly: true,
-    },
+      mode: "ask",
+      readonly: true
+    }
   ],
-  domainPrompts: [],
-};
-
-export const DEFAULT_ANALYTICS_SETTINGS: AnalyticsSettingsConfig = {
-  enabled: true,
-  anonymousUserId: "",
+  domainPrompts: []
 };
 
 export const DEFAULT_FIREWALL_SETTINGS: FirewallConfig = {
   allowList: [],
   denyList: [],
-  enabled: true,
-};
-
-export const DEFAULT_NOTION_SETTINGS: NotionSettingsConfig = {
-  enabled: false,
-  integrationToken: "",
-  parentPageId: "",
-  databaseId: "",
-  lastValidated: null,
-};
-
-export const DEFAULT_LOGSEQ_SETTINGS: LogseqSettingsConfig = {
-  enabled: false,
-  apiUrl: "http://127.0.0.1:12315",
-  authToken: "",
-  lastValidated: null,
+  enabled: true
 };
 
 const DEFAULT_FAVORITES: FavoritesStorage = {
   nextId: 1,
-  prompts: [],
+  prompts: []
 };
 
 const DEFAULT_APP_SETTINGS: UnifiedAppSettings = {
   general: DEFAULT_GENERAL_SETTINGS,
-  analytics: DEFAULT_ANALYTICS_SETTINGS,
   firewall: DEFAULT_FIREWALL_SETTINGS,
-  notion: DEFAULT_NOTION_SETTINGS,
-  logseq: DEFAULT_LOGSEQ_SETTINGS,
-  favorites: DEFAULT_FAVORITES,
+  favorites: DEFAULT_FAVORITES
 };
 
 // =============================================================================
 // Unified Storage
 // =============================================================================
 
-const unifiedStorage = createStorage<UnifiedAppSettings>("app-settings", DEFAULT_APP_SETTINGS, {
-  storageEnum: StorageEnum.Local,
-  liveUpdate: true,
-});
+const unifiedStorage = createStorage<UnifiedAppSettings>(
+  "app-settings",
+  DEFAULT_APP_SETTINGS,
+  {
+    storageEnum: StorageEnum.Local,
+    liveUpdate: true
+  }
+);
 
 export const appSettingsStore = unifiedStorage;
 
 // =============================================================================
 // Helper Functions
 // =============================================================================
-
-function generateAnonymousUserId(): string {
-  return (
-    "anon_" +
-    Math.random().toString(36).substring(2, 15) +
-    Math.random().toString(36).substring(2, 15)
-  );
-}
 
 function normalizeUrl(url: string): string {
   return url
@@ -351,15 +279,29 @@ const defaultFavoritePrompts = [
     title: "📄 Generate Summary",
     content: "",
     mode: "ask" as const,
-    action: "generate_summary" as const,
+    action: "generate_summary" as const
   },
   {
     title: "📚 Explore AI Papers",
     content:
       "- Go to https://huggingface.co/papers and click through each of the first 3 papers.\n- For each paper:\n  - Record the title, URL and upvotes\n  - Summarise the abstract section\n- Finally, compile together a summary of all 3 papers, ranked by upvotes",
-    mode: "agent" as const,
-  },
+    mode: "agent" as const
+  }
 ];
+
+/**
+ * The built-in (readonly) snippets always carry today's prompt, so an
+ * install that saved onpiste's old ones gets the new ones; the user's own
+ * snippets and the enabled switch are kept.
+ */
+function withCurrentBuiltIns(commands: CustomCommand[]) {
+  return commands.map((c) => {
+    const builtIn = DEFAULT_GENERAL_SETTINGS.customCommands.find(
+      (d) => d.readonly && d.id === c.id
+    );
+    return builtIn ? { ...builtIn, enabled: c.enabled } : c;
+  });
+}
 
 // =============================================================================
 // General Settings Store (Facade)
@@ -384,7 +326,7 @@ export const generalSettingsStore = {
       // Previous behavior preserved for reference:
       // ...settings
       useVision: false,
-      useVisionForPlanner: false,
+      useVisionForPlanner: false
     };
 
     // Previous behavior:
@@ -406,7 +348,11 @@ export const generalSettingsStore = {
       // ...settings
       useVision: false,
       useVisionForPlanner: false,
-      domainPrompts: settings?.domainPrompts ?? DEFAULT_GENERAL_SETTINGS.domainPrompts,
+      domainPrompts:
+        settings?.domainPrompts ?? DEFAULT_GENERAL_SETTINGS.domainPrompts,
+      customCommands: withCurrentBuiltIns(
+        settings?.customCommands ?? DEFAULT_GENERAL_SETTINGS.customCommands
+      )
     };
   },
 
@@ -420,14 +366,14 @@ export const generalSettingsStore = {
     const currentSettings = await this.getSettings();
 
     const existingIndex = currentSettings.domainPrompts.findIndex(
-      (dp) => dp.domain === normalizedDomain,
+      (dp) => dp.domain === normalizedDomain
     );
 
     if (existingIndex >= 0) {
       currentSettings.domainPrompts[existingIndex] = {
         ...currentSettings.domainPrompts[existingIndex],
         prompt,
-        enabled: true,
+        enabled: true
       };
     } else {
       currentSettings.domainPrompts.push({
@@ -435,7 +381,7 @@ export const generalSettingsStore = {
         domain: normalizedDomain,
         prompt,
         enabled: true,
-        createdAt: Date.now(),
+        createdAt: Date.now()
       });
     }
 
@@ -445,14 +391,14 @@ export const generalSettingsStore = {
   async removeDomainPrompt(id: string) {
     const currentSettings = await this.getSettings();
     await this.updateSettings({
-      domainPrompts: currentSettings.domainPrompts.filter((dp) => dp.id !== id),
+      domainPrompts: currentSettings.domainPrompts.filter((dp) => dp.id !== id)
     });
   },
 
   async toggleDomainPrompt(id: string) {
     const currentSettings = await this.getSettings();
     const updated = currentSettings.domainPrompts.map((dp) =>
-      dp.id === id ? { ...dp, enabled: !dp.enabled } : dp,
+      dp.id === id ? { ...dp, enabled: !dp.enabled } : dp
     );
     await this.updateSettings({ domainPrompts: updated });
   },
@@ -475,66 +421,7 @@ export const generalSettingsStore = {
     });
 
     return match ? match.prompt : null;
-  },
-};
-
-// =============================================================================
-// Analytics Settings Store (Facade)
-// =============================================================================
-
-export const analyticsSettingsStore: AnalyticsSettingsStorage = {
-  get: async () => (await unifiedStorage.get()).analytics,
-  set: async (valueOrUpdate) => {
-    const current = await unifiedStorage.get();
-    const newValue =
-      typeof valueOrUpdate === "function" ? await valueOrUpdate(current.analytics) : valueOrUpdate;
-    await unifiedStorage.set({ ...current, analytics: newValue });
-  },
-  getSnapshot: () => unifiedStorage.getSnapshot()?.analytics ?? null,
-  subscribe: (listener: () => void) => unifiedStorage.subscribe(listener),
-
-  async updateSettings(settings: Partial<AnalyticsSettingsConfig>) {
-    const current = await unifiedStorage.get();
-    const currentSettings = current.analytics || DEFAULT_ANALYTICS_SETTINGS;
-    const updatedSettings = {
-      ...currentSettings,
-      ...settings,
-    };
-    await unifiedStorage.set({ ...current, analytics: updatedSettings });
-  },
-
-  async getSettings() {
-    const current = await unifiedStorage.get();
-    const settings = current.analytics;
-
-    if (!settings?.anonymousUserId) {
-      const newSettings = {
-        ...DEFAULT_ANALYTICS_SETTINGS,
-        ...settings,
-        anonymousUserId: generateAnonymousUserId(),
-      };
-      const currentFull = await unifiedStorage.get();
-      await unifiedStorage.set({ ...currentFull, analytics: newSettings });
-      return newSettings;
-    }
-
-    return {
-      ...DEFAULT_ANALYTICS_SETTINGS,
-      ...settings,
-    };
-  },
-
-  async resetToDefaults() {
-    const current = await unifiedStorage.get();
-    const currentSettings = current.analytics;
-    const resetSettings = {
-      ...DEFAULT_ANALYTICS_SETTINGS,
-      anonymousUserId: currentSettings?.anonymousUserId || generateAnonymousUserId(),
-    };
-    await unifiedStorage.set({ ...current, analytics: resetSettings });
-  },
-
-  generateAnonymousUserId,
+  }
 };
 
 // =============================================================================
@@ -546,7 +433,9 @@ export const firewallStore: FirewallStorage = {
   set: async (valueOrUpdate) => {
     const current = await unifiedStorage.get();
     const newValue =
-      typeof valueOrUpdate === "function" ? await valueOrUpdate(current.firewall) : valueOrUpdate;
+      typeof valueOrUpdate === "function"
+        ? await valueOrUpdate(current.firewall)
+        : valueOrUpdate;
     await unifiedStorage.set({ ...current, firewall: newValue });
   },
   getSnapshot: () => unifiedStorage.getSnapshot()?.firewall ?? null,
@@ -559,8 +448,8 @@ export const firewallStore: FirewallStorage = {
       ...current,
       firewall: {
         ...currentSettings,
-        ...settings,
-      },
+        ...settings
+      }
     });
   },
 
@@ -571,7 +460,10 @@ export const firewallStore: FirewallStorage = {
 
   async resetToDefaults() {
     const current = await unifiedStorage.get();
-    await unifiedStorage.set({ ...current, firewall: DEFAULT_FIREWALL_SETTINGS });
+    await unifiedStorage.set({
+      ...current,
+      firewall: DEFAULT_FIREWALL_SETTINGS
+    });
   },
 
   async addToAllowList(url: string) {
@@ -579,10 +471,12 @@ export const firewallStore: FirewallStorage = {
     const currentSettings = await this.getFirewall();
 
     if (!currentSettings.allowList.includes(normalizedUrl)) {
-      const denyList = currentSettings.denyList.filter((item) => item !== normalizedUrl);
+      const denyList = currentSettings.denyList.filter(
+        (item) => item !== normalizedUrl
+      );
       await this.updateFirewall({
         allowList: [...currentSettings.allowList, normalizedUrl],
-        denyList,
+        denyList
       });
     }
   },
@@ -591,7 +485,9 @@ export const firewallStore: FirewallStorage = {
     const normalizedUrl = normalizeUrl(url);
     const currentSettings = await this.getFirewall();
     await this.updateFirewall({
-      allowList: currentSettings.allowList.filter((item) => item !== normalizedUrl),
+      allowList: currentSettings.allowList.filter(
+        (item) => item !== normalizedUrl
+      )
     });
   },
 
@@ -600,10 +496,12 @@ export const firewallStore: FirewallStorage = {
     const currentSettings = await this.getFirewall();
 
     if (!currentSettings.denyList.includes(normalizedUrl)) {
-      const allowList = currentSettings.allowList.filter((item) => item !== normalizedUrl);
+      const allowList = currentSettings.allowList.filter(
+        (item) => item !== normalizedUrl
+      );
       await this.updateFirewall({
         denyList: [...currentSettings.denyList, normalizedUrl],
-        allowList,
+        allowList
       });
     }
   },
@@ -612,95 +510,11 @@ export const firewallStore: FirewallStorage = {
     const normalizedUrl = normalizeUrl(url);
     const currentSettings = await this.getFirewall();
     await this.updateFirewall({
-      denyList: currentSettings.denyList.filter((item) => item !== normalizedUrl),
+      denyList: currentSettings.denyList.filter(
+        (item) => item !== normalizedUrl
+      )
     });
-  },
-};
-
-// =============================================================================
-// Notion Settings Store (Facade)
-// =============================================================================
-
-export const notionSettingsStore: NotionSettingsStorage = {
-  get: async () => (await unifiedStorage.get()).notion,
-  set: async (valueOrUpdate) => {
-    const current = await unifiedStorage.get();
-    const newValue =
-      typeof valueOrUpdate === "function" ? await valueOrUpdate(current.notion) : valueOrUpdate;
-    await unifiedStorage.set({ ...current, notion: newValue });
-  },
-  getSnapshot: () => unifiedStorage.getSnapshot()?.notion ?? null,
-  subscribe: (listener: () => void) => unifiedStorage.subscribe(listener),
-
-  async updateSettings(settings: Partial<NotionSettingsConfig>) {
-    const current = await unifiedStorage.get();
-    const currentSettings = current.notion || DEFAULT_NOTION_SETTINGS;
-    const updatedSettings = {
-      ...currentSettings,
-      ...settings,
-    };
-    await unifiedStorage.set({ ...current, notion: updatedSettings });
-  },
-
-  async getSettings() {
-    const current = await unifiedStorage.get();
-    const settings = current.notion;
-    return {
-      ...DEFAULT_NOTION_SETTINGS,
-      ...settings,
-    };
-  },
-
-  async resetToDefaults() {
-    const current = await unifiedStorage.get();
-    await unifiedStorage.set({ ...current, notion: DEFAULT_NOTION_SETTINGS });
-  },
-
-  async isConfigured() {
-    const settings = await this.getSettings();
-    return settings.enabled && !!settings.integrationToken;
-  },
-};
-
-export const logseqSettingsStore: LogseqSettingsStorage = {
-  get: async () => (await unifiedStorage.get()).logseq,
-  set: async (valueOrUpdate) => {
-    const current = await unifiedStorage.get();
-    const newValue =
-      typeof valueOrUpdate === "function" ? await valueOrUpdate(current.logseq) : valueOrUpdate;
-    await unifiedStorage.set({ ...current, logseq: newValue });
-  },
-  getSnapshot: () => unifiedStorage.getSnapshot()?.logseq ?? null,
-  subscribe: (listener: () => void) => unifiedStorage.subscribe(listener),
-
-  async updateSettings(settings: Partial<LogseqSettingsConfig>) {
-    const current = await unifiedStorage.get();
-    const currentSettings = current.logseq || DEFAULT_LOGSEQ_SETTINGS;
-    const updatedSettings = {
-      ...currentSettings,
-      ...settings,
-    };
-    await unifiedStorage.set({ ...current, logseq: updatedSettings });
-  },
-
-  async getSettings() {
-    const current = await unifiedStorage.get();
-    const settings = current.logseq;
-    return {
-      ...DEFAULT_LOGSEQ_SETTINGS,
-      ...settings,
-    };
-  },
-
-  async resetToDefaults() {
-    const current = await unifiedStorage.get();
-    await unifiedStorage.set({ ...current, logseq: DEFAULT_LOGSEQ_SETTINGS });
-  },
-
-  async isConfigured() {
-    const settings = await this.getSettings();
-    return settings.enabled && !!settings.apiUrl && !!settings.authToken;
-  },
+  }
 };
 
 // =============================================================================
@@ -722,10 +536,12 @@ function createFavoritesStorage(): FavoritePromptsStorage {
     addPrompt: async (
       title: string,
       content: string,
-      mode: "agent" | "ask" = "agent",
+      mode: "agent" | "ask" = "agent"
     ): Promise<FavoritePrompt> => {
       const favorites = await getFavorites();
-      const existingPrompt = favorites.prompts.find((prompt) => prompt.content === content);
+      const existingPrompt = favorites.prompts.find(
+        (prompt) => prompt.content === content
+      );
 
       if (existingPrompt) {
         return existingPrompt;
@@ -736,7 +552,7 @@ function createFavoritesStorage(): FavoritePromptsStorage {
 
       await setFavorites({
         nextId: id + 1,
-        prompts: [newPrompt, ...favorites.prompts],
+        prompts: [newPrompt, ...favorites.prompts]
       });
 
       return newPrompt;
@@ -746,7 +562,7 @@ function createFavoritesStorage(): FavoritePromptsStorage {
       id: number,
       title: string,
       content: string,
-      mode: "agent" | "ask" = "agent",
+      mode: "agent" | "ask" = "agent"
     ): Promise<FavoritePrompt | undefined> => {
       const favorites = await getFavorites();
       let updatedPrompt: FavoritePrompt | undefined;
@@ -765,13 +581,16 @@ function createFavoritesStorage(): FavoritePromptsStorage {
 
       await setFavorites({
         ...favorites,
-        prompts: updatedPrompts,
+        prompts: updatedPrompts
       });
 
       return updatedPrompt;
     },
 
-    updatePromptTitle: async (id: number, title: string): Promise<FavoritePrompt | undefined> => {
+    updatePromptTitle: async (
+      id: number,
+      title: string
+    ): Promise<FavoritePrompt | undefined> => {
       const favorites = await getFavorites();
       let updatedPrompt: FavoritePrompt | undefined;
 
@@ -789,7 +608,7 @@ function createFavoritesStorage(): FavoritePromptsStorage {
 
       await setFavorites({
         ...favorites,
-        prompts: updatedPrompts,
+        prompts: updatedPrompts
       });
 
       return updatedPrompt;
@@ -799,7 +618,7 @@ function createFavoritesStorage(): FavoritePromptsStorage {
       const favorites = await getFavorites();
       await setFavorites({
         ...favorites,
-        prompts: favorites.prompts.filter((prompt) => prompt.id !== id),
+        prompts: favorites.prompts.filter((prompt) => prompt.id !== id)
       });
     },
 
@@ -818,11 +637,11 @@ function createFavoritesStorage(): FavoritePromptsStorage {
             title: prompt.title,
             content: prompt.content,
             mode: prompt.mode,
-            action: (prompt as { action?: "generate_summary" }).action,
+            action: (prompt as { action?: "generate_summary" }).action
           };
           currentFavorites = {
             nextId: id + 1,
-            prompts: [newPrompt, ...currentFavorites.prompts],
+            prompts: [newPrompt, ...currentFavorites.prompts]
           };
         }
         await setFavorites(currentFavorites);
@@ -837,12 +656,19 @@ function createFavoritesStorage(): FavoritePromptsStorage {
       return favorites.prompts.find((prompt) => prompt.id === id);
     },
 
-    reorderPrompts: async (draggedId: number, targetId: number): Promise<void> => {
+    reorderPrompts: async (
+      draggedId: number,
+      targetId: number
+    ): Promise<void> => {
       const favorites = await getFavorites();
       const promptsCopy = [...favorites.prompts];
 
-      const sourceIndex = promptsCopy.findIndex((prompt) => prompt.id === draggedId);
-      const targetIndex = promptsCopy.findIndex((prompt) => prompt.id === targetId);
+      const sourceIndex = promptsCopy.findIndex(
+        (prompt) => prompt.id === draggedId
+      );
+      const targetIndex = promptsCopy.findIndex(
+        (prompt) => prompt.id === targetId
+      );
 
       if (sourceIndex === -1 || targetIndex === -1) {
         return;
@@ -854,14 +680,14 @@ function createFavoritesStorage(): FavoritePromptsStorage {
       const numPrompts = promptsCopy.length;
       const updatedPromptsWithNewIds = promptsCopy.map((prompt, index) => ({
         ...prompt,
-        id: numPrompts - index,
+        id: numPrompts - index
       }));
 
       await setFavorites({
         prompts: updatedPromptsWithNewIds,
-        nextId: numPrompts + 1,
+        nextId: numPrompts + 1
       });
-    },
+    }
   };
 }
 

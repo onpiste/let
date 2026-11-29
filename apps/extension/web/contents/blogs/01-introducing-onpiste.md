@@ -34,14 +34,15 @@ Have you ever found yourself doing the same repetitive web tasks over and over? 
 That's why we built **OnPiste**—a [Chrome extension for browser automation](https://chromewebstore.google.com/detail/onpiste-your-own-browser/hmojfgaobpbggbfcaijjghjimbbjfnei) that uses natural language commands. Just tell it what you want, and it handles the rest. No coding. No complex setup. No sending your data to the cloud.
 
 **Quick highlights you can try today:**
+
 - **Auto Summary Snippets** that turn long pages into clean, shareable highlights in seconds
 - **MCP integrations** to connect your workflows with external tools while staying local
 - **Natural language automation** for clicks, forms, or any workflow
-- **Data extraction**  fast scraper data from page
+- **Data extraction** fast scraper data from page
 
 ![OnPiste browser automation in action](/static/poster.webp)
 
-*OnPiste automates web tasks with natural language commands—no coding required*
+_OnPiste automates web tasks with natural language commands—no coding required_
 
 ## Table of Contents
 
@@ -62,6 +63,7 @@ That's why we built **OnPiste**—a [Chrome extension for browser automation](ht
 Let's be real: most [browser automation tools](https://developer.chrome.com/docs/extensions/reference/api/scripting) are either too expensive, too complicated, or too invasive. You shouldn't have to pay $200 a month just to automate a few web tasks. You shouldn't have to learn a new programming language. And you definitely shouldn't have to trust a company with your browsing data.
 
 We wanted something different. A Chrome extension that:
+
 - **Actually works** without requiring a computer science degree
 - **Respects your privacy** by running everything locally in your browser with our [privacy-first architecture](/blogs/04-privacy-first-automation)
 - **Doesn't break the bank** with transparent, pay-as-you-go pricing
@@ -93,12 +95,14 @@ OnPiste understands what you mean and figures out how to do it through [natural 
   </iframe>
 </div>
 
-*Watch how OnPiste handles natural language automation—no coding required*
+_Watch how OnPiste handles natural language automation—no coding required_
 
 ### Auto Summary Snippets, Instantly
+
 Long article? Research paper? News story? OnPiste can [summarize web pages instantly](/blogs/12-auto-summary-page-summary) and you can create **clean snippets** and save, share, or paste into docs. It’s perfect for fast research and quick decisions—without leaving your browser.
 
 ### MCP Integrations for Real Workflows
+
 Need OnPiste to work with your tools? The [Model Context Protocol integration](/blogs/10-mcp-integration) lets you connect external services, databases, and docs while keeping your automation local and private. It’s a powerful way to turn browser actions into end-to-end workflows.
 
 ### Your Data Stays Yours
@@ -119,7 +123,7 @@ They communicate and collaborate, just like a real team would. The result? OnPis
 
 ![Multi-agent browser automation system architecture](/static/automation.jpg)
 
-*Three specialized AI agents working together to accomplish complex browser automation tasks*
+_Three specialized AI agents working together to accomplish complex browser automation tasks_
 
 ### Free AI Option Built Right In
 
@@ -135,7 +139,7 @@ Here's something cool: OnPiste works with Chrome's built-in AI (Chrome 138+)—p
   </iframe>
 </div>
 
-*Chrome's built-in AI—zero cost, maximum privacy, runs entirely on your device*
+_Chrome's built-in AI—zero cost, maximum privacy, runs entirely on your device_
 
 ## Real Stories, Real Use Cases
 
@@ -152,6 +156,7 @@ We built OnPiste because we needed it ourselves. Here's how people are actually 
 ## Features That Actually Matter
 
 ### Natural Language Automation
+
 Just describe what you want. OnPiste figures out the rest. Fill forms, search sites, navigate pages—all with simple commands.
 
 <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; margin: 2rem 0;">
@@ -165,6 +170,7 @@ Just describe what you want. OnPiste figures out the rest. Fill forms, search si
 </div>
 
 ### Smart Data Extraction
+
 Need to extract tables, lists, or structured data? OnPiste can pull it from any webpage with [web scraping capabilities](/blogs/05-web-scraping-data-extraction) and export it to CSV or Excel. Perfect for research, price comparisons, or data collection.
 
 <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; margin: 2rem 0;">
@@ -177,9 +183,10 @@ Need to extract tables, lists, or structured data? OnPiste can pull it from any 
   </iframe>
 </div>
 
-*Extract structured data from any webpage with a single command*
+_Extract structured data from any webpage with a single command_
 
 ### Auto Summary + Snippets
+
 Long article? Research paper? News story? OnPiste can [summarize web pages instantly](/blogs/12-auto-summary-page-summary) and return **snippets** you can reuse as highlights, bullet points, or quick briefs. No subscription fees, no limits—just tell it what you need.
 
 <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; margin: 2rem 0;">
@@ -192,9 +199,10 @@ Long article? Research paper? News story? OnPiste can [summarize web pages insta
   </iframe>
 </div>
 
-*Get instant summaries of long articles and research papers*
+_Get instant summaries of long articles and research papers_
 
 ### Multi-Tab Automation
+
 Run tasks across multiple browser tabs seamlessly. Collect data from different sites, compare prices, coordinate complex workflows—all at once.
 
 <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; margin: 2rem 0;">
@@ -207,9 +215,10 @@ Run tasks across multiple browser tabs seamlessly. Collect data from different s
   </iframe>
 </div>
 
-*Coordinate complex workflows across multiple tabs simultaneously*
+_Coordinate complex workflows across multiple tabs simultaneously_
 
 ### MCP Protocol Support
+
 Connect to external tools, databases, and services through the [Model Context Protocol integration](/blogs/10-mcp-integration). Extend OnPiste's browser automation capabilities while keeping everything local and private—ideal for plugging into existing workflows.
 
 <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; margin: 2rem 0;">
@@ -222,7 +231,7 @@ Connect to external tools, databases, and services through the [Model Context Pr
   </iframe>
 </div>
 
-*Extend OnPiste's capabilities with MCP protocol integration*
+_Extend OnPiste's capabilities with MCP protocol integration_
 
 ## Getting Started Is Actually Easy
 
@@ -237,6 +246,7 @@ No tutorials. No complex setup. No credit card required (unless you want to use 
 ## We're Just Getting Started
 
 OnPiste is actively being developed, and we're adding new features based on what users actually need:
+
 - Better conversation memory
 - Custom automation templates
 - Workflow recording and playback
@@ -303,5 +313,4 @@ Continue learning about browser automation with OnPiste:
 
 ---
 
-*Questions? Ideas? Just want to say hi? Join our [Discord community](https://discord.gg/5YKmAJC4F) or reach out on [Twitter](https://x.com/use_onpiste). We'd love to hear from you.*
-
+_Questions? Ideas? Just want to say hi? Join our [Discord community](https://discord.gg/5YKmAJC4F) or reach out on [Twitter](https://x.com/use_onpiste). We'd love to hear from you._

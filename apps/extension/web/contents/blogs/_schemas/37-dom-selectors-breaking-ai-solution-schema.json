@@ -15,7 +15,11 @@
       },
       "datePublished": "2026-01-19T00:00:00Z",
       "dateModified": "2026-01-19T00:00:00Z",
-      "author": { "@type": "Organization", "name": "OnPiste Team", "url": "https://onpiste.work" },
+      "author": {
+        "@type": "Organization",
+        "name": "OnPiste Team",
+        "url": "https://onpiste.work"
+      },
       "publisher": {
         "@type": "Organization",
         "name": "Onpiste",

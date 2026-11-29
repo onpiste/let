@@ -5,7 +5,8 @@
  * It receives task requests from the MCP Host and executes them in the browser context.
  */
 
-import { createLogger } from "@onpiste/logger";
+import { createLogger } from "@cot/extension-logger";
+
 import { Actors, ExecutionState } from "../agent/event/types";
 import type { Executor } from "../agent/executor";
 import type BrowserContext from "../browser/context";
@@ -32,7 +33,7 @@ interface RunTaskParams {
 export type SetupExecutorFn = (
   taskId: string,
   task: string,
-  browserContext: BrowserContext,
+  browserContext: BrowserContext
 ) => Promise<Executor>;
 
 /**
@@ -52,7 +53,7 @@ export class RunTaskHandler {
    */
   constructor(
     private readonly browserContext: BrowserContext,
-    private readonly setupExecutorFn: SetupExecutorFn,
+    private readonly setupExecutorFn: SetupExecutorFn
   ) {}
 
   /**
@@ -64,7 +65,7 @@ export class RunTaskHandler {
   private subscribeToExecutorEvents(
     executor: Executor,
     taskId: string,
-    results: Array<string>,
+    results: Array<string>
   ): void {
     // Clear any previous event listeners to prevent multiple subscriptions
     executor.clearExecutionEvents();
@@ -73,8 +74,10 @@ export class RunTaskHandler {
     executor.subscribeExecutionEvents(async (event) => {
       // Collect results from successful steps and task completion
       if (
-        (event.actor === Actors.PLANNER && event.state === ExecutionState.STEP_OK) ||
-        (event.actor === Actors.SYSTEM && event.state === ExecutionState.TASK_OK)
+        (event.actor === Actors.PLANNER &&
+          event.state === ExecutionState.STEP_OK) ||
+        (event.actor === Actors.SYSTEM &&
+          event.state === ExecutionState.TASK_OK)
       ) {
         results.push(event.data?.details || "");
       }
@@ -105,7 +108,9 @@ export class RunTaskHandler {
    * @param request RPC request containing the task details
    * @returns Promise resolving to an RPC response with the task result
    */
-  public handleRunTask: RpcHandler = async (request: RpcRequest): Promise<RpcResponse> => {
+  public handleRunTask: RpcHandler = async (
+    request: RpcRequest
+  ): Promise<RpcResponse> => {
     this.logger.debug("Received run_task request:", request);
 
     try {
@@ -115,8 +120,8 @@ export class RunTaskHandler {
         return {
           error: {
             code: -32602,
-            message: "Invalid params: task is required",
-          },
+            message: "Invalid params: task is required"
+          }
         };
       }
 
@@ -129,7 +134,11 @@ export class RunTaskHandler {
       const tabId = currentPage.tabId;
 
       // Setup and execute the task
-      const executor = await this.setupExecutorFn(taskId, params.task, this.browserContext);
+      const executor = await this.setupExecutorFn(
+        taskId,
+        params.task,
+        this.browserContext
+      );
 
       const results: string[] = [];
       // Subscribe to executor events and output them to the console
@@ -148,8 +157,8 @@ export class RunTaskHandler {
           success: true,
           message: "Task executed successfully",
           taskId,
-          data: results,
-        },
+          data: results
+        }
       };
     } catch (error) {
       this.logger.error("Error executing task:", error);
@@ -157,9 +166,12 @@ export class RunTaskHandler {
       return {
         error: {
           code: -32603,
-          message: error instanceof Error ? error.message : "Unknown error executing task",
-          data: { stack: error instanceof Error ? error.stack : undefined },
-        },
+          message:
+            error instanceof Error
+              ? error.message
+              : "Unknown error executing task",
+          data: { stack: error instanceof Error ? error.stack : undefined }
+        }
       };
     }
   };

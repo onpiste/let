@@ -1,4 +1,10 @@
-import { AUTH_ROUTES, type DevHealth, DEV_LOG_ROUTES } from "@cot/shared";
+import {
+  AUTH_ROUTES,
+  BROWSER_LINK_ROUTE,
+  type DevHealth,
+  DEV_LOG_ROUTES,
+  LLM_CHAT_COMPLETIONS_ROUTE
+} from "@cot/shared";
 
 import { config, parseFlags } from "../devlog/config";
 
@@ -62,6 +68,15 @@ const CHECKS: Check[] = [
   expectStatus(AUTH_ROUTES.logout, 405),
   // The assistant is never reachable without a session.
   expectStatus("/chat", 401),
+  // Socket tickets need a signed-in user.
+  expectStatus(AUTH_ROUTES.ticket, 401, { method: "POST" }),
+  // The browser extension's WebSocket only upgrades.
+  expectStatus(BROWSER_LINK_ROUTE, 426),
+  // The OpenAI-compatible route the browser extension uses.
+  expectStatus(LLM_CHAT_COMPLETIONS_ROUTE, 401, {
+    method: "POST",
+    body: "{}"
+  }),
   // Dev logs: the status is public, ingest is not.
   expectStatus(DEV_LOG_ROUTES.status, 200, undefined, async (response) => {
     // Untrusted JSON from the deployment under test.

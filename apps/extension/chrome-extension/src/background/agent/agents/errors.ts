@@ -4,7 +4,7 @@ export const LLM_FORBIDDEN_ERROR_MESSAGE =
 export const EXTENSION_CONFLICT_ERROR_MESSAGE = `
   Cannot access a chrome-extension:// URL of different extension.
   
-  This is likely due to conflicting extensions. Please use Onpiste in a new profile.`;
+  This is likely due to conflicting extensions. Please use Cot in a new profile.`;
 
 /**
  * Custom error class for chat model authentication errors
@@ -18,7 +18,7 @@ export class ChatModelAuthError extends Error {
    */
   constructor(
     message: string,
-    public readonly cause?: unknown,
+    public readonly cause?: unknown
   ) {
     super(message);
     this.name = "ChatModelAuthError";
@@ -40,7 +40,7 @@ export class ChatModelAuthError extends Error {
 export class ChatModelForbiddenError extends Error {
   constructor(
     message: string,
-    public readonly cause?: unknown,
+    public readonly cause?: unknown
   ) {
     super(message);
     this.name = "ChatModelForbiddenError";
@@ -70,7 +70,7 @@ export class ChatModelBadRequestError extends Error {
    */
   constructor(
     message: string,
-    public readonly cause?: unknown,
+    public readonly cause?: unknown
   ) {
     super(message);
     this.name = "ChatModelBadRequestError";
@@ -193,7 +193,9 @@ export function isAbortedError(error: unknown): boolean {
  * @returns boolean indicating if it's an extension conflict error
  */
 export function isExtensionConflictError(error: unknown): boolean {
-  const errorMessage = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  const errorMessage = (
+    error instanceof Error ? error.message : String(error)
+  ).toLowerCase();
 
   return (
     errorMessage.includes("cannot access a chrome-extension") &&
@@ -217,7 +219,7 @@ export class ExtensionConflictError extends Error {
    */
   constructor(
     message: string,
-    public readonly cause?: unknown,
+    public readonly cause?: unknown
   ) {
     super(message);
     this.name = "ExtensionConflictError";
@@ -239,7 +241,7 @@ export class ExtensionConflictError extends Error {
 /**
  * Custom error class for when maximum execution steps are reached
  */
-export class MaxStepsReachedError extends Error {
+class MaxStepsReachedError extends Error {
   /**
    * Creates a new MaxStepsReachedError
    *
@@ -248,7 +250,7 @@ export class MaxStepsReachedError extends Error {
    */
   constructor(
     message: string,
-    public readonly cause?: unknown,
+    public readonly cause?: unknown
   ) {
     super(message);
     this.name = "MaxStepsReachedError";
@@ -279,7 +281,7 @@ export class MaxFailuresReachedError extends Error {
    */
   constructor(
     message: string,
-    public readonly cause?: unknown,
+    public readonly cause?: unknown
   ) {
     super(message);
     this.name = "MaxFailuresReachedError";
@@ -310,7 +312,7 @@ export class ResponseParseError extends Error {
    */
   constructor(
     message: string,
-    public readonly cause?: unknown,
+    public readonly cause?: unknown
   ) {
     super(message);
     this.name = "ResponseParseError";

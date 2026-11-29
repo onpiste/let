@@ -142,7 +142,7 @@ Choose your IDE and follow the corresponding setup:
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -159,6 +159,7 @@ Choose your IDE and follow the corresponding setup:
 5. Restart Cursor
 
 **Verify It Works:**
+
 - Open Cursor chat (Cmd/Ctrl + L)
 - Type: "Navigate to google.com"
 - If MCP is working, Cursor will use the browser automation tool
@@ -188,7 +189,7 @@ Choose your IDE and follow the corresponding setup:
     "onpiste": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -221,7 +222,7 @@ Choose your IDE and follow the corresponding setup:
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -250,7 +251,7 @@ Choose your IDE and follow the corresponding setup:
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -277,7 +278,7 @@ Choose your IDE and follow the corresponding setup:
     "onpiste": {
       "source": "custom",
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"]
+      "args": ["-y", "@cot/extension-mcp@latest"]
     }
   }
 }
@@ -302,6 +303,7 @@ Navigate to example.com and tell me the page title
 **Expected Result:**
 
 Your AI assistant should:
+
 1. Use the MCP browser automation tool
 2. Open Chrome and navigate to example.com
 3. Report back: "The page title is 'Example Domain'"
@@ -323,6 +325,7 @@ Navigate to google.com
 ```
 
 **What Happens:**
+
 - Chrome opens (or switches to existing window)
 - Navigates to google.com
 - AI confirms: "Successfully navigated to google.com"
@@ -336,6 +339,7 @@ Go to google.com, search for "MCP browser automation", and tell me the top 3 res
 ```
 
 **What Happens:**
+
 - Navigates to Google
 - Types search query
 - Presses Enter
@@ -351,6 +355,7 @@ Check if localhost:3000 is running
 ```
 
 **What Happens:**
+
 - Navigates to localhost:3000
 - Checks if page loads successfully
 - Reports: "Site is running" or "Connection refused"
@@ -366,6 +371,7 @@ Take a screenshot of the current page
 ```
 
 **What Happens:**
+
 - Captures visible area of current tab
 - Returns screenshot
 - Displayed in your IDE chat
@@ -381,6 +387,7 @@ Navigate to localhost:3000/login, fill the form with test@example.com and passwo
 ```
 
 **What Happens:**
+
 - Goes to your login page
 - Fills email field
 - Fills password field
@@ -398,16 +405,19 @@ Explore more [use cases and examples](/blogs/24-mcp-browser-automation-use-cases
 ### For Web Developers
 
 **Deployment Verification:**
+
 ```
 Check if app.mysite.com is live and loads without errors
 ```
 
 **API Testing:**
+
 ```
 Navigate to localhost:3000/api/health and show me the response
 ```
 
 **UI Verification:**
+
 ```
 Go to staging.mysite.com/dashboard and verify all widgets are present
 ```
@@ -417,6 +427,7 @@ Go to staging.mysite.com/dashboard and verify all widgets are present
 ### For QA/Testing
 
 **Smoke Tests:**
+
 ```
 Test the signup flow:
 1. Navigate to /signup
@@ -426,6 +437,7 @@ Test the signup flow:
 ```
 
 **Cross-Page Validation:**
+
 ```
 Check these pages load correctly:
 - /home
@@ -435,6 +447,7 @@ Check these pages load correctly:
 ```
 
 **Form Validation:**
+
 ```
 Test the contact form:
 - Submit empty (expect errors)
@@ -449,16 +462,19 @@ For comprehensive testing strategies, see our [automated testing guide](/blogs/2
 ### For Research & Data
 
 **Competitive Analysis:**
+
 ```
 Extract pricing information from competitor.com/pricing
 ```
 
 **Data Collection:**
+
 ```
 Go to news.ycombinator.com and extract the top 10 post titles
 ```
 
 **Documentation Lookup:**
+
 ```
 Navigate to React documentation and find information about useEffect hook
 ```
@@ -468,16 +484,19 @@ Navigate to React documentation and find information about useEffect hook
 ### For Daily Productivity
 
 **Quick Checks:**
+
 ```
 Is my GitHub Actions build passing for the latest commit?
 ```
 
 **Documentation:**
+
 ```
 Look up Next.js routing documentation and summarize it
 ```
 
 **Monitoring:**
+
 ```
 Check if example.com is up and responding
 ```
@@ -489,11 +508,13 @@ Check if example.com is up and responding
 ### 1. Be Specific
 
 **Good:**
+
 ```
 Navigate to localhost:3000, click the "Login" button, fill username with "test@example.com", fill password with "password123", then submit
 ```
 
 **Less Good:**
+
 ```
 Test the login
 ```
@@ -501,6 +522,7 @@ Test the login
 ### 2. Break Complex Tasks into Steps
 
 **Good:**
+
 ```
 First, navigate to the pricing page.
 Then extract all plan prices.
@@ -508,6 +530,7 @@ Then create a comparison table.
 ```
 
 **Less Good:**
+
 ```
 Do pricing analysis on competitor site
 ```
@@ -515,6 +538,7 @@ Do pricing analysis on competitor site
 ### 3. Verify Results
 
 Always ask for confirmation:
+
 ```
 Navigate to my site and confirm the homepage loads correctly
 ```
@@ -522,6 +546,7 @@ Navigate to my site and confirm the homepage loads correctly
 ### 4. Use Natural Language
 
 You don't need to learn commands. Just describe what you want:
+
 ```
 Go to Amazon, search for "wireless mouse", and show me the top 5 results with prices
 ```
@@ -535,6 +560,7 @@ Go to Amazon, search for "wireless mouse", and show me the top 5 results with pr
 **Symptom:** AI says "Chrome extension not connected"
 
 **Solutions:**
+
 1. Verify extension is installed and enabled
    - Visit `chrome://extensions/`
    - Find "Onpiste"
@@ -555,16 +581,21 @@ Go to Amazon, search for "wireless mouse", and show me the top 5 results with pr
 **Symptom:** AI doesn't recognize browser automation commands
 
 **Solutions:**
+
 1. Verify Node.js is installed
+
    ```bash
    node --version
    ```
+
    Should show v18.0.0 or higher
 
 2. Test MCP installation manually
+
    ```bash
-   npx @onpiste/mcp@latest
+   npx @cot/extension-mcp@latest
    ```
+
    Should start the server (Ctrl+C to exit)
 
 3. Check IDE configuration file has correct JSON syntax
@@ -578,6 +609,7 @@ Go to Amazon, search for "wireless mouse", and show me the top 5 results with pr
 **Symptom:** AI tries but browser doesn't respond
 
 **Solutions:**
+
 1. Check Chrome is the active browser
 2. Verify you have active Chrome window/tab
 3. Try command on simple site first (google.com)
@@ -590,7 +622,9 @@ Go to Amazon, search for "wireless mouse", and show me the top 5 results with pr
 **Symptom:** "Operation timed out"
 
 **Solutions:**
+
 1. Increase timeout in command
+
    ```
    Navigate to slow-site.com (wait up to 30 seconds)
    ```
@@ -608,6 +642,7 @@ Go to Amazon, search for "wireless mouse", and show me the top 5 results with pr
 **Symptom:** "Permission denied" or "Access blocked"
 
 **Solutions:**
+
 1. Some enterprise sites block automation
 2. Try on different site to verify setup works
 3. Check if site requires login first
@@ -626,7 +661,7 @@ Modify your MCP config to change default timeouts:
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"],
+      "args": ["-y", "@cot/extension-mcp@latest"],
       "env": {
         "BROWSER_TIMEOUT": "30000"
       }
@@ -642,7 +677,7 @@ Modify your MCP config to change default timeouts:
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"],
+      "args": ["-y", "@cot/extension-mcp@latest"],
       "env": {
         "CHROME_PROFILE": "Profile 1"
       }
@@ -658,7 +693,7 @@ Modify your MCP config to change default timeouts:
   "mcpServers": {
     "onpiste": {
       "command": "npx",
-      "args": ["-y", "@onpiste/mcp@latest"],
+      "args": ["-y", "@cot/extension-mcp@latest"],
       "env": {
         "DEBUG": "true"
       }
@@ -767,6 +802,7 @@ You don't need to learn syntax. Natural language works:
 The AI figures out how to accomplish your goal:
 
 "Check if my site is working" becomes:
+
 1. Navigate to site
 2. Verify it loads
 3. Check for errors
@@ -858,7 +894,7 @@ Team members can copy-paste to run tests.
 ### Official Links
 
 - **[Onpiste Extension](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei)** - Chrome Web Store
-- **[MCP NPM Package](https://www.npmjs.com/package/@onpiste/mcp)** - Server package
+- **[MCP NPM Package](https://www.npmjs.com/package/@cot/extension-mcp)** - Server package
 - **[GitHub Repository](https://github.com/onpiste/onpiste)** - Source code
 
 ### Documentation
@@ -896,6 +932,6 @@ MCP browser automation eliminates context switching and brings web control direc
 
 ---
 
-*Questions? Issues? Join our [Discord community](https://discord.gg/cMyUqunn) or check the [troubleshooting guide](/blogs/10-mcp-integration#troubleshooting).*
+_Questions? Issues? Join our [Discord community](https://discord.gg/cMyUqunn) or check the [troubleshooting guide](/blogs/10-mcp-integration#troubleshooting)._
 
-*Happy automating! 🚀*
+_Happy automating! 🚀_

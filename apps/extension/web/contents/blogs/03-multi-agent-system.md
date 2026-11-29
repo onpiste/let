@@ -50,6 +50,7 @@ What if instead of one AI trying to do everything, you had a team of specialized
 Most AI assistants operate as a single, generalist entity. ChatGPT, Claude, and similar tools try to be everything: researcher, writer, coder, analyst, and more. They're impressively capable, but they hit limitations when tasks become complex.
 
 Imagine asking one person to simultaneously:
+
 - Plan a detailed strategy
 - Execute technical operations
 - Verify results for accuracy
@@ -67,6 +68,7 @@ In [browser automation](/blogs/02-natural-language-automation), this typically l
 ### Specialized Agent Roles
 
 #### The Planner Agent
+
 **Role:** Strategic thinking and task decomposition
 
 When you say "Compare prices for the MacBook Pro across major retailers," the Planner doesn't jump straight into clicking around websites. Instead, it:
@@ -80,6 +82,7 @@ When you say "Compare prices for the MacBook Pro across major retailers," the Pl
 Think of the Planner as the project manager—never touching the keyboard directly but ensuring everything happens efficiently.
 
 #### The Navigator Agent
+
 **Role:** Web interaction and execution
 
 The Navigator is your "hands on the keyboard" agent. It:
@@ -115,6 +118,7 @@ Let's trace through how multi-agent collaboration handles a real task:
 **Your request:** "Find the best price for AirPods Pro across Amazon, Best Buy, and Walmart"
 
 **Planner's strategy:**
+
 ```
 1. Navigate to Amazon, search for "AirPods Pro"
 2. Extract: price, seller, availability, shipping cost
@@ -125,6 +129,7 @@ Let's trace through how multi-agent collaboration handles a real task:
 ```
 
 **Navigator's execution (Amazon):**
+
 - Goes to amazon.com
 - Locates search bar
 - Types "AirPods Pro"
@@ -135,6 +140,7 @@ Let's trace through how multi-agent collaboration handles a real task:
 - Reports back to Planner
 
 The Navigator's built-in validation ensures:
+
 - We're on the correct product page (not a case or accessory)
 - Price extraction is the actual selling price (not "was" price)
 - Product availability is correctly detected
@@ -157,6 +163,7 @@ Multi-agent systems adapt:
 **Single-agent response:** Crash. Error. Fail.
 
 **Multi-agent response:**
+
 - Navigator reports: "Blocked by CAPTCHA"
 - Planner evaluates: "Can we wait? Should we skip Amazon? Is there an alternative approach?"
 - Planner decides: "Skip Amazon, continue with other retailers, note limitation in final report"
@@ -172,10 +179,12 @@ One of the most practical benefits of multi-agent architecture: you can assign d
 ### Recommended Model Assignment
 
 **High-complexity agent (Planner):** Needs strong reasoning
+
 - Recommended: Claude Sonnet 4, GPT-4o
 - Why: Strategic decisions require sophisticated thinking
 
 **High-speed agent (Navigator):** Needs quick, reliable execution with built-in validation
+
 - Recommended: Claude Haiku, Gemini Flash, GPT-4o-mini
 - Why: Navigation requires reliability and speed, with integrated error checking
 
@@ -186,11 +195,13 @@ One of the most practical benefits of multi-agent architecture: you can assign d
 Let's compare costs for a 10-step automation task:
 
 **All Claude Sonnet 4:**
+
 - Planner: 3 calls × $0.015 = $0.045
 - Navigator: 10 calls × $0.015 = $0.15
 - **Total: ~$0.195 per task**
 
 **Optimized Mix (Sonnet + Flash):**
+
 - Planner: 3 calls × $0.015 = $0.045
 - Navigator: 10 calls × $0.001 = $0.01
 - **Total: ~$0.055 per task**
@@ -204,7 +215,9 @@ For zero-cost on-device processing, explore [Chrome Nano AI integration](/blogs/
 When designing multi-agent automation, think in terms of:
 
 ### 1. Task Decomposition
+
 Break complex requests into atomic steps. "Research competitors" becomes:
+
 - Identify competitor list
 - Visit each competitor's website
 - Extract pricing information
@@ -212,12 +225,15 @@ Break complex requests into atomic steps. "Research competitors" becomes:
 - Compare and summarize
 
 ### 2. Clear Agent Boundaries
+
 Each agent should have a well-defined role. Avoid overlap that causes confusion or redundant work.
 
 ### 3. Communication Protocols
+
 How do agents share information? Good multi-agent systems have structured handoffs rather than chaotic back-and-forth.
 
 ### 4. Failure Handling
+
 What happens when an agent fails? Build in retries, alternatives, and graceful degradation.
 
 For advanced agent coordination, consider [MCP integration](/blogs/10-mcp-integration) to connect external tools and services to your multi-agent workflows.
@@ -336,6 +352,7 @@ Loop:
 ### Available Actions
 
 Navigator agent actions include:
+
 - `go_to_url` - Navigate to URLs
 - `click_element` - Click DOM elements
 - `input_text` - Fill form fields
@@ -399,18 +416,21 @@ export class Executor {
 ### Production Features
 
 **Agent Coordination:**
+
 - Configurable planning intervals for cost optimization
 - Real-time event streaming for UI updates
 - Automatic error recovery and graceful degradation
 - Token-based message history management
 
 **Flexible Model Assignment:**
+
 - Mix AI providers for different agents (Claude for planning, Gemini for navigation)
 - Support for OpenAI, Anthropic, Google, Groq, Cerebras, and local Ollama
 - Per-agent temperature and sampling configuration
 - Cost tracking and optimization
 
 **Vision Integration:**
+
 - Screenshot analysis for visual understanding
 - Configurable vision support per agent (Planner vs Navigator)
 - Accessibility tree analysis for reliable element selection
@@ -420,16 +440,19 @@ export class Executor {
 The multi-agent architecture enables sophisticated automation:
 
 **Research and Data Gathering:**
+
 - Multi-site price comparisons with parallel agent execution
 - Competitive analysis across dozens of websites
 - Market research with intelligent data extraction
 
 **Complex Workflows:**
+
 - Multi-step form filling with validation
 - Account management across multiple platforms
 - Shopping and checkout automation
 
 **Content Processing:**
+
 - Cross-referencing information across sources
 - Fact-checking and verification workflows
 - Data aggregation from disparate websites
@@ -447,9 +470,9 @@ Onpiste's implementation demonstrates production-ready patterns for agent coordi
 
 ---
 
-*Experience multi-agent collaboration for yourself. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and watch AI agents work together on your browser tasks.*
+_Experience multi-agent collaboration for yourself. [Install Onpiste](https://chromewebstore.google.com/detail/onpiste/hmojfgaobpbggbfcaijjghjimbbjfnei) and watch AI agents work together on your browser tasks._
 
-*For more AI automation tips, tutorials, and use cases, visit [www.aicmag.com](https://www.aicmag.com)*
+_For more AI automation tips, tutorials, and use cases, visit [www.aicmag.com](https://www.aicmag.com)_
 
 ## External References
 

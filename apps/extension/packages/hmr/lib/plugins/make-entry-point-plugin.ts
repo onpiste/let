@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import type { PluginOption } from "vite";
 
 /**
@@ -30,11 +31,14 @@ export function makeEntryPointPlugin(): PluginOption {
               const originalFileName = fileName.replace(".map", "");
               const replacedSource = String(module.source).replaceAll(
                 originalFileName,
-                newFileName,
+                newFileName
               );
 
               module.source = "";
-              fs.writeFileSync(path.resolve(outputDir, newFileName), replacedSource);
+              fs.writeFileSync(
+                path.resolve(outputDir, newFileName),
+                replacedSource
+              );
               break;
             }
             break;
@@ -57,7 +61,7 @@ export function makeEntryPointPlugin(): PluginOption {
       cleanupTargets.forEach((target) => {
         fs.unlinkSync(target);
       });
-    },
+    }
   };
 }
 

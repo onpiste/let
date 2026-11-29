@@ -2,7 +2,7 @@ export enum Actors {
   SYSTEM = "system",
   USER = "user",
   PLANNER = "planner",
-  NAVIGATOR = "navigator",
+  NAVIGATOR = "navigator"
 }
 
 export interface Message {
@@ -67,7 +67,10 @@ export interface ChatHistoryStorage {
   createSession: (title: string, url?: string) => Promise<ChatSession>;
 
   // Update an existing chat session
-  updateTitle: (sessionId: string, title: string) => Promise<ChatSessionMetadata>;
+  updateTitle: (
+    sessionId: string,
+    title: string
+  ) => Promise<ChatSessionMetadata>;
 
   // Delete a chat session
   deleteSession: (sessionId: string) => Promise<void>;
@@ -79,18 +82,27 @@ export interface ChatHistoryStorage {
   deleteMessage: (sessionId: string, messageId: string) => Promise<void>;
 
   // Store the history of the agent's state
-  storeAgentStepHistory: (sessionId: string, task: string, history: string) => Promise<void>;
+  storeAgentStepHistory: (
+    sessionId: string,
+    task: string,
+    history: string
+  ) => Promise<void>;
 
   // Load the history of the agent's state
-  loadAgentStepHistory: (sessionId: string) => Promise<ChatAgentStepHistory | null>;
+  loadAgentStepHistory: (
+    sessionId: string
+  ) => Promise<ChatAgentStepHistory | null>;
 
   // Update task execution metrics for a session
-  updateSessionMetrics: (sessionId: string, metrics: TaskMetrics) => Promise<void>;
+  updateSessionMetrics: (
+    sessionId: string,
+    metrics: TaskMetrics
+  ) => Promise<void>;
 
   // Find an identical recent session by URL and content criteria
   findIdenticalRecentSession: (
     url: string,
-    timeWindowMs: number,
+    timeWindowMs: number
   ) => Promise<{ sessionId: string; metadata: ChatSessionMetadata } | null>;
 
   // Find the most recent session by URL (regardless of content)

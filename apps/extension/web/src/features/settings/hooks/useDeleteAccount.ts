@@ -1,5 +1,5 @@
-import { signOut, useSession } from "next-auth/react";
 import { trpc } from "@/lib/trpc";
+import { signOut, useSession } from "next-auth/react";
 
 export function useDeleteAccount() {
   const session = useSession();
@@ -26,10 +26,10 @@ export function useDeleteAccount() {
       // Use signOut's callbackUrl parameter for redirect to avoid RSC fetch failure
       await signOut({
         callbackUrl: "/",
-        redirect: true,
+        redirect: true
       });
 
       return true;
-    },
+    }
   };
 }

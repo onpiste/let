@@ -1,8 +1,9 @@
+import { BRAND_CONFIG } from "@/config/brand.config";
+import { requireAuthenticatedPageSession } from "@/server/page-auth";
 // src/app/settings/page.tsx
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BRAND_CONFIG } from "@/config/brand.config";
-import { requireAuthenticatedPageSession } from "@/server/page-auth";
+
 import SettingsClient from "./settings-client";
 
 export const metadata: Metadata = {
@@ -10,8 +11,8 @@ export const metadata: Metadata = {
   description: `Manage your ${BRAND_CONFIG.name} account settings, billing preferences, and preferences.`,
   robots: {
     index: false,
-    follow: false,
-  },
+    follow: false
+  }
 };
 
 export default async function SettingsPage() {

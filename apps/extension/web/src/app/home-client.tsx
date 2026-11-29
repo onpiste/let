@@ -1,15 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { useEffect } from "react";
 import FeatureSections from "@/features/landingPage/FeatureSections";
-
 import FrequentlyQuestions from "@/features/landingPage/FrequentlyQuestions";
 import HeroSection from "@/features/landingPage/HeroSection";
 import TargetUsersSection from "@/features/landingPage/TargetUsersSection";
 // import UserComments from "@/features/landingPage/UserComments";
 import PricingCards from "@/features/premium/components/PricingCards";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function HomeClient() {
   const { data: session, status } = useSession();

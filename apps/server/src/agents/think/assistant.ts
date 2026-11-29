@@ -385,12 +385,12 @@ export class Assistant extends Think<Env> implements AssistantRpc {
     await this.email.channel.status();
   }
 
-  async addMemory(content: string) {
-    this.store.addMemory(content);
-  }
-
-  async removeMemory(id: number) {
-    this.store.removeMemory(id);
+  /**
+   * Settings with API keys in full, for the Worker's LLM route. Not a
+   * callable, so browsers can't reach it; only the Worker's DO stub can.
+   */
+  async modelSettings() {
+    return this.store.getSettings();
   }
 
   // ── Scheduled tasks fire here ───────────────────────────────────────

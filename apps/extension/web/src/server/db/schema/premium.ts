@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
 import { users } from "./auth";
 
 // Membership plan table
@@ -12,11 +13,11 @@ export const plans = sqliteTable("plan", {
   price: integer("price"), // Price (in cents)
   features: text("features"), // Feature list in JSON format
   createdAt: integer("createdAt", { mode: "timestamp_ms" }).default(
-    sql`(strftime('%s','now') * 1000)`,
+    sql`(strftime('%s','now') * 1000)`
   ),
   updatedAt: integer("updatedAt", { mode: "timestamp_ms" }).default(
-    sql`(strftime('%s','now') * 1000)`,
-  ),
+    sql`(strftime('%s','now') * 1000)`
+  )
 });
 
 // Credit log table
@@ -34,17 +35,17 @@ export const creditLogs = sqliteTable(
     action: text("action").notNull(), // Action type: MONTHLY_RESET, IMAGE_PROCESS, SEO_BOOST, etc.
     description: text("description"), // Detailed description
     createdAt: integer("createdAt", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s','now') * 1000)`,
-    ),
+      sql`(strftime('%s','now') * 1000)`
+    )
   },
   (table) => ({
-    userIdIdx: index("creditLog_userId_idx").on(table.userId),
-  }),
+    userIdIdx: index("creditLog_userId_idx").on(table.userId)
+  })
 );
 
 // Define relations
 export const creditLogsRelations = relations(creditLogs, ({ one }) => ({
-  user: one(users, { fields: [creditLogs.userId], references: [users.id] }),
+  user: one(users, { fields: [creditLogs.userId], references: [users.id] })
 }));
 
 // Invoice table
@@ -70,17 +71,17 @@ export const invoices = sqliteTable(
     invoicePdf: text("invoicePdf"), // PDF download link
     metadata: text("metadata"), // JSON field for storing any additional information
     createdAt: integer("createdAt", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s','now') * 1000)`,
-    ),
+      sql`(strftime('%s','now') * 1000)`
+    )
   },
   (table) => ({
-    userIdIdx: index("invoice_userId_idx").on(table.userId),
-  }),
+    userIdIdx: index("invoice_userId_idx").on(table.userId)
+  })
 );
 
 // Define invoice relations
 export const invoicesRelations = relations(invoices, ({ one }) => ({
-  user: one(users, { fields: [invoices.userId], references: [users.id] }),
+  user: one(users, { fields: [invoices.userId], references: [users.id] })
 }));
 
 // Flexible credits table
@@ -97,15 +98,15 @@ export const flexibleCredits = sqliteTable(
     totalPurchased: integer("totalPurchased").notNull().default(0), // Total purchased
     totalUsed: integer("totalUsed").notNull().default(0), // Total used
     createdAt: integer("createdAt", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s','now') * 1000)`,
+      sql`(strftime('%s','now') * 1000)`
     ),
     updatedAt: integer("updatedAt", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s','now') * 1000)`,
-    ),
+      sql`(strftime('%s','now') * 1000)`
+    )
   },
   (table) => ({
-    userIdIdx: index("flexibleCredit_userId_idx").on(table.userId),
-  }),
+    userIdIdx: index("flexibleCredit_userId_idx").on(table.userId)
+  })
 );
 
 // Flexible credit log table
@@ -123,24 +124,36 @@ export const flexibleCreditLogs = sqliteTable(
     action: text("action").notNull(), // Action type: PURCHASE, IMAGE_PROCESS, SEO_BOOST, etc.
     description: text("description"), // Detailed description
     createdAt: integer("createdAt", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s','now') * 1000)`,
-    ),
+      sql`(strftime('%s','now') * 1000)`
+    )
   },
   (table) => ({
-    userIdIdx: index("flexibleCreditLog_userId_idx").on(table.userId),
-  }),
+    userIdIdx: index("flexibleCreditLog_userId_idx").on(table.userId)
+  })
 );
 
 // Define flexible credits relations
-export const flexibleCreditsRelations = relations(flexibleCredits, ({ one, many }) => ({
-  user: one(users, { fields: [flexibleCredits.userId], references: [users.id] }),
-  logs: many(flexibleCreditLogs),
-}));
+export const flexibleCreditsRelations = relations(
+  flexibleCredits,
+  ({ one, many }) => ({
+    user: one(users, {
+      fields: [flexibleCredits.userId],
+      references: [users.id]
+    }),
+    logs: many(flexibleCreditLogs)
+  })
+);
 
-export const flexibleCreditLogsRelations = relations(flexibleCreditLogs, ({ one }) => ({
-  user: one(users, { fields: [flexibleCreditLogs.userId], references: [users.id] }),
-  flexibleCredit: one(flexibleCredits, {
-    fields: [flexibleCreditLogs.userId],
-    references: [flexibleCredits.userId],
-  }),
-}));
+export const flexibleCreditLogsRelations = relations(
+  flexibleCreditLogs,
+  ({ one }) => ({
+    user: one(users, {
+      fields: [flexibleCreditLogs.userId],
+      references: [users.id]
+    }),
+    flexibleCredit: one(flexibleCredits, {
+      fields: [flexibleCreditLogs.userId],
+      references: [flexibleCredits.userId]
+    })
+  })
+);
