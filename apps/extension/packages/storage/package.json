@@ -1,0 +1,23 @@
+{
+  "name": "@cot/extension-storage",
+  "version": "1.1.6",
+  "private": true,
+  "description": "chrome extension - storage",
+  "files": [
+    "dist/**"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./lib/index.ts",
+  "scripts": {
+    "ready": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cot/extension-logger": "workspace:*",
+    "@cot/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@cot/tsconfig": "workspace:*"
+  }
+}

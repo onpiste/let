@@ -1,10 +1,10 @@
 import { useAgent } from "agents/react";
 import { useCallback, useEffect, useState } from "react";
 
+import { api } from "@cot/chat/lib/assistant-rpc";
+import { errorText } from "@cot/chat/lib/errors";
 import { ASSISTANT, type ScheduledTask } from "@cot/shared";
 
-import { api } from "../../lib/assistant-rpc";
-import { errorText } from "../../lib/errors";
 import { describeSchedule } from "../../lib/tasks";
 
 /**

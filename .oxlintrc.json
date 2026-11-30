@@ -23,7 +23,10 @@
     "**/env.d.ts",
     "**/dist/**",
     "**/.wrangler/**",
-    "**/node_modules/**"
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/.open-next/**",
+    "apps/extension/packages/hmr/build/**"
   ],
   "rules": {
     // ── Types ───────────────────────────────────────────────────────────
@@ -132,9 +135,13 @@
       }
     },
     {
-      // Clients (web, desktop) talk to the server only through its HTTP/WebSocket
+      // Clients (web, desktop, the shared chat UI) talk to the server only through its HTTP/WebSocket
       // surface, described by @cot/shared. Never import server code.
-      "files": ["apps/web/src/**", "apps/desktop/src/**"],
+      "files": [
+        "apps/web/src/**",
+        "apps/desktop/src/**",
+        "packages/chat/src/**"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -167,6 +174,86 @@
               {
                 "group": ["**/apps/*", "**/packages/*"],
                 "message": "Import other workspaces by package name (@cot/…), not by path."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // apps/extension was imported from another repo (onpiste) and does
+      // not meet these rules yet. This list is lint debt: fix a rule's
+      // findings, delete its line, and keep the list shrinking. Never add
+      // to it. See apps/extension/README.md.
+      "files": ["apps/extension/**"],
+      "rules": {
+        "max-lines": "off",
+        "no-await-in-loop": "off",
+        "no-console": "off",
+        "no-shadow": "off",
+        "no-underscore-dangle": "off",
+        "no-unused-vars": "off",
+        "import/no-cycle": "off",
+        "import/no-duplicates": "off",
+        "import/no-unassigned-import": "off",
+        "jsx-a11y/click-events-have-key-events": "off",
+        "jsx-a11y/heading-has-content": "off",
+        "jsx-a11y/no-noninteractive-element-interactions": "off",
+        "jsx-a11y/no-static-element-interactions": "off",
+        "jsx-a11y/prefer-tag-over-role": "off",
+        "oxc/no-map-spread": "off",
+        "promise/no-callback-in-promise": "off",
+        "react/iframe-missing-sandbox": "off",
+        "react/immutability": "off",
+        "react/jsx-no-constructed-context-values": "off",
+        "react/memo-dependencies": "off",
+        "react/no-deriving-state-in-effects": "off",
+        "react/no-object-type-as-default-prop": "off",
+        "react/no-unstable-nested-components": "off",
+        "react/purity": "off",
+        "react/refs": "off",
+        "react/set-state-in-effect": "off",
+        "react/static-components": "off",
+        "react-hooks/exhaustive-deps": "off",
+        "typescript/await-thenable": "off",
+        "typescript/consistent-type-imports": "off",
+        "typescript/no-base-to-string": "off",
+        "typescript/no-duplicate-type-constituents": "off",
+        "typescript/no-explicit-any": "off",
+        "typescript/no-extraneous-class": "off",
+        "typescript/no-floating-promises": "off",
+        "typescript/no-generated-empty-object-type": "off",
+        "typescript/no-misused-promises": "off",
+        "typescript/no-misused-spread": "off",
+        "typescript/no-non-null-assertion": "off",
+        "typescript/no-unnecessary-parameter-property-assignment": "off",
+        "typescript/no-unnecessary-type-conversion": "off",
+        "typescript/no-unnecessary-type-parameters": "off",
+        "typescript/no-unsafe-enum-comparison": "off",
+        "typescript/require-array-sort-compare": "off",
+        "typescript/restrict-template-expressions": "off",
+        "unicorn/no-array-reverse": "off",
+        "unicorn/no-array-sort": "off",
+        "unicorn/prefer-add-event-listener": "off",
+        "unicorn/prefer-array-find": "off"
+      }
+    },
+    {
+      // The extension is a client: it reaches Cot only over HTTP/WebSocket.
+      "files": ["apps/extension/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@cot/server",
+                  "@cot/server/*",
+                  "@cot/web",
+                  "cloudflare:*"
+                ],
+                "message": "Clients must not import server code; put the contract in @cot/shared."
               }
             ]
           }

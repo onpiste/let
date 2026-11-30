@@ -1,8 +1,8 @@
+import { ThemeToggle } from "@cot/chat/components/theme-toggle";
+import { greeting } from "@cot/chat/lib/greeting";
 import { AUTH_ROUTES } from "@cot/shared";
 
 import { Brand } from "../components/brand";
-import { ThemeToggle } from "../components/theme-toggle";
-import { greeting } from "../lib/greeting";
 
 export function SignInPage({ message }: { message?: string }) {
   return (

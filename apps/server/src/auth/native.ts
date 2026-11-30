@@ -36,12 +36,20 @@ type NativeCode = { user: User; challenge: string; exp: number };
 // RFC 8252 §7.3: desktop apps listen on a random loopback port, so only the
 // host and path are fixed. The PKCE verifier still protects the code.
 const LOOPBACK_REDIRECT = /^http:\/\/127\.0\.0\.1:[0-9]{2,5}\/callback$/;
+// Chrome's chrome.identity.launchWebAuthFlow redirect for the browser
+// extension (apps/extension). Any extension id is accepted, like any local
+// port above: the code still needs the PKCE verifier only the caller has.
+const EXTENSION_REDIRECT = /^https:\/\/[a-p]{32}\.chromiumapp\.org\/callback$/;
 
 function allowedRedirect(redirectUri: string, env: Env) {
   const configured = env.NATIVE_REDIRECT_URI.trim();
   // An empty NATIVE_REDIRECT_URI turns native sign-in off for desktop too.
   if (configured === "") return false;
-  return redirectUri === configured || LOOPBACK_REDIRECT.test(redirectUri);
+  return (
+    redirectUri === configured ||
+    LOOPBACK_REDIRECT.test(redirectUri) ||
+    EXTENSION_REDIRECT.test(redirectUri)
+  );
 }
 
 /**

@@ -1,0 +1,28 @@
+{
+  "name": "@cot/extension-hmr",
+  "version": "1.1.6",
+  "private": true,
+  "description": "chrome extension - hot module reload/refresh",
+  "files": [
+    "dist/**"
+  ],
+  "sideEffects": true,
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "index.ts",
+  "scripts": {
+    "build:tsc": "tsc -b tsconfig.build.json",
+    "build:rollup": "rollup --config rollup.config.mjs",
+    "ready": "bun run build:tsc && bun run build:rollup",
+    "dev": "node dist/lib/initializers/initReloadServer.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cot/tsconfig": "workspace:*",
+    "@rollup/plugin-sucrase": "^5.0.2",
+    "@types/ws": "^8.5.13",
+    "fast-glob": "^3.3.2",
+    "rollup": "^4.24.0",
+    "ws": "8.18.0"
+  }
+}

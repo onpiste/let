@@ -1,0 +1,157 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "Tu asistente personal de IA en el navegador: habla con Cot, pregunta sobre cualquier página y deja que Cot navegue por ti."
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Cot"
+  },
+  "options_customCommands_title": {
+    "message": "Fragmentos"
+  },
+  "options_customCommands_add": {
+    "message": "Agregar fragmento"
+  },
+  "options_customCommands_enabled": {
+    "message": "Habilitado"
+  },
+  "options_customCommands_edit": {
+    "message": "Editar"
+  },
+  "options_customCommands_delete": {
+    "message": "Eliminar"
+  },
+  "options_customCommands_save": {
+    "message": "Guardar"
+  },
+  "options_customCommands_cancel": {
+    "message": "Cancelar"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "ej., /resumen"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "Breve descripción de lo que hace este comando"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "La plantilla de prompt que se utilizará cuando se ejecute este comando"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "¿Estás seguro de que quieres eliminar este fragmento?"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "El fragmento es obligatorio"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "El prompt es obligatorio"
+  },
+  "permissions_microphone_title": {
+    "message": "Habilitar Entrada de Voz"
+  },
+  "permissions_microphone_description": {
+    "message": "Cot necesita acceso al micrófono para convertir tu voz en texto."
+  },
+  "permissions_microphone_grantButton": {
+    "message": "Conceder Permiso de Micrófono"
+  },
+  "permissions_microphone_requesting": {
+    "message": "Solicitando permiso del micrófono..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ ¡Permiso de micrófono concedido! Ahora puedes usar la entrada de voz."
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "Permiso Concedido"
+  },
+  "permissions_microphone_denied": {
+    "message": "Permiso denegado. "
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "Por favor haz clic en \"Permitir\" cuando se te solicite acceso al micrófono."
+  },
+  "permissions_microphone_notFound": {
+    "message": "No se encontró ningún micrófono. Por favor verifica tus dispositivos de audio."
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ ¡El permiso de micrófono ya está concedido!"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "Permiso Ya Concedido"
+  },
+  "options_tabs_snippets": {
+    "message": "Fragmentos"
+  },
+  "options_general_displayHighlights": {
+    "message": "Mostrar Resaltados"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "Mostrar resaltados visuales en elementos interactivos (ej. botones, enlaces, etc.)"
+  },
+  "options_general_homePageUrl": {
+    "message": "Default Start Page"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "Page to open when no suitable tab is available"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "Prompt de Resumen Predeterminado"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "Este prompt se utilizará cuando no coincida ningún prompt específico de dominio"
+  },
+  "options_general_domainPrompts_title": {
+    "message": "Prompts de Resumen Específicos de Dominio"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "Configura prompts de resumen personalizados para dominios específicos. Estos anularán el prompt predeterminado."
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "Ingresa el dominio (ej., github.com)"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "Ingresa un prompt de resumen personalizado para este dominio..."
+  },
+  "options_general_domainPrompts_add": {
+    "message": "Agregar Prompt de Dominio"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "Actualizar"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "Eliminar"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "No hay prompts específicos de dominio configurados"
+  },
+  "options_firewall_header": {
+    "message": "Firewall"
+  },
+  "options_firewall_enableToggle": {
+    "message": "Habilitar Firewall"
+  },
+  "options_firewall_allowList_header": {
+    "message": "Lista de Permitidos"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "No hay dominios en la lista de permitidos. Una lista de permitidos vacía significa que todos los dominios no denegados están permitidos."
+  },
+  "options_firewall_denyList_header": {
+    "message": "Lista de Denegados"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "No hay dominios en la lista de denegados"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "Ingresa dominio o URL (ej. example.com, localhost, 127.0.0.1)"
+  },
+  "options_firewall_btnAdd": {
+    "message": "Agregar"
+  },
+  "options_firewall_btnRemove": {
+    "message": "Eliminar"
+  }
+}

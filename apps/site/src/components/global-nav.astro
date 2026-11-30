@@ -1,0 +1,85 @@
+---
+/**
+ * onpiste's GlobalNav: logo, section links, and the sign-in buttons. The
+ * phone menu is a <details>, so the page needs no script.
+ */
+import { SIGN_IN, SITE } from "../site";
+
+const LINKS = [
+  { href: "/#features", label: "Features" },
+  { href: "/blogs/", label: "Blog" },
+  ...(SITE.repoUrl ? [{ href: SITE.repoUrl, label: "GitHub" }] : [])
+];
+const navLink =
+  "group inline-flex h-10 w-max items-center justify-center rounded-md px-4 py-3 text-base font-medium transition-colors hover:bg-muted";
+---
+
+<header class="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
+  <div
+    class="container mx-auto flex max-w-[1280px] items-center justify-between px-4"
+  >
+    <div class="flex flex-1 items-center gap-4 font-medium">
+      <a href="/" class="flex h-[64px] items-center">
+        <img
+          src="/icon.png"
+          alt=""
+          width="30"
+          height="30"
+          class="mr-1 h-[30px] w-[30px] rounded-md"
+        />
+        <span class="font-serif text-2xl">{SITE.name}</span>
+      </a>
+      <nav class="hidden items-center md:flex">
+        {LINKS.map((l) => <a href={l.href} class={navLink}>{l.label}</a>)}
+      </nav>
+    </div>
+
+    <div class="hidden items-center gap-2 py-3 md:flex">
+      <a
+        href={SIGN_IN}
+        class="rounded-md bg-muted px-4 py-2 text-base font-medium hover:opacity-80"
+        >Log in</a
+      >
+      {
+        SITE.repoUrl && (
+          <a
+            href={`${SITE.repoUrl}#deploy`}
+            class="rounded-md bg-primary px-4 py-2 text-base font-medium text-primary-foreground hover:opacity-90"
+          >
+            Get your own
+          </a>
+        )
+      }
+    </div>
+
+    <details class="group relative md:hidden">
+      <summary
+        class="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md bg-muted"
+        aria-label="Menu"
+      >
+        <svg
+          class="h-5 w-5 group-open:hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg
+        >
+        <svg
+          class="hidden h-5 w-5 group-open:block"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg
+        >
+      </summary>
+      <div
+        class="absolute right-0 top-12 flex w-56 flex-col gap-1 rounded-lg border bg-card p-3 text-base shadow-lg"
+      >
+        {LINKS.map((l) => <a href={l.href} class="rounded-md px-3 py-2 hover:bg-muted">{l.label}</a>)}
+        <a href={SIGN_IN} class="rounded-md px-3 py-2 hover:bg-muted">Log in</a>
+      </div>
+    </details>
+  </div>
+</header>

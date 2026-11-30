@@ -1,0 +1,52 @@
+---
+/**
+ * The landing page, as onpiste's home page (home-client.tsx): hero, who
+ * it's for, features and FAQ on alternating backgrounds. The Worker shows
+ * it at / to visitors who aren't signed in (apps/server/src/http/landing.ts).
+ */
+import FeatureSections from "../components/feature-sections.astro";
+import FrequentlyQuestions from "../components/frequently-questions.astro";
+import HeroSection from "../components/hero-section.astro";
+import TargetUsersSection from "../components/target-users-section.astro";
+import { FAQ } from "../faq";
+import Base from "../layouts/base.astro";
+import { SITE } from "../site";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      name: SITE.name,
+      description: SITE.description,
+      applicationCategory: "ProductivityApplication",
+      operatingSystem: "Web, iOS, Chrome",
+      url: Astro.site?.href,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ.map(({ q, a }) => ({
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a }
+      }))
+    }
+  ]
+};
+---
+
+<Base title={SITE.name} canonicalPath="/" structuredData={structuredData}>
+  <section class="w-full bg-background">
+    <div class="mx-auto max-w-[1280px]"><HeroSection /></div>
+  </section>
+  <section class="w-full bg-muted">
+    <div class="mx-auto max-w-[1280px]"><TargetUsersSection /></div>
+  </section>
+  <section class="w-full bg-background">
+    <div class="mx-auto max-w-[1280px]"><FeatureSections /></div>
+  </section>
+  <section class="w-full bg-muted">
+    <div class="mx-auto max-w-[1280px]"><FrequentlyQuestions /></div>
+  </section>
+</Base>

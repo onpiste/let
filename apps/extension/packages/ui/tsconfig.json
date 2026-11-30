@@ -1,0 +1,9 @@
+{
+  "extends": "@cot/tsconfig/extension.json",
+  "compilerOptions": {
+    "paths": {
+      "@cot/extension-ui/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}

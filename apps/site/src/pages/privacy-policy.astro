@@ -1,0 +1,66 @@
+---
+import Legal from "../layouts/legal.astro";
+import { SITE } from "../site";
+---
+
+<Legal
+  title="Privacy Policy"
+  description={`What this ${SITE.name} deployment stores about you, where, and who can see it.`}
+  updated="November 30, 2026"
+>
+  <p>
+    This {SITE.name} assistant runs on its operator's own Cloudflare account. This
+    page says what it keeps and why.
+  </p>
+
+  <h2>What is stored</h2>
+  <ul>
+    <li>
+      <strong>Your Google profile</strong>: name, email and picture, from signing
+      in with Google. They identify you and decide which assistant you reach.
+    </li>
+    <li>
+      <strong>What you tell your assistant</strong>: chats, the facts it remembers,
+      reminders and scheduled tasks, skills, settings, and files you attach.
+    </li>
+    <li><strong>Email sent to your assistant's address</strong>, if you use the inbox.</li>
+    <li>
+      <strong>API keys you add</strong> for other models or services. They stay on
+      the server; the app only ever shows their last four characters.
+    </li>
+  </ul>
+  <p>
+    Each person's data lives in a separate Durable Object in the operator's
+    Cloudflare account. It is not sold or shared, and it is not used to train
+    models.
+  </p>
+
+  <h2>Who processes it</h2>
+  <ul>
+    <li><strong>Cloudflare</strong> hosts the app and runs Workers AI.</li>
+    <li>
+      <strong>The model provider you choose</strong> (for example OpenAI or
+      Anthropic) receives your messages when you pick it in Settings.
+    </li>
+    <li><strong>Google</strong> handles sign-in.</li>
+    <li><strong>Connectors you add</strong> (MCP servers, Telegram) receive what you send them.</li>
+  </ul>
+
+  <h2>Chrome extension data handling</h2>
+  <p>
+    The Chrome extension sends a page's text to your assistant only when you
+    ask about that page, turn on auto-summary, or approve {SITE.name} using your
+    browser. Its own settings (snippets, site prompts, firewall) stay in your
+    browser.
+  </p>
+
+  <h2>Your choices</h2>
+  <p>
+    You can delete chats and reminders in the app, and ask your assistant to
+    forget anything it remembers. To remove everything, ask the operator of
+    this deployment to delete your assistant.
+  </p>
+
+  <h2>Cookies and analytics</h2>
+  <p>See the <a href="/cookies/">Cookie Policy</a>.</p>
+</Legal>

@@ -1,0 +1,23 @@
+{
+  "name": "@cot/site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cot's public pages (landing, blog, legal) as static HTML, served by the same Worker as the app",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@cot/chat": "workspace:*",
+    "@tailwindcss/typography": "^0.5.19",
+    "@tailwindcss/vite": "^4.3.1",
+    "astro": "^7.4.13",
+    "tailwindcss": "^4.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12"
+  }
+}

@@ -1,6 +1,5 @@
+import { categoryLabel, receivedText, senderText } from "@cot/chat/lib/inbox";
 import type { EmailDetail } from "@cot/shared";
-
-import { categoryLabel, receivedText, senderText } from "../../lib/inbox";
 
 /**
  * One email: the assistant's summary, the plain-text body, and what to do

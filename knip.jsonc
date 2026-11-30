@@ -31,6 +31,40 @@
         // (see docs/adr/0001-monorepo-layout.md). Source imports are banned.
         "@cot/server"
       ]
+    },
+    // ── apps/extension (imported from onpiste; see its README) ──────────
+    "apps/extension/chrome-extension": {
+      // The Vite configs import @cot/extension-hmr's build output, so knip
+      // must read them as source, not load them (CI has no build yet).
+      // The service worker is a Vite library entry, and public/ scripts are
+      // injected into pages by URL.
+      "vite": false,
+      "entry": [
+        "src/background/index.ts",
+        "vite.config.ts",
+        "manifest.js",
+        "public/**/*.js",
+        "utils/refresh.js"
+      ]
+    },
+    "apps/extension/pages/*": {
+      // As above: read the Vite config as source; index.html loads
+      // src/index.tsx.
+      "vite": false,
+      "entry": ["vite.config.mts", "src/index.tsx"],
+      "postcss": { "config": ["postcss.config.mjs"] },
+      "tailwind": { "config": ["tailwind.config.ts"] }
+    },
+    "apps/extension/packages/ui": {
+      // The pages' postcss.config.mjs re-export this one.
+      "postcss": { "config": ["postcss.config.mjs"] }
+    },
+    "apps/extension/packages/i18n": {
+      // build.mjs resolves lib/i18n-dev.ts to it in production builds.
+      "entry": ["lib/i18n-prod.ts"]
+    },
+    "apps/extension/packages/hmr": {
+      "entry": ["lib/injections/*.ts", "lib/initializers/*.ts"]
     }
   }
 }

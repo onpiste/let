@@ -1,0 +1,89 @@
+---
+/**
+ * The picture beside each feature (where onpiste had a video): a small
+ * piece of Cot's UI drawn in HTML, so it follows light and dark mode.
+ */
+interface Props {
+  kind: "memory" | "reminders" | "inbox" | "browser" | "everywhere" | "model";
+}
+
+const { kind } = Astro.props;
+const pill = "rounded-full bg-muted px-3 py-1 text-sm";
+const row = "flex items-center gap-3 rounded-xl border bg-background px-4 py-3 text-sm";
+---
+
+<div class="flex h-full w-full items-center justify-center p-6 md:p-10" aria-hidden="true">
+  {
+    kind === "memory" && (
+      <div class="w-full max-w-md space-y-3 text-[15px] leading-6">
+        <p class="ml-auto w-fit max-w-[85%] rounded-2xl bg-muted px-4 py-2">What was that ramen place Alex liked?</p>
+        <span class="inline-block rounded-full border px-3 text-[13px] text-muted-foreground">🧠 Remembered</span>
+        <p><strong>Ichiran, in Shibuya.</strong> You saved it after the Tokyo trip.</p>
+        <div class="flex flex-wrap gap-2 pt-2">
+          <span class={pill}>Prefers window seats</span>
+          <span class={pill}>Mom's birthday: Mar 14</span>
+        </div>
+      </div>
+    )
+  }
+  {
+    kind === "reminders" && (
+      <div class="w-full max-w-md space-y-2">
+        <div class={row}><span class="text-muted-foreground tabular-nums">Every day 8:00</span>Weather for today</div>
+        <div class={row}><span class="text-muted-foreground tabular-nums">Sun 18:00</span>Call Mom</div>
+        <div class={row}><span class="text-muted-foreground tabular-nums">Fri 9:00</span>Pay the invoice</div>
+        <p class="pt-2 text-sm text-muted-foreground">⏰ Sent to your phone, desktop and Telegram</p>
+      </div>
+    )
+  }
+  {
+    kind === "inbox" && (
+      <div class="w-full max-w-md space-y-2">
+        <div class={row}><b class="rounded-full bg-primary px-2 text-xs text-primary-foreground">Action</b>Invoice due Friday</div>
+        <div class={row}><b class="rounded-full bg-muted px-2 text-xs">FYI</b>Flight check-in is open</div>
+        <div class={row}><b class="rounded-full bg-muted px-2 text-xs">Low</b>Newsletter: weekly digest</div>
+      </div>
+    )
+  }
+  {
+    kind === "browser" && (
+      <div class="grid h-full w-full max-w-lg grid-cols-[1fr_190px] overflow-hidden rounded-xl border bg-background text-[13px] leading-5">
+        <div class="flex flex-col gap-2 p-4">
+          <span class="h-3 w-3/5 rounded bg-muted" />
+          <span class="h-2 rounded bg-muted" />
+          <span class="h-2 rounded bg-muted" />
+          <span class="h-14 rounded-lg bg-muted opacity-60" />
+          <span class="h-2 w-4/5 rounded bg-muted" />
+        </div>
+        <div class="flex flex-col gap-2 border-l bg-card p-3">
+          <p class="self-end rounded-xl bg-muted px-2 py-1">Summarize this page</p>
+          <p><strong>Reverse proxies</strong> sit in front of servers to balance load and cache.</p>
+          <div class="mt-auto flex flex-wrap gap-1">
+            <span class="rounded-full bg-primary px-2 text-primary-foreground">Ask this page</span>
+            <span class="rounded-full border px-2">/insight</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  {
+    kind === "everywhere" && (
+      <div class="flex flex-wrap justify-center gap-3">
+        {["Web", "iPhone", "Telegram", "Chrome"].map((p) => (
+          <span class="rounded-2xl border bg-background px-5 py-4 text-base font-medium shadow-sm">{p}</span>
+        ))}
+        <p class="w-full pt-2 text-center text-sm text-muted-foreground">Same chats · same memory · same reminders</p>
+      </div>
+    )
+  }
+  {
+    kind === "model" && (
+      <div class="flex max-w-md flex-wrap justify-center gap-2">
+        <span class="rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">Workers AI</span>
+        {["OpenAI", "Anthropic", "Google", "DeepSeek", "Skills", "MCP servers", "Coding sandbox"].map((m) => (
+          <span class={pill}>{m}</span>
+        ))}
+      </div>
+    )
+  }
+</div>

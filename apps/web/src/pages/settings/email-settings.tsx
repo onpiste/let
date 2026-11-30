@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
+import { api, type AgentHandle } from "@cot/chat/lib/assistant-rpc";
+import { errorText } from "@cot/chat/lib/errors";
 import type { EmailStatus } from "@cot/shared";
-
-import { api, type AgentHandle } from "../../lib/assistant-rpc";
-import { errorText } from "../../lib/errors";
 
 /** The assistant's own email address and who may send to it. */
 export function EmailSettings({

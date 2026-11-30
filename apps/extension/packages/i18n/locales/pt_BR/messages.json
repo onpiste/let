@@ -1,0 +1,157 @@
+{
+  "app_metadata_description": {
+    "description": "Descrição da extensão",
+    "message": "Seu assistente pessoal de IA no navegador: converse com o Cot, pergunte sobre qualquer página e deixe o Cot navegar por você."
+  },
+  "app_metadata_name": {
+    "description": "Nome da extensão",
+    "message": "Cot"
+  },
+  "permissions_microphone_title": {
+    "message": "Ativar Entrada de Voz"
+  },
+  "permissions_microphone_description": {
+    "message": "O Cot precisa de acesso ao microfone para converter sua fala em texto."
+  },
+  "permissions_microphone_grantButton": {
+    "message": "Conceder Permissão ao Microfone"
+  },
+  "permissions_microphone_requesting": {
+    "message": "Solicitando permissão de microfone..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ Permissão de microfone concedida! Agora você pode usar a entrada de voz."
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "Permissão Concedida"
+  },
+  "permissions_microphone_denied": {
+    "message": "Permissão negada. "
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "Por favor, clique em \"Permitir\" quando solicitado o acesso ao microfone."
+  },
+  "permissions_microphone_notFound": {
+    "message": "Nenhum microfone encontrado. Por favor, verifique seus dispositivos de áudio."
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ Permissão de microfone já concedida!"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "Permissão Já Concedida"
+  },
+  "options_general_displayHighlights": {
+    "message": "Mostrar Destaques"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "Mostrar destaques visuais em elementos interativos (ex: botões, links, etc.)"
+  },
+  "options_general_homePageUrl": {
+    "message": "Default Start Page"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "Page to open when no suitable tab is available"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "Prompt de Resumo Padrão"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "Este prompt será usado quando nenhum prompt específico de domínio corresponder"
+  },
+  "options_general_domainPrompts_title": {
+    "message": "Prompts de Resumo Específicos de Domínio"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "Configure prompts de resumo personalizados para domínios específicos. Estes substituirão o prompt padrão."
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "Digite o domínio (ex: github.com)"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "Digite um prompt de resumo personalizado para este domínio..."
+  },
+  "options_general_domainPrompts_add": {
+    "message": "Adicionar Prompt de Domínio"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "Atualizar"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "Remover"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "Nenhum prompt específico de domínio configurado"
+  },
+  "options_firewall_header": {
+    "message": "Firewall"
+  },
+  "options_firewall_enableToggle": {
+    "message": "Ativar Firewall"
+  },
+  "options_firewall_allowList_header": {
+    "message": "Lista de Permissões"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "Nenhum domínio na lista de permissões. Uma lista de permissões vazia significa que todos os domínios não negados são permitidos."
+  },
+  "options_firewall_denyList_header": {
+    "message": "Lista de Negações"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "Nenhum domínio na lista de negações"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "Insira domínio ou URL (ex: example.com, localhost, 127.0.0.1)"
+  },
+  "options_firewall_btnAdd": {
+    "message": "Adicionar"
+  },
+  "options_firewall_btnRemove": {
+    "message": "Remover"
+  },
+  "options_customCommands_add": {
+    "message": "Adicionar snippet"
+  },
+  "options_customCommands_cancel": {
+    "message": "Cancelar"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "ex: @translate"
+  },
+  "options_customCommands_delete": {
+    "message": "Excluir"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "Tem certeza de que deseja excluir este snippet?"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "Snippet é obrigatório"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "Prompt é obrigatório"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "Breve descrição do que este comando faz"
+  },
+  "options_customCommands_edit": {
+    "message": "Editar"
+  },
+  "options_customCommands_enabled": {
+    "message": "Habilitado"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "O modelo de prompt que será usado quando este comando for executado"
+  },
+  "options_customCommands_save": {
+    "message": "Salvar"
+  },
+  "options_customCommands_title": {
+    "message": "Snippets"
+  },
+  "options_tabs_snippets": {
+    "message": "Snippets"
+  }
+}

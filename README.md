@@ -56,6 +56,15 @@ Cot is meant to be forked and changed. The usual first steps:
    `packages/shared/src/settings.ts` (`DEFAULT_SETTINGS`), the page title in
    `apps/web/index.html`, and the theme in `apps/web/src/styles/`. The default
    persona lives in `apps/server/src/agents/common/prompt.ts`.
+   **Public pages.** Visitors who aren't signed in see a landing page at
+   `/`, with a blog, privacy, terms and cookie pages (`apps/site`, static HTML built
+   with Astro and served by the same Worker). Change the wording and links
+   in `apps/site/src/site.ts` and `src/pages/`, review the privacy and terms
+   pages for your situation, and write posts as Markdown in
+   `apps/site/src/content/blog/`. The sitemap, RSS feed, robots.txt and
+   search-engine metadata follow automatically. To add Google Tag Manager,
+   set `PUBLIC_GTM_ID` when building (in CI, the `PUBLIC_GTM_ID` repository
+   variable); without it the pages load no third-party scripts.
 2. **Domain and Worker name.** Set `name` and `routes` in
    `apps/server/wrangler.jsonc` (this repo uses `runlet.us`), then run
    `npm run types`. Update the Google OAuth redirect URIs to match.
@@ -70,6 +79,11 @@ Cot is meant to be forked and changed. The usual first steps:
      assistants and Telegram; the day resets at 00:00 UTC. Turns on a
      user's own API key don't count.
    - `MAX_REMINDERS` (default 50): scheduled reminders per assistant.
+
+   **OpenAI-compatible route.** `LLM_BASE_PATH` (`/chat/llm/v1`) serves
+   Chat Completions on each user's own model, with their bearer token as the
+   API key, for tools that speak the OpenAI API. Build the browser extension
+   with `VITE_COT_URL` set to your domain (see `apps/extension/README.md`).
 
    **Web search and Deep Research.** Every user, whatever model they chat
    with, gets `searchWeb` (Google Search grounding) and `deepResearch`
@@ -294,6 +308,13 @@ apps/server/               # @cot/server — Cloudflare Worker
 apps/mobile/               # native SwiftUI iOS app (XcodeGen, not a Bun workspace)
   project.yml              #   bundle id, server URL, URL scheme
   Cot/                     #   Core (auth, socket), Chat, Settings
+apps/extension/            # @cot/extension — Cot in Chrome's side panel, and Cot driving the browser
+  chrome-extension/        #   manifest + service worker (Cot link, page reading, DOM actions)
+  pages/                   #   side panel and options page
+  packages/                #   storage (Cot sign-in, settings), ui, i18n, logger
+apps/site/                 # @cot/site — landing, blog, privacy, terms (static Astro, same Worker)
+  src/site.ts              #   name, description, links, GTM container
+  src/content/blog/        #   blog posts (Markdown)
 apps/web/                  # @cot/web — React client (its Vite build also bundles the Worker)
   src/app.tsx              #   session state and page switching
   src/pages/chat/          #   chat page and its components

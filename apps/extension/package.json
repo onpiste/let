@@ -1,0 +1,39 @@
+{
+  "name": "@cot/extension",
+  "version": "1.1.6",
+  "private": true,
+  "description": "Cot browser extension: Cot in the side panel, and Cot driving this browser",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "bun run clean && bun run ready && cross-env __DEV__=false bun run --filter @cot/extension-i18n build && bun run build:pages && bun run --filter @cot/extension-background build",
+    "build:firefox": "cross-env __FIREFOX__=true bun run build",
+    "build:pages": "bun run --filter @cot/extension-options --filter @cot/extension-sidepanel build",
+    "clean": "rm -rf dist dist-zip",
+    "dev": "bun run clean && bun run ready && cross-env __DEV__=true bun run --parallel --filter @cot/extension-hmr --filter @cot/extension-options --filter @cot/extension-sidepanel --filter @cot/extension-background dev",
+    "ready": "bun run --filter @cot/extension-hmr --filter @cot/extension-i18n --filter @cot/extension-shared --filter @cot/extension-storage ready",
+    "test": "bun run --filter @cot/extension-background test",
+    "update-version": "bash scripts/update-version.sh",
+    "zip": "bun run build && bun scripts/zip-bundle.ts",
+    "zip:firefox": "bun run build:firefox && cross-env __FIREFOX__=true bun scripts/zip-bundle.ts"
+  },
+  "dependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.0.326",
+    "@types/node": "^22.5.5",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "cross-env": "^7.0.3",
+    "esbuild": "^0.25.1",
+    "fast-glob": "^3.3.2",
+    "fflate": "^0.8.2",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^4.3.1",
+    "tsx": "^4.19.2",
+    "typescript": "5.9.3",
+    "vite": "6.3.5"
+  }
+}

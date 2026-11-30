@@ -1,0 +1,122 @@
+---
+/**
+ * onpiste's FeatureSections: each feature as a picture beside its text and
+ * use cases, then the "works with your tools" card.
+ */
+import { SIGN_IN, SITE } from "../site";
+import FeatureMedia from "./feature-media.astro";
+
+type Kind = "memory" | "reminders" | "inbox" | "browser" | "everywhere" | "model";
+
+const FEATURES: { title: string; description: string; useCases: string[]; media: Kind }[] = [
+  {
+    title: "A Chat That Remembers",
+    description: "Talk to it like a person. It keeps the facts you tell it and finds earlier chats when you mention them.",
+    useCases: ["Remember birthdays, preferences and plans", "Pick up last week's conversation", "Search every chat you've had"],
+    media: "memory"
+  },
+  {
+    title: "Reminders and Routines",
+    description: "\"Remind me in ten minutes\" or \"every morning, tell me the weather\". Cot runs the task with its tools and tells you the result.",
+    useCases: ["One-off reminders in plain words", "Daily briefings", "Pause, edit or delete them on the Tasks page"],
+    media: "reminders"
+  },
+  {
+    title: "An Inbox That Sorts Itself",
+    description: "Mail sent to your assistant's address is triaged with a one-line summary. Ask it to reply, and approve the draft before it goes.",
+    useCases: ["See what needs action first", "Ask Cot about any email", "Send replies under your name"],
+    media: "inbox"
+  },
+  {
+    title: "Cot in Your Browser",
+    description: "The Chrome extension puts Cot in the side panel. Summarize the page, ask about it, run your own prompts, or let Cot click and type for you.",
+    useCases: ["Auto-summary, one chat per page", "Your snippets as / commands", "Approve every click before it happens"],
+    media: "browser"
+  },
+  {
+    title: "Everywhere You Are",
+    description: "The same assistant, chats and memory on the web, the iPhone app, Telegram and the Chrome side panel.",
+    useCases: ["Start on your phone, finish on your laptop", "Chat from Telegram with your own bot", "Push notifications on every device"],
+    media: "everywhere"
+  },
+  {
+    title: "Your Model, Your Tools",
+    description: "Free on Workers AI, or bring your own key. Teach it skills, connect MCP servers, and hand coding jobs to its Linux sandbox.",
+    useCases: ["OpenAI, Anthropic, Google or DeepSeek", "Reusable skills in Markdown", "Remote MCP servers, OAuth included"],
+    media: "model"
+  }
+];
+
+const TOOLS = ["Telegram", "MCP servers", "Composio apps", "Chrome", "iPhone", "Email"];
+---
+
+<div id="features" class="mx-auto flex w-full max-w-7xl flex-col items-center gap-16 px-4 py-20">
+  <div class="mx-auto max-w-3xl space-y-4 text-center">
+    <h2 class="text-4xl md:text-5xl">Powerful Features</h2>
+    <p class="text-lg text-muted-foreground">Everything you want from an assistant, on infrastructure you own</p>
+  </div>
+
+  <div class="w-full space-y-20">
+    {
+      FEATURES.map((feature, index) => (
+        <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+          <div class="w-full">
+            <div class="relative aspect-[16/9] overflow-hidden rounded-xl border bg-card shadow-lg">
+              <FeatureMedia kind={feature.media} />
+            </div>
+          </div>
+          <div class="w-full space-y-6">
+            <h3 class="text-3xl">{feature.title}</h3>
+            <p class="text-lg leading-relaxed text-muted-foreground">{feature.description}</p>
+            <div class="space-y-2">
+              <h4 class="font-semibold">Use Cases:</h4>
+              <ul class="space-y-2">
+                {feature.useCases.map((useCase) => (
+                  <li class="flex items-start gap-2 text-muted-foreground">
+                    <span class="text-primary">•</span>
+                    <span>{useCase}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {index === 0 && (
+              <a href={SIGN_IN} class="inline-block rounded-md bg-primary px-4 py-2 text-base font-medium text-primary-foreground hover:opacity-90">
+                Try It Now
+              </a>
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="mx-auto w-full">
+    <div class="relative overflow-hidden rounded-2xl border bg-card p-8 shadow-lg md:p-16">
+      <div class="pointer-events-none absolute inset-0 overflow-hidden">
+        <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gradient-to-br from-orange-200/30 to-amber-200/30 blur-3xl" />
+        <div class="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-gradient-to-tr from-pink-200/30 to-orange-200/30 blur-3xl" />
+      </div>
+      <div class="relative grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+        <div class="space-y-6">
+          <h3 class="text-3xl font-bold leading-tight md:text-4xl">Works with your favorite tools</h3>
+          <p class="text-lg leading-relaxed text-muted-foreground">
+            {SITE.name} meets you in the apps you already use, and connects to the services you rely on through MCP servers and app connectors.
+          </p>
+        </div>
+        <div class="relative">
+          <div class="flex flex-wrap justify-start gap-3 lg:justify-end">
+            {TOOLS.map((t) => (
+              <span class="inline-flex items-center rounded-full bg-muted px-4 py-2.5 text-sm font-medium">{t}</span>
+            ))}
+          </div>
+          {SITE.repoUrl && (
+            <p class="mt-6 text-left text-sm text-muted-foreground lg:text-right">
+              Missing one?{" "}
+              <a href={`${SITE.repoUrl}/issues`} class="text-primary hover:underline">Let us know</a>
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

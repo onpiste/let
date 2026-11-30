@@ -17,6 +17,14 @@ func greeting(at date: Date = Date()) -> String {
     }
 }
 
+/// The greeting with the user's name: "Good evening, Ann", and a question
+/// keeps its mark at the end, "Still up, Ann?" (greeting.ts too).
+func greeting(for name: String, at date: Date = Date()) -> String {
+    let text = greeting(at: date)
+    guard text.hasSuffix("?") else { return "\(text), \(name)" }
+    return "\(text.dropLast()), \(name)?"
+}
+
 /// The greeting and starter prompts shown before the first message.
 struct EmptyStateView: View {
     let user: User
@@ -24,7 +32,7 @@ struct EmptyStateView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("\(greeting()), \(user.firstName)")
+            Text(greeting(for: user.firstName))
                 .font(.largeTitle.bold())
             Text("I'm Cot, your personal assistant. What's on your mind?")
                 .foregroundStyle(.secondary)

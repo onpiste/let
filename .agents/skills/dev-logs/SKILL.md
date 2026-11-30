@@ -8,13 +8,14 @@ description: Read Cot's unified logs (Worker, web app, iOS app, local builds and
 Every part of Cot writes one JSON format to one place, Cloudflare Workers
 Logs, and `bun run logs` reads it back. Use it before guessing.
 
-| Source   | What writes it                                                       |
-| -------- | -------------------------------------------------------------------- |
-| `server` | the Worker and its Durable Objects (`apps/server/src/log/logger.ts`) |
-| `web`    | the browser app (`apps/web/src/lib/dev-log.ts`) via `/dev/logs`      |
-| `ios`    | the iOS app (`apps/mobile/Cot/Core/DevLog.swift`) via `/dev/logs`    |
-| `build`  | a failed local step: pre-push `bun run check`, `scripts/nightly.sh`  |
-| `ci`     | a failed GitHub Actions step (CI, Deploy, iOS workflows)             |
+| Source      | What writes it                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------- |
+| `server`    | the Worker and its Durable Objects (`apps/server/src/log/logger.ts`)                               |
+| `web`       | the browser app (`apps/web/src/lib/dev-log.ts`) via `/dev/logs`                                    |
+| `ios`       | the iOS app (`apps/mobile/Cot/Core/DevLog.swift`) via `/dev/logs`                                  |
+| `extension` | the browser extension (`apps/extension/packages/logger`) via `/dev/logs`; warnings and errors only |
+| `build`     | a failed local step: pre-push `bun run check`, `scripts/nightly.sh`                                |
+| `ci`        | a failed GitHub Actions step (CI, Deploy, iOS workflows)                                           |
 
 Developer mode (`DEV_LOGS: "on"` in `apps/server/wrangler.jsonc`) is on by
 default: it adds `debug`/`info` server lines and makes the web and iOS apps
@@ -26,7 +27,7 @@ always recorded.
 ```sh
 bun run logs                                  # last hour, everything
 bun run logs --since 1d --level error         # 15m, 2h, 1d or an ISO date
-bun run logs --source ci --since 1d           # server, web, ios, build, ci (comma-separated)
+bun run logs --source ci --since 1d           # server, web, ios, extension, build, ci (comma-separated)
 bun run logs --grep <requestId|session|text>  # full-text, e.g. to follow one request
 bun run logs --limit 50
 ```

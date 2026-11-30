@@ -1,0 +1,27 @@
+{
+  "name": "@cot/extension-options",
+  "version": "1.1.6",
+  "private": true,
+  "description": "chrome extension - options",
+  "files": [
+    "dist/**"
+  ],
+  "sideEffects": true,
+  "scripts": {
+    "build": "vite build",
+    "dev": "cross-env __DEV__=true vite build --mode development",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cot/extension-i18n": "workspace:*",
+    "@cot/extension-shared": "workspace:*",
+    "@cot/extension-storage": "workspace:*",
+    "@cot/extension-ui": "workspace:*",
+    "lucide-react": "0.555.0"
+  },
+  "devDependencies": {
+    "@cot/extension-vite-config": "workspace:*",
+    "@cot/tsconfig": "workspace:*",
+    "cross-env": "^7.0.3"
+  }
+}

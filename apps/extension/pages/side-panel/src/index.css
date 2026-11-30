@@ -1,0 +1,20 @@
+/* Tailwind for Cot's chat; its own stylesheets are imported in index.tsx. */
+@import "tailwindcss";
+@source "../../../../../node_modules/streamdown/dist/*.js";
+@source "../../../../../node_modules/@streamdown/code/dist/*.js";
+@source "../../../../../packages/chat/src";
+
+/* The side panel is a narrow window: let the chat fill it. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* The web app's sign-in is a link; here it's a button. */
+button.signin-btn {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}

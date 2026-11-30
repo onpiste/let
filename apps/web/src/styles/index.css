@@ -3,14 +3,16 @@
    npm workspaces hoist both packages to the repository root. */
 @source "../../../../node_modules/streamdown/dist/*.js";
 @source "../../../../node_modules/@streamdown/code/dist/*.js";
+/* The chat UI lives in @cot/chat, outside this app's root. */
+@source "../../../../packages/chat/src";
 
 /* Order matters: later files may override earlier ones. */
-@import "./tokens.css";
-@import "./base.css";
-@import "./topbar.css";
-@import "./layout.css";
-@import "./chat.css";
-@import "./reply.css";
-@import "./history.css";
+@import "@cot/chat/styles/tokens.css";
+@import "@cot/chat/styles/base.css";
+@import "@cot/chat/styles/topbar.css";
+@import "@cot/chat/styles/layout.css";
+@import "@cot/chat/styles/chat.css";
+@import "@cot/chat/styles/reply.css";
+@import "@cot/chat/styles/history.css";
 @import "./settings.css";
 @import "./inbox.css";

@@ -1,0 +1,157 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "ब्राउज़र में आपका निजी AI सहायक: साइड पैनल में Cot से बात करें, किसी भी पेज के बारे में पूछें, और Cot को ब्राउज़ करने दें।"
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Cot"
+  },
+  "options_customCommands_title": {
+    "message": "स्निपेट्स"
+  },
+  "options_customCommands_add": {
+    "message": "स्निपेट जोड़ें"
+  },
+  "options_customCommands_enabled": {
+    "message": "सक्षम"
+  },
+  "options_customCommands_edit": {
+    "message": "संपादित करें"
+  },
+  "options_customCommands_delete": {
+    "message": "हटाएँ"
+  },
+  "options_customCommands_save": {
+    "message": "सहेजें"
+  },
+  "options_customCommands_cancel": {
+    "message": "रद्द करें"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "उदा., @translate"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "यह कमांड क्या करता है इसका संक्षिप्त विवरण"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "वह प्रॉम्प्ट टेम्पलेट जो इस कमांड के निष्पादित होने पर उपयोग किया जाएगा"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "क्या आप वाकई इस स्निपेट को हटाना चाहते हैं?"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "स्निपेट आवश्यक है"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "प्रॉम्प्ट आवश्यक है"
+  },
+  "permissions_microphone_title": {
+    "message": "वॉयस इनपुट सक्षम करें"
+  },
+  "permissions_microphone_description": {
+    "message": "आपके भाषण को टेक्स्ट में बदलने के लिए Cot को माइक्रोफ़ोन एक्सेस की आवश्यकता है।"
+  },
+  "permissions_microphone_grantButton": {
+    "message": "माइक्रोफ़ोन अनुमति प्रदान करें"
+  },
+  "permissions_microphone_requesting": {
+    "message": "माइक्रोफ़ोन अनुमति का अनुरोध किया जा रहा है..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ माइक्रोफ़ोन अनुमति प्रदान की गई! अब आप वॉयस इनपुट का उपयोग कर सकते हैं।"
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "अनुमति प्रदान की गई"
+  },
+  "permissions_microphone_denied": {
+    "message": "अनुमति अस्वीकृत। "
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "कृपया माइक्रोफ़ोन एक्सेस के लिए संकेत मिलने पर \"अनुमति दें\" पर क्लिक करें।"
+  },
+  "permissions_microphone_notFound": {
+    "message": "कोई माइक्रोफ़ोन नहीं मिला। कृपया अपने ऑडियो डिवाइस जांचें।"
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ माइक्रोफ़ोन अनुमति पहले से प्रदान की गई है!"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "अनुमति पहले से प्रदान की गई"
+  },
+  "options_tabs_snippets": {
+    "message": "स्निपेट्स"
+  },
+  "options_general_displayHighlights": {
+    "message": "हाइलाइट प्रदर्शित करें"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "इंटरैक्टिव तत्वों पर दृश्य हाइलाइट दिखाएं (जैसे बटन, लिंक, आदि)"
+  },
+  "options_general_homePageUrl": {
+    "message": "Default Start Page"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "Page to open when no suitable tab is available"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "डिफ़ॉल्ट सारांश Prompt"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "यह prompt तब उपयोग किया जाएगा जब कोई डोमेन-विशिष्ट prompt मेल नहीं खाता"
+  },
+  "options_general_domainPrompts_title": {
+    "message": "डोमेन-विशिष्ट सारांश Prompts"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "विशिष्ट डोमेन के लिए कस्टम सारांश prompts कॉन्फ़िगर करें। ये डिफ़ॉल्ट prompt को ओवरराइड करेंगे।"
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "डोमेन दर्ज करें (उदा., github.com)"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "इस डोमेन के लिए कस्टम सारांश prompt दर्ज करें..."
+  },
+  "options_general_domainPrompts_add": {
+    "message": "डोमेन Prompt जोड़ें"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "अपडेट करें"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "हटाएँ"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "कोई डोमेन-विशिष्ट prompts कॉन्फ़िगर नहीं हैं"
+  },
+  "options_firewall_header": {
+    "message": "फ़ायरवॉल"
+  },
+  "options_firewall_enableToggle": {
+    "message": "फ़ायरवॉल सक्षम करें"
+  },
+  "options_firewall_allowList_header": {
+    "message": "अनुमति सूची"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "अनुमति सूची में कोई डोमेन नहीं। खाली अनुमति सूची का मतलब है कि सभी गैर-अस्वीकृत डोमेन की अनुमति है।"
+  },
+  "options_firewall_denyList_header": {
+    "message": "अस्वीकार सूची"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "अस्वीकार सूची में कोई डोमेन नहीं"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "डोमेन या URL दर्ज करें (उदा. example.com, localhost, 127.0.0.1)"
+  },
+  "options_firewall_btnAdd": {
+    "message": "जोड़ें"
+  },
+  "options_firewall_btnRemove": {
+    "message": "हटाएँ"
+  }
+}

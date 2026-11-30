@@ -2,6 +2,7 @@ import type { ToolSet } from "ai";
 
 import type { ApprovalMode, Skill } from "@cot/shared";
 
+import { BROWSER_ACTION_TOOLS } from "../../../browser-link/tools";
 import type { Sandbox } from "../../../tools/sandbox";
 import { chatTools, type ChatReader } from "./chats";
 import { codeTools } from "./code";
@@ -23,7 +24,8 @@ export const NEEDS_APPROVAL = new Set([
   "sendEmail",
   "runCommand",
   "writeSandboxFile",
-  "codeTask"
+  "codeTask",
+  ...BROWSER_ACTION_TOOLS
 ]);
 
 /** Tools a chat runs itself: stateless ones, the user's sandbox and documents. */

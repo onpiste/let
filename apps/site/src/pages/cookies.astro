@@ -1,0 +1,42 @@
+---
+import Legal from "../layouts/legal.astro";
+import { SITE } from "../site";
+---
+
+<Legal
+  title="Cookie Policy"
+  description={`The cookies and browser storage ${SITE.name} uses.`}
+  updated="November 30, 2026"
+>
+  <p>
+    Cookies are small text files a website places on your device. {SITE.name}
+    uses them only to keep you signed in.
+  </p>
+
+  <h2>Cookies we use</h2>
+  <ul>
+    <li>
+      <strong>Session cookie (required).</strong> After you sign in with Google,
+      a signed cookie keeps you signed in so you don't have to sign in again on
+      every page. Signing out removes it.
+    </li>
+    <li>
+      <strong>Google sign-in.</strong> Google may set its own cookies while you
+      sign in; they are covered by Google's privacy policy.
+    </li>
+  </ul>
+
+  <h2>Browser storage</h2>
+  <p>
+    The app remembers your light or dark choice and keeps a copy of the open
+    chat in your browser's local storage, so it loads quickly. It is not sent
+    anywhere.
+  </p>
+
+  <h2>Analytics</h2>
+  <p>
+    These public pages load Google Tag Manager only if the operator turns it
+    on, and then follow the operator's tag settings. The app itself does not
+    track you.
+  </p>
+</Legal>

@@ -19,6 +19,8 @@
     "**/env.d.ts",
     "**/dist/**",
     "**/.wrangler/**",
-    "package-lock.json"
+    "package-lock.json",
+    "**/.astro/**",
+    "apps/extension/packages/hmr/build/**"
   ]
 }

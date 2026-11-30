@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
+import { api, type AgentHandle } from "@cot/chat/lib/assistant-rpc";
+import { errorText } from "@cot/chat/lib/errors";
 import {
   APPROVAL_MODES,
   PROVIDERS,
@@ -9,9 +11,6 @@ import {
   type PublicSettings,
   type SettingsPatch
 } from "@cot/shared";
-
-import { api, type AgentHandle } from "../../lib/assistant-rpc";
-import { errorText } from "../../lib/errors";
 
 const LANGUAGES = [
   "English",

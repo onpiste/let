@@ -9,7 +9,8 @@
     "typecheck": "tsc -p .",
     "web-push-keys": "bun scripts/web-push-keys.ts",
     "types": "wrangler types env.d.ts",
-    "types:check": "wrangler types env.d.ts --check"
+    "types:check": "wrangler types env.d.ts --check",
+    "test": "vitest run"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.89",
@@ -34,6 +35,7 @@
   "devDependencies": {
     "@cot/tsconfig": "workspace:*",
     "@types/node": "^26.0.1",
+    "vitest": "^5.0.5",
     "wrangler": "^4.153.0"
   }
 }

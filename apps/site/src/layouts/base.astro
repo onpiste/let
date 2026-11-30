@@ -1,0 +1,122 @@
+---
+/**
+ * Every public page: SEO tags, the optional Google Tag Manager container,
+ * and onpiste's top bar and footer (components/global-nav, footer).
+ */
+import "../styles/global.css";
+import Footer from "../components/footer.astro";
+import GlobalNav from "../components/global-nav.astro";
+import { SITE } from "../site";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** The page's own address when it is served somewhere else (the landing). */
+  canonicalPath?: string;
+  image?: string | undefined;
+  type?: "website" | "article";
+  /** schema.org data for search engines, as JSON-LD. */
+  structuredData?: object;
+}
+
+const {
+  title,
+  description = SITE.description,
+  canonicalPath,
+  image = "/icon.png",
+  type = "website",
+  structuredData
+} = Astro.props;
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+const fullTitle =
+  title === SITE.name
+    ? `${SITE.name}: ${SITE.tagline}`
+    : `${title} | ${SITE.name}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE.name} blog`}
+      href="/blogs/rss.xml"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    {/* The app's light/dark choice (apps/web/index.html), same origin. */}
+    <script is:inline>
+      (() => {
+        let mode;
+        try {
+          mode = localStorage.getItem("theme");
+        } catch {}
+        mode =
+          mode ||
+          (matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light");
+        document.documentElement.setAttribute("data-mode", mode);
+        document.documentElement.style.colorScheme = mode;
+      })();
+    </script>
+    {
+      structuredData && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(structuredData)}
+        />
+      )
+    }
+    {
+      SITE.gtmId && (
+        <script is:inline define:vars={{ id: SITE.gtmId }}>
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+          const s = document.createElement("script");
+          s.async = true;
+          s.src = `https://www.googletagmanager.com/gtm.js?id=${id}`;
+          document.head.appendChild(s);
+        </script>
+      )
+    }
+  </head>
+  <body class="text-lg leading-8">
+    {
+      SITE.gtmId && (
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${SITE.gtmId}`}
+            height="0"
+            width="0"
+            style="display:none;visibility:hidden"
+          />
+        </noscript>
+      )
+    }
+    <GlobalNav />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

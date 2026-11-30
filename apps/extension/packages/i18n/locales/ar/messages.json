@@ -1,0 +1,157 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "مساعدك الشخصي بالذكاء الاصطناعي في المتصفح: تحدّث مع Cot في اللوحة الجانبية، واسأل عن أي صفحة، ودع Cot يتصفح نيابةً عنك."
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Cot"
+  },
+  "options_customCommands_title": {
+    "message": "المقتطفات"
+  },
+  "options_customCommands_add": {
+    "message": "إضافة مقتطف"
+  },
+  "options_customCommands_enabled": {
+    "message": "مُفعَّل"
+  },
+  "options_customCommands_edit": {
+    "message": "تعديل"
+  },
+  "options_customCommands_delete": {
+    "message": "حذف"
+  },
+  "options_customCommands_save": {
+    "message": "حفظ"
+  },
+  "options_customCommands_cancel": {
+    "message": "إلغاء"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "مثال: @translate"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "وصف موجز لما يفعله هذا الأمر"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "قالب الـ prompt الذي سيُستخدم عند تنفيذ هذا الأمر"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "هل أنت متأكد من أنك تريد حذف هذا المقتطف?"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "المقتطف مطلوب"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "المطالبة مطلوبة"
+  },
+  "permissions_microphone_title": {
+    "message": "تمكين الإدخال الصوتي"
+  },
+  "permissions_microphone_description": {
+    "message": "يحتاج Cot إلى الوصول إلى الميكروفون لتحويل كلامك إلى نص."
+  },
+  "permissions_microphone_grantButton": {
+    "message": "منح إذن الميكروفون"
+  },
+  "permissions_microphone_requesting": {
+    "message": "جارٍ طلب إذن الميكروفون..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ تم منح إذن الميكروفون! يمكنك الآن استخدام الإدخال الصوتي."
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "تم منح الإذن"
+  },
+  "permissions_microphone_denied": {
+    "message": "تم رفض الإذن. "
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "يرجى النقر فوق \"السماح\" عندما يُطلب منك الوصول إلى الميكروفون."
+  },
+  "permissions_microphone_notFound": {
+    "message": "لم يتم العثور على ميكروفون. يرجى التحقق من أجهزة الصوت الخاصة بك."
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ تم منح إذن الميكروفون بالفعل!"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "تم منح الإذن بالفعل"
+  },
+  "options_tabs_snippets": {
+    "message": "المقتطفات"
+  },
+  "options_general_displayHighlights": {
+    "message": "عرض التمييزات"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "إظهار تمييزات بصرية على العناصر التفاعلية (مثل الأزرار والروابط وما إلى ذلك)"
+  },
+  "options_general_homePageUrl": {
+    "message": "Default Start Page"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "Page to open when no suitable tab is available"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "مطالبة الملخص الافتراضية"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "ستُستخدم هذه المطالبة عندما لا تتطابق أي مطالبة خاصة بالنطاق"
+  },
+  "options_general_domainPrompts_title": {
+    "message": "مطالبات ملخصات خاصة بالنطاق"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "تكوين مطالبات ملخصات مخصصة لنطاقات محددة. ستتجاوز هذه المطالبة الافتراضية."
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "أدخل النطاق (مثال: github.com)"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "أدخل مطالبة ملخص مخصصة لهذا النطاق..."
+  },
+  "options_general_domainPrompts_add": {
+    "message": "إضافة Prompt نطاق"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "تحديث"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "إزالة"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "لم يتم تكوين أي prompts خاصة بالنطاق"
+  },
+  "options_firewall_header": {
+    "message": "جدار الحماية"
+  },
+  "options_firewall_enableToggle": {
+    "message": "تمكين جدار الحماية"
+  },
+  "options_firewall_allowList_header": {
+    "message": "قائمة السماح"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "لا توجد نطاقات في قائمة السماح. قائمة السماح الفارغة تعني أن جميع النطاقات غير المرفوضة مسموح بها."
+  },
+  "options_firewall_denyList_header": {
+    "message": "قائمة الرفض"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "لا توجد نطاقات في قائمة الرفض"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "أدخل النطاق أو URL (مثال: example.com، localhost، 127.0.0.1)"
+  },
+  "options_firewall_btnAdd": {
+    "message": "إضافة"
+  },
+  "options_firewall_btnRemove": {
+    "message": "إزالة"
+  }
+}

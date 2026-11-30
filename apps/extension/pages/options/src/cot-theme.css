@@ -1,0 +1,52 @@
+/* Cot's colours (packages/chat/src/styles/tokens.css) on the shadcn
+   variables the options page's components use, so it looks like Cot's own
+   settings in light and dark mode. index.tsx sets `.dark`. */
+
+:root {
+  --background: #f7f5f0;
+  --foreground: #1f1d1a;
+  --card: #ffffff;
+  --card-foreground: #1f1d1a;
+  --popover: #ffffff;
+  --popover-foreground: #1f1d1a;
+  --primary: #d9774b;
+  --primary-foreground: #ffffff;
+  --secondary: #ece7dd;
+  --secondary-foreground: #1f1d1a;
+  --muted: #f1ede5;
+  --muted-foreground: #7a756c;
+  --accent: #ece7dd;
+  --accent-foreground: #1f1d1a;
+  --border: #e7e2d8;
+  --input: #e7e2d8;
+  --ring: #d9774b;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: #1a1917;
+  --foreground: #ece8e1;
+  --card: #252320;
+  --card-foreground: #ece8e1;
+  --popover: #252320;
+  --popover-foreground: #ece8e1;
+  --primary: #e08a5f;
+  --primary-foreground: #1a1917;
+  --secondary: #2f2c28;
+  --secondary-foreground: #ece8e1;
+  --muted: #2f2c28;
+  --muted-foreground: #9b958a;
+  --accent: #34312c;
+  --accent-foreground: #ece8e1;
+  --border: #34312c;
+  --input: #3d3a34;
+  --ring: #e08a5f;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+.cot-heading {
+  font-family: "Fraunces", Georgia, serif;
+}

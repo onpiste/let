@@ -69,15 +69,26 @@ source layout has to change.
 
 ### Browser extension (`apps/extension`)
 
-- Manifest V3, built with Vite (e.g. WXT or CRXJS) and React, so it can reuse
-  `@cot/shared` directly. When it needs the same UI pieces as `apps/web`,
-  extract them into `packages/ui` (and `apps/web/src/lib` into
-  `packages/client`) instead of importing across apps.
-- Requests to `https://runlet.us` with `host_permissions` carry the session
-  cookie, so the existing Google sign-in works: open `AUTH_ROUTES.login` in a
-  tab, then call `AUTH_ROUTES.me`.
-- Add new server paths it needs to `@cot/shared/routes.ts` and to
-  `assets.run_worker_first`.
+See [ADR 0006](adr/0006-browser-extension.md) and
+[apps/extension/AGENTS.md](../apps/extension/AGENTS.md).
+
+- **A tool provider, like Desktop.** While signed in, the service worker
+  holds a WebSocket to the user's `BrowserLink` Durable Object
+  (`BROWSER_LINK_ROUTE`, bearer token as the second subprotocol). Chats get
+  the browser tools while it is connected and call the extension over it;
+  actions wait for approval.
+- **A client, like web.** The side panel renders `@cot/chat`
+  (`packages/chat`, shared with `apps/web`), configured with the
+  deployment's origin, the bearer token for HTTP and a one-minute
+  `SocketTicket` (`AUTH_ROUTES.ticket`) for each socket, because an
+  extension page can't send Cot's cookie or headers on a WebSocket.
+- Sign-in is the native flow (below, under iOS) through
+  `chrome.identity.launchWebAuthFlow`, redirecting to
+  `https://<extension-id>.chromiumapp.org/callback`.
+- The extension has no agent of its own: Cot's chat calls its step tools
+  (read, click, type, navigate) over BrowserLink. Its logs go to
+  `DEV_LOG_ROUTES.ingest` as source `extension`. The deployment URL is a
+  build-time setting, `VITE_COT_URL`.
 
 ### Desktop (`apps/desktop`)
 

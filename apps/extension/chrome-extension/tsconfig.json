@@ -1,0 +1,9 @@
+{
+  "extends": "@cot/tsconfig/extension.json",
+  "compilerOptions": {
+    "paths": {
+      "@src/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "utils", "vite.config.ts", "../vite-env.d.ts"]
+}

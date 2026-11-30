@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { errorText } from "@cot/chat/lib/errors";
 import {
   KNOWLEDGE_EXTENSIONS,
   KNOWLEDGE_LIMITS,
@@ -7,7 +8,6 @@ import {
   type KnowledgeLibrary
 } from "@cot/shared";
 
-import { errorText } from "../../lib/errors";
 import {
   deleteKnowledge,
   fileSize,

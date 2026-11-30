@@ -1,0 +1,203 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "浏览器里的个人 AI 助手：在侧边栏和 Cot 对话、询问任意网页，并让 Cot 替你操作浏览器。"
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Cot"
+  },
+  "permissions_microphone_title": {
+    "message": "启用语音输入"
+  },
+  "permissions_microphone_description": {
+    "message": "Cot需要麦克风访问权限来将您的语音转换为文本。"
+  },
+  "permissions_microphone_grantButton": {
+    "message": "授予麦克风权限"
+  },
+  "permissions_microphone_requesting": {
+    "message": "请求麦克风权限中..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ 麦克风权限已授予！您现在可以使用语音输入。"
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "权限已授予"
+  },
+  "permissions_microphone_denied": {
+    "message": "权限被拒绝。"
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "当提示麦克风访问时，请点击\"允许\"。"
+  },
+  "permissions_microphone_notFound": {
+    "message": "未找到麦克风。请检查您的音频设备。"
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ 麦克风权限已授予！"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "权限已授予"
+  },
+  "options_tabs_snippets": {
+    "message": "代码片段"
+  },
+  "options_general_displayHighlights": {
+    "message": "高亮 Cot 点击的元素"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "Cot 工作时为它可操作的按钮和链接加上边框。"
+  },
+  "options_general_homePageUrl": {
+    "message": "起始页"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "任务需要标签页但没有合适的时打开。"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_autoSummary": {
+    "message": "自动总结页面"
+  },
+  "options_general_autoSummary_desc": {
+    "message": "打开侧边栏、切换标签页或打开新页面时，Cot 会在新对话中总结该页面。回到之前的页面会重新打开它的对话。"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "摘要提示词"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "留空则使用下面的默认提示词。"
+  },
+  "options_general_domainPrompts_title": {
+    "message": "按网站设置的提示词"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "在这些网站上追加到摘要提示词后面。"
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "网站，例如 github.com"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "这个网站需要关注什么……"
+  },
+  "options_general_domainPrompts_add": {
+    "message": "添加"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "更新"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "移除"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "还没有按网站设置的提示词。"
+  },
+  "options_firewall_header": {
+    "message": "网站防火墙"
+  },
+  "options_firewall_enableToggle": {
+    "message": "启用防火墙"
+  },
+  "options_firewall_allowList_header": {
+    "message": "允许列表"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "允许列表中没有域名。空允许列表意味着所有非拒绝域名都被允许。"
+  },
+  "options_firewall_denyList_header": {
+    "message": "拒绝列表"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "拒绝列表中没有域名"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "输入域名或URL（如example.com, localhost, 127.0.0.1）"
+  },
+  "options_firewall_btnAdd": {
+    "message": "添加"
+  },
+  "options_firewall_btnRemove": {
+    "message": "删除"
+  },
+  "options_customCommands_add": {
+    "message": "添加代码片段"
+  },
+  "options_customCommands_cancel": {
+    "message": "取消"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "例如：@translate"
+  },
+  "options_customCommands_delete": {
+    "message": "删除"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "确定要删除此代码片段吗？"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "代码片段是必填项"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "提示词是必填项"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "简要描述此命令的作用"
+  },
+  "options_customCommands_edit": {
+    "message": "编辑"
+  },
+  "options_customCommands_enabled": {
+    "message": "启用"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "执行此命令时将使用的提示模板"
+  },
+  "options_customCommands_save": {
+    "message": "保存"
+  },
+  "options_customCommands_title": {
+    "message": "代码片段"
+  },
+  "options_title": {
+    "description": "options_title",
+    "message": "Cot 扩展"
+  },
+  "options_tabs_summaries": {
+    "description": "options_tabs_summaries",
+    "message": "网页摘要"
+  },
+  "options_tabs_browser": {
+    "description": "options_tabs_browser",
+    "message": "浏览器控制"
+  },
+  "options_cotSettings": {
+    "description": "options_cotSettings",
+    "message": "模型、语言等"
+  },
+  "options_cotSettings_desc": {
+    "description": "options_cotSettings_desc",
+    "message": "在 Cot 中设置，所有应用通用"
+  },
+  "options_summaries_desc": {
+    "description": "options_summaries_desc",
+    "message": "侧边栏“摘要”按钮和自动摘要发给 Cot 的内容。回复使用你在 Cot 中设置的回复语言。"
+  },
+  "options_browser_header": {
+    "description": "options_browser_header",
+    "message": "当 Cot 操作这个浏览器时"
+  },
+  "options_browser_desc": {
+    "description": "options_browser_desc",
+    "message": "登录扩展后，任何 Cot 对话都可以在这里读取网页、点击和输入。"
+  },
+  "options_firewall_desc": {
+    "description": "options_firewall_desc",
+    "message": "限制 Cot 可以打开哪些网站。拒绝列表优先；允许列表不为空时，其他网站都会被阻止。不支持通配符。"
+  },
+  "options_customCommands_desc": {
+    "description": "options_customCommands_desc",
+    "message": "在当前页面上运行的提示词：在侧边栏点按，或输入 /名称 或 @名称。可用 {{pageTitle}}、{{pageUrl}} 和 {{userInput}}。"
+  }
+}

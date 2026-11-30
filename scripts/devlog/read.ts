@@ -12,7 +12,7 @@ import { config, parseFlags, parseSince } from "./config";
  * `LogEntry` per line on stdout, so any agent or `jq` can read them.
  *
  *   --since 1h       15m, 2h, 1d or an ISO date (default 1h)
- *   --source ios     server, web, ios, build or ci (comma-separated)
+ *   --source ios     server, web, ios, extension, build or ci (comma-separated)
  *   --level warn     this level and above
  *   --grep text      full-text match, e.g. a requestId or session
  *   --limit 200      most lines to print

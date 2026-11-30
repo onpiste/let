@@ -1,0 +1,203 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "Your personal AI assistant in the browser: chat with Cot in the side panel, ask about any page, and let Cot browse for you."
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Cot"
+  },
+  "options_customCommands_title": {
+    "message": "Snippets"
+  },
+  "options_customCommands_add": {
+    "message": "Add snippet"
+  },
+  "options_customCommands_enabled": {
+    "message": "Enabled"
+  },
+  "options_customCommands_edit": {
+    "message": "Edit"
+  },
+  "options_customCommands_delete": {
+    "message": "Delete"
+  },
+  "options_customCommands_save": {
+    "message": "Save"
+  },
+  "options_customCommands_cancel": {
+    "message": "Cancel"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "e.g., @translate"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "Brief description of what this command does"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "The prompt template that will be used when this command is executed"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "Are you sure you want to delete this snippet?"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "Snippet is required"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "Prompt is required"
+  },
+  "permissions_microphone_title": {
+    "message": "Enable Voice Input"
+  },
+  "permissions_microphone_description": {
+    "message": "Cot needs microphone access to convert your speech to text."
+  },
+  "permissions_microphone_grantButton": {
+    "message": "Grant Microphone Permission"
+  },
+  "permissions_microphone_requesting": {
+    "message": "Requesting microphone permission..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ Microphone permission granted! You can now use voice input."
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "Permission Granted"
+  },
+  "permissions_microphone_denied": {
+    "message": "Permission denied. "
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "Please click \"Allow\" when prompted for microphone access."
+  },
+  "permissions_microphone_notFound": {
+    "message": "No microphone found. Please check your audio devices."
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ Microphone permission already granted!"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "Permission Already Granted"
+  },
+  "options_tabs_snippets": {
+    "message": "Snippets"
+  },
+  "options_general_displayHighlights": {
+    "message": "Highlight what Cot clicks"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "Outline the buttons and links Cot can act on while it works."
+  },
+  "options_general_homePageUrl": {
+    "message": "Start page"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "Opened when a task needs a tab and none fits."
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_autoSummary": {
+    "message": "Summarize pages automatically"
+  },
+  "options_general_autoSummary_desc": {
+    "message": "When you open the side panel, switch tabs or go to another page, Cot summarizes it in a new chat. Coming back to a page reopens its chat."
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "Summary prompt"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "Leave empty to use the default below."
+  },
+  "options_general_domainPrompts_title": {
+    "message": "Per-site prompts"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "Added to the summary prompt on these sites."
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "Site, e.g. github.com"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "What to focus on for this site…"
+  },
+  "options_general_domainPrompts_add": {
+    "message": "Add"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "Update"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "Remove"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "No per-site prompts yet."
+  },
+  "options_firewall_header": {
+    "message": "Site firewall"
+  },
+  "options_firewall_enableToggle": {
+    "message": "Use the firewall"
+  },
+  "options_firewall_allowList_header": {
+    "message": "Allow List"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "No domains in allow list. Empty allow list means all non-denied domains are allowed."
+  },
+  "options_firewall_denyList_header": {
+    "message": "Deny List"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "No domains in deny list"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "Enter domain or URL (e.g. example.com, localhost, 127.0.0.1)"
+  },
+  "options_firewall_btnAdd": {
+    "message": "Add"
+  },
+  "options_firewall_btnRemove": {
+    "message": "Remove"
+  },
+  "options_title": {
+    "description": "options_title",
+    "message": "Cot extension"
+  },
+  "options_tabs_summaries": {
+    "description": "options_tabs_summaries",
+    "message": "Page summaries"
+  },
+  "options_tabs_browser": {
+    "description": "options_tabs_browser",
+    "message": "Browser control"
+  },
+  "options_cotSettings": {
+    "description": "options_cotSettings",
+    "message": "Model, language & more"
+  },
+  "options_cotSettings_desc": {
+    "description": "options_cotSettings_desc",
+    "message": "Set in Cot, for all your apps"
+  },
+  "options_summaries_desc": {
+    "description": "options_summaries_desc",
+    "message": "What the side panel's Summarize button and auto-summary ask Cot. Replies use your Cot reply language."
+  },
+  "options_browser_header": {
+    "description": "options_browser_header",
+    "message": "When Cot uses this browser"
+  },
+  "options_browser_desc": {
+    "description": "options_browser_desc",
+    "message": "Any Cot chat can read pages, click and type here while you're signed in to the extension."
+  },
+  "options_firewall_desc": {
+    "description": "options_firewall_desc",
+    "message": "Limit which sites Cot may open. The deny list wins; a non-empty allow list blocks every other site. No wildcards."
+  },
+  "options_customCommands_desc": {
+    "description": "options_customCommands_desc",
+    "message": "Prompts you run on the open page: tap one in the side panel, or type /name or @name. Use {{pageTitle}}, {{pageUrl}} and {{userInput}}."
+  }
+}

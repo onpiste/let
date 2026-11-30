@@ -1,11 +1,10 @@
+import { tracedFetch } from "@cot/chat/lib/dev-log";
 import {
   KNOWLEDGE_ROUTE,
   knowledgeDocPath,
   validateKnowledgeFile,
   type KnowledgeLibrary
 } from "@cot/shared";
-
-import { tracedFetch } from "./dev-log";
 
 /** The Worker's JSON, or its `{ error }` as a thrown Error. */
 async function request<T>(path: string, init?: RequestInit) {

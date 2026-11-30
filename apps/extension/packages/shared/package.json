@@ -1,0 +1,20 @@
+{
+  "name": "@cot/extension-shared",
+  "version": "1.1.6",
+  "private": true,
+  "description": "chrome extension - shared code",
+  "files": [
+    "dist/**"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "index.ts",
+  "scripts": {
+    "ready": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cot/tsconfig": "workspace:*",
+    "@types/chrome": "0.0.326"
+  }
+}

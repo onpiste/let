@@ -1,0 +1,157 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "Ваш личный ИИ‑ассистент в браузере: общайтесь с Cot на боковой панели, спрашивайте о страницах и поручайте Cot работу в браузере."
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Cot"
+  },
+  "options_customCommands_title": {
+    "message": "Сниппеты"
+  },
+  "options_customCommands_add": {
+    "message": "Добавить сниппет"
+  },
+  "options_customCommands_enabled": {
+    "message": "Включено"
+  },
+  "options_customCommands_edit": {
+    "message": "Редактировать"
+  },
+  "options_customCommands_delete": {
+    "message": "Удалить"
+  },
+  "options_customCommands_save": {
+    "message": "Сохранить"
+  },
+  "options_customCommands_cancel": {
+    "message": "Отмена"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "например, @translate"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "Краткое описание того, что делает эта команда"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "Шаблон промпта, который будет использоваться при выполнении команды"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "Вы уверены, что хотите удалить этот сниппет?"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "Сниппет обязателен"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "Промпт обязателен"
+  },
+  "permissions_microphone_title": {
+    "message": "Включить голосовой ввод"
+  },
+  "permissions_microphone_description": {
+    "message": "Cot требуется доступ к микрофону для преобразования речи в текст."
+  },
+  "permissions_microphone_grantButton": {
+    "message": "Предоставить доступ к микрофону"
+  },
+  "permissions_microphone_requesting": {
+    "message": "Запрос разрешения на микрофон..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ Разрешение на микрофон получено! Теперь можно использовать голосовой ввод."
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "Разрешение получено"
+  },
+  "permissions_microphone_denied": {
+    "message": "Разрешение отклонено. "
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "Нажмите «Разрешить», когда будет запрошен доступ к микрофону."
+  },
+  "permissions_microphone_notFound": {
+    "message": "Микрофон не найден. Проверьте аудиоустройства."
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ Разрешение на микрофон уже предоставлено!"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "Разрешение уже предоставлено"
+  },
+  "options_tabs_snippets": {
+    "message": "Сниппеты"
+  },
+  "options_general_displayHighlights": {
+    "message": "Показывать подсветку"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "Показывать визуальные подсветки интерактивных элементов (например, кнопок, ссылок и т. д.)"
+  },
+  "options_general_homePageUrl": {
+    "message": "Default Start Page"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "Page to open when no suitable tab is available"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "Промпт резюме по умолчанию"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "Этот промпт будет использоваться, если нет совпадающего промпта для домена"
+  },
+  "options_general_domainPrompts_title": {
+    "message": "Промпты резюме для доменов"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "Настройте пользовательские промпты резюме для конкретных доменов. Они заменят промпт по умолчанию."
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "Введите домен (например, github.com)"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "Введите пользовательский промпт резюме для этого домена..."
+  },
+  "options_general_domainPrompts_add": {
+    "message": "Добавить промпт домена"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "Обновить"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "Удалить"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "Промпты для доменов не настроены"
+  },
+  "options_firewall_header": {
+    "message": "Файрвол"
+  },
+  "options_firewall_enableToggle": {
+    "message": "Включить файрвол"
+  },
+  "options_firewall_allowList_header": {
+    "message": "Список разрешений"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "В списке разрешений нет доменов. Пустой список означает, что все не запрещённые домены разрешены."
+  },
+  "options_firewall_denyList_header": {
+    "message": "Список запретов"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "В списке запретов нет доменов"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "Введите домен или URL (например, example.com, localhost, 127.0.0.1)"
+  },
+  "options_firewall_btnAdd": {
+    "message": "Добавить"
+  },
+  "options_firewall_btnRemove": {
+    "message": "Удалить"
+  }
+}

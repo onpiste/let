@@ -1,0 +1,157 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "ブラウザのパーソナル AI アシスタント：サイドパネルで Cot と会話し、どのページについても質問でき、Cot にブラウザを操作させられます。"
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Cot"
+  },
+  "options_customCommands_title": {
+    "message": "スニペット"
+  },
+  "options_customCommands_add": {
+    "message": "スニペットを追加"
+  },
+  "options_customCommands_enabled": {
+    "message": "有効"
+  },
+  "options_customCommands_edit": {
+    "message": "編集"
+  },
+  "options_customCommands_delete": {
+    "message": "削除"
+  },
+  "options_customCommands_save": {
+    "message": "保存"
+  },
+  "options_customCommands_cancel": {
+    "message": "キャンセル"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "例: @translate"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "このコマンドが行う内容の簡単な説明"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "このコマンド実行時に使用されるプロンプトテンプレート"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "このスニペットを削除してよろしいですか？"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "スニペットは必須です"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "プロンプトは必須です"
+  },
+  "permissions_microphone_title": {
+    "message": "音声入力を有効にする"
+  },
+  "permissions_microphone_description": {
+    "message": "Cot は音声をテキストに変換するためにマイクアクセスが必要です。"
+  },
+  "permissions_microphone_grantButton": {
+    "message": "マイク権限を付与"
+  },
+  "permissions_microphone_requesting": {
+    "message": "マイク権限を要求中..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ マイク権限が付与されました。音声入力を使用できます。"
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "権限が付与されました"
+  },
+  "permissions_microphone_denied": {
+    "message": "権限が拒否されました。"
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "マイクアクセスの要求が表示されたら「許可」をクリックしてください。"
+  },
+  "permissions_microphone_notFound": {
+    "message": "マイクが見つかりません。オーディオデバイスを確認してください。"
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ マイク権限は既に付与されています。"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "権限は既に付与されています"
+  },
+  "options_tabs_snippets": {
+    "message": "スニペット"
+  },
+  "options_general_displayHighlights": {
+    "message": "ハイライトを表示"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "インタラクティブ要素に視覚的ハイライトを表示します（例: ボタン、リンクなど）"
+  },
+  "options_general_homePageUrl": {
+    "message": "Default Start Page"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "Page to open when no suitable tab is available"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "既定の要約プロンプト"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "ドメイン固有のプロンプトが一致しない場合に使用されます"
+  },
+  "options_general_domainPrompts_title": {
+    "message": "ドメイン別の要約プロンプト"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "特定のドメイン向けの要約プロンプトを設定します。既定のプロンプトより優先されます。"
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "ドメインを入力（例: github.com）"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "このドメイン用の要約プロンプトを入力..."
+  },
+  "options_general_domainPrompts_add": {
+    "message": "ドメインプロンプトを追加"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "更新"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "削除"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "ドメイン別プロンプトは未設定です"
+  },
+  "options_firewall_header": {
+    "message": "ファイアウォール"
+  },
+  "options_firewall_enableToggle": {
+    "message": "ファイアウォールを有効化"
+  },
+  "options_firewall_allowList_header": {
+    "message": "許可リスト"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "許可リストにドメインがありません。空の許可リストは、拒否されていないすべてのドメインが許可されることを意味します。"
+  },
+  "options_firewall_denyList_header": {
+    "message": "拒否リスト"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "拒否リストにドメインがありません"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "ドメインまたは URL を入力（例: example.com, localhost, 127.0.0.1）"
+  },
+  "options_firewall_btnAdd": {
+    "message": "追加"
+  },
+  "options_firewall_btnRemove": {
+    "message": "削除"
+  }
+}

@@ -8,7 +8,14 @@
 export const LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 
-export const LOG_SOURCES = ["server", "web", "ios", "build", "ci"] as const;
+export const LOG_SOURCES = [
+  "server",
+  "web",
+  "ios",
+  "extension",
+  "build",
+  "ci"
+] as const;
 export type LogSource = (typeof LOG_SOURCES)[number];
 
 export type LogEntry = {

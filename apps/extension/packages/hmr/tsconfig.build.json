@@ -1,0 +1,17 @@
+{
+  // Emits dist/ for the Vite configs, which load it from Node as CommonJS.
+  "compilerOptions": {
+    "outDir": "dist",
+    "module": "CommonJS",
+    "moduleResolution": "node10",
+    "lib": ["ESNext", "DOM"],
+    "target": "ES2022",
+    "declaration": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "types": ["chrome", "node"]
+  },
+  "exclude": ["lib/injections/**/*"],
+  "include": ["lib", "index.ts"]
+}

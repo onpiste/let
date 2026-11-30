@@ -1,0 +1,203 @@
+{
+  "app_metadata_description": {
+    "description": "Extension description",
+    "message": "瀏覽器裡的個人 AI 助理：在側邊欄與 Cot 對話、詢問任何網頁，並讓 Cot 替你操作瀏覽器。"
+  },
+  "app_metadata_name": {
+    "description": "Extension name",
+    "message": "Cot"
+  },
+  "permissions_microphone_title": {
+    "message": "啟用語音輸入"
+  },
+  "permissions_microphone_description": {
+    "message": "Cot 需要麥克風存取權限，才能將語音轉換為文字。"
+  },
+  "permissions_microphone_grantButton": {
+    "message": "授予麥克風權限"
+  },
+  "permissions_microphone_requesting": {
+    "message": "正在請求麥克風權限..."
+  },
+  "permissions_microphone_grantedSuccess": {
+    "message": "✅ 已授予麥克風權限！您現在可以使用語音輸入了。"
+  },
+  "permissions_microphone_grantedButton": {
+    "message": "已授予權限"
+  },
+  "permissions_microphone_denied": {
+    "message": "權限遭拒。"
+  },
+  "permissions_microphone_allowHelp": {
+    "message": "當系統提示授予麥克風存取權限時，請點選 \"允許\" 。"
+  },
+  "permissions_microphone_notFound": {
+    "message": "找不到麥克風。請檢查您的音訊裝置。"
+  },
+  "permissions_microphone_alreadyGranted": {
+    "message": "✅ 已授予麥克風權限！"
+  },
+  "permissions_microphone_alreadyGrantedButton": {
+    "message": "已授予權限"
+  },
+  "options_general_displayHighlights": {
+    "message": "標示 Cot 點擊的元素"
+  },
+  "options_general_displayHighlights_desc": {
+    "message": "Cot 工作時為它可操作的按鈕和連結加上外框。"
+  },
+  "options_general_homePageUrl": {
+    "message": "起始頁"
+  },
+  "options_general_homePageUrl_desc": {
+    "message": "任務需要分頁但沒有合適的分頁時開啟。"
+  },
+  "options_general_homePageUrl_placeholder": {
+    "message": "https://www.google.com"
+  },
+  "options_general_autoSummary": {
+    "message": "自動總結頁面"
+  },
+  "options_general_autoSummary_desc": {
+    "message": "開啟側邊欄、切換分頁或前往新頁面時，Cot 會在新對話中摘要該頁面。回到先前的頁面會重新開啟它的對話。"
+  },
+  "options_general_customSummaryPrompt": {
+    "message": "摘要提示詞"
+  },
+  "options_general_customSummaryPrompt_desc": {
+    "message": "留空則使用下方的預設提示詞。"
+  },
+  "options_general_domainPrompts_title": {
+    "message": "依網站設定的提示詞"
+  },
+  "options_general_domainPrompts_desc": {
+    "message": "在這些網站上附加到摘要提示詞後面。"
+  },
+  "options_general_domainPrompts_domainPlaceholder": {
+    "message": "網站，例如 github.com"
+  },
+  "options_general_domainPrompts_promptPlaceholder": {
+    "message": "這個網站需要關注什麼……"
+  },
+  "options_general_domainPrompts_add": {
+    "message": "新增"
+  },
+  "options_general_domainPrompts_update": {
+    "message": "更新"
+  },
+  "options_general_domainPrompts_remove": {
+    "message": "移除"
+  },
+  "options_general_domainPrompts_empty": {
+    "message": "尚未設定任何網站提示詞。"
+  },
+  "options_firewall_header": {
+    "message": "網站防火牆"
+  },
+  "options_firewall_enableToggle": {
+    "message": "啟用防火牆"
+  },
+  "options_firewall_allowList_header": {
+    "message": "允許清單"
+  },
+  "options_firewall_allowList_empty": {
+    "message": "允許清單中沒有網域。若允許清單為空，則表示所有未在拒絕清單中的網域都將被允許。"
+  },
+  "options_firewall_denyList_header": {
+    "message": "拒絕清單"
+  },
+  "options_firewall_denyList_empty": {
+    "message": "拒絕清單中沒有網域"
+  },
+  "options_firewall_placeholders_domainUrl": {
+    "message": "請輸入網域或 URL (例如 example.com, localhost, 127.0.0.1)"
+  },
+  "options_firewall_btnAdd": {
+    "message": "新增"
+  },
+  "options_firewall_btnRemove": {
+    "message": "移除"
+  },
+  "options_customCommands_add": {
+    "message": "新增程式碼片段"
+  },
+  "options_customCommands_cancel": {
+    "message": "取消"
+  },
+  "options_customCommands_commandPlaceholder": {
+    "message": "例如：@translate"
+  },
+  "options_customCommands_delete": {
+    "message": "刪除"
+  },
+  "options_customCommands_deleteConfirm": {
+    "message": "確定要刪除此程式碼片段嗎？"
+  },
+  "options_customCommands_validation_commandRequired": {
+    "message": "程式碼片段是必填項"
+  },
+  "options_customCommands_validation_promptRequired": {
+    "message": "提示詞是必填項"
+  },
+  "options_customCommands_descriptionPlaceholder": {
+    "message": "簡要描述此指令的作用"
+  },
+  "options_customCommands_edit": {
+    "message": "編輯"
+  },
+  "options_customCommands_enabled": {
+    "message": "已啟用"
+  },
+  "options_customCommands_promptPlaceholder": {
+    "message": "執行此指令時將使用的提示範本"
+  },
+  "options_customCommands_save": {
+    "message": "儲存"
+  },
+  "options_customCommands_title": {
+    "message": "程式碼片段"
+  },
+  "options_tabs_snippets": {
+    "message": "程式碼片段"
+  },
+  "options_title": {
+    "description": "options_title",
+    "message": "Cot 擴充功能"
+  },
+  "options_tabs_summaries": {
+    "description": "options_tabs_summaries",
+    "message": "網頁摘要"
+  },
+  "options_tabs_browser": {
+    "description": "options_tabs_browser",
+    "message": "瀏覽器控制"
+  },
+  "options_cotSettings": {
+    "description": "options_cotSettings",
+    "message": "模型、語言等"
+  },
+  "options_cotSettings_desc": {
+    "description": "options_cotSettings_desc",
+    "message": "在 Cot 中設定，所有應用程式通用"
+  },
+  "options_summaries_desc": {
+    "description": "options_summaries_desc",
+    "message": "側邊欄「摘要」按鈕和自動摘要傳給 Cot 的內容。回覆使用你在 Cot 中設定的回覆語言。"
+  },
+  "options_browser_header": {
+    "description": "options_browser_header",
+    "message": "當 Cot 操作這個瀏覽器時"
+  },
+  "options_browser_desc": {
+    "description": "options_browser_desc",
+    "message": "登入擴充功能後，任何 Cot 對話都可以在這裡讀取網頁、點擊和輸入。"
+  },
+  "options_firewall_desc": {
+    "description": "options_firewall_desc",
+    "message": "限制 Cot 可以開啟哪些網站。拒絕清單優先；允許清單不為空時，其他網站都會被封鎖。不支援萬用字元。"
+  },
+  "options_customCommands_desc": {
+    "description": "options_customCommands_desc",
+    "message": "在目前頁面上執行的提示詞：在側邊欄點按，或輸入 /名稱 或 @名稱。可用 {{pageTitle}}、{{pageUrl}} 和 {{userInput}}。"
+  }
+}

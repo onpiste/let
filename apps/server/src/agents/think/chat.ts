@@ -7,14 +7,16 @@ import {
 import { callable } from "agents";
 import type { LanguageModel, ToolSet, UIMessage } from "ai";
 
-import { DEFAULT_SETTINGS, type ChatRpc } from "@cot/shared";
+import { DEFAULT_SETTINGS, pageAskOf, type ChatRpc } from "@cot/shared";
 
+import { browserTools } from "../../browser-link/tools";
 import { log } from "../../log/logger";
 import { cannedReply } from "./canned-reply";
 import type { ChatServices, TurnSetup } from "./chat-services";
 import { editTarget } from "./edit-message";
 import { stampCreatedAt } from "./history";
 import { modelFor } from "./model";
+import { PAGE_ASK_HINT } from "./page-ask";
 import { withReplyContext } from "./reply-context";
 import {
   replyText,
@@ -114,10 +116,26 @@ export class Chat extends Think<Env> implements ChatRpc {
     if (setup.refusal) {
       return { model: cannedReply(setup.refusal), activeTools: [] };
     }
+    // A page question (the extension's Ask mode) is answered from the page
+    // text it carries, in one reply: no tools, so no steps or approvals.
+    if (pageAskOf(this.messages)) {
+      return {
+        model: modelFor(setup.settings),
+        instructions: `${setup.instructions}\n\n${PAGE_ASK_HINT}`,
+        activeTools: [],
+        messages: withReplyContext(this.messages, ctx.messages)
+      };
+    }
     const services = this.toolServices;
+    // The user's own browser, while the Cot extension is connected.
+    const link = this.env.BROWSER_LINK.getByName(this.ownerName);
+    const browser = (await link.status()).connected
+      ? browserTools(link, () => this.settings.approvalMode)
+      : {};
     const tools = {
       ...assistantTools(services, setup),
-      ...mcpTools(services, setup.mcp)
+      ...mcpTools(services, setup.mcp),
+      ...browser
     };
     // Telegram has no approval buttons and a scheduled turn nobody to press
     // them, so those tools are withheld there.
