@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { OutgoingMessage } from "@cot/chat/lib/host";
 import type { GeneralCustomCommand } from "@cot/extension-storage";
 import { generalSettingsStore } from "@cot/extension-storage";
 
+import { chatForPage, pageKey, rememberPageChat } from "./page-chats";
 import {
   activeTab,
   enabledSnippets,
@@ -39,6 +40,13 @@ export function usePageAsk() {
   const [reading, setReading] = useState(false);
   const [outgoing, setOutgoing] = useState<OutgoingMessage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [openChat, setOpenChat] = useState<{ id: string } | null>(null);
+  // Auto-summaries, by the page each one is about.
+  const summaryPage = useRef(new WeakMap<OutgoingMessage, string>());
+  // The page auto-summary last turned to; a slower one before it gives way.
+  const shownPage = useRef<string | null>(null);
+  const outgoingRef = useRef(outgoing);
+  outgoingRef.current = outgoing;
 
   useEffect(() => {
     void chrome.storage.local
@@ -126,6 +134,39 @@ export function usePageAsk() {
     [sendAbout, report]
   );
 
+  /**
+   * Auto-summary turning to a page: reopens the chat that summarized it,
+   * or summarizes it (that tab alone) in a new chat.
+   */
+  const showPage = useCallback(
+    async (tab: chrome.tabs.Tab) => {
+      if (tab.id === undefined || !tab.url) return;
+      const page = pageKey(tab.url);
+      shownPage.current = page;
+      const chat = await chatForPage(page);
+      if (shownPage.current !== page) return;
+      if (chat) {
+        setOpenChat({ id: chat });
+        return;
+      }
+      const text = await summaryPrompt(tab.url);
+      const message = await build([tab.id], [{ type: "text", text }]);
+      if (shownPage.current !== page) return;
+      const out = { ...message, newChat: true };
+      summaryPage.current.set(out, page);
+      setOutgoing(out);
+    },
+    [build]
+  );
+
+  /** ChatHost.onOutgoingSent: remembers which chat an auto-summary went to. */
+  const onOutgoingSent = useCallback((chatId: string) => {
+    const sent = outgoingRef.current;
+    const page = sent && summaryPage.current.get(sent);
+    if (page) void rememberPageChat(page, chatId);
+    setOutgoing(null);
+  }, []);
+
   /** ChatHost.prepareSend: makes a typed message a page question when due. */
   const prepareSend = useCallback(
     async (message: OutgoingMessage): Promise<OutgoingMessage> => {
@@ -160,8 +201,13 @@ export function usePageAsk() {
     askOnce,
     runSnippet,
     prepareSend,
+    showPage: useCallback(
+      (tab: chrome.tabs.Tab) => void showPage(tab).catch(report),
+      [showPage, report]
+    ),
     outgoing,
-    clearOutgoing: useCallback(() => setOutgoing(null), [])
+    onOutgoingSent,
+    openChat
   };
 }
 

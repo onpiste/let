@@ -11,15 +11,12 @@ import {
 export type BrowserCaller = {
   call(
     operation: BrowserLinkOp,
-    params: Record<string, unknown>,
-    timeoutMs?: number
+    params: Record<string, unknown>
   ): Promise<unknown>;
 };
 
 /** Page text is cut here so one page can't flood the context. */
 const MAX_TEXT = 12_000;
-/** A whole browser task can take minutes. */
-const TASK_TIMEOUT_MS = 10 * 60_000;
 
 /** Tools that change the user's browser; they wait for approval. */
 export const BROWSER_ACTION_TOOLS = [
@@ -30,8 +27,7 @@ export const BROWSER_ACTION_TOOLS = [
   "browserType",
   "browserPressKey",
   "browserScroll",
-  "browserBack",
-  "browserTask"
+  "browserBack"
 ] as const;
 
 function asText(result: unknown) {
@@ -57,9 +53,8 @@ export function browserTools(
   approvalMode: () => ApprovalMode
 ): ToolSet {
   const run =
-    (operation: BrowserLinkOp, timeoutMs?: number) =>
-    async (params: Record<string, unknown>) =>
-      asText(await link.call(operation, params, timeoutMs));
+    (operation: BrowserLinkOp) => async (params: Record<string, unknown>) =>
+      asText(await link.call(operation, params));
   const ask = () => approvalMode() !== "yolo";
 
   return {
@@ -145,13 +140,6 @@ export function browserTools(
       inputSchema: z.object({}),
       needsApproval: ask,
       execute: run(BROWSER_LINK_OPS.back)
-    }),
-    browserTask: tool({
-      description:
-        "Hand a whole multi-step job to the browser's own agent, e.g. 'find the cheapest flight to Tokyo on these dates on google.com/flights'. It works on its own for up to several minutes and returns its result. Prefer the step-by-step tools for short, precise actions.",
-      inputSchema: z.object({ task: z.string() }),
-      needsApproval: ask,
-      execute: run(BROWSER_LINK_OPS.task, TASK_TIMEOUT_MS)
     })
   };
 }

@@ -1,9 +1,0 @@
-{
-  "extends": "@cot/tsconfig/extension.json",
-  "compilerOptions": {
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "include": ["src"]
-}

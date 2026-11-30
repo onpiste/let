@@ -6,7 +6,7 @@ import type {
   ViewportInfo
 } from "./history/view";
 
-export const DEFAULT_INCLUDE_ATTRIBUTES = [
+const DEFAULT_INCLUDE_ATTRIBUTES = [
   "title",
   "type",
   "checked",
@@ -609,17 +609,4 @@ function domElementNodeToDict(elementTree: DOMBaseNode): unknown {
   }
 
   return nodeToDict(elementTree);
-}
-
-export async function calcBranchPathHashSet(
-  state: DOMState
-): Promise<Set<string>> {
-  const pathHashes = new Set(
-    await Promise.all(
-      Array.from(state.selectorMap.values()).map(
-        async (value) => (await value.hash()).branchPathHash
-      )
-    )
-  );
-  return pathHashes;
 }

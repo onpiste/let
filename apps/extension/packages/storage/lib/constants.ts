@@ -1,13 +1,10 @@
-import { AUTH_ROUTES, LLM_BASE_PATH } from "@cot/shared";
+import { AUTH_ROUTES } from "@cot/shared";
 
 /** Replaced at build time by @cot/extension-vite-config (VITE_COT_URL). */
 declare const __COT_URL__: string;
 
-/** The Cot deployment: sign-in, the user's model, settings. */
+/** The Cot deployment: sign-in, the chat, settings. */
 export const API_URL = __COT_URL__;
-
-/** OpenAI-compatible base URL that runs on the user's Cot model. */
-export const COT_LLM_BASE_URL = `${API_URL}${LLM_BASE_PATH}`;
 
 export const COT_ROUTES = {
   login: `${API_URL}${AUTH_ROUTES.login}`,
@@ -25,18 +22,5 @@ export const AUTO_SUMMARY_PROMPT = `Summarize this page. Start with a short para
 /** Application routes */
 export const APP_ROUTES = {
   /** Model, keys and persona live in Cot's settings page. */
-  DASHBOARD: `${API_URL}/settings`,
-  DOCS: API_URL
+  DASHBOARD: `${API_URL}/settings`
 } as const;
-
-/** HTTP headers */
-export const HTTP_HEADERS = {
-  REFERER: API_URL
-} as const;
-
-/**
- * Usage stats, cloud config sync and feedback were onpiste.work endpoints
- * that Cot doesn't serve (yet; see apps/extension/README.md). While this is
- * false those services do nothing instead of failing on every call.
- */
-export const CLOUD_SYNC_ENABLED = false;

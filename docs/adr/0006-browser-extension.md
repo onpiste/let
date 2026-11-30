@@ -31,7 +31,7 @@ browser's side panel. Constraints:
 2. **Browser tools are ordinary chat tools**, offered in every chat (web,
    iOS, Telegram) while a browser is connected. Reads (`browserState`,
    `browserReadPage`, `browserExtractTable`) run freely. Actions (navigate,
-   click, type, keys, scroll, tabs, `browserTask`) use `needsApproval`
+   click, type, keys, scroll, tabs) use `needsApproval`
    unless the user chose "Never ask", and are withheld from Telegram and
    scheduled turns like the other approval-gated tools.
 3. **The side panel is Cot's chat.** The chat UI moved from `apps/web` to
@@ -55,5 +55,8 @@ browser's side panel. Constraints:
   and its hint says so.
 - One browser at a time: a new extension connection replaces the old one.
 - New migration `v7` (`BrowserLink`).
-- The onpiste backend (`apps/extension/web`) and its data stay until they
-  are migrated (see `apps/extension/README.md`).
+- The onpiste backend is gone; its site became `apps/site` (ADR 0007), and
+  its D1 data waits for migration (see `apps/extension/README.md`).
+- Later, the extension's own Navigator/Planner agent (`browserTask`) and its
+  local MCP host were removed: Cot's chat runs the loop with the step tools,
+  and other AI tools have no second way in.

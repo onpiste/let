@@ -5,15 +5,24 @@ import {
   getYouTubeTranscriptData,
   isYouTubeVideoPage
 } from "./browser/dom/service";
+import { filterExternalContent } from "./services/guardrails";
 
 /** The side panel's request for a tab's text (Ask mode, summaries). */
 export const GET_PAGE_CONTENT = "GET_PAGE_CONTENT";
 
 /**
- * A tab's readable text: a video's transcript, or the page as markdown.
- * The same extraction Cot's browserReadPage uses, without the round trip.
+ * A tab's readable text for Cot: a video's transcript, or the page as
+ * markdown. Used by the side panel and by Cot's browserReadPage tool.
  */
 export async function readPageContent(tabId: number): Promise<PageSource> {
+  const page = await extract(tabId);
+  // The text goes into Cot's context, so prompt-injection attempts are
+  // replaced with markers. Not strict: the user asked about this page, and
+  // its emails and numbers are part of what they want read.
+  return { ...page, content: filterExternalContent(page.content, false) };
+}
+
+async function extract(tabId: number): Promise<PageSource> {
   const tab = await chrome.tabs.get(tabId);
   if (tab.url && isYouTubeVideoPage(tab.url)) {
     try {

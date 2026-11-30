@@ -8,10 +8,7 @@ import {
 import { Button } from "@cot/extension-ui/components/button";
 import { Switch } from "@cot/extension-ui/components/switch";
 
-import { DomainPromptsSettings } from "./DomainPromptsSettings";
-
-const field =
-  "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700";
+import { Card, field } from "./settings-ui";
 
 type Draft = {
   id: string | null;
@@ -68,7 +65,6 @@ export const SnippetsSettings = () => {
               id: crypto.randomUUID(),
               enabled: true,
               createdAt: Date.now(),
-              mode: "ask",
               ...fields
             }
           ]
@@ -78,120 +74,110 @@ export const SnippetsSettings = () => {
   };
 
   return (
-    <section className="space-y-6">
-      <div className="rounded-lg border border-gray-200 bg-white p-6 text-left shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-800">
-              {t("options_customCommands_title")}
-            </h2>
-            <p className="text-sm text-gray-500">
-              Run on the open page from the side panel, or type{" "}
-              <code>@snippet more text</code>. Use{" "}
-              <code>{"{{pageTitle}}"}</code>, <code>{"{{pageUrl}}"}</code> and{" "}
-              <code>{"{{userInput}}"}</code>.
-            </p>
-          </div>
-          {!draft && (
-            <Button onClick={() => setDraft(EMPTY)}>
-              {t("options_customCommands_add")}
+    <Card
+      title={t("options_customCommands_title")}
+      description={t("options_customCommands_desc")}
+      action={
+        !draft && (
+          <Button onClick={() => setDraft(EMPTY)}>
+            {t("options_customCommands_add")}
+          </Button>
+        )
+      }
+    >
+      {draft && (
+        <div className="space-y-2 rounded-xl border border-border bg-muted p-4">
+          <input
+            className={field}
+            value={draft.command}
+            placeholder={t("options_customCommands_commandPlaceholder")}
+            onChange={(e) => setDraft({ ...draft, command: e.target.value })}
+          />
+          <input
+            className={field}
+            value={draft.description}
+            placeholder={t("options_customCommands_descriptionPlaceholder")}
+            onChange={(e) =>
+              setDraft({ ...draft, description: e.target.value })
+            }
+          />
+          <textarea
+            className={field}
+            rows={4}
+            value={draft.prompt}
+            placeholder={t("options_customCommands_promptPlaceholder")}
+            onChange={(e) => setDraft({ ...draft, prompt: e.target.value })}
+          />
+          {problem && <p className="text-destructive text-sm">{problem}</p>}
+          <div className="flex gap-2">
+            <Button onClick={() => void submit()}>
+              {t("options_customCommands_save")}
             </Button>
-          )}
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setDraft(null);
+                setProblem(null);
+              }}
+            >
+              {t("options_customCommands_cancel")}
+            </Button>
+          </div>
         </div>
+      )}
 
-        {draft && (
-          <div className="mb-4 space-y-2 rounded-md border border-sky-200 bg-sky-50 p-4">
-            <input
-              className={field}
-              value={draft.command}
-              placeholder={t("options_customCommands_commandPlaceholder")}
-              onChange={(e) => setDraft({ ...draft, command: e.target.value })}
-            />
-            <input
-              className={field}
-              value={draft.description}
-              placeholder={t("options_customCommands_descriptionPlaceholder")}
-              onChange={(e) =>
-                setDraft({ ...draft, description: e.target.value })
+      <ul className="divide-y divide-border">
+        {snippets.map((s) => (
+          <li key={s.id} className="flex items-start gap-3 py-3">
+            <Switch
+              checked={s.enabled}
+              aria-label={t("options_customCommands_enabled")}
+              onCheckedChange={(enabled) =>
+                void save(
+                  snippets.map((x) => (x.id === s.id ? { ...x, enabled } : x))
+                )
               }
             />
-            <textarea
-              className={field}
-              rows={4}
-              value={draft.prompt}
-              placeholder={t("options_customCommands_promptPlaceholder")}
-              onChange={(e) => setDraft({ ...draft, prompt: e.target.value })}
-            />
-            {problem && <p className="text-sm text-red-600">{problem}</p>}
-            <div className="flex gap-2">
-              <Button onClick={() => void submit()}>
-                {t("options_customCommands_save")}
-              </Button>
+            <div className="min-w-0 flex-1">
+              <div className="font-mono text-sm font-medium text-foreground">
+                {s.command}
+              </div>
+              {s.description && (
+                <div className="text-xs text-muted-foreground">
+                  {s.description}
+                </div>
+              )}
+              <div className="truncate text-xs text-muted-foreground/70">
+                {s.prompt}
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                setDraft({
+                  id: s.id,
+                  command: s.command,
+                  description: s.description,
+                  prompt: s.prompt
+                })
+              }
+            >
+              {t("options_customCommands_edit")}
+            </Button>
+            {!s.readonly && (
               <Button
                 variant="ghost"
                 onClick={() => {
-                  setDraft(null);
-                  setProblem(null);
+                  if (window.confirm(t("options_customCommands_deleteConfirm")))
+                    void save(snippets.filter((x) => x.id !== s.id));
                 }}
               >
-                {t("options_customCommands_cancel")}
+                {t("options_customCommands_delete")}
               </Button>
-            </div>
-          </div>
-        )}
-
-        <ul className="divide-y divide-gray-100">
-          {snippets.map((s) => (
-            <li key={s.id} className="flex items-start gap-3 py-3">
-              <Switch
-                checked={s.enabled}
-                aria-label={t("options_customCommands_enabled")}
-                onCheckedChange={(enabled) =>
-                  void save(
-                    snippets.map((x) => (x.id === s.id ? { ...x, enabled } : x))
-                  )
-                }
-              />
-              <div className="min-w-0 flex-1">
-                <div className="font-mono text-sm font-medium text-gray-800">
-                  {s.command}
-                </div>
-                {s.description && (
-                  <div className="text-xs text-gray-500">{s.description}</div>
-                )}
-                <div className="truncate text-xs text-gray-400">{s.prompt}</div>
-              </div>
-              <Button
-                variant="ghost"
-                onClick={() =>
-                  setDraft({
-                    id: s.id,
-                    command: s.command,
-                    description: s.description,
-                    prompt: s.prompt
-                  })
-                }
-              >
-                {t("options_customCommands_edit")}
-              </Button>
-              {!s.readonly && (
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    if (
-                      window.confirm(t("options_customCommands_deleteConfirm"))
-                    )
-                      void save(snippets.filter((x) => x.id !== s.id));
-                  }}
-                >
-                  {t("options_customCommands_delete")}
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <DomainPromptsSettings />
-    </section>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 };

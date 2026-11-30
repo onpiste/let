@@ -28,17 +28,18 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   const ask = usePageAsk();
-  useAutoSummary(Boolean(user), ask.summarize);
+  useAutoSummary(Boolean(user), ask.showPage);
   // The panel sits next to a page: onpiste's Ask mode, summary and
   // snippets, answered by Cot from the page's text (use-page-ask.ts).
   const host = useMemo<ChatHost>(
     () => ({
-      actions: [{ label: "Summarize this page", run: () => ask.summarize() }],
       commands: slashCommands(ask),
       accessory: <PageBar ask={ask} />,
+      placeholder: ask.askMode ? "Ask about this page…" : undefined,
       prepareSend: ask.prepareSend,
       outgoing: ask.outgoing,
-      onOutgoingSent: ask.clearOutgoing
+      onOutgoingSent: ask.onOutgoingSent,
+      openChat: ask.openChat
     }),
     [ask]
   );

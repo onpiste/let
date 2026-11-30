@@ -1,9 +1,6 @@
 import type { User } from "@cot/shared";
 
-import { greeting } from "../lib/greeting";
-import type { ChatHost } from "../lib/host";
-
-const NO_ACTIONS: ChatHost["actions"] = [];
+import { greetingFor } from "../lib/greeting";
 
 const SUGGESTIONS = [
   "帮我规划一下今天要做的事",
@@ -15,30 +12,27 @@ const SUGGESTIONS = [
 /** The greeting and starter prompts shown before the first message. */
 export function EmptyState({
   user,
-  actions = NO_ACTIONS,
   onSuggestion
 }: {
   user: User;
-  /** The host's actions, shown before the starter prompts. */
-  actions?: ChatHost["actions"];
   onSuggestion: (text: string) => void;
 }) {
-  const suggestions = [
-    ...actions,
-    ...SUGGESTIONS.map((s) => ({ label: s, run: () => onSuggestion(s) }))
-  ];
   return (
     <div className="hero">
       <h1 className="hero-title">
-        {greeting()}, {user.name.split(" ")[0]}
+        {greetingFor(user.name.split(" ")[0] ?? "")}
       </h1>
       <p className="hero-sub">
         I'm Cot, your personal assistant. What's on your mind?
       </p>
       <div className="suggestions">
-        {suggestions.map((s) => (
-          <button key={s.label} className="suggestion" onClick={s.run}>
-            {s.label}
+        {SUGGESTIONS.map((s) => (
+          <button
+            key={s}
+            className="suggestion"
+            onClick={() => onSuggestion(s)}
+          >
+            {s}
           </button>
         ))}
       </div>

@@ -2,56 +2,72 @@ import { useEffect, useRef } from "react";
 
 import { generalSettingsStore } from "@cot/extension-storage";
 
-/** A page summarized this recently isn't summarized again (as onpiste did). */
-const REPEAT_AFTER_MS = 30 * 60 * 1000;
+import { pageKey } from "./page-chats";
+
+/** Quiet time after a tab changes before its page is read (as onpiste). */
+const SETTLE_MS = 1000;
 
 /**
- * Auto-summary (options page → General): when the panel opens, and when
- * the user switches tabs or the tab finishes loading a page, summarize it
- * in the open chat with `summarize` (a page question, see use-page-ask.ts).
+ * Auto-summary (options page → General), onpiste's behavior: when the
+ * panel opens, the user switches tabs, or the tab goes to another page
+ * (a load or a single-page app's URL change), `showPage` turns the chat
+ * to that page: its earlier summary's chat, or a new summary in a new
+ * chat (use-page-ask.ts). Reloading the same page does nothing.
  */
 export function useAutoSummary(
   signedIn: boolean,
-  summarize: (tab: chrome.tabs.Tab) => void
+  showPage: (tab: chrome.tabs.Tab) => void
 ) {
-  // The listeners stay put while `summarize` changes with the picked tabs.
-  const run = useRef(summarize);
-  run.current = summarize;
+  // The listeners stay put while `showPage` changes.
+  const run = useRef(showPage);
+  run.current = showPage;
 
   useEffect(() => {
     if (!signedIn) return;
-    const summarized = new Map<string, number>();
     let windowId: number | undefined;
+    let lastPage: string | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const check = async (tab?: chrome.tabs.Tab) => {
+    const check = async () => {
       const settings = await generalSettingsStore.getSettings();
       if (!settings.enableAutoSummary) return;
-      const [active] = tab
-        ? [tab]
-        : await chrome.tabs.query({ active: true, windowId });
-      const url = active?.url;
-      if (!url || !/^https?:/.test(url) || active.status !== "complete") return;
-      const last = summarized.get(url);
-      if (last !== undefined && Date.now() - last < REPEAT_AFTER_MS) return;
-      summarized.set(url, Date.now());
-      run.current(active);
+      const [tab] = await chrome.tabs.query({ active: true, windowId });
+      const url = tab?.url;
+      // Still loading: its "complete" update checks again.
+      if (!url || !/^https?:/.test(url) || tab.status !== "complete") return;
+      const page = pageKey(url);
+      if (page === lastPage) return;
+      lastPage = page;
+      run.current(tab);
     };
 
+    const later = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void check(), SETTLE_MS);
+    };
     const onActivated = (info: chrome.tabs.TabActiveInfo) => {
-      if (info.windowId === windowId) void check();
+      if (info.windowId === windowId) later();
     };
     const onUpdated = (
       _id: number,
       change: chrome.tabs.TabChangeInfo,
       tab: chrome.tabs.Tab
     ) => {
-      if (
-        change.status === "complete" &&
-        tab.active &&
-        tab.windowId === windowId
-      )
-        void check(tab);
+      if (!tab.active || tab.windowId !== windowId) return;
+      if (change.url !== undefined || change.status === "complete") later();
     };
+    // Turning the setting on applies to the page in front at once.
+    let enabled: boolean | undefined;
+    const onSettings = async () => {
+      const on = (await generalSettingsStore.getSettings()).enableAutoSummary;
+      if (on && enabled === false) {
+        lastPage = null;
+        later();
+      }
+      enabled = on;
+    };
+    void onSettings();
+    const unsubscribe = generalSettingsStore.subscribe(() => void onSettings());
 
     void chrome.windows.getCurrent().then((w) => {
       windowId = w.id;
@@ -60,6 +76,8 @@ export function useAutoSummary(
     chrome.tabs.onActivated.addListener(onActivated);
     chrome.tabs.onUpdated.addListener(onUpdated);
     return () => {
+      clearTimeout(timer);
+      unsubscribe();
       chrome.tabs.onActivated.removeListener(onActivated);
       chrome.tabs.onUpdated.removeListener(onUpdated);
     };

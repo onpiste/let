@@ -1,7 +1,6 @@
 import { createLogger } from "@cot/extension-logger";
 import { extensionAuthStore } from "@cot/extension-storage/lib/auth/extensionAuth";
 import { authSyncService } from "@cot/extension-storage/lib/services/authSyncService";
-import { extensionConfigSyncService } from "@cot/extension-storage/lib/services/extensionConfigSyncService";
 
 const logger = createLogger("AuthHandler");
 
@@ -55,7 +54,6 @@ async function handleLogin(): Promise<any> {
     // Runs Cot's sign-in window to the end, then tells the side panel.
     const result = await authSyncService.initiateLogin();
     if (result.success) {
-      void extensionConfigSyncService.initialize();
       await notifyUIAboutLoginSuccess();
     }
     return result;
@@ -74,7 +72,6 @@ async function handleLogin(): Promise<any> {
 async function handleLogout(): Promise<any> {
   try {
     logger.info("Handling logout request");
-    extensionConfigSyncService.stop();
     await authSyncService.logout();
     return { success: true };
   } catch (error) {
@@ -169,6 +166,5 @@ export async function initializeAuthHandler(): Promise<void> {
   });
   if (isAuthenticated) {
     authSyncService.startPeriodicSync();
-    await extensionConfigSyncService.initialize();
   }
 }

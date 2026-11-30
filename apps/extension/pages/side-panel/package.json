@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@cot/chat": "workspace:*",
+    "@cot/extension-shared": "workspace:*",
     "@cot/extension-storage": "workspace:*",
     "@cot/shared": "workspace:*"
   },

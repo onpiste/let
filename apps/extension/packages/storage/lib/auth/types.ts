@@ -1,19 +1,9 @@
-import type { PlanType } from "@cot/extension-shared/lib/utils/planConfig";
-
-/**
- * User profile data synced from grafic backend
- */
+/** The signed-in Cot user (AUTH_ROUTES.me). */
 export interface UserProfile {
   id: string;
   name: string | null;
   email: string | null;
   image: string | null;
-  planType: PlanType;
-  monthlyCredits: number;
-  usedCredits: number;
-  storageUsed: number;
-  subscriptionStatus: string | null;
-  planEndDate: number | null;
 }
 
 /**

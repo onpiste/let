@@ -3,8 +3,12 @@
 // Auto-snaps to nearest edge (left/right) with smooth spring animation
 
 (() => {
-  // Prevent multiple injections
-  if (document.getElementById("cot-fab")) {
+  // Prevent multiple injections, and stay off Cot's own web app, where the
+  // chat is already open (apps/web/index.html marks it).
+  if (
+    document.getElementById("cot-fab") ||
+    document.querySelector('meta[name="cot-app"]')
+  ) {
     return;
   }
 
@@ -18,7 +22,11 @@
   // Create FAB container
   const fab = document.createElement("div");
   fab.id = "cot-fab";
-  fab.innerHTML = `<img src="${chrome.runtime.getURL("logo.svg")}" alt="Cot" />`;
+  fab.innerHTML = `<img src="${chrome.runtime.getURL("icon-128.png")}" alt="" />`;
+  // Named for screen readers and on hover; it opens and closes the panel.
+  fab.setAttribute("role", "button");
+  fab.setAttribute("aria-label", "Open Cot");
+  fab.title = "Open Cot";
 
   // Apply styles - use CSS-only positioning, no JS updates for right alignment
   const styles = `

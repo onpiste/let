@@ -67,9 +67,7 @@ export const BROWSER_LINK_OPS = {
   type: "type",
   pressKey: "press_key",
   scroll: "scroll",
-  back: "back",
-  /** Hands a whole task to the extension's own browser agent. */
-  task: "task"
+  back: "back"
 } as const;
 
 export type BrowserLinkOp =

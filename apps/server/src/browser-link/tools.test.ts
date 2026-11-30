@@ -43,7 +43,7 @@ describe("browser tools", () => {
   it("sends the operation and its parameters to the browser", async () => {
     const { tools, call } = setup("yolo", { ok: true });
     const output = await tools.browserClick?.execute?.({ index: 3 }, options);
-    expect(call).toHaveBeenCalledWith("click", { index: 3 }, undefined);
+    expect(call).toHaveBeenCalledWith("click", { index: 3 });
     expect(output).toContain('"ok": true');
   });
 

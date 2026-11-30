@@ -262,7 +262,7 @@ export function ChatPane({
   useEffect(() => {
     if (!outgoing) return;
     dispatch(outgoing, null);
-    host?.onOutgoingSent?.();
+    host?.onOutgoingSent?.(chatId);
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- dispatch changes every render; only a new message should fire it
   }, [outgoing]);
 
@@ -271,11 +271,7 @@ export function ChatPane({
       <main className="scroll" ref={scrollRef} onScroll={onScroll}>
         <div className="column">
           {messages.length === 0 ? (
-            <EmptyState
-              user={user}
-              actions={host?.actions}
-              onSuggestion={send}
-            />
+            <EmptyState user={user} onSuggestion={send} />
           ) : (
             <MessageList
               messages={messages}
@@ -314,6 +310,7 @@ export function ChatPane({
         attachments={attachments}
         replyTo={replyTo}
         commands={host?.commands}
+        placeholder={host?.placeholder}
         onChange={setInput}
         onAttach={(files) => void attach(files)}
         onPhoto={(file) => void attach([file], shrinkPhoto)}

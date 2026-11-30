@@ -24,7 +24,8 @@ export function PageBar({ ask }: { ask: PageAsk }) {
           title="Answer from the open page, in one reply, without browsing"
           onClick={() => ask.setAskMode(!ask.askMode)}
         >
-          📄 Ask this page
+          <PageIcon />
+          Ask this page
         </button>
         {ask.askMode && (
           <TabPicker
@@ -73,5 +74,25 @@ export function PageBar({ ask }: { ask: PageAsk }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** A page with a folded corner, in the chat's icon style (16px, 1.5 stroke). */
+function PageIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5M9 13h6M9 17h4" />
+    </svg>
   );
 }

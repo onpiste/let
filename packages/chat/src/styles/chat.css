@@ -1,3 +1,18 @@
+/* Streamdown (tables, code blocks, their fullscreen view and download menu)
+   styles itself with shadcn colour names. Map them onto our tokens so its
+   surfaces are opaque and follow light/dark mode; undefined, they render
+   transparent with currentColor borders. */
+@theme inline {
+  --color-background: var(--surface);
+  --color-foreground: var(--text);
+  --color-muted: var(--user-bubble);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--line);
+  --color-sidebar: var(--bg);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-text);
+}
+
 /* Chat page: hero, messages, tool chips, composer, reminder toast. */
 
 .hero {

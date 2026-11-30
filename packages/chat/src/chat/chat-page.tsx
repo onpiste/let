@@ -19,6 +19,7 @@ import { ChatPane } from "./chat-pane";
 import { HistoryPanel } from "./history-panel";
 import { NoticeToast, type Notice } from "./notice-toast";
 import { mcpToolLabels } from "./tool-chip";
+import { useHostChat } from "./use-host-chat";
 import { useReconnectOnResume } from "./use-reconnect";
 import { useResearchJobs } from "./use-research-jobs";
 import { useUnreadEmails } from "./use-unread-emails";
@@ -180,6 +181,7 @@ export function ChatPage({
       );
 
   const dismissToast = useCallback(() => setToast(null), []);
+  const paneHost = useHostChat(agent, host, setChatId, setToast);
   const askForNotifications = useCallback(
     () => requestNotificationPermission(setUpPush),
     [setUpPush]
@@ -272,7 +274,7 @@ export function ChatPage({
             user={user}
             chatId={chatId}
             draft={draft}
-            host={host}
+            host={paneHost}
             research={research.jobs}
             toolLabels={mcpLabels}
             onNotice={setToast}

@@ -11,10 +11,12 @@ import "./page-bar.css";
 import { createRoot } from "react-dom/client";
 
 import { startDevLog } from "@cot/chat/lib/dev-log";
+import { applyTheme } from "@cot/extension-shared/lib/theme";
 
 import { App } from "./app";
 import { connectToCot } from "./cot-connection";
 
+applyTheme();
 connectToCot();
 startDevLog();
 

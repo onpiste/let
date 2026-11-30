@@ -6,6 +6,7 @@ import { Pencil, Search, X } from "../components/icons";
 import { api, type AgentHandle } from "../lib/assistant-rpc";
 import { errorText } from "../lib/errors";
 import { HistoryMore } from "./history-more";
+import { formatTime } from "./time-divider";
 import { useChatSearch } from "./use-chat-search";
 
 /**
@@ -160,7 +161,7 @@ export function HistoryPanel({
                 {chat.snippet && <em>{chat.snippet}</em>}
                 <small>
                   {chat.running && <b className="running">Answering… · </b>}
-                  {new Date(chat.updatedAt).toLocaleString()}
+                  {formatTime(Date.parse(chat.updatedAt))}
                 </small>
               </button>
               <button

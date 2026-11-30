@@ -38,7 +38,7 @@ export function TabPicker({
         }
       }}
     >
-      <option value="">+ Tab</option>
+      <option value="">+ Add tab</option>
       {tabs.map((t) => (
         <option key={t.id} value={String(t.id)}>
           {t.title ?? t.url}

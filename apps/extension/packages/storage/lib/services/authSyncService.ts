@@ -1,5 +1,4 @@
 import { createLogger } from "@cot/extension-logger";
-import { PLAN_TYPES } from "@cot/extension-shared/lib/utils/planConfig";
 import {
   NATIVE_AUTH_PARAMS,
   type NativeTokenRequest,
@@ -33,23 +32,12 @@ async function pkcePair() {
   return { verifier, challenge: base64Url(new Uint8Array(digest)) };
 }
 
-/**
- * Cot accounts have no plans or credits: the user's own Cot model and keys
- * decide what they can use. MAX keeps the extension's quota checks out of
- * the way.
- */
 function toProfile(user: User): UserProfile {
   return {
     id: user.id,
     name: user.name,
     email: user.email,
-    image: user.picture,
-    planType: PLAN_TYPES.MAX,
-    monthlyCredits: 0,
-    usedCredits: 0,
-    storageUsed: 0,
-    subscriptionStatus: null,
-    planEndDate: null
+    image: user.picture
   };
 }
 

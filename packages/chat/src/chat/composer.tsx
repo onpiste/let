@@ -26,6 +26,7 @@ export function Composer({
   attachments,
   replyTo,
   commands,
+  placeholder,
   onChange,
   onAttach,
   onPhoto,
@@ -43,6 +44,8 @@ export function Composer({
   replyTo: ReplyQuote | null;
   /** The host's `/` shortcuts, offered as the user types a slash. */
   commands?: SlashCommand[];
+  /** Replaces the default hint (ChatHost.placeholder). */
+  placeholder?: string;
   onChange: (value: string) => void;
   onAttach: (files: File[]) => void;
   onPhoto: (file: File) => void;
@@ -150,9 +153,8 @@ export function Composer({
               value={value}
               rows={1}
               placeholder={
-                commands?.length
-                  ? "Message Cot, or / for commands"
-                  : "Message Cot…"
+                placeholder ??
+                (commands?.length ? "Message Cot or type /" : "Message Cot…")
               }
               onChange={(e) => {
                 onChange(e.target.value);

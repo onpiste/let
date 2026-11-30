@@ -182,3 +182,15 @@ export * from "./types";
 
 // Create a default instance
 export const guardrails = new SecurityGuardrails();
+
+/**
+ * Untrusted text (a web page) with prompt-injection attempts replaced by
+ * markers. Strict mode also redacts credentials and personal data.
+ */
+export function filterExternalContent(
+  rawContent: string | undefined,
+  strict = true
+): string {
+  if (!rawContent?.trim()) return "";
+  return guardrails.sanitize(rawContent, { strict }).sanitized;
+}

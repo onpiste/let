@@ -1,5 +1,5 @@
 /** "10:36 PM" today, "Oct 29, 10:36 PM" this year, with the year before. */
-function formatTime(at: number) {
+export function formatTime(at: number) {
   const date = new Date(at);
   const now = new Date();
   const time: Intl.DateTimeFormatOptions = {

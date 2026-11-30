@@ -1,116 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "Automate web workflows instantly. Cot's efficient multi-agent AI system handles complex tasks."
+    "message": "Your personal AI assistant in the browser: chat with Cot in the side panel, ask about any page, and let Cot browse for you."
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Cot: Your own browser copilot"
-  },
-  "errors_unknown": {
-    "message": "Unknown error occurred"
-  },
-  "errors_conn_serviceWorker": {
-    "message": "Failed to connect to service worker"
-  },
-  "errors_cmd_unknown": {
-    "message": "Unsupported command: $COMMAND$.\n\nAvailable system commands: @state, @nohighlight, @replay <historySessionId>\n\nCustom commands are available in Ask mode or can be managed in Settings.",
-    "placeholders": {
-      "command": {
-        "content": "$1",
-        "example": "@unknown"
-      }
-    }
-  },
-  "youtube_transcript_extracting": {
-    "message": "Extracting YouTube transcript..."
-  },
-  "youtube_transcript_notFound": {
-    "message": "No transcript available for this video. The video may not have captions enabled."
-  },
-  "youtube_transcript_error": {
-    "message": "Failed to extract transcript: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Video not found"
-      }
-    }
-  },
-  "nav_newChat_a11y": {
-    "message": "New Chat"
-  },
-  "nav_loadHistory_a11y": {
-    "message": "Load History"
-  },
-  "nav_settings_a11y": {
-    "message": "Settings"
-  },
-  "nav_back": {
-    "message": "← Back"
-  },
-  "nav_back_a11y": {
-    "message": "Back to chat"
-  },
-  "welcome_title": {
-    "message": "Welcome to Cot!"
-  },
-  "welcome_instruction": {
-    "message": "To get started, please configure your API keys in the settings page."
-  },
-  "welcome_openSettings": {
-    "message": "Open Settings"
-  },
-  "welcome_quickStart": {
-    "message": "Quick Start Guide"
-  },
-  "welcome_joinCommunity": {
-    "message": "Join Our Community"
-  },
-  "welcome_loginButton": {
-    "message": "Login"
-  },
-  "status_checkingConfig": {
-    "message": "Checking configuration..."
-  },
-  "chat_buttons_stop": {
-    "message": "Stop"
-  },
-  "chat_buttons_replay": {
-    "message": "Replay"
-  },
-  "chat_buttons_send": {
-    "message": "Send"
-  },
-  "chat_context_currentPage": {
-    "message": "Current page:"
-  },
-  "chat_context_selectedTab": {
-    "message": "Using context from: $TAB_TITLE$",
-    "placeholders": {
-      "tab_title": {
-        "content": "$1",
-        "example": "GitHub"
-      }
-    }
-  },
-  "chat_tabs_placeholder": {
-    "message": "Type @ to mention a tab"
-  },
-  "chat_tabs_noResults": {
-    "message": "No tabs found"
-  },
-  "chat_tabs_select": {
-    "message": "Select tab"
-  },
-  "chat_commands_suggestions": {
-    "message": "Command suggestions"
-  },
-  "chat_commands_noMatch": {
-    "message": "No matching commands found"
-  },
-  "chat_context_currentTab": {
-    "message": "Current Tab"
+    "message": "Cot"
   },
   "options_customCommands_title": {
     "message": "Snippets"
@@ -118,20 +13,8 @@
   "options_customCommands_add": {
     "message": "Add snippet"
   },
-  "options_customCommands_command": {
-    "message": "Snippet"
-  },
-  "options_customCommands_description": {
-    "message": "Description"
-  },
-  "options_customCommands_prompt": {
-    "message": "Prompt"
-  },
   "options_customCommands_enabled": {
     "message": "Enabled"
-  },
-  "options_customCommands_actions": {
-    "message": "Actions"
   },
   "options_customCommands_edit": {
     "message": "Edit"
@@ -145,12 +28,6 @@
   "options_customCommands_cancel": {
     "message": "Cancel"
   },
-  "options_customCommands_addNew": {
-    "message": "Add New Snippet"
-  },
-  "options_customCommands_editShortcut": {
-    "message": "Edit Snippet"
-  },
   "options_customCommands_commandPlaceholder": {
     "message": "e.g., @translate"
   },
@@ -163,134 +40,11 @@
   "options_customCommands_deleteConfirm": {
     "message": "Are you sure you want to delete this snippet?"
   },
-  "options_customCommands_mode": {
-    "message": "Mode"
-  },
-  "options_customCommands_mode_agent": {
-    "message": "Agent"
-  },
-  "options_customCommands_mode_ask": {
-    "message": "Ask"
-  },
-  "options_customCommands_mode_scraper": {
-    "message": "Scraper"
-  },
   "options_customCommands_validation_commandRequired": {
     "message": "Snippet is required"
   },
-  "options_customCommands_validation_descriptionRequired": {
-    "message": "Description is required"
-  },
   "options_customCommands_validation_promptRequired": {
     "message": "Prompt is required"
-  },
-  "chat_input_placeholder": {
-    "message": "What can I help you with?"
-  },
-  "chat_input_form": {
-    "message": "Chat input form"
-  },
-  "chat_input_editor": {
-    "message": "Message input"
-  },
-  "chat_history_title": {
-    "message": "Chat History"
-  },
-  "chat_history_empty": {
-    "message": "No chat history available"
-  },
-  "chat_history_bookmark": {
-    "message": "Bookmark session"
-  },
-  "chat_history_delete": {
-    "message": "Delete session"
-  },
-  "chat_history_cleanAll": {
-    "message": "Clean All"
-  },
-  "chat_history_cleanAll_confirm": {
-    "message": "Are you sure you want to delete all chat history? This action cannot be undone."
-  },
-  "chat_history_cleanAll_confirmTitle": {
-    "message": "Delete All Chat History"
-  },
-  "chat_history_cleanAll_success": {
-    "message": "All chat history has been deleted successfully."
-  },
-  "chat_bookmarks_header": {
-    "message": "Quick Start"
-  },
-  "chat_bookmarks_saveEdit": {
-    "message": "Save changes"
-  },
-  "chat_bookmarks_cancelEdit": {
-    "message": "Cancel changes"
-  },
-  "chat_bookmarks_edit": {
-    "message": "Edit bookmark title"
-  },
-  "chat_bookmarks_delete": {
-    "message": "Delete bookmark"
-  },
-  "chat_replay_starting": {
-    "message": "Starting replay of task:\n\n\"$TASK$\"",
-    "placeholders": {
-      "task": {
-        "content": "$1",
-        "example": "Navigate to example.com"
-      }
-    }
-  },
-  "chat_replay_failed": {
-    "message": "Replay failed: $ERROR_MESSAGE$",
-    "placeholders": {
-      "error_message": {
-        "content": "$1",
-        "example": "Connection timeout"
-      }
-    }
-  },
-  "chat_replay_invalidArgs": {
-    "message": "Invalid arguments. Please use the format: @replay <historySessionId>"
-  },
-  "chat_replay_disabled": {
-    "message": "Replay is disabled in general settings. Please enable \"Replay Historical Tasks\" in the extension settings to use this feature."
-  },
-  "chat_replay_noHistory": {
-    "message": "No action history found for session \"$SESSION_ID$...\". This session may not contain replayable actions.\n\nIt's a replay session itself (replay sessions cannot be replayed again), or it was created before the replay feature was available.",
-    "placeholders": {
-      "session_id": {
-        "content": "$1",
-        "example": "abc123def456789"
-      }
-    }
-  },
-  "chat_stt_processing": {
-    "message": "Processing speech..."
-  },
-  "chat_stt_recording_stop": {
-    "message": "Stop recording"
-  },
-  "chat_stt_input_start": {
-    "message": "Start voice input"
-  },
-  "chat_stt_processingFailed": {
-    "message": "Failed to process speech recording"
-  },
-  "chat_stt_recognitionFailed": {
-    "message": "Speech recognition failed"
-  },
-  "chat_stt_microphone_permissionDenied": {
-    "message": "Microphone access denied. Please enable microphone permissions in Chrome settings."
-  },
-  "chat_stt_microphone_accessFailed": {
-    "message": "Failed to access microphone. "
-  },
-  "chat_stt_microphone_grantPermission": {
-    "message": "Please grant microphone permission."
-  },
-  "chat_stt_microphone_notFound": {
-    "message": "No microphone found."
   },
   "permissions_microphone_title": {
     "message": "Enable Voice Input"
@@ -325,134 +79,50 @@
   "permissions_microphone_alreadyGrantedButton": {
     "message": "Permission Already Granted"
   },
-  "options_nav_header": {
-    "message": "Settings"
-  },
-  "options_tabs_general": {
-    "message": "General"
-  },
-  "options_tabs_models": {
-    "message": "Models"
-  },
-  "options_tabs_firewall": {
-    "message": "Firewall"
-  },
-  "options_tabs_notion": {
-    "message": "Notion"
-  },
   "options_tabs_snippets": {
     "message": "Snippets"
   },
-  "options_general_header": {
-    "message": "General"
-  },
-  "options_general_maxSteps": {
-    "message": "Max Steps per Task"
-  },
-  "options_general_maxSteps_desc": {
-    "message": "Step limit per task"
-  },
-  "options_general_maxActions": {
-    "message": "Max Actions per Step"
-  },
-  "options_general_maxActions_desc": {
-    "message": "Action limit per step"
-  },
-  "options_general_maxFailures": {
-    "message": "Failure Tolerance"
-  },
-  "options_general_maxFailures_desc": {
-    "message": "How many consecutive failures before stopping"
-  },
-  "options_general_enableVision": {
-    "message": "Enable Vision"
-  },
-  "options_general_enableVision_desc": {
-    "message": "Use vision capability of LLMs (consumes more tokens for better results)"
-  },
   "options_general_displayHighlights": {
-    "message": "Display Highlights"
+    "message": "Highlight what Cot clicks"
   },
   "options_general_displayHighlights_desc": {
-    "message": "Show visual highlights on interactive elements (e.g. buttons, links, etc.)"
-  },
-  "options_general_planningInterval": {
-    "message": "Replanning Frequency"
-  },
-  "options_general_planningInterval_desc": {
-    "message": "Reconsider and update the plan every [Number] steps"
-  },
-  "options_general_minWaitPageLoad": {
-    "message": "Page Load Wait Time"
-  },
-  "options_general_minWaitPageLoad_desc": {
-    "message": "Minimum wait time after page loads (250-5000ms)"
-  },
-  "options_general_replayHistoricalTasks": {
-    "message": "Replay Historical Tasks( experimental )"
-  },
-  "options_general_replayHistoricalTasks_desc": {
-    "message": "Enable storing and replaying of agent step history (experimental, may have issues)"
-  },
-  "options_general_defaultOutputLanguage": {
-    "message": "Default Output Language"
-  },
-  "options_general_defaultOutputLanguage_desc": {
-    "message": "Reply language is a Cot setting (Settings → Reply language), shared by summaries, Ask mode, snippets and every Cot app."
-  },
-  "options_general_defaultOutputLanguage_open": {
-    "message": "Open Cot settings"
+    "message": "Outline the buttons and links Cot can act on while it works."
   },
   "options_general_homePageUrl": {
-    "message": "Default Start Page"
+    "message": "Start page"
   },
   "options_general_homePageUrl_desc": {
-    "message": "Page to open when no suitable tab is available"
+    "message": "Opened when a task needs a tab and none fits."
   },
   "options_general_homePageUrl_placeholder": {
     "message": "https://www.google.com"
-  },
-  "options_general_uiLanguage": {
-    "message": "Interface Language"
-  },
-  "options_general_uiLanguage_desc": {
-    "message": "Choose the display language for the extension interface"
-  },
-  "options_general_enableBuiltInAI": {
-    "message": "Enable Built-in AI"
-  },
-  "options_general_enableBuiltInAI_desc": {
-    "message": "Use Chrome's built-in Nano AI instead of configured LLM providers for Ask mode and custom commands"
   },
   "options_general_autoSummary": {
     "message": "Summarize pages automatically"
   },
   "options_general_autoSummary_desc": {
-    "message": "When the side panel opens, and when you switch tabs or a page loads, Cot summarizes the page in your chat. A page summarized in the last 30 minutes is skipped."
+    "message": "When you open the side panel, switch tabs or go to another page, Cot summarizes it in a new chat. Coming back to a page reopens its chat."
   },
   "options_general_customSummaryPrompt": {
-    "message": "Default Summary Prompt"
+    "message": "Summary prompt"
   },
   "options_general_customSummaryPrompt_desc": {
-    "message": "This prompt will be used when no domain-specific prompt matches"
-  },
-  "options_general_customSummaryPrompt_placeholder": {
-    "message": "Enter your default summary prompt..."
+    "message": "Leave empty to use the default below."
   },
   "options_general_domainPrompts_title": {
-    "message": "Domain-Specific Summary Prompts"
+    "message": "Per-site prompts"
   },
   "options_general_domainPrompts_desc": {
-    "message": "Configure custom summary prompts for specific domains. These will override the default prompt."
+    "message": "Added to the summary prompt on these sites."
   },
   "options_general_domainPrompts_domainPlaceholder": {
-    "message": "Enter domain (e.g., github.com)"
+    "message": "Site, e.g. github.com"
   },
   "options_general_domainPrompts_promptPlaceholder": {
-    "message": "Enter custom summary prompt for this domain..."
+    "message": "What to focus on for this site…"
   },
   "options_general_domainPrompts_add": {
-    "message": "Add Domain Prompt"
+    "message": "Add"
   },
   "options_general_domainPrompts_update": {
     "message": "Update"
@@ -461,16 +131,13 @@
     "message": "Remove"
   },
   "options_general_domainPrompts_empty": {
-    "message": "No domain-specific prompts configured"
+    "message": "No per-site prompts yet."
   },
   "options_firewall_header": {
-    "message": "Firewall"
+    "message": "Site firewall"
   },
   "options_firewall_enableToggle": {
-    "message": "Enable Firewall"
-  },
-  "options_firewall_toggleFirewall_a11y": {
-    "message": "Toggle Firewall"
+    "message": "Use the firewall"
   },
   "options_firewall_allowList_header": {
     "message": "Allow List"
@@ -493,709 +160,44 @@
   "options_firewall_btnRemove": {
     "message": "Remove"
   },
-  "options_firewall_howItWorks_header": {
-    "message": "How the Firewall Works"
-  },
-  "options_firewall_howItWorks": {
-    "message": "The firewall contains a deny list and an allow list.\nIf both lists are empty, all URLs are allowed\nDeny list takes priority - if a URL matches any deny list entry, it's blocked\nWhen allow list is empty, all non-denied URLs are allowed\nWhen allow list is not empty, only matching URLs are allowed\nWildcards are NOT supported yet\nAllow list is preferred over deny list"
-  },
-  "bg_errors_noTabId": {
-    "message": "No tab ID provided"
-  },
-  "bg_errors_noTaskId": {
-    "message": "No task ID provided"
-  },
-  "bg_errors_noRunningTask": {
-    "message": "No running task"
-  },
-  "bg_cmd_newTask_noTask": {
-    "message": "No task provided"
-  },
-  "bg_cmd_followUpTask_noTask": {
-    "message": "No follow up task provided"
-  },
-  "bg_cmd_followUpTask_cleaned": {
-    "message": "Executor was cleaned up, can not add follow-up task"
-  },
-  "bg_cmd_resumeTask_noTask": {
-    "message": "No task to resume"
-  },
-  "bg_cmd_state_printed": {
-    "message": "State printed to console"
-  },
-  "bg_cmd_state_failed": {
-    "message": "Failed to get state"
-  },
-  "bg_cmd_nohighlight_ok": {
-    "message": "highlight removed"
-  },
-  "bg_cmd_stt_noAudioData": {
-    "message": "No audio data provided"
-  },
-  "bg_cmd_stt_failed": {
-    "message": "Speech recognition failed"
-  },
-  "bg_cmd_replay_noHistory": {
-    "message": "No history session ID provided"
-  },
-  "bg_cmd_replay_failed": {
-    "message": "Replay failed"
-  },
-  "bg_setup_noApiKeys": {
-    "message": "Please configure API keys in the settings first"
-  },
-  "bg_setup_noProvider": {
-    "message": "Provider $PROVIDER$ not found in the settings",
-    "placeholders": {
-      "provider": {
-        "content": "$1",
-        "example": "openai"
-      }
-    }
-  },
-  "bg_setup_noNavigatorModel": {
-    "message": "Please choose a model for the navigator in the settings first"
-  },
-  "exec_errors_maxStepsReached": {
-    "message": "Max steps reached"
-  },
-  "exec_errors_maxFailuresReached": {
-    "message": "Max failures reached"
-  },
-  "exec_task_cancel": {
-    "message": "Task cancelled"
-  },
-  "exec_task_pause": {
-    "message": "Task paused"
-  },
-  "exec_task_fail": {
-    "message": "Task failed: \n\n$ERROR_MESSAGE$",
-    "placeholders": {
-      "error_message": {
-        "content": "$1",
-        "example": "Connection timeout"
-      }
-    }
-  },
-  "exec_replay_cancel": {
-    "message": "Replay cancelled"
-  },
-  "exec_replay_ok": {
-    "message": "Replay completed"
-  },
-  "exec_replay_fail": {
-    "message": "Replay failed: \n\n$ERROR_MESSAGE$",
-    "placeholders": {
-      "error_message": {
-        "content": "$1",
-        "example": "Network error"
-      }
-    }
-  },
-  "exec_replay_historyNotFound": {
-    "message": "History not found"
-  },
-  "exec_replay_historyEmpty": {
-    "message": "History is empty"
-  },
-  "exec_replay_navigating": {
-    "message": "Navigating to starting URL: $URL$",
-    "placeholders": {
-      "url": {
-        "content": "$1",
-        "example": "https://example.com"
-      }
-    }
-  },
-  "exec_replay_contextLoaded": {
-    "message": "Loaded previous execution context"
-  },
-  "exec_replay_starting": {
-    "message": "Re-executing task with historical guidance"
-  },
-  "act_searchGoogle_start": {
-    "message": "Searching for \"$QUERY$\" in Google",
-    "placeholders": {
-      "query": {
-        "content": "$1",
-        "example": "weather today"
-      }
-    }
-  },
-  "act_searchGoogle_ok": {
-    "message": "Searched for \"$QUERY$\" in Google",
-    "placeholders": {
-      "query": {
-        "content": "$1",
-        "example": "weather today"
-      }
-    }
-  },
-  "act_goToUrl_start": {
-    "message": "Navigating to $URL$",
-    "placeholders": {
-      "url": {
-        "content": "$1",
-        "example": "https://example.com"
-      }
-    }
-  },
-  "act_goToUrl_ok": {
-    "message": "Navigated to $URL$",
-    "placeholders": {
-      "url": {
-        "content": "$1",
-        "example": "https://example.com"
-      }
-    }
-  },
-  "act_goBack_start": {
-    "message": "Navigating back"
-  },
-  "act_goBack_ok": {
-    "message": "Navigated back"
-  },
-  "act_wait_start": {
-    "message": "Waiting for $SECONDS$ seconds",
-    "placeholders": {
-      "seconds": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "act_wait_ok": {
-    "message": "$SECONDS$ seconds elapsed",
-    "placeholders": {
-      "seconds": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "act_click_start": {
-    "message": "Click element with index $INDEX$",
-    "placeholders": {
-      "index": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "act_errors_elementNotExist": {
-    "message": "Element with index $INDEX$ does not exist - retry or use alternative actions",
-    "placeholders": {
-      "index": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "act_errors_elementNoLongerAvailable": {
-    "message": "Element no longer available with index $INDEX$ - most likely the page changed",
-    "placeholders": {
-      "index": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "act_click_fileUploader": {
-    "message": "Index $INDEX$ - has an element which opens file upload dialog. To upload files please use a specific function to upload files",
-    "placeholders": {
-      "index": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "act_click_ok": {
-    "message": "Clicked button with index $INDEX$: $TEXT$",
-    "placeholders": {
-      "index": {
-        "content": "$1",
-        "example": "5"
-      },
-      "text": {
-        "content": "$2",
-        "example": "Submit Button"
-      }
-    }
-  },
-  "act_click_newTabOpened": {
-    "message": "New tab opened - switching to it"
-  },
-  "act_inputText_start": {
-    "message": "Input text into index $INDEX$",
-    "placeholders": {
-      "index": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "act_inputText_ok": {
-    "message": "Input $TEXT$ into index $INDEX$",
-    "placeholders": {
-      "text": {
-        "content": "$1",
-        "example": "Hello World"
-      },
-      "index": {
-        "content": "$2",
-        "example": "5"
-      }
-    }
-  },
-  "act_switchTab_start": {
-    "message": "Switching to tab $TAB_ID$",
-    "placeholders": {
-      "tab_id": {
-        "content": "$1",
-        "example": "123456"
-      }
-    }
-  },
-  "act_switchTab_ok": {
-    "message": "Switched to tab $TAB_ID$",
-    "placeholders": {
-      "tab_id": {
-        "content": "$1",
-        "example": "123456"
-      }
-    }
-  },
-  "act_openTab_start": {
-    "message": "Opening $URL$ in new tab",
-    "placeholders": {
-      "url": {
-        "content": "$1",
-        "example": "https://example.com"
-      }
-    }
-  },
-  "act_openTab_ok": {
-    "message": "Opened $URL$ in new tab",
-    "placeholders": {
-      "url": {
-        "content": "$1",
-        "example": "https://example.com"
-      }
-    }
-  },
-  "act_closeTab_start": {
-    "message": "Closing tab $TAB_ID$",
-    "placeholders": {
-      "tab_id": {
-        "content": "$1",
-        "example": "123456"
-      }
-    }
-  },
-  "act_closeTab_ok": {
-    "message": "Closed tab $TAB_ID$",
-    "placeholders": {
-      "tab_id": {
-        "content": "$1",
-        "example": "123456"
-      }
-    }
-  },
-  "act_cache_start": {
-    "message": "Caching findings: $CONTENT$",
-    "placeholders": {
-      "content": {
-        "content": "$1",
-        "example": "User preferences saved"
-      }
-    }
-  },
-  "act_cache_ok": {
-    "message": "Cached findings: $CONTENT$",
-    "placeholders": {
-      "content": {
-        "content": "$1",
-        "example": "User preferences saved"
-      }
-    }
-  },
-  "act_cache_ok_ref": {
-    "message": "Cached findings: $ID$",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "cache_1"
-      }
-    }
-  },
-  "act_scrollToPercent_start": {
-    "message": "Scroll to percent: $PERCENT$",
-    "placeholders": {
-      "percent": {
-        "content": "$1",
-        "example": "50"
-      }
-    }
-  },
-  "act_scrollToPercent_ok": {
-    "message": "Scrolled to percent: $PERCENT$",
-    "placeholders": {
-      "percent": {
-        "content": "$1",
-        "example": "50"
-      }
-    }
-  },
-  "act_scrollToTop_start": {
-    "message": "Scroll to top"
-  },
-  "act_scrollToTop_ok": {
-    "message": "Scrolled to top"
-  },
-  "act_scrollToBottom_start": {
-    "message": "Scroll to bottom"
-  },
-  "act_scrollToBottom_ok": {
-    "message": "Scrolled to bottom"
-  },
-  "act_previousPage_start": {
-    "message": "Scroll to previous page"
-  },
-  "act_previousPage_ok": {
-    "message": "Scrolled to previous page"
-  },
-  "act_nextPage_start": {
-    "message": "Scroll to next page"
-  },
-  "act_nextPage_ok": {
-    "message": "Scrolled to next page"
-  },
-  "act_errors_alreadyAtTop": {
-    "message": "Element with index $INDEX$ is already at top, cannot scroll to previous page",
-    "placeholders": {
-      "index": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "act_errors_pageAlreadyAtTop": {
-    "message": "Already at top of page, cannot scroll to previous page"
-  },
-  "act_errors_alreadyAtBottom": {
-    "message": "Element with index $INDEX$ is already at bottom, cannot scroll to next page",
-    "placeholders": {
-      "index": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "act_errors_pageAlreadyAtBottom": {
-    "message": "Already at bottom of page, cannot scroll to next page"
-  },
-  "act_scrollToText_start": {
-    "message": "Scroll to text: $TEXT$, occurrence $OCCURRENCE$",
-    "placeholders": {
-      "text": {
-        "content": "$1",
-        "example": "Contact Us"
-      },
-      "occurrence": {
-        "content": "$2",
-        "example": "2"
-      }
-    }
-  },
-  "act_scrollToText_ok": {
-    "message": "Scrolled to text: $TEXT$, occurrence $OCCURRENCE$",
-    "placeholders": {
-      "text": {
-        "content": "$1",
-        "example": "Contact Us"
-      },
-      "occurrence": {
-        "content": "$2",
-        "example": "2"
-      }
-    }
-  },
-  "act_scrollToText_notFound": {
-    "message": "Text '$TEXT$' (occurrence $OCCURRENCE$) not found or not visible",
-    "placeholders": {
-      "text": {
-        "content": "$1",
-        "example": "Contact Us"
-      },
-      "occurrence": {
-        "content": "$2",
-        "example": "2"
-      }
-    }
-  },
-  "act_scrollToText_failed": {
-    "message": "Failed to scroll to text: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Element not found"
-      }
-    }
-  },
-  "act_sendKeys_start": {
-    "message": "Send keys: $KEYS$",
-    "placeholders": {
-      "keys": {
-        "content": "$1",
-        "example": "Enter"
-      }
-    }
-  },
-  "act_sendKeys_ok": {
-    "message": "Sent keys: $KEYS$",
-    "placeholders": {
-      "keys": {
-        "content": "$1",
-        "example": "Enter"
-      }
-    }
-  },
-  "act_getDropdownOptions_start": {
-    "message": "Getting options from dropdown with index $INDEX$",
-    "placeholders": {
-      "index": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "act_getDropdownOptions_useExactText": {
-    "message": "Use the exact text string in select_dropdown_option"
-  },
-  "act_getDropdownOptions_ok": {
-    "message": "Got $COUNT$ options from dropdown",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "act_getDropdownOptions_noOptions": {
-    "message": "No options found in dropdown"
-  },
-  "act_getDropdownOptions_failed": {
-    "message": "Failed to get dropdown options: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Element not found"
-      }
-    }
-  },
-  "act_selectDropdownOption_start": {
-    "message": "Select option \"$TEXT$\" from dropdown with index $INDEX$",
-    "placeholders": {
-      "text": {
-        "content": "$1",
-        "example": "Option 1"
-      },
-      "index": {
-        "content": "$2",
-        "example": "5"
-      }
-    }
-  },
-  "act_selectDropdownOption_ok": {
-    "message": "Selected option \"$TEXT$\" from dropdown with index $INDEX$",
-    "placeholders": {
-      "text": {
-        "content": "$1",
-        "example": "Option 1"
-      },
-      "index": {
-        "content": "$2",
-        "example": "5"
-      }
-    }
-  },
-  "act_selectDropdownOption_notSelect": {
-    "message": "Cannot select option: Element with index $INDEX$ is a $TAG_NAME$, not a SELECT",
-    "placeholders": {
-      "index": {
-        "content": "$1",
-        "example": "5"
-      },
-      "tag_name": {
-        "content": "$2",
-        "example": "DIV"
-      }
-    }
-  },
-  "act_selectDropdownOption_failed": {
-    "message": "Failed to select option: $ERROR$",
-    "placeholders": {
-      "error": {
-        "content": "$1",
-        "example": "Option not found"
-      }
-    }
-  },
-  "act_goForward_start": {
-    "message": "Navigating forward"
-  },
-  "act_goForward_ok": {
-    "message": "Navigated forward"
-  },
-  "act_refreshPage_start": {
-    "message": "Refreshing page"
-  },
-  "act_refreshPage_ok": {
-    "message": "Page refreshed"
-  },
-  "act_pressKey_start": {
-    "message": "Pressing key $KEY$",
-    "placeholders": {
-      "key": {
-        "content": "$1",
-        "example": "Enter"
-      }
-    }
-  },
-  "act_pressKey_ok": {
-    "message": "Pressed key $KEY$",
-    "placeholders": {
-      "key": {
-        "content": "$1",
-        "example": "Enter"
-      }
-    }
-  },
-  "act_scrollBy_start": {
-    "message": "Scrolling by $Y$ pixels",
-    "placeholders": {
-      "y": {
-        "content": "$1",
-        "example": "100"
-      }
-    }
-  },
-  "act_scrollBy_ok": {
-    "message": "Scrolled by $Y$ pixels",
-    "placeholders": {
-      "y": {
-        "content": "$1",
-        "example": "100"
-      }
-    }
-  },
-  "act_getTabs_start": {
-    "message": "Getting tab information"
-  },
-  "act_getTabs_ok": {
-    "message": "Found $COUNT$ tabs",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "act_getUrl_start": {
-    "message": "Getting current URL"
-  },
-  "act_getUrl_ok": {
-    "message": "Current URL: $URL$",
-    "placeholders": {
-      "url": {
-        "content": "$1",
-        "example": "https://example.com"
-      }
-    }
-  },
-  "act_getTitle_start": {
-    "message": "Getting page title"
-  },
-  "act_getTitle_ok": {
-    "message": "Page title: $TITLE$",
-    "placeholders": {
-      "title": {
-        "content": "$1",
-        "example": "Example Page"
-      }
-    }
-  },
-  "act_screenshot_start": {
-    "message": "Taking screenshot"
-  },
-  "act_screenshot_ok": {
-    "message": "Screenshot captured"
-  },
-  "feedback_copy_success": {
-    "message": "Copied to clipboard"
-  },
-  "feedback_copy_fail": {
-    "message": "Failed to copy"
-  },
-  "feedback_copy_title": {
-    "message": "Copy"
-  },
-  "feedback_thumbsUp_title": {
-    "message": "Good response"
-  },
-  "feedback_thumbsDown_title": {
-    "message": "Bad response"
-  },
-  "feedback_thumbsDown_success": {
-    "message": "Thank you for your feedback"
-  },
-  "feedback_thumbsDown_fail": {
-    "message": "Failed to submit feedback"
-  },
-  "feedback_button_title": {
-    "message": "Send Feedback"
-  },
-  "feedback_dialog_title": {
-    "message": "Share Your Feedback"
-  },
-  "feedback_dialog_placeholder": {
-    "message": "Tell us what you think or report an issue..."
-  },
-  "feedback_dialog_submit": {
-    "message": "Submit"
-  },
-  "feedback_dialog_cancel": {
-    "message": "Cancel"
-  },
-  "feedback_dialog_success": {
-    "message": "Thank you for your feedback!"
-  },
-  "feedback_dialog_fail": {
-    "message": "Failed to submit feedback"
-  },
-  "integration_sync_error": {
-    "message": "Failed to sync to $SERVICE$: $ERROR$",
-    "placeholders": {
-      "service": {
-        "content": "$1",
-        "example": "Notion"
-      },
-      "error": {
-        "content": "$2",
-        "example": "Network error"
-      }
-    }
-  },
-  "metrics_executionTime": {
-    "message": "Execution time"
-  },
-  "metrics_tokens": {
-    "message": "tokens used"
-  },
-  "metrics_inputTokens": {
-    "message": "Input"
-  },
-  "metrics_outputTokens": {
-    "message": "Output"
+  "options_title": {
+    "description": "options_title",
+    "message": "Cot extension"
+  },
+  "options_tabs_summaries": {
+    "description": "options_tabs_summaries",
+    "message": "Page summaries"
+  },
+  "options_tabs_browser": {
+    "description": "options_tabs_browser",
+    "message": "Browser control"
+  },
+  "options_cotSettings": {
+    "description": "options_cotSettings",
+    "message": "Model, language & more"
+  },
+  "options_cotSettings_desc": {
+    "description": "options_cotSettings_desc",
+    "message": "Set in Cot, for all your apps"
+  },
+  "options_summaries_desc": {
+    "description": "options_summaries_desc",
+    "message": "What the side panel's Summarize button and auto-summary ask Cot. Replies use your Cot reply language."
+  },
+  "options_browser_header": {
+    "description": "options_browser_header",
+    "message": "When Cot uses this browser"
+  },
+  "options_browser_desc": {
+    "description": "options_browser_desc",
+    "message": "Any Cot chat can read pages, click and type here while you're signed in to the extension."
+  },
+  "options_firewall_desc": {
+    "description": "options_firewall_desc",
+    "message": "Limit which sites Cot may open. The deny list wins; a non-empty allow list blocks every other site. No wildcards."
+  },
+  "options_customCommands_desc": {
+    "description": "options_customCommands_desc",
+    "message": "Prompts you run on the open page: tap one in the side panel, or type /name or @name. Use {{pageTitle}}, {{pageUrl}} and {{userInput}}."
   }
 }

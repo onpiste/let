@@ -113,24 +113,6 @@ export interface BrowserState extends PageState {
   // browser_errors: string[];
 }
 
-export class BrowserStateHistory {
-  url: string;
-  title: string;
-  interactedElements: (DOMHistoryElement | null)[];
-  // screenshot is too large to store in the history
-  // screenshot: string | null;
-
-  constructor(
-    state: BrowserState,
-    interactedElements?: (DOMHistoryElement | null)[]
-  ) {
-    this.url = state.url;
-    this.title = state.title;
-    this.interactedElements = interactedElements ?? [];
-    // this.screenshot = state.screenshot;
-  }
-}
-
 class BrowserError extends Error {
   /**
    * Base class for all browser errors

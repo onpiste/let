@@ -62,11 +62,7 @@ const manifest = withOperaSidebar(
     version: packageJson.version,
     description: "__MSG_app_metadata_description__",
     // All sites, which includes the Cot deployment (VITE_COT_URL).
-    host_permissions: [
-      "*://*/*",
-      "http://localhost:19668/*",
-      "http://127.0.0.1:12315/*"
-    ],
+    host_permissions: ["*://*/*"],
     permissions: [
       "storage",
       // Cot sign-in (chrome.identity.launchWebAuthFlow).
@@ -85,9 +81,18 @@ const manifest = withOperaSidebar(
       type: "module"
     },
     action: {
-      default_icon: "icon-128.png"
+      default_title: "__MSG_app_metadata_name__",
+      default_icon: {
+        16: "icon-16.png",
+        32: "icon-32.png",
+        48: "icon-48.png",
+        128: "icon-128.png"
+      }
     },
     icons: {
+      16: "icon-16.png",
+      32: "icon-32.png",
+      48: "icon-48.png",
       128: "icon-128.png"
     },
     content_scripts: [
@@ -109,6 +114,7 @@ const manifest = withOperaSidebar(
           "*.js",
           "*.css",
           "*.svg",
+          "icon-48.png",
           "icon-128.png",
           "permission/index.html",
           "permission/permission.js"

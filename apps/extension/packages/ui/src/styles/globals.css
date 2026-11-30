@@ -1,9 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@plugin "@tailwindcss/typography";
-@source "../../../apps/**/*.{ts,tsx}";
-@source "../../../components/**/*.{ts,tsx}";
+/* The options page and these components. */
+@source "../../../../pages/options/src/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 @custom-variant dark (&:is(.dark *));
 
@@ -124,98 +123,4 @@
   body {
     @apply bg-background text-foreground;
   }
-}
-
-/* 自定义颜色选择器样式 */
-.react-colorful {
-  width: 240px !important;
-  height: 200px !important;
-}
-
-/* HEX选择器的饱和度/亮度面板 */
-.react-colorful__saturation {
-  border-radius: 4px 4px 0 0;
-}
-
-/* HSL和RGB选择器的渐变面板 */
-.react-colorful__hue,
-.react-colorful__alpha {
-  height: 20px !important;
-  border-radius: 0 0 4px 4px;
-}
-
-/* 交互指示器（拖动的圆点） */
-.react-colorful__saturation-pointer,
-.react-colorful__hue-pointer,
-.react-colorful__alpha-pointer {
-  width: 16px !important;
-  height: 16px !important;
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-    text-autospace: normal;
-  }
-}
-
-.prose {
-  margin: 0 !important;
-}
-
-pre {
-  padding: 2px 0 !important;
-  width: inherit !important;
-  overflow-x: auto;
-}
-
-pre > code {
-  display: grid;
-  max-width: inherit !important;
-  padding: 14px 0 !important;
-}
-
-.code-line {
-  padding: 0.75px 18px;
-}
-
-.line-number::before {
-  display: inline-block;
-  width: 1rem;
-  margin-right: 22px;
-  margin-left: -2px;
-  color: rgb(110, 110, 110);
-  content: attr(line);
-  font-size: 13.5px;
-  text-align: right;
-}
-
-blockquote > p::before {
-  display: none;
-}
-
-.highlight-line {
-  @apply dark:bg-stone-900/95;
-  @apply bg-stone-200/90;
-}
-
-.rehype-code-title {
-  @apply px-2;
-  @apply -mb-8;
-  @apply w-full;
-  @apply text-sm;
-  @apply pt-1;
-  @apply pb-5;
-  @apply font-normal;
-  @apply tracking-wider;
-  @apply font-medium;
-  font-family: var(--font-code) !important;
-}
-
-.highlight-comp > code {
-  background-color: transparent !important;
 }

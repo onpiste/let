@@ -1,19 +1,12 @@
 import { BROWSER_LINK_OPS, type BrowserLinkOp } from "@cot/shared";
 
 import type BrowserContext from "../browser/context";
-import {
-  extractMainContent,
-  getYouTubeTranscriptData,
-  isYouTubeVideoPage
-} from "../browser/dom/service";
-import type { RpcHandler } from "../mcp/host-manager";
+import { readPageContent } from "../page-content";
 import { extractTable } from "./table";
 
 /** What the operations need from the service worker. */
 export type OperationDeps = {
   browserContext: BrowserContext;
-  /** The extension's own agent (RunTaskHandler.handleRunTask). */
-  runTask: RpcHandler;
 };
 
 type Params = Record<string, unknown>;
@@ -77,8 +70,7 @@ async function element({ browserContext }: OperationDeps, index: number) {
 
 /**
  * Runs one BrowserLink operation from Cot (see BROWSER_LINK_OPS in
- * @cot/shared) on the user's browser, with the same page primitives the
- * extension's Navigator agent uses.
+ * @cot/shared) on the user's browser with the extension's page primitives.
  */
 export async function runOperation(
   operation: BrowserLinkOp,
@@ -89,15 +81,8 @@ export async function runOperation(
   switch (operation) {
     case BROWSER_LINK_OPS.state:
       return await state(deps);
-    case BROWSER_LINK_OPS.readPage: {
-      const tabId = await tabOf(params, deps);
-      const tab = await chrome.tabs.get(tabId);
-      // A video page's words are in its transcript, not its HTML.
-      if (tab.url && isYouTubeVideoPage(tab.url)) {
-        return await getYouTubeTranscriptData(tabId);
-      }
-      return await extractMainContent(tabId, { format: "markdown" });
-    }
+    case BROWSER_LINK_OPS.readPage:
+      return await readPageContent(await tabOf(params, deps));
     case BROWSER_LINK_OPS.extractTable:
       return await extractTable(
         await tabOf(params, deps),
@@ -142,15 +127,6 @@ export async function runOperation(
     case BROWSER_LINK_OPS.back:
       await (await browserContext.getCurrentPage()).goBack();
       return "Went back.";
-    case BROWSER_LINK_OPS.task: {
-      const response = await deps.runTask({
-        id: crypto.randomUUID(),
-        method: "run_task",
-        params: { task: str(params, "task") }
-      });
-      if (response.error) throw new Error(response.error.message);
-      return response.result;
-    }
     default:
       throw new Error(`Unknown browser operation: ${String(operation)}`);
   }

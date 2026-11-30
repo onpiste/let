@@ -20,7 +20,7 @@ type Pending = {
   timer: ReturnType<typeof setTimeout>;
 };
 
-/** Long enough for a page to load; `browserTask` passes its own. */
+/** Long enough for a page to load. */
 const CALL_TIMEOUT_MS = 60_000;
 const TAG = "browser";
 
@@ -106,8 +106,7 @@ export class BrowserLink extends DurableObject<Env> {
   /** Runs one operation in the user's browser. Throws when none is open. */
   async call(
     operation: string,
-    params: Record<string, unknown>,
-    timeoutMs = CALL_TIMEOUT_MS
+    params: Record<string, unknown>
   ): Promise<unknown> {
     const ws = this.socket();
     if (!ws) {
@@ -126,7 +125,7 @@ export class BrowserLink extends DurableObject<Env> {
         this.pending.delete(call.id);
         log.warn("browser", "Browser call timed out", { operation });
         reject(new Error(`The browser didn't answer ${operation} in time.`));
-      }, timeoutMs);
+      }, CALL_TIMEOUT_MS);
       this.pending.set(call.id, { resolve, reject, timer });
       ws.send(JSON.stringify(call));
     });

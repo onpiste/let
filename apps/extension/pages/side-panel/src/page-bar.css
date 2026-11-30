@@ -7,13 +7,25 @@
   flex-direction: column;
   gap: 6px;
 }
+/* One row that scrolls sideways, so a few snippets never push the
+   composer up; the edge fades to show there is more. */
 .page-bar-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+.page-bar-row::-webkit-scrollbar {
+  display: none;
 }
 .quick-action {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
   padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -22,8 +34,12 @@
   font-size: 13px;
   cursor: pointer;
 }
-.quick-action:hover {
-  box-shadow: var(--shadow);
+.quick-action:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+.quick-action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .quick-action:disabled {
   opacity: 0.5;
@@ -38,8 +54,9 @@
   max-width: 9rem;
 }
 .page-bar-note {
+  flex-shrink: 0;
   font-size: 12px;
-  opacity: 0.7;
+  color: var(--muted);
 }
 .page-bar-error {
   display: flex;

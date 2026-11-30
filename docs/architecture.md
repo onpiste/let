@@ -85,9 +85,10 @@ See [ADR 0006](adr/0006-browser-extension.md) and
 - Sign-in is the native flow (below, under iOS) through
   `chrome.identity.launchWebAuthFlow`, redirecting to
   `https://<extension-id>.chromiumapp.org/callback`.
-- The extension's own browser agent (`browserTask`) uses the user's model
-  through `LLM_BASE_PATH`; its logs go to `DEV_LOG_ROUTES.ingest` as source
-  `extension`. The deployment URL is a build-time setting, `VITE_COT_URL`.
+- The extension has no agent of its own: Cot's chat calls its step tools
+  (read, click, type, navigate) over BrowserLink. Its logs go to
+  `DEV_LOG_ROUTES.ingest` as source `extension`. The deployment URL is a
+  build-time setting, `VITE_COT_URL`.
 
 ### Desktop (`apps/desktop`)
 

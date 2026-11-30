@@ -60,41 +60,42 @@ backed by onpiste.work). To fit Cot:
 - **Side panel replaced**: onpiste's panel (its own chat, Ask, Agent and
   Scraper modes, history, snippets, summaries, Chrome built-in AI) is now
   Cot's chat. Its abilities became Cot browser tools: reading a page (with
-  YouTube transcripts), the table scraper, and the browser agent
-  (`browserTask`). The options page keeps only what still applies.
+  YouTube transcripts), the table scraper, and the click, type and navigate
+  steps. Ask mode, snippets and summaries are the side panel's page bar.
+- **Removed later as duplicates of Cot**: the Navigator and Planner agents
+  (Cot's chat runs the loop itself), the local MCP host that let other AI
+  tools drive the browser, onpiste's chat history, favorites, plans, usage
+  stats and cloud sync, and the unused UI components and i18n strings.
+- **The onpiste.work site** became `apps/site`: Cot's landing page, blog and
+  legal pages. Its accounts, Stripe plans, dashboard and API are gone.
 - **Renamed**: packages are `@cot/extension-*`, the UI and prompt tags say
   Cot. No `chrome.storage` key had "onpiste" in it, so existing data stays;
   only the floating button's saved position resets.
 - **Fixes on the way**: the prompt-injection guardrail now also strips forged
   `onpiste_*` wrapper tags, not only the old `nano_*` ones. The scraper now reads tables
   whose rows and cells have no CSS classes (it used to find zero rows, or
-  keep only the last column). The Navigator unpacks `AgentOutput`
-  pseudo-tool calls into the actions they name instead of failing the
-  step. The i18n build no longer rewrites `lib/i18n.ts`, and formats the
+  keep only the last column). The i18n build no longer rewrites `lib/i18n.ts`, and formats the
   files it generates. Dead files that nothing imported were removed.
 
 ## Not done yet
 
 - **Data migration from onpiste.work.** onpiste kept accounts, plans and
   credits, usage stats, cloud copies of extension settings and feedback in
-  its D1 database (`web/`, `web/drizzle/`). Cot has none of these. The plan:
+  its D1 database. Its schema is in git history (`apps/extension/web/drizzle/`
+  at commit `c3da462`). Cot has none of these. The plan:
   1. Map onpiste users to Cot users by Google account email (Cot keys
      assistants by Google `sub`, `google:<id>`, so match on first sign-in).
   2. Decide what to keep. Plans and credits have no Cot equivalent, since Cot
      uses per-user model keys and `DAILY_MESSAGE_LIMIT`. Extension settings
      and custom commands could become per-user state in the Assistant
      Durable Object, behind new `AssistantRpc` callables.
-  3. Export the D1 tables (`wrangler d1 export`), import them on first sign-in
-     or with a one-off script, then turn `CLOUD_SYNC_ENABLED` back on
-     against Cot endpoints.
-  4. Retire `web/` (the onpiste.work site) once nothing reads its data.
+  3. Export the D1 tables (`wrangler d1 export`) and import them on first
+     sign-in or with a one-off script.
+  4. Point onpiste.work at the Cot deployment once nothing reads its data.
      Chat history and settings stored in the browser (`chrome.storage`) are
      unaffected: they stay in the user's browser.
 - **Lint and strictness debt**: see the `apps/extension/**` override in
   `.oxlintrc.json` and `@cot/tsconfig/extension.json`.
-- **Usage limits**: Cot's LLM route doesn't count extension calls against
-  `DAILY_MESSAGE_LIMIT`. One agent task makes many calls, so this needs its
-  own budget.
 - **Parity**: the extension is a third client, separate from the web and iOS
   apps, with its own UI. Moving it onto Cot's design and Cot's chats (one
   history across web, iOS and the extension) is a follow-up.
