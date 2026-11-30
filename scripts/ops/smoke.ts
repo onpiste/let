@@ -17,6 +17,7 @@ import { config, parseFlags } from "../devlog/config";
  *   --url https://…   the deployment (default: COT_URL or wrangler's route)
  *   --version <sha>   the git sha that must be live (prefix match)
  *   --wait 90         seconds to wait for that version
+ *   --retry 60        seconds to keep rerunning failed checks
  *
  * A new public route or a new way the Worker can fail to boot belongs here.
  */
@@ -143,6 +144,31 @@ async function waitForHealth(
   return waitForHealth(base, version, deadline);
 }
 
+/**
+ * Runs every check, then reruns the failing ones until they pass or the
+ * deadline passes. Right after a deploy some edge locations still serve the
+ * previous version for a few seconds, even once /dev/health reports the new
+ * one, so a single miss isn't a failure.
+ */
+async function runChecks(
+  base: string,
+  deadline: number,
+  previous: (string | null)[] = CHECKS.map(() => "not run")
+): Promise<(string | null)[]> {
+  const results = await Promise.all(
+    CHECKS.map((check, i) =>
+      previous[i] === null
+        ? Promise.resolve(null)
+        : check.run(base).catch((error: unknown) => String(error))
+    )
+  );
+  if (results.every((r) => r === null) || Date.now() >= deadline) {
+    return results;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+  return runChecks(base, deadline, results);
+}
+
 export async function smoke(args: string[]) {
   const { flags } = parseFlags(args);
   const base = (flags.url || config.url).replace(/\/$/, "");
@@ -161,10 +187,9 @@ export async function smoke(args: string[]) {
       Date.now() + Number(flags.wait ?? 90) * 1000
     )
   );
-  const results = await Promise.all(
-    CHECKS.map((check) =>
-      check.run(base).catch((error: unknown) => String(error))
-    )
+  const results = await runChecks(
+    base,
+    Date.now() + Number(flags.retry ?? 60) * 1000
   );
   CHECKS.forEach((check, i) => record(check.name, results[i] ?? null));
 
