@@ -71,7 +71,7 @@ const CHECKS: Check[] = [
   }),
   expectStatus("/settings", 200, undefined, isHtml),
   // The public pages from apps/site.
-  expectStatus("/blog/", 200, undefined, contains("<h1>Blog</h1>")),
+  expectStatus("/blogs/", 200, undefined, contains("The latest from")),
   expectStatus("/sitemap.xml", 200, undefined, contains("<urlset")),
   expectStatus("/robots.txt", 200, undefined, contains("Sitemap:")),
   // Auth: the Worker answers, turns strangers away and can start sign-in.

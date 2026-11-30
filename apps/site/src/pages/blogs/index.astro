@@ -1,0 +1,41 @@
+---
+/** onpiste's blog index: a grid of post cards, newest first. */
+import Base from "../../layouts/base.astro";
+import { formatDate, publishedPosts } from "../../posts";
+import { SITE } from "../../site";
+
+const posts = await publishedPosts();
+---
+
+<Base title="Blog" description={`News, guides and updates from the ${SITE.name} team.`}>
+  <div class="mx-auto flex min-h-[70vh] w-full max-w-[1280px] flex-col gap-1 px-4 pt-2">
+    <div class="my-6 flex flex-col gap-2">
+      <h1 class="text-3xl">The latest from {SITE.name}</h1>
+      <p class="text-muted-foreground">All the latest posts and news, straight from the team.</p>
+    </div>
+    <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-8 md:grid-cols-3">
+      {
+        posts.map((post) => (
+          <a href={`/blogs/${post.id}/`} class="group flex flex-col items-start gap-2 rounded-md py-5">
+            {post.data.cover ? (
+              <img
+                src={post.data.cover}
+                alt=""
+                width="400"
+                height="300"
+                class="h-[240px] w-full rounded-md border object-cover"
+              />
+            ) : (
+              <div class="flex h-[240px] w-full items-center justify-center rounded-md border bg-card">
+                <img src="/icon.png" alt="" width="72" height="72" class="rounded-2xl" />
+              </div>
+            )}
+            <h3 class="my-2 pr-6 text-xl group-hover:text-primary">{post.data.title}</h3>
+            <p class="text-base text-muted-foreground">{post.data.description}</p>
+            <p class="mt-auto text-[13px] text-muted-foreground">{formatDate(post.data.date)}</p>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>

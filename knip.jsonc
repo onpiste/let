@@ -63,11 +63,6 @@
       // build.mjs resolves lib/i18n-dev.ts to it in production builds.
       "entry": ["lib/i18n-prod.ts"]
     },
-    "apps/site": {
-      // Markdown pages name it in their frontmatter (layout:), which knip
-      // doesn't read.
-      "entry": ["src/layouts/legal.astro"]
-    },
     "apps/extension/packages/hmr": {
       "entry": ["lib/injections/*.ts", "lib/initializers/*.ts"]
     }

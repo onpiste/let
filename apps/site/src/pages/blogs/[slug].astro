@@ -1,0 +1,81 @@
+---
+/**
+ * onpiste's blog post page: back link, the post in prose styles, share
+ * buttons, and BlogPosting + BreadcrumbList data for search engines.
+ */
+import { render } from "astro:content";
+
+import SocialShare from "../../components/social-share.astro";
+import Base from "../../layouts/base.astro";
+import { formatDate, publishedPosts } from "../../posts";
+import { SIGN_IN, SITE } from "../../site";
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, updated, author, cover, keywords } = post.data;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const home = new URL("/", Astro.site).href;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      headline: title,
+      description,
+      datePublished: date.toISOString(),
+      dateModified: (updated ?? date).toISOString(),
+      author: { "@type": "Organization", name: author },
+      publisher: {
+        "@type": "Organization",
+        name: SITE.name,
+        logo: { "@type": "ImageObject", url: new URL("/icon.png", Astro.site).href }
+      },
+      keywords: keywords.join(", "),
+      mainEntityOfPage: { "@type": "WebPage", "@id": url },
+      ...(cover && { image: new URL(cover, Astro.site).href })
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: home },
+        { "@type": "ListItem", position: 2, name: "Blog", item: new URL("/blogs/", Astro.site).href },
+        { "@type": "ListItem", position: 3, name: title, item: url }
+      ]
+    }
+  ]
+};
+---
+
+<Base title={title} description={description} image={cover} type="article" structuredData={structuredData}>
+  <div class="mx-auto flex w-full max-w-[1280px] flex-1 gap-8 px-4 py-8">
+    <div class="hidden lg:block lg:w-[80px]">
+      <SocialShare title={title} url={url} layout="sidebar" />
+    </div>
+    <article class="mx-auto min-w-0 flex-1 lg:max-w-3xl">
+      <a href="/blogs/" class="mb-7 inline-flex items-center text-base text-muted-foreground hover:text-foreground">
+        <svg class="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 19-7-7 7-7M19 12H5" />
+        </svg>
+        Back to blog
+      </a>
+      <h1 class="text-4xl leading-tight">{title}</h1>
+      <p class="mb-6 mt-3 text-sm text-muted-foreground">{formatDate(date)} · {author}</p>
+      <div class="prose prose-stone max-w-none pt-2 dark:prose-invert prose-headings:font-serif prose-a:text-primary prose-img:rounded-md prose-img:border">
+        <Content />
+      </div>
+      <div class="mt-12 rounded-2xl border bg-card p-6 text-center">
+        <p class="mb-4 font-medium">Want an assistant of your own?</p>
+        <a href={SIGN_IN} class="inline-block rounded-md bg-primary px-4 py-2 text-base font-medium text-primary-foreground hover:opacity-90">
+          Try {SITE.name}
+        </a>
+      </div>
+      <SocialShare title={title} url={url} layout="footer" />
+    </article>
+  </div>
+</Base>

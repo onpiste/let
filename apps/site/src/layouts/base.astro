@@ -1,12 +1,11 @@
 ---
 /**
  * Every public page: SEO tags, the optional Google Tag Manager container,
- * Cot's colours and fonts, and the header and footer.
+ * and onpiste's top bar and footer (components/global-nav, footer).
  */
-import "@cot/chat/styles/tokens.css";
-import "../styles/site.css";
+import "../styles/global.css";
 import Footer from "../components/footer.astro";
-import Header from "../components/header.astro";
+import GlobalNav from "../components/global-nav.astro";
 import { SITE } from "../site";
 
 interface Props {
@@ -18,7 +17,6 @@ interface Props {
   type?: "website" | "article";
   /** schema.org data for search engines, as JSON-LD. */
   structuredData?: object;
-  noindex?: boolean;
 }
 
 const {
@@ -27,12 +25,14 @@ const {
   canonicalPath,
   image = "/icon.png",
   type = "website",
-  structuredData,
-  noindex = false
+  structuredData
 } = Astro.props;
 const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
-const fullTitle = title === SITE.name ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
+const fullTitle =
+  title === SITE.name
+    ? `${SITE.name}: ${SITE.tagline}`
+    : `${title} | ${SITE.name}`;
 ---
 
 <!doctype html>
@@ -43,7 +43,6 @@ const fullTitle = title === SITE.name ? `${SITE.name}: ${SITE.tagline}` : `${tit
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={fullTitle} />
@@ -52,7 +51,12 @@ const fullTitle = title === SITE.name ? `${SITE.name}: ${SITE.tagline}` : `${tit
     <meta property="og:image" content={imageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} blog`} href="/blog/rss.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE.name} blog`}
+      href="/blogs/rss.xml"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -66,14 +70,21 @@ const fullTitle = title === SITE.name ? `${SITE.name}: ${SITE.tagline}` : `${tit
         try {
           mode = localStorage.getItem("theme");
         } catch {}
-        mode = mode || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        mode =
+          mode ||
+          (matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light");
         document.documentElement.setAttribute("data-mode", mode);
         document.documentElement.style.colorScheme = mode;
       })();
     </script>
     {
       structuredData && (
-        <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(structuredData)}
+        />
       )
     }
     {
@@ -89,7 +100,7 @@ const fullTitle = title === SITE.name ? `${SITE.name}: ${SITE.tagline}` : `${tit
       )
     }
   </head>
-  <body>
+  <body class="text-lg leading-8">
     {
       SITE.gtmId && (
         <noscript>
@@ -102,7 +113,7 @@ const fullTitle = title === SITE.name ? `${SITE.name}: ${SITE.tagline}` : `${tit
         </noscript>
       )
     }
-    <Header />
+    <GlobalNav />
     <main>
       <slot />
     </main>

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 /**
@@ -23,5 +24,6 @@ export default defineConfig({
   site: siteUrl(),
   output: "static",
   trailingSlash: "ignore",
-  build: { format: "directory" }
+  build: { format: "directory" },
+  vite: { plugins: [tailwindcss()] }
 });

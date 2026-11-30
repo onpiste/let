@@ -1,0 +1,96 @@
+---
+/** onpiste's TargetUsersSection, for Cot's audience (README "Who it is for"). */
+import { SITE } from "../site";
+
+// Paths from Lucide (user, users, store, code-2), as onpiste used.
+const ICONS = {
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  users:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  store:
+    '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+  code: '<path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/>'
+};
+
+const USERS = [
+  {
+    icon: ICONS.user,
+    title: "Individuals",
+    description: "People who want a private assistant they own, on the model they choose",
+    useCases: ["Keep track of plans, people and promises", "Summarize the pages you read"],
+    tint: "bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
+  },
+  {
+    icon: ICONS.users,
+    title: "Families",
+    description: "One deployment, a separate assistant and history for everyone",
+    useCases: ["Reminders for each person, on their phone", "A shared knowledge base, private chats"],
+    tint: "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400"
+  },
+  {
+    icon: ICONS.store,
+    title: "Small teams",
+    description: "A branded assistant for your team, with your own tools connected",
+    useCases: ["Answer from company docs in the knowledge base", "Give each teammate their own assistant"],
+    tint: "bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
+  },
+  {
+    icon: ICONS.code,
+    title: "Developers",
+    description: "A clean, strict starting point for an agent product",
+    useCases: ["Add tools and MCP servers", "Fork it and ship under your brand"],
+    tint: "bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400"
+  }
+];
+---
+
+<div class="mx-auto flex w-full max-w-7xl flex-col items-center gap-16 px-4 py-20">
+  <div class="mx-auto max-w-3xl space-y-4 text-center">
+    <h2 class="text-4xl md:text-5xl">Who Uses {SITE.name}?</h2>
+    <p class="text-lg text-muted-foreground">One assistant, set up for you, your family or your team</p>
+  </div>
+
+  <div class="grid w-full grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+    {
+      USERS.map((user) => (
+        <div class="flex flex-col rounded-xl border bg-card p-6 transition-shadow duration-300 hover:shadow-lg">
+          <div class="flex flex-col items-center space-y-4 pb-4 text-center">
+            <div class={`flex items-center justify-center rounded-full p-3 ${user.tint}`}>
+              <svg
+                class="h-6 w-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                set:html={user.icon}
+              />
+            </div>
+            <h3 class="text-xl font-semibold">{user.title}</h3>
+            <p class="text-sm leading-relaxed text-muted-foreground">{user.description}</p>
+          </div>
+          <p class="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Use Cases:</p>
+          <ul class="space-y-2">
+            {user.useCases.map((useCase) => (
+              <li class="flex items-start gap-2 text-sm leading-6">
+                <svg
+                  class="mt-1 h-4 w-4 flex-shrink-0 text-green-500"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span>{useCase}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</div>

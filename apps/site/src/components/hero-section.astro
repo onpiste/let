@@ -1,0 +1,69 @@
+---
+/**
+ * onpiste's HeroSection: the product picture beside the headline and its
+ * two buttons. The picture is a Cot chat drawn in HTML (hero-chat.astro).
+ */
+import { SIGN_IN, SITE } from "../site";
+import HeroChat from "./hero-chat.astro";
+
+const primary = SITE.extensionUrl
+  ? { href: SITE.extensionUrl, label: "Install Extension" }
+  : { href: SIGN_IN, label: "Sign in with Google" };
+---
+
+<div class="mx-auto flex w-full max-w-7xl flex-col px-4 py-10">
+  <div
+    class="mb-16 mt-0 flex flex-col items-center gap-8 md:mt-16 md:flex-row md:gap-12"
+  >
+    <div class="w-full max-w-[560px] flex-shrink-0">
+      <HeroChat />
+    </div>
+    <div
+      class="flex flex-1 flex-col items-center gap-8 text-center md:items-start md:text-left"
+    >
+      <h1
+        class="flex flex-col justify-center text-4xl leading-tight md:gap-2 xl:gap-4 xl:text-5xl"
+      >
+        <span>Your own AI assistant</span>
+      </h1>
+      <p class="max-w-xl text-muted-foreground">
+        It remembers what matters, runs your reminders, sorts your email and
+        uses your browser for you, on every device. It runs in your own
+        Cloudflare account.
+      </p>
+      <div
+        class="flex flex-wrap items-center justify-center gap-2 md:justify-start"
+      >
+        <a
+          href={primary.href}
+          class="inline-flex h-12 w-fit items-center gap-3 rounded-full bg-foreground px-6 pr-3 text-base font-semibold text-background shadow-[0_8px_24px_rgba(0,0,0,0.25)] transition-all hover:-translate-y-0.5"
+        >
+          <span>{primary.label}</span>
+          <span
+            class="flex h-7 w-7 items-center justify-center rounded-full bg-background text-foreground"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"><path d="M7 7h10v10M7 17 17 7"></path></svg
+            >
+          </span>
+        </a>
+        {
+          SITE.repoUrl && (
+            <a
+              href={SITE.repoUrl}
+              class="inline-flex h-12 items-center rounded-md px-4 text-base font-semibold hover:bg-muted"
+            >
+              Fork on GitHub
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</div>

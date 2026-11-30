@@ -14,9 +14,10 @@ side was still useful, and Cot needs room for SEO, a tag manager and a blog.
 
 ## Decision
 
-- **`apps/site`** (`@cot/site`) builds the public pages with Astro as static
-  HTML: the landing page, `/blog/` with Markdown posts, `/privacy/`,
-  `/terms/`, `sitemap.xml`, `robots.txt` and an RSS feed. Each page carries
+- **`apps/site`** (`@cot/site`) ports onpiste's pages (hero, who it's for,
+  features, FAQ, blog, legal) to Astro with Tailwind, as static
+  HTML: the landing page, `/blogs/` with Markdown posts, `/privacy-policy/`,
+  `/terms-of-service/`, `/cookies/`, `sitemap.xml`, `robots.txt` and an RSS feed. Each page carries
   canonical, Open Graph and schema.org (JSON-LD) metadata. Google Tag Manager
   is added only when `PUBLIC_GTM_ID` is set at build time.
 - **One Worker, one domain.** `apps/web`'s Vite build copies the site's files

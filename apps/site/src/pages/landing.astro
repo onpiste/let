@@ -1,17 +1,16 @@
 ---
 /**
- * The landing page. The Worker shows it at / to visitors who aren't signed
- * in (apps/server/src/http/landing.ts); signed-in people get the app there.
+ * The landing page, as onpiste's home page (home-client.tsx): hero, who
+ * it's for, features and FAQ on alternating backgrounds. The Worker shows
+ * it at / to visitors who aren't signed in (apps/server/src/http/landing.ts).
  */
-import Bento from "../components/bento.astro";
-import BrowserDemo from "../components/browser-demo.astro";
-import Faq from "../components/faq.astro";
-import HeroChat from "../components/hero-chat.astro";
+import FeatureSections from "../components/feature-sections.astro";
+import FrequentlyQuestions from "../components/frequently-questions.astro";
+import HeroSection from "../components/hero-section.astro";
+import TargetUsersSection from "../components/target-users-section.astro";
 import { FAQ } from "../faq";
 import Base from "../layouts/base.astro";
-import { SIGN_IN, SITE } from "../site";
-
-const PLATFORMS = ["Web", "iPhone", "Telegram", "Chrome"];
+import { SITE } from "../site";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -38,230 +37,16 @@ const structuredData = {
 ---
 
 <Base title={SITE.name} canonicalPath="/" structuredData={structuredData}>
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">Open source · Self-hosted · Private</p>
-      <h1>An AI assistant that's <em>yours</em>.</h1>
-      <p class="lead">
-        Cot remembers what matters, runs your reminders, sorts your email and
-        uses your browser for you. One assistant on every device, running in
-        your own Cloudflare account.
-      </p>
-      <div class="actions">
-        <a class="button" href={SIGN_IN}>Sign in with Google</a>
-        {SITE.repoUrl && <a class="button ghost" href={SITE.repoUrl}>Fork it on GitHub</a>}
-      </div>
-    </div>
-    <HeroChat />
+  <section class="w-full bg-background">
+    <div class="mx-auto max-w-[1280px]"><HeroSection /></div>
   </section>
-
-  <section class="platforms" aria-label="Where Cot works">
-    <span>Same chats, same memory on</span>
-    <ul>{PLATFORMS.map((p) => <li>{p}</li>)}</ul>
+  <section class="w-full bg-muted">
+    <div class="mx-auto max-w-[1280px]"><TargetUsersSection /></div>
   </section>
-
-  <Bento />
-
-  <BrowserDemo />
-
-  <section class="private" aria-labelledby="private-title">
-    <h2 id="private-title">Private, because it's yours</h2>
-    <div class="points">
-      <div>
-        <h3>Your account</h3>
-        <p>Chats, memory, reminders and keys live in your own Cloudflare account. There is no us.</p>
-      </div>
-      <div>
-        <h3>One assistant each</h3>
-        <p>Family or team: everyone you allow gets a separate assistant and history.</p>
-      </div>
-      <div>
-        <h3>Keys stay put</h3>
-        <p>API keys never return to the browser; the app only shows their last four characters.</p>
-      </div>
-      <div>
-        <h3>You approve actions</h3>
-        <p>Sending mail, running code or clicking in your browser waits for your OK.</p>
-      </div>
-    </div>
+  <section class="w-full bg-background">
+    <div class="mx-auto max-w-[1280px]"><FeatureSections /></div>
   </section>
-
-  <section class="own" aria-labelledby="own-title">
-    <div>
-      <h2 id="own-title">Your own Cot in an afternoon</h2>
-      <p>
-        Fork it, name it, set a domain and who may sign in, then deploy. One
-        Worker, no servers, and the free tier goes a long way.
-      </p>
-      {SITE.repoUrl && <a class="button ghost" href={`${SITE.repoUrl}#deploy`}>Read the setup guide</a>}
-    </div>
-    <pre aria-label="Deploy commands"><code><span class="c"># fork the repository, then</span>
-bun install
-cd apps/server
-bunx wrangler secret put ALLOWED_EMAILS
-bunx wrangler secret put GOOGLE_CLIENT_SECRET
-<span class="c"># …and the other secrets in the README</span>
-cd ../.. && bun run deploy</code></pre>
-  </section>
-
-  <Faq />
-
-  <section class="cta">
-    <h2>Meet your assistant</h2>
-    <p>Sign in if this Cot has invited you.</p>
-    <a class="button" href={SIGN_IN}>Sign in with Google</a>
+  <section class="w-full bg-muted">
+    <div class="mx-auto max-w-[1280px]"><FrequentlyQuestions /></div>
   </section>
 </Base>
-
-<style>
-  .hero {
-    display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    gap: 48px;
-    align-items: center;
-    padding: 56px 0 40px;
-  }
-  .eyebrow {
-    margin: 0 0 14px;
-    color: var(--accent);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-  h1 {
-    font-size: clamp(40px, 6vw, 62px);
-    margin: 0 0 18px;
-  }
-  h1 em {
-    color: var(--accent);
-  }
-  .lead {
-    margin: 0 0 28px;
-    color: var(--muted);
-    font-size: 18px;
-  }
-  .actions {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .platforms {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    padding: 20px 0;
-    border-block: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 15px;
-  }
-  .platforms ul {
-    display: flex;
-    gap: 10px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    flex-wrap: wrap;
-  }
-  .platforms li {
-    padding: 5px 14px;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    color: var(--text);
-    font-weight: 500;
-  }
-  /* The privacy band is the one dark-on-light block: the page's colours,
-     swapped. */
-  .private {
-    margin: 32px 0;
-    padding: 48px 40px;
-    border-radius: 28px;
-    background: var(--text);
-    color: var(--bg);
-  }
-  .private h2 {
-    margin: 0 0 28px;
-    font-size: clamp(28px, 4vw, 36px);
-  }
-  .points {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 28px;
-  }
-  .points h3 {
-    margin: 0 0 6px;
-    font-size: 19px;
-  }
-  .points p {
-    margin: 0;
-    opacity: 0.75;
-    font-size: 15px;
-  }
-  .own {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-    align-items: center;
-    padding: 56px 0;
-  }
-  .own h2 {
-    font-size: clamp(28px, 4vw, 36px);
-    margin: 0 0 14px;
-  }
-  .own p {
-    color: var(--muted);
-    margin: 0 0 22px;
-  }
-  pre {
-    margin: 0;
-    padding: 22px 24px;
-    border-radius: 18px;
-    background: #1f1d1a;
-    border: 1px solid var(--line);
-    color: #ece8e1;
-    font: 14px/1.8 ui-monospace, "SF Mono", Menlo, monospace;
-    overflow-x: auto;
-  }
-  .c {
-    color: #9b958a;
-  }
-  .cta {
-    margin: 24px 0 0;
-    padding: 56px 24px;
-    text-align: center;
-    border-radius: 28px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-  }
-  .cta h2 {
-    font-size: clamp(30px, 4.5vw, 40px);
-    margin: 0 0 8px;
-  }
-  .cta p {
-    color: var(--muted);
-    margin: 0 0 22px;
-  }
-  @media (max-width: 860px) {
-    .hero,
-    .own {
-      grid-template-columns: 1fr;
-      gap: 32px;
-    }
-    .hero {
-      padding-top: 32px;
-    }
-    .points {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  @media (max-width: 520px) {
-    .points {
-      grid-template-columns: 1fr;
-    }
-    .private {
-      padding: 36px 24px;
-    }
-  }
-</style>

@@ -4,8 +4,8 @@ import { defineCollection } from "astro:content";
 
 /**
  * Blog posts: Markdown files in src/content/blog. The file name is the
- * URL (/blog/<name>/); the frontmatter feeds the page's SEO tags and its
- * schema.org BlogPosting (pages/blog/[slug].astro).
+ * URL (/blogs/<name>/); the frontmatter feeds the page's SEO tags and its
+ * schema.org BlogPosting (pages/blogs/[slug].astro).
  */
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),

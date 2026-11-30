@@ -15,5 +15,9 @@ export const FAQ = [
   {
     q: "What does the Chrome extension need?",
     a: "Sign in with the same Google account. Cot can then read the page you're on, summarize it, and with your approval click and type in your browser."
+  },
+  {
+    q: "Which browsers does the extension support?",
+    a: "Chrome, and other Chromium browsers with a side panel such as Edge. Firefox and Safari are not supported."
   }
 ];

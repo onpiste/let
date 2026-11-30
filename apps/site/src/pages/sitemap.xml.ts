@@ -7,13 +7,14 @@ export const GET: APIRoute = async ({ site }) => {
   const posts = await publishedPosts();
   const pages = [
     { path: "/" },
-    { path: "/blog/" },
+    { path: "/blogs/" },
     ...posts.map((p) => ({
-      path: `/blog/${p.id}/`,
+      path: `/blogs/${p.id}/`,
       lastmod: (p.data.updated ?? p.data.date).toISOString().slice(0, 10)
     })),
-    { path: "/privacy/" },
-    { path: "/terms/" }
+    { path: "/privacy-policy/" },
+    { path: "/terms-of-service/" },
+    { path: "/cookies/" }
   ];
   const urls = pages
     .map(

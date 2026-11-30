@@ -1,15 +1,56 @@
 ---
-import { SITE } from "../site";
+/** onpiste's Footer: logo, links and a call to action; legal pages beside. */
+import { SIGN_IN, SITE } from "../site";
 
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
-  <p>© {year} {SITE.name}. {SITE.tagline}.</p>
-  <nav>
-    <a href="/blog/">Blog</a>
-    <a href="/privacy/">Privacy</a>
-    <a href="/terms/">Terms</a>
-    {SITE.repoUrl && <a href={SITE.repoUrl}>Source</a>}
-  </nav>
+<footer class="w-full bg-muted text-foreground">
+  <div class="container mx-auto max-w-[1280px] px-6 py-20">
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
+      <div class="flex flex-col gap-6">
+        <a href="/" class="flex items-center">
+          <img
+            src="/icon.png"
+            alt=""
+            width="30"
+            height="30"
+            class="mr-1 h-[30px] w-[30px] rounded-md"
+          />
+          <span class="font-serif text-2xl">{SITE.name}</span>
+        </a>
+        {
+          SITE.repoUrl && (
+            <a
+              href={SITE.repoUrl}
+              class="w-fit text-base text-muted-foreground hover:text-foreground"
+            >
+              Source on GitHub
+            </a>
+          )
+        }
+        <a
+          href={SITE.extensionUrl || SIGN_IN}
+          class="w-fit rounded-md bg-primary px-4 py-2 text-base font-medium text-primary-foreground hover:opacity-90"
+        >
+          {SITE.extensionUrl ? "Install Extension" : "Sign in"}
+        </a>
+        <div class="text-sm opacity-90">
+          © {year} {SITE.name}. {SITE.tagline}.
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <h3 class="text-lg">Legal & policies</h3>
+        <div class="flex flex-col gap-3 text-sm">
+          <a href="/privacy-policy/" class="hover:opacity-80">Privacy policy</a>
+          <a href="/terms-of-service/" class="hover:opacity-80"
+            >Terms and conditions</a
+          >
+          <a href="/cookies/" class="hover:opacity-80">Cookie policy</a>
+          <a href="/blogs/" class="hover:opacity-80">Blog</a>
+        </div>
+      </div>
+    </div>
+  </div>
 </footer>

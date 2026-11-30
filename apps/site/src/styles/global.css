@@ -1,0 +1,35 @@
+/* onpiste's site styles (Tailwind with shadcn colour names), on Cot's
+   colours from the chat (packages/chat/src/styles/tokens.css), so the
+   public pages match the app in light and dark mode. */
+@import "tailwindcss";
+@import "@cot/chat/styles/tokens.css";
+
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:is([data-mode="dark"] *));
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-muted: var(--user-bubble);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--line);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-text);
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif tracking-tight;
+  }
+}

@@ -57,7 +57,7 @@ Cot is meant to be forked and changed. The usual first steps:
    `apps/web/index.html`, and the theme in `apps/web/src/styles/`. The default
    persona lives in `apps/server/src/agents/common/prompt.ts`.
    **Public pages.** Visitors who aren't signed in see a landing page at
-   `/`, with a blog, privacy and terms pages (`apps/site`, static HTML built
+   `/`, with a blog, privacy, terms and cookie pages (`apps/site`, static HTML built
    with Astro and served by the same Worker). Change the wording and links
    in `apps/site/src/site.ts` and `src/pages/`, review the privacy and terms
    pages for your situation, and write posts as Markdown in
