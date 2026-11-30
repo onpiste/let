@@ -79,10 +79,14 @@
     "KNOWLEDGE_SHARED_INSTANCE": "cot-knowledge"
   },
   // The client is built by apps/web (its Vite config points the Cloudflare
-  // plugin at this file), so there is no assets directory here.
+  // plugin at this file), so there is no assets directory here. It also
+  // holds the public pages from apps/site; the Worker answers "/" itself to
+  // show visitors the landing page and signed-in users the app.
   "assets": {
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": [
+      "/",
       "/auth/*",
       "/chat",
       "/chat/*",

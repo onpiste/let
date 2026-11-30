@@ -1,0 +1,144 @@
+---
+/** What Cot does: a tile per ability, each with a small picture of it. */
+---
+
+<section class="bento" aria-labelledby="bento-title">
+  <h2 id="bento-title">One assistant that keeps up with you</h2>
+  <div class="grid">
+    <article class="tile wide">
+      <h3>It remembers</h3>
+      <p>Tell it once. It keeps the facts and finds old chats when you refer to them.</p>
+      <ul class="facts" aria-hidden="true">
+        <li>Prefers window seats</li>
+        <li>Mom's birthday: Mar 14</li>
+        <li>Reports as bullet points</li>
+        <li>Allergic to peanuts</li>
+      </ul>
+    </article>
+    <article class="tile">
+      <h3>It acts on time</h3>
+      <p>Reminders and routines, run for you and sent to your phone.</p>
+      <ul class="list" aria-hidden="true">
+        <li><span>Every day 8:00</span>Weather for today</li>
+        <li><span>Sun 18:00</span>Call Mom</li>
+      </ul>
+    </article>
+    <article class="tile">
+      <h3>It sorts your mail</h3>
+      <p>Each email triaged with a one-line summary. Replies wait for your OK.</p>
+      <ul class="list" aria-hidden="true">
+        <li><b class="tag act">Action</b>Invoice due Friday</li>
+        <li><b class="tag fyi">FYI</b>Flight check-in open</li>
+      </ul>
+    </article>
+    <article class="tile wide">
+      <h3>Your model, your tools</h3>
+      <p>Free on Workers AI, or bring your own key. Add skills and MCP connectors, and a coding agent with its own Linux sandbox.</p>
+      <ul class="pills" aria-hidden="true">
+        <li class="on">Workers AI</li>
+        <li>OpenAI</li>
+        <li>Anthropic</li>
+        <li>Google</li>
+        <li>DeepSeek</li>
+        <li>+ MCP</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<style>
+  .bento {
+    padding: 56px 0;
+  }
+  h2 {
+    font-size: clamp(28px, 4vw, 36px);
+    margin: 0 0 24px;
+    text-align: center;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .tile {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .wide {
+    grid-column: span 2;
+  }
+  h3 {
+    margin: 0 0 6px;
+    font-size: 21px;
+  }
+  p {
+    margin: 0 0 18px;
+    color: var(--muted);
+  }
+  ul {
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0;
+  }
+  .facts,
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .facts li,
+  .pills li {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--user-bubble);
+    font-size: 14px;
+  }
+  .pills .on {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+  .list {
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .list span {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .tag {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .act {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+  .fyi {
+    background: var(--user-bubble);
+  }
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .wide {
+      grid-column: auto;
+    }
+  }
+</style>

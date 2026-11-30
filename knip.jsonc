@@ -63,20 +63,13 @@
       // build.mjs resolves lib/i18n-dev.ts to it in production builds.
       "entry": ["lib/i18n-prod.ts"]
     },
-    "apps/extension/packages/mcp": {
-      // A Windows cmd loop inside a command string, not a binary.
-      "ignoreBinaries": ["FOR"]
+    "apps/site": {
+      // Markdown pages name it in their frontmatter (layout:), which knip
+      // doesn't read.
+      "entry": ["src/layouts/legal.astro"]
     },
     "apps/extension/packages/hmr": {
       "entry": ["lib/injections/*.ts", "lib/initializers/*.ts"]
-    },
-    "apps/extension/web": {
-      // drizzle.config.ts reads the local D1 file at import time, so the
-      // Drizzle plugin can't load it; list it, and OpenNext's, as entries.
-      "drizzle": false,
-      // The Stripe CLI forwards webhooks in local development.
-      "ignoreBinaries": ["stripe"],
-      "entry": ["drizzle.config.ts", "open-next.config.ts", "src/**/*.test.ts"]
     }
   }
 }

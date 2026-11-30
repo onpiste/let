@@ -1,0 +1,20 @@
+---
+/** A Markdown page in src/pages (privacy, terms): title from its frontmatter. */
+import Base from "./base.astro";
+
+interface Props {
+  frontmatter: { title: string; description: string; updated: string };
+}
+
+const { frontmatter } = Astro.props;
+---
+
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <article class="post">
+    <h1>{frontmatter.title}</h1>
+    <p class="meta">Last updated {frontmatter.updated}</p>
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</Base>

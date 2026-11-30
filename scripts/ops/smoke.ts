@@ -52,11 +52,28 @@ function isHtml(response: Response) {
   return type.includes("text/html") ? null : `Content-Type was "${type}"`;
 }
 
+/** The body must contain `marker` (a page that is there, not the app shell). */
+function contains(marker: string) {
+  return async (response: Response) =>
+    (await response.text()).includes(marker) ? null : `no "${marker}"`;
+}
+
 const CHECKS: Check[] = [
-  // The client: the app shell, and a client-side route served by the SPA
-  // fallback.
-  expectStatus("/", 200, undefined, isHtml),
+  // "/" without a session is the landing page (apps/site), never cached;
+  // a client-side route still gets the app shell from the SPA fallback.
+  expectStatus("/", 200, undefined, async (response) => {
+    if (!response.headers.get("Cache-Control")?.includes("no-store")) {
+      return "the landing page may be cached";
+    }
+    return (
+      isHtml(response) ?? (await contains("Sign in with Google")(response))
+    );
+  }),
   expectStatus("/settings", 200, undefined, isHtml),
+  // The public pages from apps/site.
+  expectStatus("/blog/", 200, undefined, contains("<h1>Blog</h1>")),
+  expectStatus("/sitemap.xml", 200, undefined, contains("<urlset")),
+  expectStatus("/robots.txt", 200, undefined, contains("Sitemap:")),
   // Auth: the Worker answers, turns strangers away and can start sign-in.
   expectStatus(AUTH_ROUTES.me, 401),
   expectStatus(AUTH_ROUTES.login, 302, undefined, (response) => {

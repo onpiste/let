@@ -23,6 +23,7 @@ import {
   handleDevIngest,
   handleDevStatus
 } from "../log/routes";
+import { handleRoot } from "./landing";
 import { jsonResponse } from "./responses";
 import { handleTranscribe } from "./transcribe";
 
@@ -35,6 +36,7 @@ export const router = {
     const url = new URL(request.url);
 
     try {
+      if (url.pathname === "/") return await handleRoot(request, env);
       if (url.pathname === AUTH_ROUTES.login) return handleLogin(request, env);
       if (url.pathname === AUTH_ROUTES.callback) {
         return await handleCallback(request, env);

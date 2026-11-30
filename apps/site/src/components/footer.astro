@@ -1,0 +1,15 @@
+---
+import { SITE } from "../site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <p>© {year} {SITE.name}. {SITE.tagline}.</p>
+  <nav>
+    <a href="/blog/">Blog</a>
+    <a href="/privacy/">Privacy</a>
+    <a href="/terms/">Terms</a>
+    {SITE.repoUrl && <a href={SITE.repoUrl}>Source</a>}
+  </nav>
+</footer>

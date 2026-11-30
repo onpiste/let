@@ -1,0 +1,15 @@
+---
+import { FAQ } from "../faq";
+---
+
+<section class="faq">
+  <h2>Questions</h2>
+  {
+    FAQ.map(({ q, a }) => (
+      <details>
+        <summary>{q}</summary>
+        <p>{a}</p>
+      </details>
+    ))
+  }
+</section>

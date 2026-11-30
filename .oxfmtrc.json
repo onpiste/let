@@ -20,9 +20,7 @@
     "**/dist/**",
     "**/.wrangler/**",
     "package-lock.json",
-    "**/.next/**",
-    "**/.open-next/**",
-    "apps/extension/packages/hmr/build/**",
-    "apps/extension/web/src/lib/generated-content.json"
+    "**/.astro/**",
+    "apps/extension/packages/hmr/build/**"
   ]
 }

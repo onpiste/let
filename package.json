@@ -14,14 +14,13 @@
     "packages/*",
     "apps/extension/chrome-extension",
     "apps/extension/pages/*",
-    "apps/extension/packages/*",
-    "apps/extension/web"
+    "apps/extension/packages/*"
   ],
   "type": "module",
   "scripts": {
-    "dev": "bun run --filter @cot/web dev",
-    "build": "bun run --filter @cot/web build && bun run --filter @cot/extension build",
-    "deploy": "bun run --filter @cot/web deploy",
+    "dev": "bun run --filter @cot/site build && bun run --filter @cot/web dev",
+    "build": "bun run --filter @cot/site build && bun run --filter @cot/web build && bun run --filter @cot/extension build",
+    "deploy": "bun run --filter @cot/site build && bun run --filter @cot/web deploy",
     "types": "bun run --filter @cot/server types",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
