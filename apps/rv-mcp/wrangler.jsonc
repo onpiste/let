@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rv-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Hipcamp has no public developer API. These are the persisted-query
+  // hashes its own web app sends; they change when Hipcamp ships a new
+  // front end, and a stale one fails with PersistedQueryNotFound. Read the
+  // new ones from the browser's network tab (see README.md).
+  // HIPCAMP_API_KEY, the key Hipcamp's web app sends, is a secret:
+  // `wrangler secret put HIPCAMP_API_KEY` (or apps/rv-mcp/.dev.vars locally).
+  "secrets": { "required": ["HIPCAMP_API_KEY"] },
+  "vars": {
+    "HIPCAMP_SEARCH_HASH": "d60cd1144c102161cfaf630aa397a5b4c10cf1e97cf60acdef812c396b161c44",
+    "HIPCAMP_SITES_HASH": "5ee8c70e23fdb13755e638ea17a03238da44378a87af767c67be40907e0d76bc"
+  }
+}

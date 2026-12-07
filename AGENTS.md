@@ -49,6 +49,7 @@ apps/
   site/       @cot/site    Public pages (landing, blog, privacy, terms) as static Astro HTML, served by the same Worker
   desktop/    @cot/desktop Electron tray app: local MCP bridge (calendar, files, CLIs) reached through Cloudflare Tunnel
   mobile/     (Swift)      Native SwiftUI iOS app; talks to the Worker over HTTP/WebSocket, not a Bun workspace
+  rv-mcp/     @cot/rv-mcp  Standalone MCP server for ChatGPT: RV campsite search on Hipcamp (own Worker, own deploy)
   extension/  @cot/extension Chrome extension: lets Cot drive the user's browser (BrowserLink) and puts Cot's chat in the side panel; see its AGENTS.md
 packages/
   shared/     @cot/shared  Runtime-agnostic contract: types, route constants, RPC interface, pure logic

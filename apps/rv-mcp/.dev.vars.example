@@ -1,0 +1,2 @@
+# The key Hipcamp's web app sends in the hipcamp-api-key header.
+HIPCAMP_API_KEY=
