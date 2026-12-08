@@ -18,8 +18,10 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   /* iOS-like sheet curve for drawers that slide across the screen. */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  /* Native scrollbars and form controls follow the theme. */
+  /* Native scrollbars and form controls follow the theme; checkboxes,
+     radios and range sliders take the accent. */
   color-scheme: light;
+  accent-color: var(--accent);
 }
 
 [data-mode="dark"] {

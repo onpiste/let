@@ -107,7 +107,7 @@ export function AppsSettings({
             {app.connected ? (
               <button
                 type="button"
-                className="link-btn"
+                className="link-btn danger"
                 disabled={busy.has(app.slug)}
                 onClick={() => void disconnect(app)}
               >

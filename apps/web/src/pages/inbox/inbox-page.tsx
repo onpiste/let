@@ -194,7 +194,11 @@ export function InboxPage({
                 </div>
               )}
               {more && (
-                <button type="button" className="link-btn" onClick={loadMore}>
+                <button
+                  type="button"
+                  className="link-btn load-more"
+                  onClick={loadMore}
+                >
                   Older mail ({INBOX_PAGE_SIZE} more)
                 </button>
               )}

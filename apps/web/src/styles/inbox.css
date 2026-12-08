@@ -49,7 +49,12 @@
 
 .email-list {
   gap: 0;
-  padding: 4px 0;
+  padding: 0;
+  /* Rows' hover fill stops at the card's rounded corners. */
+  overflow: hidden;
+}
+.load-more {
+  align-self: center;
 }
 .email-row {
   display: flex;

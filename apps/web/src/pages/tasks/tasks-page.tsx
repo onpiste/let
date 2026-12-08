@@ -7,6 +7,14 @@ import { ASSISTANT, type ScheduledTask } from "@cot/shared";
 
 import { describeSchedule } from "../../lib/tasks";
 
+/** "Dec 8, 2026, 9:00 AM": no seconds, like `ScheduledTask.swift`. */
+function nextRunText(iso: string) {
+  return new Date(iso).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
 /**
  * Every scheduled task, with pause / resume / delete buttons. Changing a
  * task's text or time is done in words: "Edit" opens the chat with a draft.
@@ -74,7 +82,7 @@ export function TasksPage({
                 {task.paused
                   ? " · Paused"
                   : task.nextRun
-                    ? ` · Next ${new Date(task.nextRun).toLocaleString()}`
+                    ? ` · Next ${nextRunText(task.nextRun)}`
                     : ""}
               </span>
               <div className="actions">
@@ -101,7 +109,7 @@ export function TasksPage({
                   {task.paused ? "Resume" : "Pause"}
                 </button>
                 <button
-                  className="link-btn"
+                  className="link-btn danger"
                   onClick={() => {
                     if (confirm("Delete this task?")) {
                       void run(api(agent).deleteTask(task.id));

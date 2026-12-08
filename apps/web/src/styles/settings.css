@@ -32,8 +32,11 @@
   font-size: 1.25rem;
   font-weight: 500;
 }
+/* A second heading starts a new section of the card: rule it off. */
 .card h2:not(:first-child) {
-  margin-top: 12px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 .card h3 {
   margin-top: 4px;
@@ -50,7 +53,8 @@
 .key-label {
   font-weight: 500;
 }
-.card input,
+/* Text fields only: checkboxes and radios keep their own box. */
+.card input:not([type="checkbox"], [type="radio"]),
 .card select,
 .card textarea {
   width: 100%;
@@ -130,6 +134,11 @@
   border-top: 1px solid var(--line);
   min-width: 0;
 }
+/* Lines go between rows, not between a heading and its first row. */
+.list li:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
 .list li > div:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -183,6 +192,21 @@
   flex-direction: column;
   gap: 4px;
 }
-.task.paused {
+/* Dim what a paused task says, not the Resume button. */
+.task.paused > :not(.actions) {
   opacity: 0.6;
+}
+.task .actions {
+  margin-top: 4px;
+}
+
+/* A highlighted note inside a card, e.g. an email from an unknown sender. */
+.callout {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.callout.warn {
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: var(--text);
 }

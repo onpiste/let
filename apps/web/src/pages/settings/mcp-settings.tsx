@@ -88,7 +88,7 @@ export function McpSettings({
                   )}
                   <button
                     type="button"
-                    className="link-btn"
+                    className="link-btn danger"
                     onClick={() => {
                       api(agent)
                         .removeMcp(id)

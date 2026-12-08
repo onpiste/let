@@ -144,7 +144,11 @@ export function IntegrationSettings({
           )}
           {telegram?.configured && (
             <div>
-              <button className="link-btn" disabled={busy} onClick={disconnect}>
+              <button
+                className="link-btn danger"
+                disabled={busy}
+                onClick={disconnect}
+              >
                 Disconnect bot
               </button>
             </div>
