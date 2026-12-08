@@ -28,9 +28,7 @@ function render(data) {
   const near = data.searched_near ? " near " + data.searched_near : "";
   root.append(el("div", "head", data.results.length + " of " + data.total + " campgrounds" + near));
   if (!data.results.length) root.append(el("div", "empty", "No RV sites match. Try a wider radius or fewer filters."));
-  const row = el("div", "row");
-  data.results.forEach((c) => row.append(card(c)));
-  root.append(row);
+  root.append(cardRow(data.results.map(card)));
 }
 `;
 

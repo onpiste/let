@@ -14,13 +14,19 @@ const STYLE = `
 @media (prefers-color-scheme:dark){:root{--fg:#f2f2f2;--muted:#a3a3a3;--card:#1f1f1f;--line:#333;--accent:#7cc48a;--bad:#f2b8b5}}
 *{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,-apple-system,sans-serif;color:var(--fg);background:transparent}
 .head{padding:4px 2px 10px;color:var(--muted);font-size:13px}
-.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-.card{flex:0 0 260px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.pics{position:relative;height:195px;overflow:hidden;background:var(--line)}
-.pics img{width:100%;height:100%;object-fit:cover;display:block}
-.nav{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:28px;height:28px;background:rgba(255,255,255,.85);color:#111;cursor:pointer;font-size:16px}
-.prev{left:6px}.next{right:6px}
-.dots{position:absolute;bottom:6px;width:100%;text-align:center;font-size:0}
+.rowwrap{position:relative}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px 2px 4px}
+.row::-webkit-scrollbar,.track::-webkit-scrollbar{display:none}
+.card{flex:0 0 min(340px,86%);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pics{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--line)}
+.track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block;scroll-snap-align:center}
+.count{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:12px}
+.nav,.rnav{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#111;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);display:none;align-items:center;justify-content:center;padding:0}
+.nav{width:30px;height:30px;font-size:18px}.prev{left:8px}.next{right:8px}
+.rnav{width:36px;height:36px;font-size:22px;z-index:2}.rprev{left:-4px}.rnext{right:-4px}
+@media (hover:hover){.pics:hover .nav:not([hidden]),.rowwrap .rnav:not([hidden]){display:flex}}
+.dots{position:absolute;bottom:8px;width:100%;text-align:center;font-size:0;pointer-events:none}
 .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 2px;background:rgba(255,255,255,.55)}.dot.on{background:#fff}
 .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .name{font-weight:600;font-size:15px}.meta{color:var(--muted);font-size:13px}
@@ -72,37 +78,75 @@ function bookButton(label, href) {
   book.append(btn);
   return book;
 }
+// A swipeable track of photos: touch and trackpads scroll it natively; the
+// arrows (hover devices only) and the dots follow the scroll position.
 function carousel(photos, name) {
   const box = el("div", "pics");
   if (!photos || !photos.length) return box;
-  let i = 0;
-  const img = el("img");
-  img.alt = name; img.loading = "lazy";
-  const dots = el("div", "dots");
-  const show = () => {
-    img.src = photos[i];
+  const track = el("div", "track");
+  photos.forEach((src, k) => {
+    const img = el("img");
+    img.src = src; img.alt = name + " photo " + (k + 1);
+    if (k > 0) img.loading = "lazy";
+    track.append(img);
+  });
+  box.append(track);
+  if (photos.length < 2) return box;
+  const dots = el("div", "dots"), count = el("div", "count");
+  photos.forEach(() => dots.append(el("span", "dot")));
+  const prev = el("button", "nav prev", "\u2039"), next = el("button", "nav next", "\u203a");
+  prev.setAttribute("aria-label", "Previous photo"); next.setAttribute("aria-label", "Next photo");
+  const at = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+  const go = (k) => track.scrollTo({ left: k * track.clientWidth });
+  const sync = () => {
+    const i = Math.min(photos.length - 1, Math.max(0, at()));
     [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
+    count.textContent = (i + 1) + " / " + photos.length;
+    prev.hidden = i === 0; next.hidden = i === photos.length - 1;
   };
-  box.append(img);
-  if (photos.length > 1) {
-    photos.forEach(() => dots.append(el("span", "dot")));
-    const prev = el("button", "nav prev", "\\u2039"), next = el("button", "nav next", "\\u203a");
-    prev.onclick = () => { i = (i + photos.length - 1) % photos.length; show(); };
-    next.onclick = () => { i = (i + 1) % photos.length; show(); };
-    box.append(prev, next, dots);
-  }
-  show();
+  prev.onclick = () => go(at() - 1);
+  next.onclick = () => go(at() + 1);
+  track.addEventListener("scroll", sync, { passive: true });
+  box.append(prev, next, dots, count);
+  sync();
   return box;
+}
+// The row of cards, scrolled by swipe or trackpad; no scrollbar. Hover
+// devices get edge arrows that move one card at a time.
+function cardRow(cards) {
+  const wrap = el("div", "rowwrap"), row = el("div", "row");
+  cards.forEach((c) => row.append(c));
+  const prev = el("button", "rnav rprev", "\u2039"), next = el("button", "rnav rnext", "\u203a");
+  prev.setAttribute("aria-label", "Previous"); next.setAttribute("aria-label", "Next");
+  const step = () => (row.firstElementChild ? row.firstElementChild.getBoundingClientRect().width + 12 : row.clientWidth);
+  prev.onclick = () => row.scrollBy({ left: -step() });
+  next.onclick = () => row.scrollBy({ left: step() });
+  const sync = () => {
+    prev.hidden = row.scrollLeft <= 2;
+    next.hidden = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+  };
+  row.addEventListener("scroll", sync, { passive: true });
+  wrap.append(row, prev, next);
+  requestAnimationFrame(sync);
+  return wrap;
 }
 `;
 
 const BRIDGE = `
+let lastHeight = 0;
 function sizeChanged() {
   const height = document.documentElement.scrollHeight;
+  // Hosts answer a height report by updating their globals; reporting an
+  // unchanged height would loop.
+  if (height === lastHeight) return;
+  lastHeight = height;
   if (window.openai && window.openai.notifyIntrinsicHeight) window.openai.notifyIntrinsicHeight(height);
   post({ method: "ui/notifications/size-changed", params: { height } });
 }
-let shown = null;
+// ChatGPT re-sends its globals (the result included) as new objects on every
+// change, often many times a second. Render only when the content changed,
+// or every update resets the carousels to their first photo.
+let shownKey = "";
 // Photo lists come in the result's _meta (hidden from the model), keyed by
 // item id; items carry one cover photo for hosts that drop _meta.
 let photoMeta = {};
@@ -110,17 +154,19 @@ function photosOf(item) {
   return photoMeta[item.id] || item.photos || (item.photo ? [item.photo] : []);
 }
 function show(data, meta) {
-  if (meta && meta.photos && meta.photos !== photoMeta) { photoMeta = meta.photos; shown = null; }
-  if (!data || data === shown) return;
+  if (!data) return;
+  const photos = (meta && meta.photos) || photoMeta;
+  const key = JSON.stringify([data, photos]);
+  if (key === shownKey) return;
+  photoMeta = photos;
   root.replaceChildren();
   if (render(data) === false) { beacon("unrenderable", { keys: Object.keys(data).slice(0, 10) }); return; }
-  shown = data;
+  shownKey = key;
   beacon("rendered", { cards: root.querySelectorAll(".card").length });
   requestAnimationFrame(sizeChanged);
 }
 const INIT_ID = "rv-init";
 window.addEventListener("openai:set_globals", () => {
-  beacon("set_globals", { hasToolOutput: Boolean(window.openai && window.openai.toolOutput) });
   show(window.openai && window.openai.toolOutput, window.openai && window.openai.toolResponseMetadata);
 });
 window.addEventListener("message", (event) => {

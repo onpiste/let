@@ -34,9 +34,7 @@ function render(data) {
   const dated = data.sites.some((s) => s.available !== undefined);
   root.append(el("div", "head", data.sites.length + " RV sites" + (dated ? ", " + free + " available" : "")));
   if (!data.sites.length) root.append(el("div", "empty", "No RV sites here match. Try fewer filters."));
-  const row = el("div", "row");
-  data.sites.forEach((s) => row.append(card(s, data.url)));
-  root.append(row);
+  root.append(cardRow(data.sites.map((s) => card(s, data.url))));
 }
 `;
 

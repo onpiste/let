@@ -21,9 +21,9 @@ Results carry a Hipcamp link with the dates filled in and up to five photos
 Each tool points at a UI resource (`src/widget/`), so ChatGPT shows its
 result as a row of cards with a photo carousel instead of text:
 
-- `search_rv_sites` → `ui://widget/campgrounds-v4.html`: price, rating,
+- `search_rv_sites` → `ui://widget/campgrounds-v5.html`: price, rating,
   RV site count, "View on Hipcamp".
-- `get_rv_sites` → `ui://widget/rv-sites-v3.html`: max rig length,
+- `get_rv_sites` → `ui://widget/rv-sites-v4.html`: max rig length,
   availability, total with fees, hookups, road, "Book on Hipcamp".
 
 Photo lists travel in the result's `_meta` (keyed by item id), which the
