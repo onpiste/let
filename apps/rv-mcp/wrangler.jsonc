@@ -5,6 +5,12 @@
   "compatibility_date": "2026-06-11",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
+  // Served at https://rv.runlet.us/mcp. A fork sets its own domain here (it
+  // must be a zone in the same Cloudflare account) or removes `routes` to use
+  // workers.dev only. workers.dev stays on so clients set up with it keep
+  // working.
+  "routes": [{ "pattern": "rv.runlet.us", "custom_domain": true }],
+  "workers_dev": true,
   // Hipcamp has no public developer API. These are the persisted-query
   // hashes its own web app sends; they change when Hipcamp ships a new
   // front end, and a stale one fails with PersistedQueryNotFound. Read the

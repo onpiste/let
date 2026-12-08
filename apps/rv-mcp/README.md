@@ -106,8 +106,12 @@ bun run deploy
 
 ## Connect an agent
 
-The server is stateless Streamable HTTP at `https://<your-worker>.workers.dev/mcp`
-with no authentication, so any MCP client can add it by URL:
+The server is stateless Streamable HTTP with no authentication at
+`https://rv.runlet.us/mcp` (also `https://<your-worker>.workers.dev/mcp`), so
+any MCP client can add it by URL. A fork changes the domain in `routes` in
+`wrangler.jsonc`; it must be a zone in the same Cloudflare account, and
+`wrangler deploy` creates the DNS record and certificate. The widgets' CSP and
+beacon address follow whichever host the request came in on.
 
 - **ChatGPT**: turn on developer mode (Settings → Apps → Advanced), then create
   an app with the URL and no authentication. Results show as photo cards.
