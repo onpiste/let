@@ -11,6 +11,8 @@ export type ChatSummary = {
   updatedAt: string;
   /** The chat last written in from any client; Telegram talks into it. */
   active: boolean;
+  /** The chat scheduled tasks run in, apart from the user's own chats. */
+  tasks: boolean;
   /** The assistant is answering in this chat right now. */
   running: boolean;
   /** From `searchChats`: the text around the first match. */

@@ -128,9 +128,13 @@ export class ChatDirectory {
     await (await this.chat(id)).addReport(message);
   }
 
-  /** Runs a scheduled task as a turn in the chat in use. */
+  /**
+   * Runs a scheduled task as a turn in the Tasks chat, not the one in use,
+   * so it never interrupts a conversation (and the chat in use stays put).
+   */
   async runTask(description: string) {
-    const id = await this.current();
+    await this.ready();
+    const id = this.history().tasksId();
     await (await this.chat(id)).startTurn(taskMessage(description));
   }
 
@@ -146,13 +150,15 @@ export class ChatDirectory {
   private async dropEmpty() {
     const used = this.history().ids();
     const active = this.history().activeId();
+    const tasks = this.history().existingTasksId();
     const stale = this.host.dynamicAgents
       .list(Chat)
       .filter(
         (chat) =>
           Date.now() - chat.createdAt > EMPTY_CHAT_MS &&
           !used.has(chat.name) &&
-          chat.name !== active
+          chat.name !== active &&
+          chat.name !== tasks
       );
     await Promise.all(
       stale.map((chat) => this.host.dynamicAgents.delete(Chat, chat.name))

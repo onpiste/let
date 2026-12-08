@@ -12,7 +12,8 @@ import { useChatSearch } from "./use-chat-search";
 /**
  * Conversations in a drawer from the left: search them, open, rename or
  * delete one, or start a new one. A chat whose reply is still running says so;
- * switching away never stops it. Mirrors `HistoryView.swift`.
+ * switching away never stops it, and the chat scheduled tasks run in has a ⏰.
+ * Mirrors `HistoryView.swift`.
  */
 export function HistoryPanel({
   agent,
@@ -157,7 +158,11 @@ export function HistoryPanel({
           {chats?.map((chat) => (
             <li key={chat.id} className={chat.id === currentId ? "on" : ""}>
               <button className="history-item" onClick={() => open(chat.id)}>
-                <span>{chat.title}</span>
+                {/* Where scheduled tasks run, apart from the user's chats. */}
+                <span>
+                  {chat.tasks && "⏰ "}
+                  {chat.title}
+                </span>
                 {chat.snippet && <em>{chat.snippet}</em>}
                 <small>
                   {chat.running && <b className="running">Answering… · </b>}

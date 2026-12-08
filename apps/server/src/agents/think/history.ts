@@ -19,6 +19,8 @@ import { generateTitle } from "./title";
 type Host = Pick<Agent<Env>, "sql">;
 
 const TITLE_LENGTH = 60;
+/** The Tasks chat's title until the user renames it. */
+const TASKS_TITLE = "Scheduled tasks";
 const SEARCH_RESULTS = 50;
 /**
  * A chat still marked as answering after this long lost its turn without
@@ -123,6 +125,28 @@ export class ChatHistory {
     this.host.sql`INSERT OR REPLACE INTO chat_state (key, value)
       VALUES ('active', ${id})`;
     return id;
+  }
+
+  /**
+   * The chat scheduled tasks run in, kept apart from the conversations the
+   * user is having so a task never lands in the middle of one. Made on first
+   * use, with a fixed title the model won't rename.
+   */
+  tasksId() {
+    const existing = this.existingTasksId();
+    if (existing) return existing;
+    const id = crypto.randomUUID();
+    this.host.sql`INSERT INTO chat_state (key, value) VALUES ('tasks', ${id})`;
+    this.host.sql`INSERT OR REPLACE INTO chat_state (key, value)
+      VALUES (${`title:${id}`}, ${TASKS_TITLE})`;
+    return id;
+  }
+
+  /** The Tasks chat's id, or null before the first task ran. */
+  existingTasksId() {
+    const [row] = this.host.sql<{ value: string }>`
+      SELECT value FROM chat_state WHERE key = 'tasks'`;
+    return row?.value ?? null;
   }
 
   /** Ids of the chats that have messages. */
@@ -235,12 +259,14 @@ export class ChatHistory {
 
   private summaries(rows: ChatRow[]): ChatSummary[] {
     const active = this.activeId();
+    const tasks = this.existingTasksId();
     const now = Date.now();
     return rows.map((row) => ({
       id: row.id,
       title: row.title,
       updatedAt: row.updated_at,
       active: row.id === active,
+      tasks: row.id === tasks,
       running:
         row.running_since !== null &&
         now - row.running_since < RUNNING_TIMEOUT_MS
@@ -253,6 +279,10 @@ export class ChatHistory {
     this.host.sql`DELETE FROM chat_state WHERE key = ${`title:${id}`}`;
     this.index.drop(id);
     if (id === this.activeId()) this.setActive(crypto.randomUUID());
+    // The next task starts a new Tasks chat, titled again.
+    if (id === this.existingTasksId()) {
+      this.host.sql`DELETE FROM chat_state WHERE key = 'tasks'`;
+    }
   }
 
   /** Earlier chats matching `query`, outside the chat asking. */

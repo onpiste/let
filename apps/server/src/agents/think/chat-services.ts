@@ -64,17 +64,23 @@ export class ChatServices extends RpcTarget implements AssistantServices {
   }
 
   /**
-   * Called before every turn; `newTurn` is false for continuations and
-   * `unattended` true when nobody can run commands (Telegram, a schedule).
+   * Called before every turn; `newTurn` is false for continuations,
+   * `unattended` true when nobody can run commands (Telegram, a schedule)
+   * and `scheduled` true for a task's turn, which leaves the chat in use as
+   * it is (Telegram keeps talking into the user's own chat).
    */
-  async turn(newTurn: boolean, unattended: boolean): Promise<TurnSetup> {
+  async turn(
+    newTurn: boolean,
+    unattended: boolean,
+    scheduled: boolean
+  ): Promise<TurnSetup> {
     const { store, history, research, env, mcp } = this.host;
     store.ensureTables();
     const settings = store.getSettings();
     const refusal = newTurn
       ? countTurn(store, env, paidByUser(settings))
       : null;
-    if (newTurn) history.setActive(this.chatId);
+    if (newTurn && !scheduled) history.setActive(this.chatId);
     history.setRunning(this.chatId, true);
     const skills = store.listSkills();
     const webSearch = research.key() !== null;

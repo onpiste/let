@@ -111,7 +111,7 @@ export class Chat extends Think<Env> implements ChatRpc {
     // Nobody watches a scheduled task's turn, just as with Telegram.
     const scheduled = scheduledTaskOf(this.messages) !== null;
     const unattended = Boolean(ctx.messenger) || scheduled;
-    const setup = await this.services.turn(newTurn, unattended);
+    const setup = await this.services.turn(newTurn, unattended, scheduled);
     this.setup = setup;
     if (setup.refusal) {
       return { model: cannedReply(setup.refusal), activeTools: [] };
