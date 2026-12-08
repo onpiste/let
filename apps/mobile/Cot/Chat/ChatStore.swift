@@ -310,6 +310,10 @@ final class ChatStore {
         case "cf_agent_stream_resume_none":
             streamEnded()
         case "cf_agent_stream_resuming":
+            // Mid-stream the server skips the transcript on connect.
+            if !loaded {
+                loadTranscript()
+            }
             if let id = frame["id"]?.string {
                 requestID = id
                 chatSocket?.send(
@@ -334,6 +338,29 @@ final class ChatStore {
             messages = serverMessages
         }
         finishTurn()
+    }
+
+    /// A socket that connects while a reply streams (e.g. the chat "Ask Cot"
+    /// just started) gets no `cf_agent_chat_messages`, so the question only
+    /// showed at the next broadcast. Fetched over HTTP instead, as the web's
+    /// `getInitialMessages` does (chat-pane.tsx).
+    private func loadTranscript() {
+        guard let id = chatID, let bearer = token() else { return }
+        var request = URLRequest(url: Config.url("chat/sub/chat/\(id)/get-messages"))
+        request.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization")
+        Task {
+            do {
+                let (data, response) = try await URLSession.shared.data(for: request)
+                guard (response as? HTTPURLResponse)?.statusCode == 200 else { return }
+                let json = try JSONDecoder().decode(JSONValue.self, from: data)
+                // A socket frame that arrived meanwhile is newer; keep it.
+                guard id == chatID, !loaded else { return }
+                replaceMessages(with: json.array ?? [])
+                loaded = true
+            } catch {
+                DevLog.warn("chat", "Couldn't load the transcript: \(String(describing: error))")
+            }
+        }
     }
 
     /// The server's list is the truth, except for the reply still streaming.
