@@ -10,7 +10,7 @@ import {
 
 async function connect() {
   const server = new McpServer({ name: "test", version: "0" });
-  registerWidgets(server);
+  registerWidgets(server, "https://rv-mcp.test");
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
   const client = new Client({ name: "test", version: "0" });

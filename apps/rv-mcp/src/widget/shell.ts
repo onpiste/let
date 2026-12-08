@@ -30,6 +30,29 @@ const STYLE = `
 .book{margin-top:auto;padding-top:8px}.book button{width:100%;border:0;border-radius:10px;padding:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
 .empty{color:var(--muted);padding:12px}`;
 
+/**
+ * Lifecycle beacons to this server's /widget-log, so Workers Logs shows how
+ * far a widget got inside the host (loaded, handshake, data, rendered,
+ * errors). Event names and counts only, never chat or result content. Sent
+ * as image requests: the CSP's resourceDomains already allows this origin.
+ */
+const TELEMETRY = `
+const T0 = Date.now(), SID = Math.random().toString(36).slice(2, 10);
+let beacons = 0;
+function beacon(event, detail) {
+  if (++beacons > 40) return;
+  const d = JSON.stringify({ sid: SID, widget: WIDGET_KIND, event, ms: Date.now() - T0, ...detail });
+  new Image().src = LOG_URL + "?d=" + encodeURIComponent(d.slice(0, 1500));
+}
+window.addEventListener("error", (e) => beacon("error", { message: String(e.message).slice(0, 200), line: e.lineno }));
+window.addEventListener("unhandledrejection", (e) => beacon("rejection", { message: String(e.reason).slice(0, 200) }));
+beacon("boot", {
+  openai: window.openai ? Object.keys(window.openai).filter((k) => typeof window.openai[k] !== "function").slice(0, 30) : null,
+  hasToolOutput: Boolean(window.openai && window.openai.toolOutput),
+  inFrame: window.parent !== window
+});
+`;
+
 const HELPERS = `
 const root = document.getElementById("root");
 function el(tag, cls, text) {
@@ -83,16 +106,21 @@ let shown = null;
 function show(data) {
   if (!data || data === shown) return;
   root.replaceChildren();
-  if (render(data) === false) return;
+  if (render(data) === false) { beacon("unrenderable", { keys: Object.keys(data).slice(0, 10) }); return; }
   shown = data;
+  beacon("rendered", { cards: root.querySelectorAll(".card").length });
   requestAnimationFrame(sizeChanged);
 }
 const INIT_ID = "rv-init";
-window.addEventListener("openai:set_globals", () => show(window.openai && window.openai.toolOutput));
+window.addEventListener("openai:set_globals", () => {
+  beacon("set_globals", { hasToolOutput: Boolean(window.openai && window.openai.toolOutput) });
+  show(window.openai && window.openai.toolOutput);
+});
 window.addEventListener("message", (event) => {
   if (event.source !== window.parent) return;
   const m = event.data;
   if (!m || m.jsonrpc !== "2.0") return;
+  beacon("host", { method: m.method || null, id: m.id == null ? null : String(m.id), error: m.error ? String(m.error.message).slice(0, 120) : undefined });
   if (m.id === INIT_ID && "result" in m) { post({ method: "ui/notifications/initialized", params: {} }); return; }
   if (m.method === "ui/notifications/tool-result") show(m.params && m.params.structuredContent);
   // The host waits for an answer to every request it sends (teardown, ping…).
@@ -107,10 +135,18 @@ show(window.openai && window.openai.toolOutput);
 post({ id: INIT_ID, method: "ui/initialize", params: { appInfo: { name: "rv-campsites", version: "1" }, appCapabilities: {}, protocolVersion: "2026-01-26" } });
 `;
 
-/** A complete widget page around `renderScript`, which defines render(data). */
-export function widgetPage(renderScript: string): string {
+/**
+ * A complete widget page around `renderScript`, which defines render(data).
+ * `logUrl` is where its lifecycle beacons go; `kind` names it in the logs.
+ */
+export function widgetPage(
+  renderScript: string,
+  kind: string,
+  logUrl: string
+): string {
+  const constants = `const WIDGET_KIND = ${JSON.stringify(kind)}, LOG_URL = ${JSON.stringify(logUrl)};`;
   return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${STYLE}</style></head>
-<body><div id="root"></div><script type="module">${HELPERS}${renderScript}${BRIDGE}</script></body></html>`;
+<body><div id="root"></div><script type="module">${constants}${TELEMETRY}${HELPERS}${renderScript}${BRIDGE}</script></body></html>`;
 }

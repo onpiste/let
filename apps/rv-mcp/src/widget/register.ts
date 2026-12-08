@@ -4,8 +4,8 @@ import {
   ResourceTemplate
 } from "@modelcontextprotocol/server";
 
-import { CAMPGROUNDS_HTML } from "./campgrounds-html";
-import { SITES_HTML } from "./sites-html";
+import { campgroundsHtml } from "./campgrounds-html";
+import { sitesHtml } from "./sites-html";
 
 const MIME = "text/html;profile=mcp-app";
 const PHOTOS = "https://img.hipcamp.com";
@@ -17,7 +17,7 @@ type Widget = {
   /** Matches every version of `uri`, for clients still holding an old one. */
   anyVersion: string;
   title: string;
-  html: string;
+  html: (logUrl: string) => string;
   description: string;
   invoking: string;
   invoked: string;
@@ -28,7 +28,7 @@ const CAMPGROUNDS: Widget = {
   uri: "ui://widget/campgrounds-v3.html",
   anyVersion: "ui://widget/campgrounds-{version}.html",
   title: "Campground cards",
-  html: CAMPGROUNDS_HTML,
+  html: campgroundsHtml,
   description:
     "Cards for each campground with photos, price and rating; the person can page through photos and open Hipcamp to book.",
   invoking: "Searching Hipcamp…",
@@ -40,7 +40,7 @@ const SITES: Widget = {
   uri: "ui://widget/rv-sites-v2.html",
   anyVersion: "ui://widget/rv-sites-{version}.html",
   title: "RV site cards",
-  html: SITES_HTML,
+  html: sitesHtml,
   description:
     "Cards for each RV site with photos, max rig length, hookups, availability and price; the person can page through photos and open Hipcamp to book.",
   invoking: "Checking sites…",
@@ -61,18 +61,25 @@ function toolMeta(widget: Widget) {
 export const campgroundsToolMeta = toolMeta(CAMPGROUNDS);
 export const sitesToolMeta = toolMeta(SITES);
 
-function contents(widget: Widget, uri: URL): ReadResourceResult {
+function contents(
+  widget: Widget,
+  uri: URL,
+  origin: string
+): ReadResourceResult {
   return {
     contents: [
       {
         uri: uri.href,
         mimeType: MIME,
-        text: widget.html,
+        text: widget.html(`${origin}/widget-log`),
         _meta: {
-          // The widgets only load photos; they make no network requests.
-          ui: { csp: { resourceDomains: [PHOTOS], connectDomains: [] } },
+          // Photos, plus this server for the widgets' lifecycle beacons
+          // (image requests); they make no other network requests.
+          ui: {
+            csp: { resourceDomains: [PHOTOS, origin], connectDomains: [] }
+          },
           "openai/widgetCSP": {
-            resource_domains: [PHOTOS],
+            resource_domains: [PHOTOS, origin],
             connect_domains: [],
             redirect_domains: ["https://www.hipcamp.com"]
           },
@@ -83,11 +90,12 @@ function contents(widget: Widget, uri: URL): ReadResourceResult {
   };
 }
 
-export function registerWidgets(server: McpServer) {
+/** `origin` is this server's, where the widgets send their beacons. */
+export function registerWidgets(server: McpServer, origin: string) {
   for (const widget of [CAMPGROUNDS, SITES]) {
     const config = { title: widget.title, mimeType: MIME };
     server.registerResource(widget.name, widget.uri, config, (uri) =>
-      contents(widget, uri)
+      contents(widget, uri, origin)
     );
     // A client that cached the tool list before a version bump still asks
     // for the old URI; "Resource not found" leaves its widget hanging until
@@ -96,7 +104,7 @@ export function registerWidgets(server: McpServer) {
       `${widget.name}-any-version`,
       new ResourceTemplate(widget.anyVersion, { list: undefined }),
       config,
-      (uri) => contents(widget, uri)
+      (uri) => contents(widget, uri, origin)
     );
   }
 }

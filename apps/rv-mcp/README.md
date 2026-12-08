@@ -21,20 +21,44 @@ Results carry a Hipcamp link with the dates filled in and up to five photos
 Each tool points at a UI resource (`src/widget/`), so ChatGPT shows its
 result as a row of cards with a photo carousel instead of text:
 
-- `search_rv_sites` → `ui://widget/campgrounds-v2.html`: price, rating,
+- `search_rv_sites` → `ui://widget/campgrounds-v3.html`: price, rating,
   RV site count, "View on Hipcamp".
-- `get_rv_sites` → `ui://widget/rv-sites-v1.html`: max rig length,
+- `get_rv_sites` → `ui://widget/rv-sites-v2.html`: max rig length,
   availability, total with fees, hookups, road, "Book on Hipcamp".
 
 `shell.ts` holds what both share: styles, the carousel, and the bridge that
 reads the tool's `structuredContent` from `window.openai` or the MCP Apps
-`postMessage` protocol. The CSP allows images from `img.hipcamp.com` only.
+`postMessage` protocol. The CSP allows images from `img.hipcamp.com` and
+this server's own origin (for telemetry) only.
 Hosts cache a widget by URI, so bump its version in `src/widget/register.ts`
 whenever its HTML (or `shell.ts`) changes.
 Older versions stay readable (a URI template serves the current page under
 any version): ChatGPT keeps its cached tool list after a deploy and asks for
 the URI it knows, and a missing widget leaves the chat waiting until it
 times out.
+
+The widgets report how far they got (`boot`, `host`, `rendered`, errors) as
+image beacons to `GET /widget-log`, which logs them under the scope
+`rv-mcp.widget`. That is the only way to see inside ChatGPT's sandbox when a
+call succeeds on the server but the chat still times out. Beacons carry
+lifecycle events and error messages, never the user's chat or results.
+
+## Changing the tools
+
+ChatGPT caches the tool list when the app is connected and only re-reads it
+when you refresh the app (Settings → Apps → the app → Refresh). Until then it
+calls the old definitions against the new server, so every change must work
+for a client that still holds the old list:
+
+- Don't rename or remove a tool, a parameter or an enum value, and don't make
+  a parameter required. Add optional parameters instead.
+- Don't rename a widget; bump only its `-vN` suffix (old versions keep
+  resolving, see above).
+- After changing a tool definition, refresh the app in ChatGPT.
+
+`src/contract.test.ts` holds the published contract and fails on any of the
+breaking changes above. When a change really is meant to break it, update the
+contract in the same commit and refresh the app.
 
 ## How it reaches Hipcamp
 

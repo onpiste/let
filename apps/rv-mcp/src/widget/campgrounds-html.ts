@@ -34,4 +34,6 @@ function render(data) {
 }
 `;
 
-export const CAMPGROUNDS_HTML = widgetPage(RENDER);
+export function campgroundsHtml(logUrl: string): string {
+  return widgetPage(RENDER, "campgrounds", logUrl);
+}

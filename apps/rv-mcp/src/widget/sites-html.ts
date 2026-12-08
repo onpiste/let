@@ -40,4 +40,6 @@ function render(data) {
 }
 `;
 
-export const SITES_HTML = widgetPage(RENDER);
+export function sitesHtml(logUrl: string): string {
+  return widgetPage(RENDER, "rv-sites", logUrl);
+}
