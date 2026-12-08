@@ -113,6 +113,10 @@
 .link-btn:hover {
   color: var(--text);
 }
+.link-btn.danger,
+.link-btn.danger:hover {
+  color: var(--danger);
+}
 .list {
   display: flex;
   flex-direction: column;
