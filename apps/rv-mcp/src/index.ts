@@ -3,6 +3,7 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import type { HipcampConfig } from "./hipcamp/client";
 import { registerGetRvSites } from "./tools/get-rv-sites";
 import { registerSearchRvSites } from "./tools/search-rv-sites";
+import { registerCampgroundsWidget } from "./widget/register";
 
 /**
  * A stateless MCP server over Streamable HTTP at /mcp, with no sign-in, so
@@ -13,6 +14,7 @@ function buildServer(config: HipcampConfig) {
   const server = new McpServer({ name: "rv-campsites", version: "0.1.0" });
   registerSearchRvSites(server, config);
   registerGetRvSites(server, config);
+  registerCampgroundsWidget(server);
   return server;
 }
 

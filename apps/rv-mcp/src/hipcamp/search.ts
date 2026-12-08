@@ -41,6 +41,9 @@ export const SORTS = {
 
 const MILES_PER_DEGREE = 69;
 
+/** Enough for a carousel without bloating what the model reads. */
+const PHOTOS_PER_PLACE = 5;
+
 /**
  * Hipcamp ranks by relevance across a wide area, so sorting by price or
  * rating alone surfaces places hours away. A box around the origin keeps
@@ -96,7 +99,7 @@ export type Campground = {
   reviews?: number;
   latitude: number;
   longitude: number;
-  photo?: string;
+  photos: string[];
   url: string;
 };
 
@@ -165,7 +168,10 @@ function toCampground(edge: LandEdge, stay: RvFilters): Campground {
     reviews: n.recommendsCount ?? undefined,
     latitude: n.coordinate.latitude,
     longitude: n.coordinate.longitude,
-    photo: photoUrl(n.topPhotos?.[0]?.filename),
+    photos: (n.topPhotos ?? [])
+      .map((p) => photoUrl(p.filename))
+      .filter((u): u is string => u !== undefined)
+      .slice(0, PHOTOS_PER_PLACE),
     url: landUrl(n.url, stay)
   };
 }

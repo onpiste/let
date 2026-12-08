@@ -13,7 +13,17 @@ It is read-only: it finds sites and links to Hipcamp, where the person books.
 | `search_rv_sites` | Campgrounds with RV sites near a place (`location`, or `latitude`/`longitude`) within `radius_miles` (default 50). Filters: rig type and length, hookups, pull-through/back-in, 2WD road, surface, level site, pets, amenities, instant book, max price. With `arrive`/`depart`, only places free for the whole stay, priced for it. |
 | `get_rv_sites`    | The RV sites at one campground: max rig length, hookups, road and access, price, availability and total with fees for the dates, and the host's overview (often states 30/50 amp).                                                                                                                                                   |
 
-Results carry a Hipcamp link with the dates filled in, and a photo URL.
+Results carry a Hipcamp link with the dates filled in and up to five photos.
+
+## Campground cards (ChatGPT widget)
+
+`search_rv_sites` points at a UI resource, `ui://widget/campgrounds-v1.html`
+(`src/widget/`), so ChatGPT shows the results as cards with a photo carousel
+and a "View on Hipcamp" button instead of text. The page reads the tool's
+`structuredContent` from `window.openai` or the MCP Apps `postMessage`
+bridge, and its CSP allows images from `img.hipcamp.com` only. Hosts cache
+the widget by URI, so bump the version in `src/widget/register.ts` whenever
+the HTML changes.
 
 ## How it reaches Hipcamp
 

@@ -5,6 +5,7 @@ import { geocode } from "../geocode";
 import type { HipcampConfig } from "../hipcamp/client";
 import { rvFilterShape } from "../hipcamp/filters";
 import { searchCampgrounds, SORTS } from "../hipcamp/search";
+import { campgroundsToolMeta } from "../widget/register";
 import { failure, json } from "./result";
 
 const PAGE_MAX = 42;
@@ -41,7 +42,8 @@ Filters on what matters for an RV: rig type and length (only sites it fits), \
 hookups, pull-through access, 2WD road access, surface and leveling. With \
 arrive/depart dates, only campgrounds with an RV site free for the whole stay \
 are returned, priced for the stay. Results link to Hipcamp, where the person \
-books; this tool cannot book. Use get_rv_sites for one campground's sites.`;
+books; this tool cannot book. The person sees each result as a card with \
+photos, so don't list photo URLs back to them. Use get_rv_sites for one campground's sites.`;
 
 export function registerSearchRvSites(
   server: McpServer,
@@ -53,7 +55,8 @@ export function registerSearchRvSites(
       title: "Search RV campsites",
       description: DESCRIPTION,
       inputSchema: input,
-      annotations: { readOnlyHint: true, openWorldHint: true }
+      annotations: { readOnlyHint: true, openWorldHint: true },
+      _meta: campgroundsToolMeta
     },
     async (args) => {
       try {
