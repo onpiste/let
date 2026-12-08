@@ -6,7 +6,7 @@ import type { HipcampConfig } from "../hipcamp/client";
 import { rvFilterShape } from "../hipcamp/filters";
 import { searchCampgrounds, SORTS } from "../hipcamp/search";
 import { campgroundsToolMeta } from "../widget/register";
-import { failure, json } from "./result";
+import { cards, failure } from "./result";
 
 const PAGE_MAX = 42;
 
@@ -85,10 +85,11 @@ export function registerSearchRvSites(
           latitude,
           longitude
         });
-        return json({
-          searched_near: place ?? `${latitude},${longitude}`,
-          ...result
-        });
+        return cards(
+          { searched_near: place ?? `${latitude},${longitude}`, ...result },
+          "results",
+          result.results
+        );
       } catch (error) {
         return failure("search_rv_sites", error);
       }

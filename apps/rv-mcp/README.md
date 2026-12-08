@@ -21,10 +21,16 @@ Results carry a Hipcamp link with the dates filled in and up to five photos
 Each tool points at a UI resource (`src/widget/`), so ChatGPT shows its
 result as a row of cards with a photo carousel instead of text:
 
-- `search_rv_sites` → `ui://widget/campgrounds-v3.html`: price, rating,
+- `search_rv_sites` → `ui://widget/campgrounds-v4.html`: price, rating,
   RV site count, "View on Hipcamp".
-- `get_rv_sites` → `ui://widget/rv-sites-v2.html`: max rig length,
+- `get_rv_sites` → `ui://widget/rv-sites-v3.html`: max rig length,
   availability, total with fees, hookups, road, "Book on Hipcamp".
+
+Photo lists travel in the result's `_meta` (keyed by item id), which the
+widget reads and the model never sees; each item keeps one cover `photo` in
+the data. Photo URLs used to be most of every result, and ChatGPT reads
+`content` and `structuredContent` both, so they doubled the cost of each call
+to the model and slowed long chats.
 
 `shell.ts` holds what both share: styles, the carousel, and the bridge that
 reads the tool's `structuredContent` from `window.openai` or the MCP Apps

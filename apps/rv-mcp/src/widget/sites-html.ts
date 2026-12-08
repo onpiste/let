@@ -10,7 +10,7 @@ const ROADS = { two_wheel_drive: "2WD road", four_wheel_drive_recommended: "4WD 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 function card(s, url) {
   const node = el("div", "card");
-  node.append(carousel(s.photos, s.name));
+  node.append(carousel(photosOf(s), s.name));
   const body = el("div", "body");
   body.append(el("div", "name", s.name));
   body.append(el("div", "meta", "Fits rigs up to " + s.max_rig_length));

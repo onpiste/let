@@ -5,7 +5,7 @@ import type { HipcampConfig } from "../hipcamp/client";
 import { rvFilterShape } from "../hipcamp/filters";
 import { campgroundSites } from "../hipcamp/sites";
 import { sitesToolMeta } from "../widget/register";
-import { failure, json } from "./result";
+import { cards, failure } from "./result";
 
 const input = z.object({
   campground: z
@@ -33,7 +33,8 @@ export function registerGetRvSites(server: McpServer, config: HipcampConfig) {
     },
     async ({ campground, ...filters }) => {
       try {
-        return json(await campgroundSites(config, campground, filters));
+        const result = await campgroundSites(config, campground, filters);
+        return cards(result, "sites", result.sites);
       } catch (error) {
         return failure("get_rv_sites", error);
       }

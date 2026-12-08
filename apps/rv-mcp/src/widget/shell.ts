@@ -103,7 +103,14 @@ function sizeChanged() {
   post({ method: "ui/notifications/size-changed", params: { height } });
 }
 let shown = null;
-function show(data) {
+// Photo lists come in the result's _meta (hidden from the model), keyed by
+// item id; items carry one cover photo for hosts that drop _meta.
+let photoMeta = {};
+function photosOf(item) {
+  return photoMeta[item.id] || item.photos || (item.photo ? [item.photo] : []);
+}
+function show(data, meta) {
+  if (meta && meta.photos && meta.photos !== photoMeta) { photoMeta = meta.photos; shown = null; }
   if (!data || data === shown) return;
   root.replaceChildren();
   if (render(data) === false) { beacon("unrenderable", { keys: Object.keys(data).slice(0, 10) }); return; }
@@ -114,7 +121,7 @@ function show(data) {
 const INIT_ID = "rv-init";
 window.addEventListener("openai:set_globals", () => {
   beacon("set_globals", { hasToolOutput: Boolean(window.openai && window.openai.toolOutput) });
-  show(window.openai && window.openai.toolOutput);
+  show(window.openai && window.openai.toolOutput, window.openai && window.openai.toolResponseMetadata);
 });
 window.addEventListener("message", (event) => {
   if (event.source !== window.parent) return;
@@ -122,14 +129,14 @@ window.addEventListener("message", (event) => {
   if (!m || m.jsonrpc !== "2.0") return;
   beacon("host", { method: m.method || null, id: m.id == null ? null : String(m.id), error: m.error ? String(m.error.message).slice(0, 120) : undefined });
   if (m.id === INIT_ID && "result" in m) { post({ method: "ui/notifications/initialized", params: {} }); return; }
-  if (m.method === "ui/notifications/tool-result") show(m.params && m.params.structuredContent);
+  if (m.method === "ui/notifications/tool-result") show(m.params && m.params.structuredContent, m.params && m.params._meta);
   // The host waits for an answer to every request it sends (teardown, ping…).
   if (m.method && m.id != null) {
     const known = m.method === "ui/resource-teardown" || m.method === "ping";
     post(known ? { id: m.id, result: {} } : { id: m.id, error: { code: -32601, message: "Method not found" } });
   }
 });
-show(window.openai && window.openai.toolOutput);
+show(window.openai && window.openai.toolOutput, window.openai && window.openai.toolResponseMetadata);
 // Always complete the MCP Apps handshake: hosts send the tool result only to
 // an initialized view, and ChatGPT may wait for it even with window.openai.
 post({ id: INIT_ID, method: "ui/initialize", params: { appInfo: { name: "rv-campsites", version: "1" }, appCapabilities: {}, protocolVersion: "2026-01-26" } });

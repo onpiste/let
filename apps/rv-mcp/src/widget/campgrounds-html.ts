@@ -7,7 +7,7 @@ import { widgetPage } from "./shell";
 const RENDER = `
 function card(c) {
   const node = el("div", "card");
-  node.append(carousel(c.photos, c.name));
+  node.append(carousel(photosOf(c), c.name));
   const body = el("div", "body");
   body.append(el("div", "name", c.name));
   body.append(el("div", "meta", [c.location, c.distance && c.distance + " away"].filter(Boolean).join(" \\u00b7 ")));
