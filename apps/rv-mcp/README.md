@@ -31,6 +31,10 @@ reads the tool's `structuredContent` from `window.openai` or the MCP Apps
 `postMessage` protocol. The CSP allows images from `img.hipcamp.com` only.
 Hosts cache a widget by URI, so bump its version in `src/widget/register.ts`
 whenever its HTML (or `shell.ts`) changes.
+Older versions stay readable (a URI template serves the current page under
+any version): ChatGPT keeps its cached tool list after a deploy and asks for
+the URI it knows, and a missing widget leaves the chat waiting until it
+times out.
 
 ## How it reaches Hipcamp
 
