@@ -6,7 +6,7 @@ import { SITE } from "../site";
 <Legal
   title="Privacy Policy"
   description={`What this ${SITE.name} deployment stores about you, where, and who can see it.`}
-  updated="November 30, 2026"
+  updated="December 8, 2026"
 >
   <p>
     This {SITE.name} assistant runs on its operator's own Cloudflare account. This
@@ -46,12 +46,51 @@ import { SITE } from "../site";
     <li><strong>Connectors you add</strong> (MCP servers, Telegram) receive what you send them.</li>
   </ul>
 
-  <h2>Chrome extension data handling</h2>
+  <h2 id="chrome-extension">Chrome extension</h2>
   <p>
-    The Chrome extension sends a page's text to your assistant only when you
-    ask about that page, turn on auto-summary, or approve {SITE.name} using your
-    browser. Its own settings (snippets, site prompts, firewall) stay in your
-    browser.
+    The {SITE.name} Chrome extension puts your assistant in Chrome's side panel
+    and lets it read and act on web pages when you ask it to. It talks only to
+    this {SITE.name} deployment.
+  </p>
+  <ul>
+    <li>
+      <strong>Sign-in</strong>: the extension uses Chrome's identity API to open
+      this deployment's Google sign-in page. It keeps the resulting sign-in
+      token in your browser's extension storage and sends it only to this
+      deployment. It does not read your Chrome profile or Google account
+      through the browser.
+    </li>
+    <li>
+      <strong>Page content</strong>: the text of a page (or a video's
+      transcript) is read and sent to your assistant only when you ask about
+      that page, use a snippet such as Summarize, turn on auto-summary (off by
+      default), or ask {SITE.name} to do something in your browser. It is then
+      stored with your chats like any other message.
+    </li>
+    <li>
+      <strong>Browser actions</strong>: when you ask {SITE.name} to carry out a
+      task, the extension reads the current tab's address and title, and
+      clicks, types and navigates on that tab for you. It does not record your
+      browsing history.
+    </li>
+    <li>
+      <strong>Settings</strong>: snippets, per-site prompts, the summary
+      prompt and the site firewall stay in your browser.
+    </li>
+    <li>
+      <strong>Error reports</strong>: warnings and errors (no page or chat
+      text) may be sent to this deployment's logs to fix bugs.
+    </li>
+  </ul>
+  <p>
+    Data from the extension is used only to provide the features you use. It is
+    not sold, not used for advertising or credit decisions, not used to train
+    models, and not transferred to anyone except the services listed above
+    that process it on your behalf. The use of information received from
+    Google APIs adheres to the
+    <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use"
+      >Chrome Web Store User Data Policy</a
+    >, including the Limited Use requirements.
   </p>
 
   <h2>Your choices</h2>
