@@ -164,7 +164,7 @@ function sizeChanged() {
 // ChatGPT re-sends its globals (the result included) as new objects on every
 // change, often many times a second. Render only when the content changed,
 // or every update resets the carousels to their first photo.
-let shownKey = "";
+let shownKey = "", layoutReported = false;
 // Photo lists come in the result's _meta (hidden from the model), keyed by
 // item id; items carry one cover photo for hosts that drop _meta.
 let photoMeta = {};
@@ -181,6 +181,21 @@ function show(data, meta) {
   if (render(data) === false) { beacon("unrenderable", { keys: Object.keys(data).slice(0, 10) }); return; }
   shownKey = key;
   beacon("rendered", { cards: root.querySelectorAll(".card").length });
+  // Report the settled layout once: whether the host's frame would scroll.
+  if (!layoutReported) {
+    layoutReported = true;
+    setTimeout(() => {
+      const d = document.documentElement, pic = document.querySelector(".pics");
+      beacon("layout", {
+        frame: [innerWidth, innerHeight],
+        maxHeight: (window.openai && window.openai.maxHeight) || null,
+        content: [d.scrollWidth, d.scrollHeight],
+        scrollsX: d.scrollWidth > d.clientWidth,
+        scrollsY: d.scrollHeight > innerHeight + 1,
+        pic: pic ? Math.round(pic.getBoundingClientRect().height) : null
+      });
+    }, 1500);
+  }
   requestAnimationFrame(sizeChanged);
 }
 const INIT_ID = "rv-init";
