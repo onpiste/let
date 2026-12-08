@@ -26,7 +26,13 @@
     "**/node_modules/**",
     "**/.next/**",
     "**/.open-next/**",
-    "apps/extension/packages/hmr/build/**"
+    "apps/extension/packages/hmr/build/**",
+    // Third-party agent skills, installed by `npx skills add` and pinned in
+    // skills-lock.json; they follow their authors' style, not ours.
+    ".agents/skills/*/**",
+    "!.agents/skills/dev-logs/**",
+    "!.agents/skills/release-loop/**",
+    ".claude/skills/**"
   ],
   "rules": {
     // ── Types ───────────────────────────────────────────────────────────
