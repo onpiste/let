@@ -64,10 +64,17 @@ export function registerSearchRvSites(
         let place: string | undefined;
         if (latitude === undefined || longitude === undefined) {
           if (!args.location) {
-            return failure("Give a location or latitude and longitude.");
+            return failure(
+              "search_rv_sites",
+              "Give a location or latitude and longitude."
+            );
           }
           const found = await geocode(args.location);
-          if (!found) return failure(`Could not find "${args.location}".`);
+          if (!found)
+            return failure(
+              "search_rv_sites",
+              `Could not find "${args.location}".`
+            );
           ({ latitude, longitude } = found);
           place = found.label;
         }
@@ -81,7 +88,7 @@ export function registerSearchRvSites(
           ...result
         });
       } catch (error) {
-        return failure(error);
+        return failure("search_rv_sites", error);
       }
     }
   );

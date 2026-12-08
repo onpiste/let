@@ -87,16 +87,24 @@ function show(data) {
   shown = data;
   requestAnimationFrame(sizeChanged);
 }
+const INIT_ID = "rv-init";
 window.addEventListener("openai:set_globals", () => show(window.openai && window.openai.toolOutput));
 window.addEventListener("message", (event) => {
   if (event.source !== window.parent) return;
   const m = event.data;
   if (!m || m.jsonrpc !== "2.0") return;
+  if (m.id === INIT_ID && "result" in m) { post({ method: "ui/notifications/initialized", params: {} }); return; }
   if (m.method === "ui/notifications/tool-result") show(m.params && m.params.structuredContent);
-  if (m.id === 1 && m.result) post({ method: "ui/notifications/initialized" });
+  // The host waits for an answer to every request it sends (teardown, ping…).
+  if (m.method && m.id != null) {
+    const known = m.method === "ui/resource-teardown" || m.method === "ping";
+    post(known ? { id: m.id, result: {} } : { id: m.id, error: { code: -32601, message: "Method not found" } });
+  }
 });
-if (window.openai && window.openai.toolOutput) show(window.openai.toolOutput);
-else post({ id: 1, method: "ui/initialize", params: { appInfo: { name: "rv-campsites", version: "1" }, appCapabilities: {}, protocolVersion: "2026-01-26" } });
+show(window.openai && window.openai.toolOutput);
+// Always complete the MCP Apps handshake: hosts send the tool result only to
+// an initialized view, and ChatGPT may wait for it even with window.openai.
+post({ id: INIT_ID, method: "ui/initialize", params: { appInfo: { name: "rv-campsites", version: "1" }, appCapabilities: {}, protocolVersion: "2026-01-26" } });
 `;
 
 /** A complete widget page around `renderScript`, which defines render(data). */

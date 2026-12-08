@@ -35,7 +35,7 @@ export function registerGetRvSites(server: McpServer, config: HipcampConfig) {
       try {
         return json(await campgroundSites(config, campground, filters));
       } catch (error) {
-        return failure(error);
+        return failure("get_rv_sites", error);
       }
     }
   );
