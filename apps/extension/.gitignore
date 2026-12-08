@@ -21,7 +21,9 @@
 **/.env
 **/.env.local
 **/.env.prod
+**/.env.development
 **/.env.development.local
+**/.env.production.local
 **/.env.test.local
 **/.env.production.local
 **/.env*.local

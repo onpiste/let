@@ -83,7 +83,8 @@ Cot is meant to be forked and changed. The usual first steps:
    **OpenAI-compatible route.** `LLM_BASE_PATH` (`/chat/llm/v1`) serves
    Chat Completions on each user's own model, with their bearer token as the
    API key, for tools that speak the OpenAI API. Build the browser extension
-   with `VITE_COT_URL` set to your domain (see `apps/extension/README.md`).
+   with `VITE_COT_URL` in `apps/extension/.env.production` set to your
+   domain (see `apps/extension/README.md`).
 
    **Web search and Deep Research.** Every user, whatever model they chat
    with, gets `searchWeb` (Google Search grounding) and `deepResearch`

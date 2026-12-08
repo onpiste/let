@@ -19,8 +19,10 @@ Cot in your browser, in the spirit of OpenClaw:
    bun run --filter @cot/extension build
    ```
 
-   To use a local Cot (`bun run dev`), first copy `.env.example` to `.env`
-   and set `VITE_COT_URL=http://localhost:5173`.
+   To use a local Cot (`bun run dev`), copy `.env.example` to
+   `.env.development`, set `VITE_COT_URL=http://localhost:5173` and run
+   `bun run --filter @cot/extension dev` instead. `build` and `zip` read
+   `.env.production`, so they never ship a local URL.
 
 2. Open `chrome://extensions`, turn on Developer mode, choose **Load
    unpacked** and pick `apps/extension/dist`.
@@ -32,7 +34,8 @@ Cot in your browser, in the spirit of OpenClaw:
 ## Make it yours
 
 - `VITE_COT_URL`: the Cot deployment the extension signs in to. The default
-  is the deployment in `apps/server/wrangler.jsonc`.
+  is the deployment in `apps/server/wrangler.jsonc`. Store builds take it
+  from `.env.production`; set your own domain there.
 - The deployment's `NATIVE_REDIRECT_URI` must not be empty, because that
   setting switches native sign-in on. The extension's
   `https://<id>.chromiumapp.org/callback` redirect is then accepted for any
