@@ -1,0 +1,108 @@
+import { useCallback, useState } from "react";
+
+import type { ChatGroup, ChatSummary } from "@cot/shared";
+
+import { More } from "../components/icons";
+import { HistoryRowMenu } from "./history-row-menu";
+import { formatTime } from "./time-divider";
+
+/**
+ * The time beside a title. Its group header already names the day, so today
+ * and yesterday show the time, the past week the weekday, older the date.
+ * Search results have no headers and show both.
+ */
+function rowTime(at: number, group: ChatGroup | null) {
+  const date = new Date(at);
+  if (group === null) return formatTime(at);
+  if (group === "today" || group === "yesterday") {
+    return date.toLocaleTimeString(undefined, {
+      hour: "numeric",
+      minute: "2-digit"
+    });
+  }
+  if (group === "week") {
+    return date.toLocaleDateString(undefined, { weekday: "short" });
+  }
+  return date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year:
+      date.getFullYear() === new Date().getFullYear() ? undefined : "numeric"
+  });
+}
+
+/**
+ * One chat in the history drawer: title and time on one line, a search
+ * snippet below, and a "⋯" menu for Rename and Delete. With a mouse the "⋯"
+ * replaces the time on hover; on touch it always shows. Mirrors the row in
+ * `HistoryView.swift`, whose swipe actions hold the same two.
+ */
+export function HistoryRow({
+  chat,
+  group,
+  current,
+  onOpen,
+  onRename,
+  onDelete
+}: {
+  chat: ChatSummary;
+  /** Null while searching: results aren't grouped. */
+  group: ChatGroup | null;
+  current: boolean;
+  onOpen: () => void;
+  onRename: () => void;
+  onDelete: () => void;
+}) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  // Stable, so the open menu's listeners aren't re-added on every render.
+  const close = useCallback(() => setAnchor(null), []);
+
+  return (
+    <li
+      className={[current && "on", anchor && "menu-open"]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <button
+        className="history-item"
+        aria-current={current ? "page" : undefined}
+        onClick={onOpen}
+      >
+        <span className="history-line">
+          <span className="history-title">{chat.title}</span>
+          <small className="history-time">
+            {chat.running ? (
+              <b className="running">Answering…</b>
+            ) : (
+              rowTime(Date.parse(chat.updatedAt), group)
+            )}
+          </small>
+        </span>
+        {chat.snippet && <em>{chat.snippet}</em>}
+      </button>
+      <button
+        className="icon-btn history-menu-btn"
+        aria-label={`More for ${chat.title}`}
+        aria-haspopup="menu"
+        aria-expanded={anchor !== null}
+        onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
+      >
+        <More />
+      </button>
+      {anchor && (
+        <HistoryRowMenu
+          anchor={anchor}
+          onClose={close}
+          onRename={() => {
+            close();
+            onRename();
+          }}
+          onDelete={() => {
+            close();
+            onDelete();
+          }}
+        />
+      )}
+    </li>
+  );
+}

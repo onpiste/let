@@ -1,6 +1,7 @@
 export * from "./approval";
 export * from "./browser-link";
 export * from "./apps";
+export * from "./chat-groups";
 export * from "./chats";
 export * from "./connectors";
 export * from "./email";

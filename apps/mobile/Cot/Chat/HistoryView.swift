@@ -74,8 +74,27 @@ struct HistoryView: View {
                     Text(needle.isEmpty ? "No conversations yet." : "No matching chats.")
                         .foregroundStyle(.secondary)
                 }
-                ForEach(chats ?? []) { chat in
-                    row(chat)
+                if needle.isEmpty {
+                    // Today, Yesterday, …, as on the web (history-panel.tsx).
+                    ForEach(ChatGroup.runs(chats ?? []), id: \.group) { run in
+                        Section {
+                            ForEach(run.chats) { chat in
+                                row(chat, time: run.group.rowTime(chat.updatedAt))
+                            }
+                        } header: {
+                            Text(run.group.label)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                } else {
+                    // Search results stay in relevance order, without headers.
+                    ForEach(chats ?? []) { chat in
+                        row(
+                            chat,
+                            time: chat.updatedAt.formatted(date: .abbreviated, time: .shortened)
+                        )
+                    }
                 }
                 // Loads the next page as the end scrolls into view
                 // (history-more.tsx on the web).
@@ -134,24 +153,31 @@ struct HistoryView: View {
         withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) { searching = true }
     }
 
-    private func row(_ chat: ChatSummary) -> some View {
+    private func row(_ chat: ChatSummary, time: String) -> some View {
         Button {
             store.openChat(chat.id)
             onClose()
         } label: {
+            // Title and time on one line, the title giving way (history-row.tsx).
             VStack(alignment: .leading, spacing: 2) {
-                Text(chat.title).lineLimit(1)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(chat.title)
+                        .font(.subheadline)
+                        .fontWeight(chat.id == store.chatID ? .semibold : .regular)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Group {
+                        if chat.running {
+                            Text("Answering…").fontWeight(.semibold).foregroundStyle(.tint)
+                        } else {
+                            Text(time).foregroundStyle(.secondary).monospacedDigit()
+                        }
+                    }
+                    .font(.caption)
+                }
                 if let snippet = chat.snippet, !snippet.isEmpty {
                     Text(snippet).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                 }
-                HStack(spacing: 4) {
-                    if chat.running {
-                        Text("Answering… ·").fontWeight(.semibold).foregroundStyle(.tint)
-                    }
-                    Text(chat.updatedAt.formatted(date: .abbreviated, time: .shortened))
-                        .foregroundStyle(.secondary)
-                }
-                .font(.caption)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
