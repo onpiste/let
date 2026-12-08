@@ -1,7 +1,7 @@
 # rv-mcp
 
 A standalone MCP server that searches Hipcamp for campsites that suit an RV,
-for ChatGPT (or any MCP client). It is its own Cloudflare Worker, deployed on
+for ChatGPT, Claude, Cursor and any other MCP client. It is its own Cloudflare Worker, deployed on
 its own; it shares nothing with the Cot assistant at runtime.
 
 It is read-only: it finds sites and links to Hipcamp, where the person books.
@@ -98,8 +98,36 @@ bunx wrangler secret put HIPCAMP_API_KEY
 bun run deploy
 ```
 
-## Connect ChatGPT
+## Connect an agent
 
-In ChatGPT, turn on developer mode (Settings → Apps → Advanced), then create
-an app with the MCP server URL `https://<your-worker>.workers.dev/mcp` and
-no authentication. The endpoint is stateless Streamable HTTP.
+The server is stateless Streamable HTTP at `https://<your-worker>.workers.dev/mcp`
+with no authentication, so any MCP client can add it by URL:
+
+- **ChatGPT**: turn on developer mode (Settings → Apps → Advanced), then create
+  an app with the URL and no authentication. Results show as photo cards.
+- **Claude** (claude.ai, desktop, mobile): Settings → Connectors → Add custom
+  connector, with the URL.
+- **Claude Code**: `claude mcp add --transport http rv <url>`.
+- **Cursor, VS Code, Windsurf, Codex, Gemini CLI** and other config-file
+  clients: an HTTP (`"url"`) server entry with the URL.
+- **A client that only speaks stdio**: run it through a bridge such as
+  `npx mcp-remote <url>`.
+
+It is built to accept what real clients send, not only what the spec asks:
+
+- Protocol versions from 2024-11-05 onward, and the 2026 revision.
+- A client that doesn't accept `text/event-stream` (only `application/json`,
+  `*/*` or no `Accept` header) gets a plain JSON reply instead of a 406.
+- CORS is open, so browser-based clients (MCP Inspector, web agents) work.
+- `/mcp/` (trailing slash) works like `/mcp`.
+- Tool schemas avoid keywords some function-calling APIs reject
+  (`exclusiveMinimum`, `oneOf`, huge integer bounds); `src/contract.test.ts`
+  checks this.
+- Every result has a JSON text block as well as `structuredContent`, for
+  clients that read only text. Widgets are an extra for hosts that render
+  them.
+
+`src/http.test.ts` covers the HTTP side. Checked against the official Python
+SDK (1.x and 2.x), the TypeScript SDK (1.x and 2.x), Claude Code and a
+cross-origin browser client. The old HTTP+SSE transport (`/sse`) is not
+served; a client that needs it can use `mcp-remote`.

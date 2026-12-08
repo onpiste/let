@@ -128,3 +128,35 @@ describe("published tool contract", () => {
     }
   );
 });
+
+/**
+ * Keywords that some function-calling APIs (Gemini, OpenAI-compatible
+ * gateways) reject, which makes the whole tool list unusable there. Use
+ * min/max instead, and keep integers within a safe range.
+ */
+const UNPORTABLE = ["exclusiveMinimum", "exclusiveMaximum", "oneOf", "allOf"];
+
+function walk(schema: unknown, visit: (node: Record<string, unknown>) => void) {
+  if (typeof schema !== "object" || schema === null) return;
+  visit(schema as Record<string, unknown>);
+  for (const child of Object.values(schema)) walk(child, visit);
+}
+
+describe("portable tool schemas", () => {
+  it("use only keywords every function-calling API accepts", async () => {
+    for (const tool of await listTools()) {
+      walk(tool.inputSchema, (node) => {
+        for (const keyword of UNPORTABLE) {
+          expect(node, `${tool.name} uses ${keyword}`).not.toHaveProperty(
+            keyword
+          );
+        }
+        if (typeof node.maximum === "number") {
+          expect(node.maximum, `${tool.name} has a huge maximum`).toBeLessThan(
+            2 ** 31
+          );
+        }
+      });
+    }
+  });
+});

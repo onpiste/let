@@ -26,13 +26,15 @@ const input = z.object({
     .default(50)
     .describe("How far from the location to look"),
   ...rvFilterShape,
-  max_price_per_night: z.number().positive().optional().describe("USD"),
+  // min(1), not positive(): exclusiveMinimum breaks some function-calling APIs.
+  max_price_per_night: z.number().min(1).optional().describe("USD"),
   sort: z.enum(Object.keys(SORTS) as [keyof typeof SORTS]).optional(),
   limit: z.number().int().min(1).max(PAGE_MAX).default(10),
   offset: z
     .number()
     .int()
     .min(0)
+    .max(1000)
     .default(0)
     .describe("Pass next_offset from the previous result for more")
 });

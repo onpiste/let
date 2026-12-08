@@ -1,6 +1,5 @@
-import { createMcpHandler } from "@modelcontextprotocol/server";
-
 import type { HipcampConfig } from "./hipcamp/client";
+import { preflight, serveMcp, withCors } from "./http";
 import { buildServer } from "./server";
 
 /**
@@ -29,7 +28,8 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
     if (pathname === "/widget-log") return widgetLog(url);
-    if (pathname === "/mcp") {
+    if (pathname === "/mcp" || pathname === "/mcp/") {
+      if (request.method === "OPTIONS") return preflight();
       if (!env.HIPCAMP_API_KEY) {
         return new Response("HIPCAMP_API_KEY is not set.", { status: 503 });
       }
@@ -38,8 +38,8 @@ export default {
         searchHash: env.HIPCAMP_SEARCH_HASH,
         sitesHash: env.HIPCAMP_SITES_HASH
       };
-      return createMcpHandler(() => buildServer(config, url.origin)).fetch(
-        request
+      return withCors(
+        await serveMcp(request, () => buildServer(config, url.origin))
       );
     }
     if (pathname === "/") {
