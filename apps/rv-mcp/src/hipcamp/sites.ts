@@ -2,7 +2,8 @@ import {
   type HipcampConfig,
   HipcampError,
   landUrl,
-  persistedQuery
+  persistedQuery,
+  photoUrl
 } from "./client";
 import { hookupsOf, type RvFilters, toHipcampFilter } from "./filters";
 
@@ -28,6 +29,7 @@ type SiteEdge = {
     maxNights: number | null;
     isInstantBookable: boolean;
     siteAmenities: { slug: string; state: string }[] | null;
+    photos: { edges: { node: { filename: string | null } }[] } | null;
     campsitesConfiguration: {
       accessType: string | null;
       accessVehicleType: string | null;
@@ -40,6 +42,9 @@ type SitesData = {
 };
 
 const OVERVIEW_MAX = 400;
+
+/** Enough for a carousel without bloating what the model reads. */
+const PHOTOS_PER_SITE = 5;
 
 /** Accepts a Hipcamp id ("j29hyq7j") or any hipcamp.com land URL. */
 export function landIdOf(campground: string): string {
@@ -114,6 +119,10 @@ function toSite(edge: SiteEdge, dated: boolean) {
       : {}),
     min_nights: edge.minNights ?? undefined,
     max_nights: n.maxNights ?? undefined,
-    overview: n.overview?.slice(0, OVERVIEW_MAX)
+    overview: n.overview?.slice(0, OVERVIEW_MAX),
+    photos: (n.photos?.edges ?? [])
+      .map((e) => photoUrl(e.node.filename))
+      .filter((u): u is string => u !== undefined)
+      .slice(0, PHOTOS_PER_SITE)
   };
 }
