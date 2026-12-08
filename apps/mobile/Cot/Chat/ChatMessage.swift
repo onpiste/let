@@ -145,7 +145,20 @@ struct ChatMessage: Identifiable, Equatable {
         }
     }
 
-    func partIndex(toolCallID: String) -> Int? {
+    /// Whether an assistant message shows anything yet: text, reasoning or a
+    /// tool call (message-text.ts `hasVisibleContent`).
+    var hasVisibleContent: Bool {
+        items.contains { item in
+            switch item {
+            case let .text(_, text), let .reasoning(_, text, _):
+                !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            case .tool:
+                true
+            }
+        }
+    }
+
+        func partIndex(toolCallID: String) -> Int? {
         parts.firstIndex { $0["toolCallId"]?.string == toolCallID }
     }
 }

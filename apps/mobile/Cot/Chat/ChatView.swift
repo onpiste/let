@@ -28,7 +28,10 @@ struct ChatView: View {
     }
 
     private var waiting: Bool {
-        store.busy && (store.messages.last?.isUser ?? true)
+        // Until the reply shows something: it opens as an empty message long
+        // before the model's first token arrives (chat-pane.tsx `waiting`).
+        guard store.busy, let last = store.messages.last else { return store.busy }
+        return last.isUser || !last.hasVisibleContent
     }
 
     var body: some View {
