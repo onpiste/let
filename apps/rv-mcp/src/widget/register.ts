@@ -25,7 +25,7 @@ type Widget = {
 
 const CAMPGROUNDS: Widget = {
   name: "campground-cards",
-  uri: "ui://widget/campgrounds-v5.html",
+  uri: "ui://widget/campgrounds-v6.html",
   anyVersion: "ui://widget/campgrounds-{version}.html",
   title: "Campground cards",
   html: campgroundsHtml,
@@ -37,7 +37,7 @@ const CAMPGROUNDS: Widget = {
 
 const SITES: Widget = {
   name: "rv-site-cards",
-  uri: "ui://widget/rv-sites-v4.html",
+  uri: "ui://widget/rv-sites-v5.html",
   anyVersion: "ui://widget/rv-sites-{version}.html",
   title: "RV site cards",
   html: sitesHtml,

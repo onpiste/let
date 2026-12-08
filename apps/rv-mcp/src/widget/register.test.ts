@@ -40,9 +40,11 @@ describe("widget resources", () => {
       "ui://widget/campgrounds-v2.html",
       "ui://widget/campgrounds-v3.html",
       "ui://widget/campgrounds-v4.html",
+      "ui://widget/campgrounds-v5.html",
       "ui://widget/rv-sites-v1.html",
       "ui://widget/rv-sites-v2.html",
-      "ui://widget/rv-sites-v3.html"
+      "ui://widget/rv-sites-v3.html",
+      "ui://widget/rv-sites-v4.html"
     ];
     const reads = await Promise.all(
       uris.map((uri) => client.readResource({ uri }))

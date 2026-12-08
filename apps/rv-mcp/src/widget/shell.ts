@@ -12,28 +12,28 @@
 const STYLE = `
 :root{color-scheme:light dark;--fg:#1a1a1a;--muted:#6b6b6b;--card:#fff;--line:#e5e5e5;--accent:#2f6b3a;--bad:#b3261e}
 @media (prefers-color-scheme:dark){:root{--fg:#f2f2f2;--muted:#a3a3a3;--card:#1f1f1f;--line:#333;--accent:#7cc48a;--bad:#f2b8b5}}
-*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,-apple-system,sans-serif;color:var(--fg);background:transparent}
-.head{padding:4px 2px 10px;color:var(--muted);font-size:13px}
+*{box-sizing:border-box}html,body{overflow-x:hidden}body{margin:0;font:14px/1.4 system-ui,-apple-system,sans-serif;color:var(--fg);background:transparent}
+.head{padding:2px 2px 8px;color:var(--muted);font-size:13px}
 .rowwrap{position:relative}
 .row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px 2px 4px}
 .row::-webkit-scrollbar,.track::-webkit-scrollbar{display:none}
-.card{flex:0 0 min(340px,86%);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.pics{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--line)}
+.card{flex:0 0 min(320px,86%);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pics{position:relative;aspect-ratio:3/2;height:var(--pic-h,auto);overflow:hidden;background:var(--line)}
 .track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
 .track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block;scroll-snap-align:center}
 .count{position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:12px}
 .nav,.rnav{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#111;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);display:none;align-items:center;justify-content:center;padding:0}
 .nav{width:30px;height:30px;font-size:18px}.prev{left:8px}.next{right:8px}
-.rnav{width:36px;height:36px;font-size:22px;z-index:2}.rprev{left:-4px}.rnext{right:-4px}
+.rnav{width:36px;height:36px;font-size:22px;z-index:2}.rprev{left:6px}.rnext{right:6px}
 @media (hover:hover){.pics:hover .nav:not([hidden]),.rowwrap .rnav:not([hidden]){display:flex}}
 .dots{position:absolute;bottom:8px;width:100%;text-align:center;font-size:0;pointer-events:none}
 .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 2px;background:rgba(255,255,255,.55)}.dot.on{background:#fff}
-.body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.body{padding:8px 12px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
 .name{font-weight:600;font-size:15px}.meta{color:var(--muted);font-size:13px}
 .price{font-weight:600}.ok{color:var(--accent);font-weight:600}.no{color:var(--bad);font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .tag{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-.book{margin-top:auto;padding-top:8px}.book button{width:100%;border:0;border-radius:10px;padding:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.book{margin-top:auto;padding-top:6px}.book button{width:100%;border:0;border-radius:10px;padding:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
 .empty{color:var(--muted);padding:12px}`;
 
 /**
@@ -134,7 +134,25 @@ function cardRow(cards) {
 
 const BRIDGE = `
 let lastHeight = 0;
+// Shrink the photos until the cards fit the height the host allows
+// (ChatGPT's inline frame), so the frame never scrolls.
+const PIC_MIN = 140;
+function fit() {
+  const max = window.openai && window.openai.maxHeight;
+  const pic = document.querySelector(".pics");
+  if (!max || !pic) return;
+  const over = document.documentElement.scrollHeight - max;
+  const h = pic.getBoundingClientRect().height;
+  if (over > 0 && h > PIC_MIN) {
+    document.documentElement.style.setProperty("--pic-h", Math.max(PIC_MIN, Math.floor(h - over)) + "px");
+  } else if (over < -24 && document.documentElement.style.getPropertyValue("--pic-h")) {
+    // More room now (e.g. the host grew): give the photos their natural size back.
+    document.documentElement.style.removeProperty("--pic-h");
+    if (document.documentElement.scrollHeight > max) fit();
+  }
+}
 function sizeChanged() {
+  fit();
   const height = document.documentElement.scrollHeight;
   // Hosts answer a height report by updating their globals; reporting an
   // unchanged height would loop.
@@ -167,6 +185,7 @@ function show(data, meta) {
 }
 const INIT_ID = "rv-init";
 window.addEventListener("openai:set_globals", () => {
+  requestAnimationFrame(sizeChanged);
   show(window.openai && window.openai.toolOutput, window.openai && window.openai.toolResponseMetadata);
 });
 window.addEventListener("message", (event) => {
