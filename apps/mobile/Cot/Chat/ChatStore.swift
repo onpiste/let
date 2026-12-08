@@ -50,6 +50,9 @@ final class ChatStore {
     /// if the turn fails before a new reply arrives.
     private var beforeRegenerate: [ChatMessage]?
     private var stream = ReplyStream()
+    /// Streamed chunks waiting for the next redraw (ReplyBuffer.swift).
+    private var replyBuffer = ReplyBuffer()
+    private var replyFlush: Task<Void, Never>?
     /// The server's latest transcript, which the reply being streamed here
     /// overrides until its stream ends.
     private var serverMessages: [ChatMessage] = []
@@ -294,6 +297,10 @@ final class ChatStore {
     }
 
     func handle(_ frame: JSONValue) {
+        // Anything but the reply's next chunk sees the reply as it really is.
+        if frame["type"]?.string != "cf_agent_use_chat_response" {
+            showHeldReply()
+        }
         switch frame["type"]?.string {
         case "cf_agent_chat_messages":
             replaceMessages(with: frame["messages"]?.array ?? [])
@@ -373,7 +380,18 @@ final class ChatStore {
     }
 
     private func handleResponse(_ frame: JSONValue) {
-        let outcome = stream.receive(frame, into: &messages)
+        var next = replyBuffer.applied(to: messages)
+        let outcome = stream.receive(frame, into: &next)
+        let growing = !outcome.failed && !outcome.aborted && !outcome.done
+            && next.count == messages.count
+        if growing, let id = stream.messageID, let reply = next.first(where: { $0.id == id }),
+           replyBuffer.hold(reply)
+        {
+            scheduleHeldReply()
+        } else {
+            _ = replyBuffer.take()
+            messages = next
+        }
         if outcome.failed {
             errorText = outcome.errorText
         }
@@ -399,6 +417,24 @@ final class ChatStore {
         requestID = nil
         beforeRegenerate = nil
         stream = ReplyStream()
+    }
+
+    private func scheduleHeldReply() {
+        guard replyFlush == nil else { return }
+        let delay = replyBuffer.interval
+        replyFlush = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            self?.replyFlush = nil
+            self?.showHeldReply()
+        }
+    }
+
+    /// Puts the held-back reply on screen, if it is still there.
+    private func showHeldReply() {
+        guard let reply = replyBuffer.take(),
+              let index = messages.firstIndex(where: { $0.id == reply.id })
+        else { return }
+        messages[index] = reply
     }
 
     private func finishTurn() {

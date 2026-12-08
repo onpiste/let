@@ -1,4 +1,4 @@
-import type { UIMessage } from "ai";
+import { isToolUIPart, type UIMessage } from "ai";
 
 import { INLINE_FILE, makeReplyQuote, type ReplyQuote } from "@cot/shared";
 
@@ -24,6 +24,20 @@ export function assistantText(m: UIMessage) {
     .flatMap((p) => (p.type === "text" ? [p.text.trim()] : []))
     .filter(Boolean)
     .join("\n\n");
+}
+
+/**
+ * Whether an assistant message shows anything yet. A reply starts as an
+ * empty message (or one holding only step markers) well before its first
+ * token, so the typing dots stay until there is text, reasoning or a tool
+ * call to show (ChatMessage.swift `hasVisibleContent`).
+ */
+export function hasVisibleContent(m: UIMessage) {
+  return m.parts.some(
+    (p) =>
+      isToolUIPart(p) ||
+      ((p.type === "text" || p.type === "reasoning") && p.text.trim() !== "")
+  );
 }
 
 /** The quote a reply to this message carries (ReplyQuote.swift `make`). */
