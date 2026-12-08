@@ -10,7 +10,7 @@
 .logo {
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -25,10 +25,19 @@
   border-radius: 999px;
 }
 .status.on {
-  background: #4caf7a;
+  background: var(--ok);
 }
 .status.off {
-  background: #d6a14a;
+  background: var(--warn);
+}
+
+@media (max-width: 400px) {
+  .topbar {
+    padding: 10px 12px;
+  }
+  .topbar .icon-btn {
+    width: 32px;
+  }
 }
 
 .icon-btn {
@@ -38,9 +47,10 @@
   place-items: center;
   border-radius: 10px;
   color: var(--muted);
-  transition: background 0.15s;
 }
-.icon-btn:hover {
-  background: var(--user-bubble);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    background: var(--user-bubble);
+    color: var(--text);
+  }
 }

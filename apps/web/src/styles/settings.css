@@ -6,9 +6,11 @@
   border-radius: 10px;
   color: var(--muted);
 }
-.back-btn:hover {
-  background: var(--user-bubble);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .back-btn:hover {
+    background: var(--user-bubble);
+    color: var(--text);
+  }
 }
 .settings {
   display: flex;
@@ -68,10 +70,10 @@
   font-size: 14px;
 }
 .small {
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .error {
-  color: #c4473a;
+  color: var(--danger);
   font-size: 14px;
 }
 .key-row {
@@ -100,6 +102,7 @@
 }
 .primary-btn:disabled {
   opacity: 0.6;
+  cursor: default;
 }
 .link-btn {
   color: var(--muted);
@@ -136,12 +139,12 @@
   font-size: 12px;
 }
 .pill.ready {
-  background: rgba(76, 175, 122, 0.15);
-  color: #3d9a68;
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+  color: var(--ok);
 }
 .pill.failed {
-  background: rgba(196, 71, 58, 0.12);
-  color: #c4473a;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
 }
 .stack-form {
   display: grid;

@@ -14,5 +14,6 @@
 @import "@cot/chat/styles/chat.css";
 @import "@cot/chat/styles/reply.css";
 @import "@cot/chat/styles/history.css";
+@import "@cot/chat/styles/interaction.css";
 @import "./settings.css";
 @import "./inbox.css";

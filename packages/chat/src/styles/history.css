@@ -5,7 +5,10 @@
   inset: 0;
   z-index: 30;
   background: rgb(0 0 0 / 0.3);
-  animation: fade-in 0.2s ease-out;
+  animation: fade-in 0.26s var(--ease-drawer);
+}
+.history-backdrop.closing {
+  animation: fade-out 0.2s var(--ease-drawer) forwards;
 }
 .history {
   position: fixed;
@@ -20,15 +23,29 @@
   border-right: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow);
-  animation: slide-in 0.2s ease-out;
+  animation: slide-in 0.26s var(--ease-drawer);
+}
+/* Leaving is a little faster than arriving. */
+.history.closing {
+  animation: slide-out 0.2s var(--ease-drawer) forwards;
 }
 @keyframes slide-in {
   from {
     transform: translateX(-100%);
   }
 }
+@keyframes slide-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
 @keyframes fade-in {
   from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
     opacity: 0;
   }
 }
@@ -46,7 +63,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
-  animation: history-search-in 0.2s ease-out;
+  animation: history-search-in 0.2s var(--ease-out);
 }
 @keyframes history-search-in {
   from {

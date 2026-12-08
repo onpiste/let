@@ -1,0 +1,109 @@
+/* Press, focus and touch-target behaviour shared by Cot's controls. Imported
+   after the area files, so these transitions are the only ones on them. */
+
+.icon-btn,
+.msg-action,
+.send-btn,
+.mic-btn,
+.attach-btn,
+.primary-btn,
+.signin-btn,
+.suggestion,
+.to-bottom-btn,
+.reply-preview-close,
+.back-btn,
+.segmented button {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+
+/* A slight press-in confirms the tap landed before anything else happens. */
+:is(
+    .icon-btn,
+    .msg-action,
+    .send-btn,
+    .mic-btn,
+    .attach-btn,
+    .primary-btn,
+    .signin-btn,
+    .suggestion,
+    .to-bottom-btn,
+    .reply-preview-close,
+    .back-btn,
+    .segmented button
+  ):not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* Keyboard focus is always visible, in the accent colour rather than the
+   browser's blue. Text fields draw it on their own edge. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:is(input, select, textarea):focus-visible {
+  outline-offset: -1px;
+}
+/* The composer's textarea draws no outline, so its pill shows focus. */
+.composer-box:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+}
+
+/* Fingers need bigger targets than a mouse; grow the small buttons on touch
+   screens. Send and mic sit inside the pill, so they grow their hit area
+   instead of their size. */
+@media (pointer: coarse) {
+  .msg-action,
+  .reply-preview-close {
+    width: 36px;
+    height: 36px;
+  }
+  .send-btn,
+  .mic-btn {
+    position: relative;
+  }
+  .send-btn::after,
+  .mic-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+
+/* Reduced motion keeps fades but drops movement. */
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .icon-btn,
+    .msg-action,
+    .send-btn,
+    .mic-btn,
+    .attach-btn,
+    .primary-btn,
+    .signin-btn,
+    .suggestion,
+    .to-bottom-btn,
+    .reply-preview-close,
+    .back-btn,
+    .segmented button
+  ) {
+    transform: none !important;
+  }
+  .message :is(.bubble-user, .reply-quote),
+  .message.assistant,
+  .hero,
+  .history,
+  .history-search-row {
+    animation-name: fade-in !important;
+  }
+  .attach-popover,
+  .toast {
+    animation-name: fade-in !important;
+  }
+  .history.closing {
+    animation-name: fade-out !important;
+  }
+}

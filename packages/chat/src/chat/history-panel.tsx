@@ -36,20 +36,24 @@ export function HistoryPanel({
     query
   );
   const searching = query.trim() !== "";
+  // Closing plays the slide-out first; onClose unmounts the panel once the
+  // drawer's animation ends.
+  const [closing, setClosing] = useState(false);
+  const close = () => setClosing(true);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") setClosing(true);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
   // Shows the chat at once; marking it as the one in use (which Telegram
   // follows) happens in the background, so the switch never waits on it.
   const open = (id: string) => {
     onOpen(id);
-    onClose();
+    close();
     api(agent)
       .openChat(id)
       .catch((e: unknown) =>
@@ -91,19 +95,25 @@ export function HistoryPanel({
   return (
     <>
       <button
-        className="history-backdrop"
+        className={closing ? "history-backdrop closing" : "history-backdrop"}
         aria-label="Close history"
         tabIndex={-1}
-        onClick={onClose}
+        onClick={close}
       />
-      <aside className="history" aria-label="Chat history">
+      <aside
+        className={closing ? "history closing" : "history"}
+        aria-label="Chat history"
+        onAnimationEnd={(e) => {
+          if (closing && e.target === e.currentTarget) onClose();
+        }}
+      >
         <div className="history-head">
           <strong>History</strong>
           <button
             className="link-btn"
             onClick={() => {
               onNew();
-              onClose();
+              close();
             }}
           >
             New chat
@@ -117,7 +127,7 @@ export function HistoryPanel({
               <Search />
             </button>
           )}
-          <button className="icon-btn" onClick={onClose} aria-label="Close">
+          <button className="icon-btn" onClick={close} aria-label="Close">
             <X />
           </button>
         </div>
