@@ -34,7 +34,8 @@ function rowTime(at: number, group: ChatGroup | null) {
 /**
  * One chat in the history drawer: title and time on one line, a search
  * snippet below, and a "⋯" menu for Rename and Delete. With a mouse the "⋯"
- * replaces the time on hover; on touch it always shows. Mirrors the row in
+ * replaces the time on hover; on touch it always shows. The chat scheduled
+ * tasks run in has a ⏰ before its title. Mirrors the row in
  * `HistoryView.swift`, whose swipe actions hold the same two.
  */
 export function HistoryRow({
@@ -69,7 +70,11 @@ export function HistoryRow({
         onClick={onOpen}
       >
         <span className="history-line">
-          <span className="history-title">{chat.title}</span>
+          {/* Where scheduled tasks run, apart from the user's chats. */}
+          <span className="history-title">
+            {chat.tasks && "⏰ "}
+            {chat.title}
+          </span>
           <small className="history-time">
             {chat.running ? (
               <b className="running">Answering…</b>

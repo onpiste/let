@@ -396,7 +396,7 @@ export class Assistant extends Think<Env> implements AssistantRpc {
   // ── Scheduled tasks fire here ───────────────────────────────────────
 
   /**
-   * Carries the task out as a turn in the chat in use; the chat tells the
+   * Carries the task out as a turn in the Tasks chat; the chat tells the
    * owner the result when the turn ends (ChatServices.taskDone). If the turn
    * can't even be queued, the owner still gets the bare reminder.
    */

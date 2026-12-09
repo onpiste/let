@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Conversations in the side drawer: search them, tap to open one, swipe to
 /// rename or delete one, or start a new one. A chat whose reply is still running says so;
-/// switching away never stops it. Mirrors `history-panel.tsx`.
+/// switching away never stops it, and the chat scheduled tasks run in has a ⏰.
+/// Mirrors `history-panel.tsx`.
 struct HistoryView: View {
     let store: ChatStore
     /// Whether the drawer is showing; the list reloads each time it opens.
@@ -161,7 +162,8 @@ struct HistoryView: View {
             // Title and time on one line, the title giving way (history-row.tsx).
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(chat.title)
+                    // Where scheduled tasks run, apart from the user's chats.
+                    Text(chat.tasks ? "⏰ \(chat.title)" : chat.title)
                         .font(.subheadline)
                         .fontWeight(chat.id == store.chatID ? .semibold : .regular)
                         .lineLimit(1)

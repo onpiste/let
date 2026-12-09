@@ -116,7 +116,7 @@ export class Chat extends Think<Env> implements ChatRpc {
     // Durable Object, and both come before the model's first token.
     const link = this.env.BROWSER_LINK.getByName(this.ownerName);
     const [setup, linked] = await Promise.all([
-      this.services.turn(newTurn, unattended),
+      this.services.turn(newTurn, unattended, scheduled),
       link.status().then(
         (status) => status.connected,
         (error: unknown) => {
