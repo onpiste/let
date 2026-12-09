@@ -25,7 +25,7 @@ export function EmailView({
         {senderText(email)} · {receivedText(email.receivedAt)}
       </p>
       {!email.trusted && (
-        <p className="error">
+        <p className="callout warn">
           Not from you or a trusted sender. Be careful with links and requests
           in it.
         </p>

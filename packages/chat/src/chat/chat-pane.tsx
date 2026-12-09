@@ -28,6 +28,7 @@ import { parseSlash } from "../lib/slash";
 import { Composer } from "./composer";
 import { EmptyState } from "./empty-state";
 import { MessageList } from "./message-list";
+import { hasVisibleContent } from "./message-text";
 import type { Notice } from "./notice-toast";
 import { QueuedList } from "./queued-list";
 import { ResearchList } from "./research-list";
@@ -142,7 +143,10 @@ export function ChatPane({
     if (!busy) saveChatCache(user.id, chatId, messages);
   }, [busy, messages, user.id, chatId]);
   const last = messages[messages.length - 1];
-  const waiting = busy && (!last || last.role === "user");
+  // Until the reply shows something: it opens as an empty message long
+  // before the model's first token arrives.
+  const waiting =
+    busy && (!last || last.role === "user" || !hasVisibleContent(last));
   const submit = useCallback(
     (
       parts: UIMessage["parts"],

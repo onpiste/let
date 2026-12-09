@@ -222,7 +222,7 @@ export function AssistantSettings({ agent }: { agent: AgentHandle }) {
                 <code>••••{stored.last4}</code>
                 <button
                   type="button"
-                  className="link-btn"
+                  className="link-btn danger"
                   onClick={() => {
                     setNewKeys({ ...newKeys, [p]: null });
                     if (draft.provider === p) chooseProvider("workers-ai");

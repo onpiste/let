@@ -48,10 +48,12 @@ unpacked).
 
 ## How it talks to Cot
 
-- `VITE_COT_URL` (in `apps/extension/.env`, see `.env.example`) is the
-  deployment, baked in at build time as `__COT_URL__`. It defaults to the
-  deployment in `apps/server/wrangler.jsonc`; use `http://localhost:5173`
-  with `bun run dev`.
+- `VITE_COT_URL` is the deployment, baked in at build time as
+  `__COT_URL__`. It defaults to the deployment in
+  `apps/server/wrangler.jsonc`. Each build reads only its own file: dev
+  builds `apps/extension/.env.development` (git-ignored, see `.env.example`;
+  `http://localhost:5173` with `bun run dev`), production builds (`build`,
+  `zip`) the committed `.env.production`. A plain `.env` is not read.
 - Sign-in is Cot's native flow (`NATIVE_AUTH_PARAMS` in `@cot/shared`) run
   through `chrome.identity.launchWebAuthFlow`, see
   `packages/storage/lib/services/authSyncService.ts`. The bearer token is

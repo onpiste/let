@@ -18,7 +18,7 @@
 .hero {
   padding-top: 18vh;
   text-align: center;
-  animation: rise 0.5s ease-out;
+  animation: rise 0.3s var(--ease-out);
 }
 .hero-title {
   font-family: "Fraunces", Georgia, "Songti SC", serif;
@@ -38,10 +38,11 @@
   background: var(--accent);
   color: var(--accent-text);
   font-weight: 500;
-  transition: transform 0.15s;
 }
-.signin-btn:hover {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .signin-btn:hover {
+    transform: translateY(-1px);
+  }
 }
 .suggestions {
   margin-top: 32px;
@@ -57,19 +58,18 @@
   background: var(--surface);
   color: var(--text);
   font-size: 14px;
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
 }
-.suggestion:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow);
+@media (hover: hover) and (pointer: fine) {
+  .suggestion:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
 }
 
 .messages {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
   padding-top: 16px;
 }
 
@@ -81,7 +81,6 @@
   white-space: pre-wrap;
   word-break: break-word;
   line-height: 1.6;
-  animation: rise 0.25s ease-out;
 }
 
 .assistant {
@@ -90,7 +89,13 @@
   gap: 8px;
   line-height: 1.75;
   font-size: 15.5px;
-  animation: rise 0.25s ease-out;
+}
+
+/* Only the newest exchange rises in (the last two children, counting the
+   typing dots), so opening a long chat shows its history at once. */
+.message:nth-last-child(-n + 2) :is(.bubble-user, .reply-quote),
+.message.assistant:nth-last-child(-n + 2) {
+  animation: rise 0.25s var(--ease-out);
 }
 
 .msg-actions {
@@ -118,11 +123,12 @@
   place-items: center;
   border-radius: 8px;
   color: var(--muted);
-  transition: background 0.15s;
 }
-.msg-action:hover {
-  background: var(--user-bubble);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .msg-action:hover {
+    background: var(--user-bubble);
+    color: var(--text);
+  }
 }
 
 .prose-cot p {
@@ -146,7 +152,7 @@
 .prose-cot code:not(pre code) {
   background: var(--user-bubble);
   padding: 0.1em 0.35em;
-  border-radius: 5px;
+  border-radius: 6px;
   font-size: 0.9em;
 }
 
@@ -158,7 +164,7 @@
   max-width: 100%;
   padding: 5px 12px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 12px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
@@ -171,10 +177,10 @@
   flex-shrink: 0;
 }
 .tool-chip .dot.done {
-  background: #4caf7a;
+  background: var(--ok);
 }
 .tool-chip .dot.failed {
-  background: #e5484d;
+  background: var(--danger);
 }
 .tool-chip .dot.pending,
 .research .dot.pending {
@@ -182,7 +188,7 @@
   animation: pulse 1s infinite;
 }
 .research .dot.warn {
-  background: #e5a00d;
+  background: var(--warn);
   animation: pulse 1s infinite;
 }
 
@@ -258,7 +264,7 @@
   align-items: flex-end;
   gap: 6px;
   padding: 4px 4px 4px 14px;
-  border-radius: 19px;
+  border-radius: 20px;
   border: 1px solid var(--line);
   background: var(--surface);
 }
@@ -272,7 +278,9 @@
   color: var(--text);
   font: inherit;
   font-size: 15.5px;
-  line-height: 1.5;
+  /* 22 + 8 padding = 30, the send button's height, so the pill is 40px
+     like the attach button beside it. */
+  line-height: 22px;
   padding: 4px 0;
   max-height: 200px;
 }
@@ -295,16 +303,19 @@
 .mic-btn {
   color: var(--muted);
 }
-.mic-btn:hover {
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .mic-btn:hover {
+    color: var(--text);
+  }
 }
 .send-btn:disabled {
   opacity: 0.35;
+  cursor: default;
 }
 .voice-bar {
   align-items: center;
   padding: 4px;
-  border-radius: 19px;
+  border-radius: 20px;
   border: 1px solid var(--line);
   background: var(--surface);
 }
@@ -338,7 +349,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--muted);
   animation: pulse 1.4s ease-in-out infinite;
 }
@@ -375,7 +386,8 @@
   position: fixed;
   top: 16px;
   left: 50%;
-  transform: translateX(-50%);
+  /* translate, not transform, so the drop-in animation below can move it. */
+  translate: -50% 0;
   display: flex;
   gap: 12px;
   align-items: center;
@@ -385,8 +397,15 @@
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
   cursor: pointer;
-  animation: rise 0.3s ease-out;
+  animation: drop 0.3s var(--ease-out);
   max-width: calc(100vw - 32px);
+}
+/* The toast sits at the top, so it arrives from above. */
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
 }
 
 @keyframes rise {
@@ -398,9 +417,6 @@
     opacity: 1;
     transform: none;
   }
-}
-.toast {
-  animation-name: none;
 }
 @keyframes pulse {
   50% {
@@ -420,18 +436,22 @@
   }
 }
 
+/* Same height and outline as the composer pill beside it (4 + 30 + 4 + 2). */
 .attach-btn {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 999px;
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
 }
-.attach-btn:hover {
-  background: var(--user-bubble);
+@media (hover: hover) and (pointer: fine) {
+  .attach-btn:hover {
+    background: var(--user-bubble);
+  }
 }
 .attach-menu {
   position: relative;
@@ -447,8 +467,17 @@
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--surface);
   box-shadow: var(--shadow);
+  /* Opens out of the attach button below-left of it. */
+  transform-origin: bottom left;
+  animation: pop-in 0.15s var(--ease-out);
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 .attach-popover button {
   padding: 8px 10px;
@@ -456,8 +485,10 @@
   color: var(--text);
   text-align: left;
 }
-.attach-popover button:hover {
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  .attach-popover button:hover {
+    background: var(--bg);
+  }
 }
 .attachments {
   max-width: 720px;
@@ -479,9 +510,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The remove icon is 12px; padding grows its target to 24px and the negative
+   margin keeps the chip the same size. */
 .chip-file button {
   display: grid;
   place-items: center;
+  margin: -6px -6px -6px 0;
+  padding: 6px;
   color: var(--muted);
 }
 
@@ -507,7 +542,7 @@
 .research-job {
   padding: 6px 12px;
   border-radius: 14px;
-  font-size: 12.5px;
+  font-size: 12px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
@@ -531,7 +566,7 @@
   white-space: nowrap;
 }
 .research-note.warn {
-  color: #e5a00d;
+  color: var(--warn);
 }
 
 .time-divider {
@@ -557,7 +592,7 @@
    where the subject starts and ends. */
 .email-draft-subject {
   padding: 0 2px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--bg);
   white-space: break-spaces;
 }
@@ -617,9 +652,13 @@
   text-align: left;
   color: var(--text);
 }
-.slash-item[aria-current="true"],
-.slash-item:hover {
+.slash-item[aria-current="true"] {
   background: var(--bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .slash-item:hover {
+    background: var(--bg);
+  }
 }
 .slash-name {
   font-weight: 600;

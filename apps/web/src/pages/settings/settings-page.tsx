@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 
 import { ASSISTANT, type User } from "@cot/shared";
 
+import { AccountSettings } from "./account-settings";
 import { AppsSettings } from "./apps-settings";
 import { AssistantSettings } from "./assistant-settings";
 import { EmailSettings } from "./email-settings";
@@ -18,10 +19,12 @@ import { SkillsSettings } from "./skills-settings";
  */
 export function SettingsPage({
   user,
-  onBack
+  onBack,
+  onSignOut
 }: {
   user: User;
   onBack: () => void;
+  onSignOut: () => void;
 }) {
   const [mcp, setMcp] = useState<MCPServersState | null>(null);
   const [epoch, setEpoch] = useState(0);
@@ -44,6 +47,7 @@ export function SettingsPage({
       </header>
       <main className="scroll">
         <div className="column settings">
+          <AccountSettings user={user} onSignOut={onSignOut} />
           <AssistantSettings agent={agent} />
           <SkillsSettings agent={agent} epoch={epoch} />
           <KnowledgeSettings />

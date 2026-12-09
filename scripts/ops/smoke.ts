@@ -73,6 +73,17 @@ const CHECKS: Check[] = [
   expectStatus("/settings", 200, undefined, isHtml),
   // The public pages from apps/site.
   expectStatus("/blogs/", 200, undefined, contains("The latest from")),
+  // The Chrome Web Store listing links the privacy policy.
+  expectStatus(
+    "/privacy-policy/",
+    200,
+    undefined,
+    contains("Chrome extension")
+  ),
+  expectStatus("/privacy", 301, undefined, (response) => {
+    const to = response.headers.get("Location") ?? "";
+    return to.endsWith("/privacy-policy/") ? null : `redirected to "${to}"`;
+  }),
   expectStatus("/sitemap.xml", 200, undefined, contains("<urlset")),
   expectStatus("/robots.txt", 200, undefined, contains("Sitemap:")),
   // Auth: the Worker answers, turns strangers away and can start sign-in.

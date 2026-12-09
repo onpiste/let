@@ -9,7 +9,19 @@
   --user-bubble: #ece7dd;
   --accent: #d9774b;
   --accent-text: #ffffff;
+  /* Status colours: done, waiting, failed. */
+  --ok: #3d9a68;
+  --warn: #c98f2e;
+  --danger: #c4473a;
   --shadow: 0 8px 30px rgba(60, 45, 20, 0.08);
+  /* Strong ease-out: motion starts at once, so presses feel immediate. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* iOS-like sheet curve for drawers that slide across the screen. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Native scrollbars and form controls follow the theme; checkboxes,
+     radios and range sliders take the accent. */
+  color-scheme: light;
+  accent-color: var(--accent);
 }
 
 [data-mode="dark"] {
@@ -21,5 +33,9 @@
   --user-bubble: #2f2c28;
   --accent: #e08a5f;
   --accent-text: #1a1917;
+  --ok: #5cc08a;
+  --warn: #e5b25e;
+  --danger: #ec6a5c;
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
 }

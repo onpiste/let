@@ -28,7 +28,10 @@ struct ChatView: View {
     }
 
     private var waiting: Bool {
-        store.busy && (store.messages.last?.isUser ?? true)
+        // Until the reply shows something: it opens as an empty message long
+        // before the model's first token arrives (chat-pane.tsx `waiting`).
+        guard store.busy, let last = store.messages.last else { return store.busy }
+        return last.isUser || !last.hasVisibleContent
     }
 
     var body: some View {
@@ -73,7 +76,7 @@ struct ChatView: View {
                 }
                 // The cached chat is there from the first frame, so no
                 // messages change fires; start at the newest message.
-                .defaultScrollAnchor(.bottom)
+                .chatScrollAnchors(following: following)
                 .onAppear { scrollToEnd(proxy) }
                 // Dragging toward older messages takes over from auto-scroll,
                 // including mid-stream; it resumes once the end is back in view.
@@ -90,8 +93,15 @@ struct ChatView: View {
                             }
                         }
                 )
-                .onChange(of: store.messages) {
+                // A new message always scrolls; a reply growing does too
+                // where the scroll view can't stay at the bottom by itself.
+                .onChange(of: store.messages.count) {
                     if following {
+                        scrollToEnd(proxy)
+                    }
+                }
+                .onChange(of: store.messages) {
+                    if following, !ScrollFollow.automatic {
                         scrollToEnd(proxy)
                     }
                 }
@@ -351,6 +361,34 @@ private struct NoticeBanner: View {
         .task(id: notice.id) {
             try? await Task.sleep(for: .seconds(6))
             onDismiss()
+        }
+    }
+}
+
+/// Staying at the newest message while a reply grows. From iOS 18 the scroll
+/// view keeps its bottom edge in place as the content grows, measuring the
+/// lazy rows itself; a `scrollTo` on every chunk instead jumped by the rows'
+/// estimated heights, so the list bounced up and down while streaming.
+private enum ScrollFollow {
+    static var automatic: Bool {
+        if #available(iOS 18.0, *) {
+            return true
+        }
+        return false
+    }
+}
+
+private extension View {
+    /// Opens at the newest message and, from iOS 18, pins the bottom while
+    /// `following`; reading older messages, the reply growing below leaves
+    /// the view where it is.
+    @ViewBuilder
+    func chatScrollAnchors(following: Bool) -> some View {
+        if #available(iOS 18.0, *) {
+            defaultScrollAnchor(.bottom, for: .initialOffset)
+                .defaultScrollAnchor(following ? .bottom : nil, for: .sizeChanges)
+        } else {
+            defaultScrollAnchor(.bottom)
         }
     }
 }

@@ -21,6 +21,10 @@
     "**/.wrangler/**",
     "package-lock.json",
     "**/.astro/**",
-    "apps/extension/packages/hmr/build/**"
+    "apps/extension/packages/hmr/build/**",
+    ".agents/skills/*/**",
+    "!.agents/skills/dev-logs/**",
+    "!.agents/skills/release-loop/**",
+    ".claude/skills/**"
   ]
 }

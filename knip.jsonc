@@ -11,7 +11,9 @@
     ".": {
       // The root tsconfig lists `vite/client` for editors; vite is installed
       // in apps/web.
-      "ignoreUnresolved": ["vite/client"]
+      "ignoreUnresolved": ["vite/client"],
+      // Agent skills' helper scripts are run by the agent, never imported.
+      "ignore": [".agents/skills/**"]
     },
     "apps/server": {
       "ignoreDependencies": [

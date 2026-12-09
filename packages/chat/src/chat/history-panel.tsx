@@ -1,19 +1,23 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
-import { CHAT_QUERY_LENGTH, CHAT_TITLE_LENGTH } from "@cot/shared";
+import {
+  CHAT_GROUP_LABELS,
+  CHAT_QUERY_LENGTH,
+  CHAT_TITLE_LENGTH,
+  groupChats
+} from "@cot/shared";
 
-import { Pencil, Search, X } from "../components/icons";
+import { Compose, Search, X } from "../components/icons";
 import { api, type AgentHandle } from "../lib/assistant-rpc";
 import { errorText } from "../lib/errors";
 import { HistoryMore } from "./history-more";
-import { formatTime } from "./time-divider";
+import { HistoryRow } from "./history-row";
 import { useChatSearch } from "./use-chat-search";
 
 /**
  * Conversations in a drawer from the left: search them, open, rename or
  * delete one, or start a new one. A chat whose reply is still running says so;
- * switching away never stops it, and the chat scheduled tasks run in has a ⏰.
- * Mirrors `HistoryView.swift`.
+ * switching away never stops it. Mirrors `HistoryView.swift`.
  */
 export function HistoryPanel({
   agent,
@@ -37,20 +41,26 @@ export function HistoryPanel({
     query
   );
   const searching = query.trim() !== "";
+  // Closing plays the slide-out first; onClose unmounts the panel once the
+  // drawer's animation ends.
+  const [closing, setClosing] = useState(false);
+  // Groups are dated from when the drawer opened; it reopens fresh.
+  const [openedAt] = useState(() => Date.now());
+  const close = () => setClosing(true);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") setClosing(true);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, []);
 
   // Shows the chat at once; marking it as the one in use (which Telegram
   // follows) happens in the background, so the switch never waits on it.
   const open = (id: string) => {
     onOpen(id);
-    onClose();
+    close();
     api(agent)
       .openChat(id)
       .catch((e: unknown) =>
@@ -92,22 +102,30 @@ export function HistoryPanel({
   return (
     <>
       <button
-        className="history-backdrop"
+        className={closing ? "history-backdrop closing" : "history-backdrop"}
         aria-label="Close history"
         tabIndex={-1}
-        onClick={onClose}
+        onClick={close}
       />
-      <aside className="history" aria-label="Chat history">
+      <aside
+        className={closing ? "history closing" : "history"}
+        aria-label="Chat history"
+        onAnimationEnd={(e) => {
+          if (closing && e.target === e.currentTarget) onClose();
+        }}
+      >
         <div className="history-head">
           <strong>History</strong>
           <button
-            className="link-btn"
+            className="icon-btn"
+            aria-label="New chat"
+            title="New chat"
             onClick={() => {
               onNew();
-              onClose();
+              close();
             }}
           >
-            New chat
+            <Compose />
           </button>
           {!searchOpen && (
             <button
@@ -118,7 +136,7 @@ export function HistoryPanel({
               <Search />
             </button>
           )}
-          <button className="icon-btn" onClick={onClose} aria-label="Close">
+          <button className="icon-btn" onClick={close} aria-label="Close">
             <X />
           </button>
         </div>
@@ -155,39 +173,33 @@ export function HistoryPanel({
         )}
         {!chats && !error && <p className="muted">Loading…</p>}
         <ul>
-          {chats?.map((chat) => (
-            <li key={chat.id} className={chat.id === currentId ? "on" : ""}>
-              <button className="history-item" onClick={() => open(chat.id)}>
-                {/* Where scheduled tasks run, apart from the user's chats. */}
-                <span>
-                  {chat.tasks && "⏰ "}
-                  {chat.title}
-                </span>
-                {chat.snippet && <em>{chat.snippet}</em>}
-                <small>
-                  {chat.running && <b className="running">Answering… · </b>}
-                  {formatTime(Date.parse(chat.updatedAt))}
-                </small>
-              </button>
-              <button
-                className="icon-btn"
-                aria-label={`Rename ${chat.title}`}
-                onClick={() => void rename(chat.id, chat.title)}
-              >
-                <Pencil />
-              </button>
-              <button
-                className="icon-btn"
-                aria-label={`Delete ${chat.title}`}
-                onClick={() => {
-                  if (confirm("Delete this conversation?")) {
-                    void remove(chat.id);
-                  }
-                }}
-              >
-                <X />
-              </button>
-            </li>
+          {/* Search results stay in relevance order, without headers. */}
+          {(searching
+            ? [{ group: null, chats: chats ?? [] }]
+            : groupChats(chats ?? [], openedAt)
+          ).map(({ group, chats: rows }) => (
+            <Fragment key={group ?? "results"}>
+              {group && (
+                <li className="history-group" aria-hidden="true">
+                  {CHAT_GROUP_LABELS[group]}
+                </li>
+              )}
+              {rows.map((chat) => (
+                <HistoryRow
+                  key={chat.id}
+                  chat={chat}
+                  group={group}
+                  current={chat.id === currentId}
+                  onOpen={() => open(chat.id)}
+                  onRename={() => void rename(chat.id, chat.title)}
+                  onDelete={() => {
+                    if (confirm("Delete this conversation?")) {
+                      void remove(chat.id);
+                    }
+                  }}
+                />
+              ))}
+            </Fragment>
           ))}
           {hasMore && <HistoryMore onMore={more} />}
         </ul>

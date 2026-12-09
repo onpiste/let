@@ -6,9 +6,11 @@
   border-radius: 10px;
   color: var(--muted);
 }
-.back-btn:hover {
-  background: var(--user-bubble);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .back-btn:hover {
+    background: var(--user-bubble);
+    color: var(--text);
+  }
 }
 .settings {
   display: flex;
@@ -30,8 +32,11 @@
   font-size: 1.25rem;
   font-weight: 500;
 }
+/* A second heading starts a new section of the card: rule it off. */
 .card h2:not(:first-child) {
-  margin-top: 12px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 .card h3 {
   margin-top: 4px;
@@ -48,7 +53,8 @@
 .key-label {
   font-weight: 500;
 }
-.card input,
+/* Text fields only: checkboxes and radios keep their own box. */
+.card input:not([type="checkbox"], [type="radio"]),
 .card select,
 .card textarea {
   width: 100%;
@@ -68,10 +74,10 @@
   font-size: 14px;
 }
 .small {
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .error {
-  color: #c4473a;
+  color: var(--danger);
   font-size: 14px;
 }
 .key-row {
@@ -100,6 +106,7 @@
 }
 .primary-btn:disabled {
   opacity: 0.6;
+  cursor: default;
 }
 .link-btn {
   color: var(--muted);
@@ -109,6 +116,10 @@
 }
 .link-btn:hover {
   color: var(--text);
+}
+.link-btn.danger,
+.link-btn.danger:hover {
+  color: var(--danger);
 }
 .list {
   display: flex;
@@ -123,6 +134,11 @@
   border-top: 1px solid var(--line);
   min-width: 0;
 }
+/* Lines go between rows, not between a heading and its first row. */
+.list li:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
 .list li > div:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -136,12 +152,12 @@
   font-size: 12px;
 }
 .pill.ready {
-  background: rgba(76, 175, 122, 0.15);
-  color: #3d9a68;
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+  color: var(--ok);
 }
 .pill.failed {
-  background: rgba(196, 71, 58, 0.12);
-  color: #c4473a;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
 }
 .stack-form {
   display: grid;
@@ -176,6 +192,21 @@
   flex-direction: column;
   gap: 4px;
 }
-.task.paused {
+/* Dim what a paused task says, not the Resume button. */
+.task.paused > :not(.actions) {
   opacity: 0.6;
+}
+.task .actions {
+  margin-top: 4px;
+}
+
+/* A highlighted note inside a card, e.g. an email from an unknown sender. */
+.callout {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.callout.warn {
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: var(--text);
 }

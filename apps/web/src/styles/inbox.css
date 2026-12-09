@@ -6,17 +6,17 @@
 }
 .badge {
   position: absolute;
-  top: 2px;
-  right: 0;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
+  top: 0;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-text);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 16px;
+  line-height: 18px;
   text-align: center;
 }
 
@@ -44,12 +44,17 @@
 .segmented button.on {
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
 }
 
 .email-list {
   gap: 0;
-  padding: 4px 0;
+  padding: 0;
+  /* Rows' hover fill stops at the card's rounded corners. */
+  overflow: hidden;
+}
+.load-more {
+  align-self: center;
 }
 .email-row {
   display: flex;
@@ -62,8 +67,10 @@
 .email-row + .email-row {
   border-top: 1px solid var(--line);
 }
-.email-row:hover {
-  background: var(--user-bubble);
+@media (hover: hover) and (pointer: fine) {
+  .email-row:hover {
+    background: var(--user-bubble);
+  }
 }
 .email-row-top {
   display: flex;
@@ -93,7 +100,7 @@
   -webkit-line-clamp: 2;
 }
 .pill.action {
-  background: rgba(217, 119, 75, 0.15);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
   color: var(--accent);
 }
 

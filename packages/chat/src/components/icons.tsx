@@ -125,6 +125,25 @@ export const Pencil = (p: IconProps) => (
     <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
   </Svg>
 );
+/** New chat: a pencil over a square, like SF Symbols' square.and.pencil. */
+export const Compose = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+    <path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z" />
+  </Svg>
+);
+export const Trash = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+  </Svg>
+);
+export const More = (p: IconProps) => (
+  <Svg {...p} filled>
+    <circle cx="5" cy="12" r="1.8" />
+    <circle cx="12" cy="12" r="1.8" />
+    <circle cx="19" cy="12" r="1.8" />
+  </Svg>
+);
 export const Retry = (p: IconProps) => (
   <Svg {...p}>
     <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />

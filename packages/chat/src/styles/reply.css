@@ -11,11 +11,10 @@
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--user-bubble) 55%, transparent);
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.45;
   text-align: left;
   cursor: pointer;
-  animation: rise 0.25s ease-out;
 }
 .reply-quote:hover {
   color: var(--text);
@@ -70,7 +69,7 @@
 }
 .reply-preview-text {
   -webkit-line-clamp: 2;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 .reply-preview-close {
@@ -82,7 +81,9 @@
   border-radius: 8px;
   color: var(--muted);
 }
-.reply-preview-close:hover {
-  background: var(--surface);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .reply-preview-close:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
 }

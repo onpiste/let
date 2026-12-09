@@ -125,7 +125,7 @@ export function KnowledgeSettings() {
                 )}
                 <button
                   type="button"
-                  className="link-btn"
+                  className="link-btn danger"
                   onClick={() => act(deleteKnowledge(doc.id))}
                 >
                   Delete

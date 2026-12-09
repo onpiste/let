@@ -111,7 +111,25 @@ export class Chat extends Think<Env> implements ChatRpc {
     // Nobody watches a scheduled task's turn, just as with Telegram.
     const scheduled = scheduledTaskOf(this.messages) !== null;
     const unattended = Boolean(ctx.messenger) || scheduled;
-    const setup = await this.services.turn(newTurn, unattended, scheduled);
+    // The user's own browser counts while the Cot extension is connected.
+    // Asked alongside the turn setup: each is a round trip to another
+    // Durable Object, and both come before the model's first token.
+    const link = this.env.BROWSER_LINK.getByName(this.ownerName);
+    const [setup, linked] = await Promise.all([
+      this.services.turn(newTurn, unattended, scheduled),
+      link.status().then(
+        (status) => status.connected,
+        (error: unknown) => {
+          // The turn goes on without the browser tools.
+          log
+            .with({ chatId: this.name })
+            .warn("chat", "Browser link status failed", {
+              error: String(error)
+            });
+          return false;
+        }
+      )
+    ]);
     this.setup = setup;
     if (setup.refusal) {
       return { model: cannedReply(setup.refusal), activeTools: [] };
@@ -127,9 +145,7 @@ export class Chat extends Think<Env> implements ChatRpc {
       };
     }
     const services = this.toolServices;
-    // The user's own browser, while the Cot extension is connected.
-    const link = this.env.BROWSER_LINK.getByName(this.ownerName);
-    const browser = (await link.status()).connected
+    const browser = linked
       ? browserTools(link, () => this.settings.approvalMode)
       : {};
     const tools = {

@@ -78,7 +78,13 @@ export default function App() {
   if (user === undefined) return <div className="app" />;
   if (user === null) return <SignInPage />;
   if (page === "settings") {
-    return <SettingsPage user={user} onBack={() => navigate("chat")} />;
+    return (
+      <SettingsPage
+        user={user}
+        onBack={() => navigate("chat")}
+        onSignOut={() => void signOut()}
+      />
+    );
   }
   if (page === "inbox") {
     return (
@@ -105,7 +111,6 @@ export default function App() {
     <ChatPage
       user={user}
       draft={draft}
-      onSignOut={() => void signOut()}
       onAuthCheck={refresh}
       onOpenSettings={() => navigate("settings")}
       onOpenTasks={() => navigate("tasks")}

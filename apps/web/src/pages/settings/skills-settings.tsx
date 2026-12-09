@@ -68,7 +68,7 @@ export function SkillsSettings({
                 </button>
                 <button
                   type="button"
-                  className="link-btn"
+                  className="link-btn danger"
                   onClick={() => {
                     api(agent)
                       .deleteSkill(skill.name)

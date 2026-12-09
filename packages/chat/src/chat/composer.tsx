@@ -187,7 +187,7 @@ export function Composer({
                 onClick={onStop}
                 aria-label="Stop"
               >
-                <Square />
+                <Square size={18} />
               </button>
             ) : (
               voice.supported && (

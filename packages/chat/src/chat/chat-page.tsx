@@ -39,7 +39,12 @@ export function ChatPage({
   draft: string;
   /** What the host page adds (the extension's page bar); see ChatHost. */
   host?: ChatHost;
-  onSignOut: () => void;
+  /**
+   * Shows a sign-out button in the top bar. The web app leaves it out and
+   * signs out from Settings, as iOS does; the extension's side panel, whose
+   * settings open in a tab, keeps it here.
+   */
+  onSignOut?: () => void;
   onAuthCheck: () => void;
   onOpenSettings: () => void;
   onOpenTasks: () => void;
@@ -245,14 +250,16 @@ export function ChatPage({
           >
             <Gear />
           </button>
-          <button
-            className="icon-btn"
-            onClick={onSignOut}
-            aria-label="Sign out"
-            title={`Sign out ${user.email}`}
-          >
-            <LogOut />
-          </button>
+          {onSignOut && (
+            <button
+              className="icon-btn"
+              onClick={onSignOut}
+              aria-label="Sign out"
+              title={`Sign out ${user.email}`}
+            >
+              <LogOut />
+            </button>
+          )}
         </div>
       </header>
 
