@@ -67,6 +67,12 @@ struct ChatView: View {
                     .padding(.vertical, 12)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                // A new chat's glow, behind the list and the composer.
+                .background {
+                    if store.loaded, store.messages.isEmpty {
+                        HomeGlow().ignoresSafeArea()
+                    }
+                }
                 // A chat not shown before has nothing cached: spin until the
                 // server sends it rather than show a blank screen.
                 .overlay {

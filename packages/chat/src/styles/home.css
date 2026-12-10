@@ -1,0 +1,157 @@
+/* New-chat screen (empty-state.tsx ↔ EmptyStateView.swift): spark and
+   greeting centred, starter prompts above the composer, and a warm glow
+   rising from behind it. The pieces arrive in sequence: glow, spark,
+   greeting, prompts. */
+
+/* Let the empty column fill the scroller so the prompts can sit at its foot. */
+.scroll:has(> .column > .home) > .column {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+.home {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: 24px;
+}
+.home-intro {
+  margin: auto 0;
+  padding: 32px 0;
+  text-align: center;
+}
+
+/* Painted under everything (the composer pill is opaque, so it stays
+   legible). Blurred blobs, so no hard gradient edges show. */
+.home-glow {
+  position: fixed;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 60vh;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      60% 55% at 25% 100%,
+      color-mix(
+        in srgb,
+        var(--glow-1) calc(34% * var(--glow-alpha)),
+        transparent
+      ),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 50% at 55% 100%,
+      color-mix(
+        in srgb,
+        var(--glow-2) calc(26% * var(--glow-alpha)),
+        transparent
+      ),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 60% at 85% 100%,
+      color-mix(
+        in srgb,
+        var(--glow-3) calc(30% * var(--glow-alpha)),
+        transparent
+      ),
+      transparent 70%
+    );
+  transform-origin: 50% 100%;
+  animation:
+    glow-in 1.2s var(--ease-out) both,
+    glow-breathe 9s ease-in-out 1.2s infinite alternate;
+}
+
+.home-mark {
+  display: block;
+  margin: 0 auto 20px;
+  animation: spark-in 0.9s var(--ease-out) 0.15s both;
+}
+
+.home-title {
+  font-family: "Fraunces", Georgia, "Songti SC", serif;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  animation: focus-in 0.7s var(--ease-out) 0.3s both;
+}
+.home-sub {
+  margin-top: 8px;
+  color: var(--muted);
+  animation: focus-in 0.7s var(--ease-out) 0.38s both;
+}
+
+/* A plain list of prompts with icons, not cards: they read as shortcuts. */
+.home-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+}
+.home-suggestions li {
+  animation: rise 0.5s var(--ease-out) both;
+}
+.home-suggestions .suggestion {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 10px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  font-size: 15px;
+  text-align: left;
+}
+.home-suggestions .suggestion svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-suggestions .suggestion:hover {
+    transform: none;
+    box-shadow: none;
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+}
+
+@keyframes glow-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+}
+/* Slow enough to read as light, not motion. */
+@keyframes glow-breathe {
+  to {
+    transform: scale(1.06, 1.12);
+  }
+}
+@keyframes spark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-120deg);
+  }
+}
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-glow,
+  .home-mark,
+  .home-title,
+  .home-sub,
+  .home-suggestions li {
+    animation: fade-in 0.4s ease both !important;
+  }
+}
