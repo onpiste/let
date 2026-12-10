@@ -5,6 +5,7 @@ import "@cot/chat/styles/base.css";
 import "@cot/chat/styles/topbar.css";
 import "@cot/chat/styles/layout.css";
 import "@cot/chat/styles/chat.css";
+import "@cot/chat/styles/home.css";
 import "@cot/chat/styles/reply.css";
 import "@cot/chat/styles/history.css";
 import "@cot/chat/styles/interaction.css";

@@ -1,10 +1,11 @@
 import SwiftUI
 
-private let suggestions = [
-    "帮我规划一下今天要做的事",
-    "Remind me in 10 minutes to stretch",
-    "我叫什么名字？你还记得我什么？",
-    "Help me write a polite follow-up email"
+/// The starter prompts with their icons (empty-state.tsx `SUGGESTIONS`).
+private let suggestions: [(text: String, icon: String)] = [
+    ("帮我规划一下今天要做的事", "calendar"),
+    ("Remind me in 10 minutes to stretch", "clock"),
+    ("我叫什么名字？你还记得我什么？", "person"),
+    ("Help me write a polite follow-up email", "envelope")
 ]
 
 /// Time-of-day greeting for the empty chat and sign-in screens.
@@ -25,29 +26,104 @@ func greeting(for name: String, at date: Date = Date()) -> String {
     return "\(text.dropLast()), \(name)?"
 }
 
-/// The greeting and starter prompts shown before the first message.
+/// The new-chat screen (empty-state.tsx): spark and greeting centred,
+/// starter prompts above the composer. ChatView draws `HomeGlow` behind
+/// it. Each new chat shows it afresh, so the entrance plays each time.
 struct EmptyStateView: View {
     let user: User
     let onSuggestion: (String) -> Void
 
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(greeting(for: user.firstName))
-                .font(.largeTitle.bold())
-            Text("I'm Cot, your personal assistant. What's on your mind?")
-                .foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(suggestions, id: \.self) { suggestion in
-                    Button(suggestion) { onSuggestion(suggestion) }
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.roundedRectangle(radius: 14))
-                        .tint(.primary)
-                        .multilineTextAlignment(.leading)
+        VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 24)
+            VStack(spacing: 8) {
+                CotMark()
+                    .fill(Glow.gradient)
+                    .frame(width: 44, height: 44)
+                    .scaleEffect(shown || reduceMotion ? 1 : 0.3)
+                    .rotationEffect(.degrees(shown || reduceMotion ? 0 : -120))
+                    .opacity(shown ? 1 : 0)
+                    .animation(entrance(0.9, delay: 0.15), value: shown)
+                    .padding(.bottom, 12)
+                Text(greeting(for: user.firstName))
+                    .font(.system(.largeTitle, design: .serif, weight: .medium))
+                    .modifier(FocusIn(shown: shown, still: reduceMotion))
+                    .animation(entrance(0.7, delay: 0.3), value: shown)
+                Text("I'm Cot, your personal assistant. What's on your mind?")
+                    .foregroundStyle(.secondary)
+                    .modifier(FocusIn(shown: shown, still: reduceMotion))
+                    .animation(entrance(0.7, delay: 0.38), value: shown)
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            Spacer(minLength: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(Array(suggestions.enumerated()), id: \.offset) { i, item in
+                    Button { onSuggestion(item.text) } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: item.icon)
+                                .foregroundStyle(.secondary)
+                                .frame(width: 22)
+                            Text(item.text)
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, 12)
+                        .padding(.horizontal, 10)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .opacity(shown ? 1 : 0)
+                    .offset(y: shown || reduceMotion ? 0 : 6)
+                    .animation(entrance(0.5, delay: 0.42 + Double(i) * 0.06), value: shown)
                 }
             }
-            .padding(.top, 8)
+            .padding(.bottom, 8)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 48)
+        // Fill the visible scroller so the prompts sit at its foot; less the
+        // list's vertical padding, so an empty chat doesn't scroll.
+        .containerRelativeFrame(.vertical) { height, _ in height - 24 }
+        .onAppear { shown = true }
+    }
+
+    private func entrance(_ duration: Double, delay: Double) -> Animation {
+        reduceMotion
+            ? .easeOut(duration: 0.4)
+            // home.css `--ease-out`: cubic-bezier(0.23, 1, 0.32, 1).
+            : .timingCurve(0.23, 1, 0.32, 1, duration: duration).delay(delay)
+    }
+}
+
+/// Fades in from blurred and slightly low (home.css `focus-in`).
+private struct FocusIn: ViewModifier {
+    let shown: Bool
+    let still: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown ? 1 : 0)
+            .blur(radius: shown || still ? 0 : 8)
+            .offset(y: shown || still ? 0 : 8)
+    }
+}
+
+/// Cot's four-point spark (cot-mark.tsx draws the same path on a 24 grid).
+struct CotMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 24
+        func p(_ x: Double, _ y: Double) -> CGPoint {
+            CGPoint(x: rect.minX + x * s, y: rect.minY + y * s)
+        }
+        var path = Path()
+        path.move(to: p(12, 1))
+        path.addQuadCurve(to: p(23, 12), control: p(13, 11))
+        path.addQuadCurve(to: p(12, 23), control: p(13, 13))
+        path.addQuadCurve(to: p(1, 12), control: p(11, 13))
+        path.addQuadCurve(to: p(12, 1), control: p(11, 11))
+        path.closeSubpath()
+        return path
     }
 }

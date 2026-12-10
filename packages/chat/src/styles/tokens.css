@@ -14,6 +14,13 @@
   --warn: #c98f2e;
   --danger: #c4473a;
   --shadow: 0 8px 30px rgba(60, 45, 20, 0.08);
+  /* The new-chat spark and the glow behind the composer: accent, rose,
+     violet (EmptyStateView.swift uses the same three). */
+  --glow-1: #e08a4f;
+  --glow-2: #d9607a;
+  --glow-3: #8a6fd6;
+  /* Dark needs more of it to read as light. */
+  --glow-alpha: 1;
   /* Strong ease-out: motion starts at once, so presses feel immediate. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   /* iOS-like sheet curve for drawers that slide across the screen. */
@@ -37,5 +44,9 @@
   --warn: #e5b25e;
   --danger: #ec6a5c;
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  --glow-1: #f0995f;
+  --glow-2: #e46d8a;
+  --glow-3: #8f7cf0;
+  --glow-alpha: 1.7;
   color-scheme: dark;
 }
