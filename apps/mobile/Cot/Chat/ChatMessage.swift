@@ -81,7 +81,7 @@ struct ChatMessage: Identifiable, Equatable {
     // The pattern is a constant, so compiling it cannot fail.
     // swiftlint:disable:next force_try
     private static let inlineFile = try! NSRegularExpression(
-        pattern: "<file name=\"([^\"]*)\">\\n[\\s\\S]*?\\n</file>\\n?"
+        pattern: "<file name=\"([^\"]*)\">\\n([\\s\\S]*?)\\n</file>\\n?"
     )
 
     private var rawText: String {
@@ -112,21 +112,28 @@ struct ChatMessage: Identifiable, Equatable {
     /// A file attached to a user message, as its tile shows it.
     struct FilePreview {
         let name: String
-        /// The image's bytes, decoded from its data URL; nil for other files.
-        let imageData: Data?
+        /// The file's bytes: decoded from its data URL, or an inline text
+        /// file's body. Opened in Quick Look; drawn as a thumbnail for images.
+        let data: Data?
+        let isImage: Bool
     }
 
-    /// The files attached to a user message, with image bytes for thumbnails
-    /// (`userContent` in message-text.ts).
+    /// The files attached to a user message (`userContent` in message-text.ts).
     var attachmentPreviews: [FilePreview] {
         let text = rawText
         let inline = Self.inlineFile.matches(in: text, range: NSRange(text.startIndex..., in: text))
-            .compactMap { Range($0.range(at: 1), in: text).map { FilePreview(name: String(text[$0]), imageData: nil) } }
+            .compactMap { match -> FilePreview? in
+                guard let name = Range(match.range(at: 1), in: text) else { return nil }
+                let body = Range(match.range(at: 2), in: text).map { Data(text[$0].utf8) }
+                return FilePreview(name: String(text[name]), data: body, isImage: false)
+            }
         let files = parts.compactMap { part -> FilePreview? in
             guard part["type"]?.string == "file" else { return nil }
-            let name = part["filename"]?.string ?? "file"
-            let isImage = part["mediaType"]?.string?.hasPrefix("image/") == true
-            return FilePreview(name: name, imageData: isImage ? Self.dataURLBytes(part["url"]?.string) : nil)
+            return FilePreview(
+                name: part["filename"]?.string ?? "file",
+                data: Self.dataURLBytes(part["url"]?.string),
+                isImage: part["mediaType"]?.string?.hasPrefix("image/") == true
+            )
         }
         return files + inline
     }

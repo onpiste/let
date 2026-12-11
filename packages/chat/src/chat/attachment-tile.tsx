@@ -1,14 +1,15 @@
 import { useState } from "react";
 
 import { FileIcon, X } from "../components/icons";
-import { fileKind, type FilePreview } from "../lib/file-preview";
+import { fileKind, openFile, type FilePreview } from "../lib/file-preview";
 import { ImageViewer } from "./image-viewer";
 
 /**
  * One attached file: a thumbnail for an image, else a card with the file's
  * name and kind. Shown in the composer before sending (with a remove
  * button) and in the sent message (AttachmentTileView.swift). Clicking an
- * image opens it full size.
+ * image opens it full size; clicking a file opens it in a new tab, where the
+ * browser shows PDFs and text (Quick Look on iOS).
  */
 export function AttachmentTile({
   file,
@@ -57,8 +58,8 @@ export function AttachmentTile({
     );
   }
   const kind = fileKind(file.name);
-  return (
-    <div className="tile tile-file" title={file.name}>
+  const card = (
+    <>
       <span className="tile-icon">
         <FileIcon size={18} />
       </span>
@@ -68,6 +69,23 @@ export function AttachmentTile({
           {detail ? `${kind} · ${detail}` : kind}
         </span>
       </span>
+    </>
+  );
+  const { url } = file;
+  return (
+    <div className="tile tile-file" title={file.name}>
+      {url ? (
+        <button
+          type="button"
+          className="tile-card"
+          aria-label={`Open ${file.name}`}
+          onClick={() => openFile(url)}
+        >
+          {card}
+        </button>
+      ) : (
+        <span className="tile-card">{card}</span>
+      )}
       {remove}
     </div>
   );
