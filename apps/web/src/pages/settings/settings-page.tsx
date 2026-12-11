@@ -6,6 +6,7 @@ import { ASSISTANT, type User } from "@cot/shared";
 
 import { AccountSettings } from "./account-settings";
 import { AppsSettings } from "./apps-settings";
+import { ArchivedSettings } from "./archived-settings";
 import { AssistantSettings } from "./assistant-settings";
 import { EmailSettings } from "./email-settings";
 import { IntegrationSettings } from "./integration-settings";
@@ -20,10 +21,13 @@ import { SkillsSettings } from "./skills-settings";
 export function SettingsPage({
   user,
   onBack,
+  onOpenChat,
   onSignOut
 }: {
   user: User;
   onBack: () => void;
+  /** Back to the chat page, which opens the chat just made the one in use. */
+  onOpenChat: () => void;
   onSignOut: () => void;
 }) {
   const [mcp, setMcp] = useState<MCPServersState | null>(null);
@@ -55,6 +59,14 @@ export function SettingsPage({
           <McpSettings agent={agent} state={mcp} />
           <IntegrationSettings user={user} agent={agent} epoch={epoch} />
           <EmailSettings agent={agent} epoch={epoch} />
+          {/* Remounted per connection, so it loads once the socket is open. */}
+          {epoch > 0 && (
+            <ArchivedSettings
+              key={epoch}
+              agent={agent}
+              onOpenChat={onOpenChat}
+            />
+          )}
         </div>
       </main>
     </div>

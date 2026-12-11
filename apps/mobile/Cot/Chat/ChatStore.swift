@@ -35,6 +35,9 @@ final class ChatStore {
     /// Unread mail outside the archive, for the inbox button's badge; set
     /// from ChatStore+Inbox.swift.
     var unreadEmails = 0
+    /// The open chat is archived: ArchivedBar takes the composer's place
+    /// (ChatRpc.archived; web: use-archived.ts).
+    private(set) var archived = false
 
     let socket: AgentSocket
     /// The open conversation (ChatSummary.id); nil until the server names one.
@@ -104,6 +107,7 @@ final class ChatStore {
         messages = []
         queue = []
         loaded = false
+        archived = false
         errorText = nil
         connected = false
         resetTurn()
@@ -258,6 +262,33 @@ final class ChatStore {
                 "probeId": .string(randomID(length: 8))
             ])
         )
+        checkArchived()
+    }
+
+    /// Asked each time the chat's socket opens; not knowing (an older
+    /// server) leaves the composer.
+    private func checkArchived() {
+        guard let chat = chatSocket else { return }
+        Task {
+            let value = try? await chat.call("archived").decoded(as: Bool.self)
+            guard chat === chatSocket else { return }
+            archived = value ?? false
+        }
+    }
+
+    /// Brings the open chat back to the history (ChatRpc.unarchive).
+    func unarchive() {
+        guard let chat = chatSocket else { return }
+        Task {
+            do {
+                _ = try await chat.call("unarchive")
+                if chat === chatSocket {
+                    archived = false
+                }
+            } catch {
+                report(error.localizedDescription)
+            }
+        }
     }
 
     private func assistantOpened() {

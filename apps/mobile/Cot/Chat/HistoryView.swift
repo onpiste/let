@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Conversations in the side drawer: search them, tap to open one, swipe to
-/// rename, archive or delete one, or start a new one; the archive box in the
-/// header swaps the list for the archived chats. A chat whose reply is still running says so;
+/// rename, archive or delete one, or start a new one. Archived chats leave the
+/// list and its search; Settings lists them (ArchivedChatsView). A chat whose reply is still running says so;
 /// switching away never stops it, and the chat scheduled tasks run in has a ⏰.
 /// Mirrors `history-panel.tsx`.
 struct HistoryView: View {
@@ -14,7 +14,6 @@ struct HistoryView: View {
     @State private var chats: [ChatSummary]?
     @State private var error: String?
     @State private var query = ""
-    @State private var archived = false
     /// The cursor of the page after the ones shown; nil when all are.
     @State private var next: String?
     @State private var loadingMore = false
@@ -43,7 +42,7 @@ struct HistoryView: View {
     var body: some View {
         VStack(spacing: 0) {
             HistoryHeader(
-                query: $query, searching: $searching, archived: $archived, pull: pull,
+                query: $query, searching: $searching, pull: pull,
                 onNew: {
                     Task {
                         if await perform({ try await store.newChat() }) {
@@ -74,10 +73,7 @@ struct HistoryView: View {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
                 if chats?.isEmpty == true {
-                    Text(
-                        !needle.isEmpty ? "No matching chats." :
-                            archived ? "Nothing archived." : "No conversations yet."
-                    )
+                    Text(needle.isEmpty ? "No conversations yet." : "No matching chats.")
                         .foregroundStyle(.secondary)
                 }
                 if needle.isEmpty {
@@ -146,12 +142,11 @@ struct HistoryView: View {
                 }
             }
         }
-        .task(id: Load(isOpen: isOpen, query: needle, archived: archived)) { await load() }
+        .task(id: Load(isOpen: isOpen, query: needle)) { await load() }
         .onChange(of: isOpen) {
             if !isOpen {
                 query = ""
                 searching = false
-                archived = false
             }
         }
     }
@@ -211,10 +206,7 @@ struct HistoryView: View {
                 renaming = chat
             }
             .tint(.blue)
-            Button(
-                chat.archived ? "Unarchive" : "Archive",
-                systemImage: chat.archived ? "tray.and.arrow.up" : "archivebox"
-            ) {
+            Button("Archive", systemImage: "archivebox") {
                 Task { await archive(chat) }
             }
             .tint(.orange)
@@ -224,7 +216,6 @@ struct HistoryView: View {
     private struct Load: Equatable {
         let isOpen: Bool
         let query: String
-        let archived: Bool
     }
 
     /// The newest chats, or the matches once typing pauses; nothing while
@@ -235,7 +226,7 @@ struct HistoryView: View {
         let query = needle
         if query.isEmpty {
             do {
-                let page = try await store.chats(archived: archived)
+                let page = try await store.chats()
                 guard !Task.isCancelled else { return }
                 chats = page.chats
                 next = page.next
@@ -267,23 +258,11 @@ struct HistoryView: View {
         }
     }
 
-    /// Archives a chat or brings it back (web: history-panel.tsx). It leaves
-    /// the list shown; search shows both, so there it stays, flipped.
+    /// Moves a chat out of the list and its search into Settings' Archived
+    /// chats (web: history-panel.tsx).
     private func archive(_ chat: ChatSummary) async {
-        let value = !chat.archived
-        guard await perform({ try await store.archiveChat(chat.id, archived: value) }) else {
-            return
-        }
-        if needle.isEmpty {
+        if await perform({ try await store.archiveChat(chat.id, archived: true) }) {
             chats = chats?.filter { $0.id != chat.id }
-        } else {
-            chats = chats?.map { item in
-                var copy = item
-                if copy.id == chat.id {
-                    copy.archived = value
-                }
-                return copy
-            }
         }
     }
 
@@ -293,10 +272,9 @@ struct HistoryView: View {
         loadingMore = true
         defer { loadingMore = false }
         do {
-            let list = archived
-            let page = try await store.chats(after: cursor, archived: list)
-            // The query or list changed meanwhile and was reloaded.
-            guard next == cursor, needle.isEmpty, archived == list else { return }
+            let page = try await store.chats(after: cursor)
+            // The query changed meanwhile and the list was reloaded.
+            guard next == cursor, needle.isEmpty else { return }
             chats = (chats ?? []).appending(page.chats)
             next = page.next
             error = nil

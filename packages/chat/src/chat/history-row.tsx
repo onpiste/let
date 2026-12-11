@@ -99,7 +99,6 @@ export function HistoryRow({
       {anchor && (
         <HistoryRowMenu
           anchor={anchor}
-          archived={chat.archived}
           onClose={close}
           onRename={() => {
             close();

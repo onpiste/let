@@ -143,6 +143,15 @@ export class ChatServices extends RpcTarget implements AssistantServices {
     return this.host.history.read(id, seq);
   }
 
+  /** Whether this chat is archived, for the bar that replaces the composer. */
+  async archived() {
+    return this.host.history.isArchived(this.chatId);
+  }
+
+  async unarchive() {
+    this.host.history.archive(this.chatId, false);
+  }
+
   // ── Reminders ───────────────────────────────────────────────────────
 
   /** A scheduled task's turn ended; `reply` is what the model answered. */

@@ -55,8 +55,9 @@ export interface AssistantRpc {
   deleteChat(id: string): Promise<ChatSummary[]>;
   /**
    * Moves a chat to the archive (`archived` true) or back. It keeps its
-   * messages; sending in it again brings it back on its own. Archiving the
-   * chat in use makes `currentChat` a new one.
+   * messages and leaves the history list and its search; Settings lists it
+   * (`listChatPage` with `archived`). Archiving the chat in use makes
+   * `currentChat` a new one.
    */
   archiveChat(id: string, archived: boolean): Promise<void>;
   /** Gives a chat the user's own title, which the model then leaves alone. */
@@ -64,7 +65,7 @@ export interface AssistantRpc {
   /**
    * Conversations whose title or text contains `query` (case-insensitive),
    * newest first, each with a `snippet` around the match. Archived chats
-   * are included, with `archived` set.
+   * are left out.
    */
   searchChats(query: string): Promise<ChatSummary[]>;
   /** Scheduled tasks, active ones by next run, then paused ones. */
@@ -138,6 +139,13 @@ export interface ChatRpc {
    * to answer it.
    */
   editMessage(messageId: string, text: string): Promise<ChatMessageJson>;
+  /**
+   * Whether this chat is archived (`AssistantRpc.archiveChat`). Clients
+   * show an archived chat read-only, with Unarchive in the composer's place.
+   */
+  archived(): Promise<boolean>;
+  /** Brings this chat back to the history list. */
+  unarchive(): Promise<void>;
 }
 
 /** Messages the server pushes to connected clients outside the chat stream. */

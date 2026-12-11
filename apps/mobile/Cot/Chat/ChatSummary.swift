@@ -10,8 +10,8 @@ struct ChatSummary: Decodable, Identifiable, Equatable {
     let active: Bool
     /// The chat scheduled tasks run in, apart from the user's own chats.
     let tasks: Bool
-    /// Moved out of the history list with `archiveChat`; changed in place.
-    var archived: Bool
+    /// Moved out of the history list with `archiveChat`.
+    let archived: Bool
     /// The assistant is still answering in this chat.
     let running: Bool
     /// From `searchChats`: the text around the first match.

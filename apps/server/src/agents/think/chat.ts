@@ -235,6 +235,17 @@ export class Chat extends Think<Env> implements ChatRpc {
     return message;
   }
 
+  /** Archived chats show a bar with Unarchive instead of the composer. */
+  @callable()
+  async archived() {
+    return this.services.archived();
+  }
+
+  @callable()
+  async unarchive() {
+    await this.services.unarchive();
+  }
+
   // ── RPC from the assistant ──────────────────────────────────────────
 
   /** Loads a conversation saved before chats were separate agents. */

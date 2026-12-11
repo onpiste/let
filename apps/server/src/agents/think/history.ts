@@ -234,7 +234,8 @@ export class ChatHistory {
 
   /**
    * Archives a chat, or brings it back: archived chats leave the history
-   * list for its Archived view but keep their messages and stay searchable.
+   * list and its search for Settings' Archived chats, and keep their
+   * messages.
    * An archived chat is no longer the one in use, so Telegram moves on.
    */
   archive(id: string, archived: boolean) {
@@ -242,6 +243,12 @@ export class ChatHistory {
     this.host.sql`UPDATE chats SET archived_at = ${archived ? Date.now() : null}
       WHERE id = ${id}`;
     if (archived && id === this.activeId()) this.setActive(crypto.randomUUID());
+  }
+
+  isArchived(id: string) {
+    const [row] = this.host.sql<{ archived_at: number | null }>`
+      SELECT archived_at FROM chats WHERE id = ${id}`;
+    return row !== undefined && row.archived_at !== null;
   }
 
   /** Every chat not archived, newest first. */
@@ -318,13 +325,11 @@ export class ChatHistory {
   /**
    * The history list filtered to chats whose title or text contains `query`
    * (the `searchChats` callable), each with a snippet around the match.
-   * Archived chats are searched too, marked as such.
+   * Archived chats stay out of it, as they do out of the list.
    */
   find(query: unknown): ChatSummary[] {
     const needle = checkQuery(query);
-    const all = this.summaries(this.host.sql<ChatRow>`
-      SELECT id, title, updated_at, running_since, archived_at FROM chats
-      ORDER BY updated_at DESC, id DESC`);
+    const all = this.list();
     if (!needle) return all;
     const texts = this.index.firstMatches(needle);
     const results: ChatSummary[] = [];
