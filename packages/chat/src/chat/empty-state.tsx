@@ -1,6 +1,6 @@
-import type { User as UserInfo } from "@cot/shared";
+import type { ChatSummary, User as UserInfo } from "@cot/shared";
 
-import { Calendar, Clock, Mail, User } from "../components/icons";
+import { Calendar, Clock, Mail, Reply, User } from "../components/icons";
 import { greetingFor } from "../lib/greeting";
 import { CotMark } from "./cot-mark";
 
@@ -13,35 +13,74 @@ const SUGGESTIONS = [
 ];
 
 /**
- * The new-chat screen: a mark and greeting in the middle, starter prompts
- * just above the composer, and a soft glow rising from behind it. Every
- * new chat mounts it afresh, so the entrance plays each time.
+ * The new-chat screen: the assistant's mark and a greeting in the middle,
+ * starter prompts just above the composer (led by the last conversation,
+ * to pick it up again), and a soft glow rising from behind it. Every new
+ * chat mounts it afresh, so the entrance plays each time.
  */
 export function EmptyState({
   user,
-  onSuggestion
+  name,
+  avatar,
+  recent,
+  onSuggestion,
+  onContinue
 }: {
   user: UserInfo;
+  /** The assistant's name and avatar from settings ("" shows the spark). */
+  name: string;
+  avatar: string;
+  /** The conversation to offer to continue, if any. */
+  recent: ChatSummary | null;
   onSuggestion: (text: string) => void;
+  onContinue: (id: string) => void;
 }) {
+  const rows = [
+    ...(recent
+      ? [
+          {
+            key: `continue:${recent.id}`,
+            Icon: Reply,
+            label: `Continue “${recent.title}”`,
+            onClick: () => onContinue(recent.id)
+          }
+        ]
+      : []),
+    ...SUGGESTIONS.map(({ text, Icon }) => ({
+      key: text,
+      Icon,
+      label: text,
+      onClick: () => onSuggestion(text)
+    }))
+  ];
   return (
     <div className="home">
       <div className="home-glow" aria-hidden="true" />
       <div className="home-intro">
-        <CotMark />
+        {avatar ? (
+          <span className="home-mark home-avatar" aria-hidden="true">
+            {avatar}
+          </span>
+        ) : (
+          <CotMark />
+        )}
         <h1 className="home-title">
           {greetingFor(user.name.split(" ")[0] ?? "")}
         </h1>
         <p className="home-sub">
-          I'm Cot, your personal assistant. What's on your mind?
+          I'm {name}, your personal assistant. What's on your mind?
         </p>
       </div>
       <ul className="home-suggestions">
-        {SUGGESTIONS.map(({ text, Icon }, i) => (
-          <li key={text} style={{ animationDelay: `${420 + i * 60}ms` }}>
-            <button className="suggestion" onClick={() => onSuggestion(text)}>
+        {rows.map(({ key, Icon, label, onClick }, i) => (
+          <li key={key} style={{ animationDelay: `${420 + i * 60}ms` }}>
+            <button className="suggestion" onClick={onClick}>
               <Icon size={18} />
-              <span>{text}</span>
+              <span
+                className={key.startsWith("continue:") ? "truncate" : undefined}
+              >
+                {label}
+              </span>
             </button>
           </li>
         ))}

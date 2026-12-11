@@ -24,6 +24,7 @@ import { NoticeToast, type Notice } from "./notice-toast";
 import { mcpToolLabels } from "./tool-chip";
 import { TopBar } from "./topbar";
 import { useHostChat } from "./use-host-chat";
+import { useRecentChat } from "./use-recent-chat";
 import { useReconnectOnResume } from "./use-reconnect";
 import { useResearchJobs } from "./use-research-jobs";
 import { useShortcuts } from "./use-shortcuts";
@@ -218,6 +219,7 @@ export function ChatPage({
     findInChat
   });
 
+  const recent = useRecentChat(agent, connected, chatId);
   const dismissToast = useCallback(() => setToast(null), []);
   const paneHost = useHostChat(agent, host, setChatId, setToast);
   const askForNotifications = useCallback(
@@ -261,6 +263,8 @@ export function ChatPage({
             draft={draft}
             host={paneHost}
             settings={settings}
+            recent={recent}
+            onOpenChat={openChat}
             // Only for the chat it was asked in.
             findRequest={findRequest?.chatId === chatId ? findRequest : null}
             research={research.jobs}

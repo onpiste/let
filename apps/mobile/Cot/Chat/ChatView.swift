@@ -18,6 +18,8 @@ struct ChatView: View {
     @State private var inboxEmail: Int?
     /// The user message whose edit box is open.
     @State private var editingID: String?
+    /// The conversation the empty state offers to continue.
+    @State private var recent: ChatSummary?
     /// Find in this chat (⌘F or the magnifier); nil while closed.
     @State private var find: ChatFind?
     /// Words to find once the chat a history search opened is showing.
@@ -46,7 +48,14 @@ struct ChatView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 18) {
                         if store.loaded, store.messages.isEmpty {
-                            EmptyStateView(user: user, onSuggestion: send)
+                            EmptyStateView(
+                                user: user,
+                                name: store.settings?.assistantName ?? "Cot",
+                                avatar: store.settings?.assistantAvatar ?? "",
+                                recent: recent,
+                                onSuggestion: send,
+                                onContinue: { store.openChat($0) }
+                            )
                         }
                         ForEach(ChatRow.rows(store.messages), id: \.message.id) { row in
                             if let sent = row.message.createdAt, let before = row.previous,
@@ -217,6 +226,9 @@ struct ChatView: View {
             store.start()
             Reminders.registerIfAllowed()
             takePendingEmail()
+        }
+        .task(id: store.chatID) {
+            recent = await store.loadRecentChat()
         }
         .onReceive(NotificationCenter.default.publisher(for: Push.openEmail)) { _ in
             takePendingEmail()

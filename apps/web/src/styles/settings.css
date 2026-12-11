@@ -210,3 +210,17 @@
   background: color-mix(in srgb, var(--warn) 14%, transparent);
   color: var(--text);
 }
+
+/* Avatar and name side by side; the avatar box fits one emoji or initials. */
+.persona-row {
+  display: flex;
+  gap: 12px;
+}
+.persona-row .grow {
+  flex: 1;
+}
+.card .persona-avatar input {
+  width: 64px;
+  text-align: center;
+  font-size: 18px;
+}

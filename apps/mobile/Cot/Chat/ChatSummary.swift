@@ -50,6 +50,17 @@ struct ChatPage: Decodable {
     let pinned: [ChatSummary]?
 }
 
+extension ChatPage {
+    /// The conversation a new chat offers to pick up again: the newest one
+    /// with a title, other than the open chat and the Tasks chat
+    /// (`chatToContinue` in chats.ts).
+    func chatToContinue(openID: String?) -> ChatSummary? {
+        ((pinned ?? []) + chats)
+            .filter { $0.id != openID && !$0.tasks && !$0.title.trimmingCharacters(in: .whitespaces).isEmpty }
+            .max { $0.updatedAt < $1.updatedAt }
+    }
+}
+
 extension [ChatSummary] {
     /// Adds a page, keeping the copy of a chat already shown (it moves to
     /// the top when written in while the user scrolls). `appendChats` in TS.

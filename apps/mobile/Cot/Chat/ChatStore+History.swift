@@ -12,6 +12,18 @@ extension ChatStore {
             .decoded(as: ChatPage.self)
     }
 
+    /// The chat the empty state offers to continue (use-recent-chat.ts);
+    /// nil when there is none or the list can't be read.
+    func loadRecentChat() async -> ChatSummary? {
+        let open = chatID
+        do {
+            return try await chats().chatToContinue(openID: open)
+        } catch {
+            DevLog.warn("chat", "Loading the recent chat failed: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
     /// The archive, newest first, in one page.
     func archivedChats() async throws -> [ChatSummary] {
         try await socket.call("listChatPage", [.null, .bool(true)])

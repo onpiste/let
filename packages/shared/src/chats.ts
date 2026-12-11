@@ -52,6 +52,23 @@ export function checkChatChanges(value: unknown): ChatChanges {
   };
 }
 
+/**
+ * The conversation a new chat offers to pick up again: the newest one with
+ * something in it, other than the open chat and the scheduled-tasks chat.
+ * Pinned chats count too, by their date.
+ */
+export function chatToContinue(
+  page: ChatPage,
+  openId: string | null
+): ChatSummary | null {
+  let best: ChatSummary | null = null;
+  for (const chat of [...(page.pinned ?? []), ...page.chats]) {
+    if (chat.id === openId || chat.tasks || !chat.title.trim()) continue;
+    if (!best || chat.updatedAt > best.updatedAt) best = chat;
+  }
+  return best;
+}
+
 /** How many chats `listChatPage` returns at a time. */
 export const CHAT_PAGE_SIZE = 30;
 

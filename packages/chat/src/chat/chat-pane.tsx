@@ -1,11 +1,12 @@
 import { useAgentChat } from "@cloudflare/think/react";
 import { useAgent } from "agents/react";
 import type { UIMessage } from "ai";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   ASSISTANT,
   chatSocketPath,
+  type ChatSummary,
   type PublicSettings,
   type ReplyQuote,
   type ResearchJob,
@@ -13,12 +14,7 @@ import {
 } from "@cot/shared";
 
 import { ArrowDown } from "../components/icons";
-import {
-  checkTotalSize,
-  readAttachment,
-  shrinkPhoto,
-  type Attachment
-} from "../lib/attachments";
+import { shrinkPhoto } from "../lib/attachments";
 import { loadChatCache, saveChatCache } from "../lib/chat-cache";
 import { cotFetch, socketOptions } from "../lib/connection";
 import { devLog } from "../lib/dev-log";
@@ -35,7 +31,7 @@ import { hasVisibleContent } from "./message-text";
 import type { Notice } from "./notice-toast";
 import { QueuedList } from "./queued-list";
 import { ResearchList } from "./research-list";
-import { useFileDrop } from "./use-file-drop";
+import { useAttachments } from "./use-attachments";
 import { useFind } from "./use-find";
 import { useFollowScroll } from "./use-follow-scroll";
 import { useMessageOps } from "./use-message-ops";
@@ -54,6 +50,8 @@ export function ChatPane({
   draft,
   host,
   settings,
+  recent,
+  onOpenChat,
   findRequest,
   research,
   toolLabels,
@@ -68,6 +66,9 @@ export function ChatPane({
   host?: ChatHost;
   /** For the model picker; null until loaded. */
   settings: PublicSettings | null;
+  /** The chat the empty state offers to continue. */
+  recent: ChatSummary | null;
+  onOpenChat: (id: string) => void;
   /** Each new object opens the find bar, with `query` in it. */
   findRequest: { query: string } | null;
   research: ResearchJob[];
@@ -80,7 +81,8 @@ export function ChatPane({
 }) {
   const [input, setInput] = useState(() => draft || loadDraft(user.id, chatId));
   useEffect(() => saveDraft(user.id, chatId, input), [user.id, chatId, input]);
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const { attachments, setAttachments, attach, dragging } =
+    useAttachments(onNotice);
   /** The message the next one replies to, quoted above the composer. */
   const [replyTo, setReplyTo] = useState<ReplyQuote | null>(null);
 
@@ -179,30 +181,6 @@ export function ChatPane({
     setFindQuery(findRequest.query);
   }, [findRequest, showFind, setFindQuery]);
 
-  const attach = async (
-    files: File[],
-    prepare = (file: File): Promise<File> => Promise.resolve(file)
-  ) => {
-    try {
-      const added = await Promise.all(
-        files.map(async (f) => readAttachment(await prepare(f)))
-      );
-      const next = [...attachments, ...added];
-      checkTotalSize(next);
-      setAttachments(next);
-    } catch (e) {
-      onNotice({ icon: "⚠️", title: "Can't attach", text: errorText(e) });
-    }
-  };
-  // The drop listener stays put; it calls whichever attach is current.
-  const attachRef = useRef(attach);
-  useEffect(() => {
-    attachRef.current = attach;
-  });
-  const dragging = useFileDrop(
-    useCallback((files: File[]) => void attachRef.current(files), [])
-  );
-
   const dispatch = (out: OutgoingMessage, quote: ReplyQuote | null) => {
     follow();
     if (busy) queued.enqueue(out.parts, quote, out.metadata);
@@ -279,7 +257,14 @@ export function ChatPane({
       <main className="scroll" ref={scrollRef} onScroll={onScroll}>
         <div className="column">
           {messages.length === 0 ? (
-            <EmptyState user={user} onSuggestion={send} />
+            <EmptyState
+              user={user}
+              name={settings?.assistantName ?? "Cot"}
+              avatar={settings?.assistantAvatar ?? ""}
+              recent={recent}
+              onSuggestion={send}
+              onContinue={onOpenChat}
+            />
           ) : (
             <MessageList
               messages={messages}

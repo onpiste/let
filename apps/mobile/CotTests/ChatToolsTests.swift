@@ -62,4 +62,21 @@ final class ChatToolsTests: XCTestCase {
         message.extra["metadata"] = .object(["feedback": .string("good")])
         XCTAssertEqual(message.feedback, "good")
     }
+
+    /// chats.test.ts `chatToContinue`: the newest other chat, pinned ones
+    /// included; never the Tasks chat or an untitled one.
+    func testChatToContinue() throws {
+        let json = """
+        {"next":null,
+         "pinned":[{"id":"pinned","title":"p","updatedAt":"2026-11-02T10:00:00.000Z","active":false}],
+         "chats":[
+          {"id":"open","title":"o","updatedAt":"2026-11-03T10:00:00.000Z","active":false},
+          {"id":"tasks","title":"Tasks","updatedAt":"2026-11-05T10:00:00.000Z","active":false,"tasks":true},
+          {"id":"blank","title":" ","updatedAt":"2026-11-04T10:00:00.000Z","active":false},
+          {"id":"older","title":"x","updatedAt":"2026-11-01T10:00:00.000Z","active":false}]}
+        """
+        let page = try JSONDecoder().decode(ChatPage.self, from: Data(json.utf8))
+        XCTAssertEqual(page.chatToContinue(openID: "open")?.id, "pinned")
+        XCTAssertEqual(page.chatToContinue(openID: "pinned")?.id, "open")
+    }
 }

@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// Name, language, instructions, model provider and API keys.
+/// Name, avatar, reply style, language, instructions, model provider and API keys.
 struct AssistantSection: View {
     let model: SettingsModel
     let settings: PublicSettings
 
     @State private var name = ""
+    @State private var avatar = ""
+    @State private var replyStyle = "balanced"
     @State private var language = ""
     @State private var instructions = ""
     @State private var provider = "workers-ai"
@@ -15,14 +17,38 @@ struct AssistantSection: View {
     @State private var loaded = false
 
     var body: some View {
-        Section("Assistant") {
-            TextField("Name", text: $name)
+        // The same rows, in the same order, as persona-fields.tsx.
+        Section {
+            HStack(spacing: 12) {
+                TextField("✦", text: $avatar)
+                    .font(.title2)
+                    .multilineTextAlignment(.center)
+                    .frame(width: 44)
+                    .accessibilityLabel("Avatar")
+                    .onChange(of: avatar) {
+                        // AVATAR_MAX in persona.ts counts UTF-16 units.
+                        while avatar.utf16.count > 16 {
+                            avatar.removeLast()
+                        }
+                    }
+                Divider()
+                TextField("Name", text: $name)
+            }
+            Picker("Reply style", selection: $replyStyle) {
+                ForEach(ReplyStyles.all, id: \.id) { Text($0.label).tag($0.id) }
+            }
             TextField("Language (auto mirrors yours)", text: $language)
                 .textInputAutocapitalization(.never)
             VStack(alignment: .leading) {
                 Text("Instructions").font(.footnote).foregroundStyle(.secondary)
                 TextEditor(text: $instructions).frame(minHeight: 90)
             }
+        } header: {
+            Text("Assistant")
+        } footer: {
+            Text(
+                "Avatar: an emoji or a couple of letters; leave it empty for the spark. \(ReplyStyles.hint(replyStyle))"
+            )
         }
         Section {
             Picker("Commands and file writes", selection: $approvalMode) {
@@ -101,6 +127,8 @@ struct AssistantSection: View {
         guard !loaded else { return }
         loaded = true
         name = settings.assistantName
+        avatar = settings.assistantAvatar ?? ""
+        replyStyle = settings.replyStyle ?? "balanced"
         language = settings.language
         instructions = settings.instructions
         provider = settings.provider
@@ -112,6 +140,8 @@ struct AssistantSection: View {
     private func save() async {
         var patch: [String: JSONValue] = [
             "assistantName": .string(name),
+            "assistantAvatar": .string(avatar),
+            "replyStyle": .string(replyStyle),
             "instructions": .string(instructions),
             "language": .string(language),
             "provider": .string(provider),

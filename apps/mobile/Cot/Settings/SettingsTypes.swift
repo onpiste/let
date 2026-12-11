@@ -61,12 +61,29 @@ struct PublicSettings: Decodable, Equatable {
     struct KeyInfo: Decodable, Equatable { let last4: String }
 
     var assistantName: String
+    /// Missing from servers before avatars and reply styles.
+    var assistantAvatar: String?
+    var replyStyle: String?
     var instructions: String
     var language: String
     var provider: String
     var model: String
     var approvalMode: String
     var apiKeys: [String: KeyInfo]
+}
+
+/// The tones on offer, in picker order (REPLY_STYLES in persona.ts).
+enum ReplyStyles {
+    static let all: [(id: String, label: String, hint: String)] = [
+        ("balanced", "Balanced", "Warm and clear, as long as the question needs."),
+        ("concise", "Concise", "Short answers first; details only when asked."),
+        ("friendly", "Friendly", "Chatty and encouraging, like texting a friend."),
+        ("professional", "Professional", "Precise and neutral, ready to forward.")
+    ]
+
+    static func hint(_ id: String) -> String {
+        all.first { $0.id == id }?.hint ?? all[0].hint
+    }
 }
 
 struct TelegramStatus: Decodable, Equatable {
