@@ -68,9 +68,10 @@ export class ChatDirectory {
     return undefined;
   }
 
-  async page(cursor: unknown) {
+  /** `archived` arrives untyped; anything but true is the main list. */
+  async page(cursor: unknown, archived: unknown) {
     await this.ready();
-    return this.history().page(cursor);
+    return this.history().page(cursor, archived === true);
   }
 
   /** Every chat in one list, for iOS builds from before paging. */
@@ -109,6 +110,13 @@ export class ChatDirectory {
     await this.host.dynamicAgents.delete(Chat, id);
     this.history().remove(id);
     return this.history().list();
+  }
+
+  async archive(id: unknown, archived: unknown) {
+    checkChatId(id);
+    if (typeof archived !== "boolean") throw new Error("Bad archive flag.");
+    await this.ready();
+    this.history().archive(id, archived);
   }
 
   async rename(id: unknown, title: unknown) {
