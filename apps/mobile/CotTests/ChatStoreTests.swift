@@ -1,4 +1,5 @@
 @testable import Cot
+import UIKit
 import XCTest
 
 @MainActor
@@ -81,6 +82,17 @@ final class AttachmentTests: XCTestCase {
         XCTAssertEqual(message.plainText, "Summarise")
         XCTAssertEqual(message.attachmentNames, ["notes.csv"])
         XCTAssertTrue(message.parts[0]["text"]?.string?.contains("a,b\n1,2") == true)
+    }
+
+    func testImageHasAPreview() throws {
+        let png = try XCTUnwrap(
+            UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { _ in }.pngData()
+        )
+        let attachment = try Attachment.make(name: "dot.png", data: png)
+        let message = ChatMessage.user(text: "", attachments: [attachment])
+
+        XCTAssertNotNil(attachment.thumbnail)
+        XCTAssertEqual(message.attachmentPreviews.first?.imageData, png)
     }
 
     func testUnsupportedFileIsRejected() {

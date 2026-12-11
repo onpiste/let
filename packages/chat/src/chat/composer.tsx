@@ -2,10 +2,12 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 
 import type { ReplyQuote } from "@cot/shared";
 
-import { ArrowUp, Mic, Square, X } from "../components/icons";
+import { ArrowUp, Mic, Square } from "../components/icons";
 import type { Attachment } from "../lib/attachments";
+import { formatSize, partPreview } from "../lib/file-preview";
 import type { SlashCommand } from "../lib/host";
 import { AttachMenu } from "./attach-menu";
+import { AttachmentTile } from "./attachment-tile";
 import { ReplyPreview } from "./reply-quote";
 import { SlashMenu } from "./slash-menu";
 import { useSlashMenu } from "./use-slash-menu";
@@ -110,16 +112,12 @@ export function Composer({
       {attachments.length > 0 && (
         <div className="attachments">
           {attachments.map((a, i) => (
-            <span className="chip-file" key={`${a.name}-${i}`}>
-              {a.name}
-              <button
-                type="button"
-                aria-label={`Remove ${a.name}`}
-                onClick={() => onRemoveAttachment(i)}
-              >
-                <X size={12} />
-              </button>
-            </span>
+            <AttachmentTile
+              key={`${a.name}-${i}`}
+              file={partPreview(a.part, a.name)}
+              detail={formatSize(a.size)}
+              onRemove={() => onRemoveAttachment(i)}
+            />
           ))}
         </div>
       )}

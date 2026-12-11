@@ -45,22 +45,21 @@ struct ComposerView: View {
             }
             if !attachments.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack {
+                    HStack(spacing: 8) {
                         ForEach(attachments) { attachment in
-                            Button {
-                                attachments.removeAll { $0.id == attachment.id }
-                            } label: {
-                                Label(attachment.name, systemImage: "xmark.circle.fill")
-                                    .font(.footnote)
-                                    .lineLimit(1)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 4)
-                                    .background(Color(.secondarySystemBackground), in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Remove \(attachment.name)")
+                            AttachmentTileView(
+                                name: attachment.name,
+                                image: attachment.thumbnail,
+                                detail: ByteCountFormatter.string(
+                                    fromByteCount: Int64(attachment.size), countStyle: .file
+                                ),
+                                onRemove: { attachments.removeAll { $0.id == attachment.id } }
+                            )
                         }
                     }
+                    // Room for the remove buttons that overhang each tile.
+                    .padding(.top, 6)
+                    .padding(.trailing, 6)
                 }
             }
             if voice.state != .idle {

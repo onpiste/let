@@ -109,15 +109,36 @@ struct ChatMessage: Identifiable, Equatable {
             .joined(separator: "\n\n")
     }
 
-    /// Names of the files attached to a user message.
-    var attachmentNames: [String] {
+    /// A file attached to a user message, as its tile shows it.
+    struct FilePreview {
+        let name: String
+        /// The image's bytes, decoded from its data URL; nil for other files.
+        let imageData: Data?
+    }
+
+    /// The files attached to a user message, with image bytes for thumbnails
+    /// (`userContent` in message-text.ts).
+    var attachmentPreviews: [FilePreview] {
         let text = rawText
         let inline = Self.inlineFile.matches(in: text, range: NSRange(text.startIndex..., in: text))
-            .compactMap { Range($0.range(at: 1), in: text).map { String(text[$0]) } }
-        let files = parts.compactMap {
-            $0["type"]?.string == "file" ? ($0["filename"]?.string ?? "file") : nil
+            .compactMap { Range($0.range(at: 1), in: text).map { FilePreview(name: String(text[$0]), imageData: nil) } }
+        let files = parts.compactMap { part -> FilePreview? in
+            guard part["type"]?.string == "file" else { return nil }
+            let name = part["filename"]?.string ?? "file"
+            let isImage = part["mediaType"]?.string?.hasPrefix("image/") == true
+            return FilePreview(name: name, imageData: isImage ? Self.dataURLBytes(part["url"]?.string) : nil)
         }
         return files + inline
+    }
+
+    /// Names of the files attached to a user message.
+    var attachmentNames: [String] {
+        attachmentPreviews.map(\.name)
+    }
+
+    private static func dataURLBytes(_ url: String?) -> Data? {
+        guard let url, url.hasPrefix("data:"), let comma = url.firstIndex(of: ",") else { return nil }
+        return Data(base64Encoded: String(url[url.index(after: comma)...]))
     }
 
     var items: [MessageItem] {

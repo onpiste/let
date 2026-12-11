@@ -10,6 +10,7 @@ import {
   type ReplyQuote
 } from "@cot/shared";
 
+import { AttachmentTile } from "./attachment-tile";
 import { MessageActions } from "./message-actions";
 import { MessageEdit } from "./message-edit";
 import { assistantText, replyQuoteFor, userContent } from "./message-text";
@@ -69,16 +70,14 @@ function Message({
         {files.length > 0 && (
           <div className="attachments justify-end">
             {files.map((f, k) => (
-              <span className="chip-file" key={k}>
-                {f}
-              </span>
+              <AttachmentTile key={k} file={f} large />
             ))}
           </div>
         )}
         {text && <div className="bubble-user">{text}</div>}
         {quote && (
           <MessageActions
-            text={text || files.join(", ")}
+            text={text || files.map((f) => f.name).join(", ")}
             align="end"
             onReply={reply}
             // Not mid-reply: the edit would race the turn still running.

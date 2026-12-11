@@ -25,6 +25,8 @@ struct Attachment: Identifiable, Equatable {
     let name: String
     let size: Int
     let part: JSONValue
+    /// Drawn as the composer's preview tile; nil for anything but images.
+    var thumbnail: UIImage?
 
     static func make(name: String, data: Data) throws -> Attachment {
         let type = UTType(filenameExtension: (name as NSString).pathExtension)
@@ -79,7 +81,8 @@ struct Attachment: Identifiable, Equatable {
                 "mediaType": .string(mediaType),
                 "filename": .string(name),
                 "url": .string("data:\(mediaType);base64,\(data.base64EncodedString())")
-            ])
+            ]),
+            thumbnail: mediaType.hasPrefix("image/") ? UIImage(data: data) : nil
         )
     }
 

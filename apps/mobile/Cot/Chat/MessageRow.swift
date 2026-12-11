@@ -48,17 +48,16 @@ struct MessageRow: View {
                     QuotedMessageView(quote: replyTo) { onShowMessage(replyTo.id) }
                         .padding(.bottom, 4)
                 }
-                ForEach(Array(message.attachmentNames.enumerated()), id: \.offset) { _, name in
-                    Label(name, systemImage: "paperclip")
-                        .font(.footnote)
-                        .lineLimit(1)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color(.secondarySystemBackground), in: Capsule())
-                        // A file-only message can be replied to as well.
-                        .contextMenu {
-                            MessageMenu(text: name, onReply: reply)
-                        }
+                ForEach(Array(message.attachmentPreviews.enumerated()), id: \.offset) { _, file in
+                    AttachmentTileView(
+                        name: file.name,
+                        image: file.imageData.flatMap(UIImage.init(data:)),
+                        large: true
+                    )
+                    // A file-only message can be replied to as well.
+                    .contextMenu {
+                        MessageMenu(text: file.name, onReply: reply)
+                    }
                 }
                 if !message.plainText.isEmpty {
                     Text(message.plainText)
