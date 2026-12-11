@@ -539,6 +539,13 @@
   border-radius: inherit;
   object-fit: cover;
 }
+.tile-open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  cursor: zoom-in;
+}
 .tile-large {
   width: auto;
   height: auto;
@@ -595,6 +602,45 @@
   border: 2px solid var(--bg);
   background: var(--text);
   color: var(--bg);
+}
+
+/* image-viewer.tsx ↔ ImageViewer.swift: the image fitted to the window. */
+.image-viewer {
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+.image-viewer[open] {
+  display: grid;
+  place-items: center;
+}
+.image-viewer::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+.image-viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.image-viewer-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
 }
 
 .queued {

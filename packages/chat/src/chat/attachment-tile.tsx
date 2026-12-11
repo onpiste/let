@@ -1,10 +1,14 @@
+import { useState } from "react";
+
 import { FileIcon, X } from "../components/icons";
 import { fileKind, type FilePreview } from "../lib/file-preview";
+import { ImageViewer } from "./image-viewer";
 
 /**
  * One attached file: a thumbnail for an image, else a card with the file's
  * name and kind. Shown in the composer before sending (with a remove
- * button) and in the sent message (AttachmentTileView.swift).
+ * button) and in the sent message (AttachmentTileView.swift). Clicking an
+ * image opens it full size.
  */
 export function AttachmentTile({
   file,
@@ -19,6 +23,7 @@ export function AttachmentTile({
   large?: boolean;
   onRemove?: () => void;
 }) {
+  const [viewing, setViewing] = useState(false);
   const remove = onRemove && (
     <button
       type="button"
@@ -32,8 +37,22 @@ export function AttachmentTile({
   if (file.image) {
     return (
       <div className={large ? "tile tile-image tile-large" : "tile tile-image"}>
-        <img src={file.image} alt={file.name} title={file.name} />
+        <button
+          type="button"
+          className="tile-open"
+          aria-label={`View ${file.name}`}
+          onClick={() => setViewing(true)}
+        >
+          <img src={file.image} alt={file.name} title={file.name} />
+        </button>
         {remove}
+        {viewing && (
+          <ImageViewer
+            src={file.image}
+            name={file.name}
+            onClose={() => setViewing(false)}
+          />
+        )}
       </div>
     );
   }
