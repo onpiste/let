@@ -33,10 +33,10 @@ function rowTime(at: number, group: ChatGroup | null) {
 
 /**
  * One chat in the history drawer: title and time on one line, a search
- * snippet below, and a "⋯" menu for Rename and Delete. With a mouse the "⋯"
+ * snippet below, and a "⋯" menu for Rename, Archive and Delete. With a mouse the "⋯"
  * replaces the time on hover; on touch it always shows. The chat scheduled
  * tasks run in has a ⏰ before its title. Mirrors the row in
- * `HistoryView.swift`, whose swipe actions hold the same two.
+ * `HistoryView.swift`, whose swipe actions hold the same three.
  */
 export function HistoryRow({
   chat,
@@ -44,6 +44,7 @@ export function HistoryRow({
   current,
   onOpen,
   onRename,
+  onArchive,
   onDelete
 }: {
   chat: ChatSummary;
@@ -52,6 +53,7 @@ export function HistoryRow({
   current: boolean;
   onOpen: () => void;
   onRename: () => void;
+  onArchive: () => void;
   onDelete: () => void;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -97,10 +99,15 @@ export function HistoryRow({
       {anchor && (
         <HistoryRowMenu
           anchor={anchor}
+          archived={chat.archived}
           onClose={close}
           onRename={() => {
             close();
             onRename();
+          }}
+          onArchive={() => {
+            close();
+            onArchive();
           }}
           onDelete={() => {
             close();

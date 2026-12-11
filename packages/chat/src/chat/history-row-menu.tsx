@@ -1,22 +1,27 @@
 import { useEffect, useRef } from "react";
 
-import { Pencil, Trash } from "../components/icons";
+import { Archive, Pencil, Trash } from "../components/icons";
 
 /**
- * Rename and Delete for one chat, opened from its "⋯" button. Fixed to the
+ * Rename, Archive (or Unarchive) and Delete for one chat, opened from its "⋯" button. Fixed to the
  * viewport so the scrolling list can't clip it, and flipped above the button
  * near the bottom. The web stand-in for the row's swipe actions in
  * `HistoryView.swift`.
  */
 export function HistoryRowMenu({
   anchor,
+  archived,
   onRename,
+  onArchive,
   onDelete,
   onClose
 }: {
   /** The button that opened the menu; pressing it again closes it. */
   anchor: HTMLElement;
+  /** The chat is archived: offer Unarchive instead. */
+  archived: boolean;
   onRename: () => void;
+  onArchive: () => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
@@ -47,7 +52,7 @@ export function HistoryRowMenu({
   }, [anchor, onClose]);
 
   const rect = anchor.getBoundingClientRect();
-  const below = rect.bottom + 96 < window.innerHeight;
+  const below = rect.bottom + 136 < window.innerHeight;
   const style = {
     right: window.innerWidth - rect.right,
     ...(below
@@ -64,6 +69,9 @@ export function HistoryRowMenu({
     >
       <button role="menuitem" onClick={onRename}>
         <Pencil /> Rename
+      </button>
+      <button role="menuitem" onClick={onArchive}>
+        <Archive /> {archived ? "Unarchive" : "Archive"}
       </button>
       <button role="menuitem" className="danger" onClick={onDelete}>
         <Trash /> Delete

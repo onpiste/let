@@ -13,6 +13,8 @@ export type ChatSummary = {
   active: boolean;
   /** The chat scheduled tasks run in, apart from the user's own chats. */
   tasks: boolean;
+  /** Moved out of the history list with `archiveChat`. */
+  archived: boolean;
   /** The assistant is answering in this chat right now. */
   running: boolean;
   /** From `searchChats`: the text around the first match. */

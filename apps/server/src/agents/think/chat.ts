@@ -15,7 +15,8 @@ import { cannedReply } from "./canned-reply";
 import type { ChatServices, TurnSetup } from "./chat-services";
 import { editTarget } from "./edit-message";
 import { stampCreatedAt } from "./history";
-import { modelFor } from "./model";
+import { modelFor, withWorkersAIFallback } from "./model";
+import { OUT_OF_CAPACITY_MESSAGE, outOfCapacity } from "./model-fallback";
 import { PAGE_ASK_HINT } from "./page-ask";
 import { withReplyContext } from "./reply-context";
 import {
@@ -85,6 +86,25 @@ export class Chat extends Think<Env> implements ChatRpc {
 
   override getModel(): string | LanguageModel {
     return modelFor(this.settings);
+  }
+
+  /**
+   * A Workers AI id gets the capacity fallback chain. Each leg still goes
+   * through Think's own provider, which keeps session affinity.
+   */
+  override resolveModel(
+    model: string | LanguageModel = this.getModel()
+  ): LanguageModel {
+    if (typeof model !== "string" || !model.startsWith("@cf/")) {
+      return super.resolveModel(model);
+    }
+    return withWorkersAIFallback(model, (id) => {
+      const leg = super.resolveModel(id);
+      if (typeof leg === "string" || leg.specificationVersion !== "v4") {
+        throw new Error(`Unexpected model for ${id}`);
+      }
+      return leg;
+    });
   }
 
   override getSystemPrompt() {
@@ -186,7 +206,16 @@ export class Chat extends Think<Env> implements ChatRpc {
    * get no answer at all. Tell the owner there, with the reason.
    */
   override onChatError(error: unknown) {
-    log.with({ chatId: this.name }).error("chat", "Turn failed", error);
+    // Every model being busy is expected now and then, and not ours to fix:
+    // a warning, not an error issue, and a reply the user can act on.
+    if (outOfCapacity(error)) {
+      log.with({ chatId: this.name }).warn("chat", "Models out of capacity", {
+        error: String(error)
+      });
+      error = new Error(OUT_OF_CAPACITY_MESSAGE);
+    } else {
+      log.with({ chatId: this.name }).error("chat", "Turn failed", error);
+    }
     if (this.messengerTurn) void this.tellMessenger(error);
     const task = scheduledTaskOf(this.messages);
     if (task !== null) void this.tellTaskFailed(task, error);
