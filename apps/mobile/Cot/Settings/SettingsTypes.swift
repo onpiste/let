@@ -110,6 +110,19 @@ struct AddMcpResult: Decodable {
     let authUrl: String?
 }
 
+/// Mirrors MemoryItem in @cot/shared memory.ts.
+struct MemoryItem: Decodable, Identifiable, Equatable {
+    let id: Int
+    let content: String
+    /// ISO timestamp.
+    let createdAt: String
+
+    var date: Date? {
+        let formatter = ISO8601DateFormatter()
+        return formatter.date(from: createdAt)
+    }
+}
+
 struct Skill: Decodable, Identifiable, Equatable {
     let name: String
     let description: String

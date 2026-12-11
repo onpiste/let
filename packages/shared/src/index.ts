@@ -1,3 +1,4 @@
+export * from "./account";
 export * from "./approval";
 export * from "./browser-link";
 export * from "./apps";
@@ -9,6 +10,7 @@ export * from "./knowledge";
 export * from "./llm";
 export * from "./log-groups";
 export * from "./logs";
+export * from "./memory";
 export * from "./messages";
 export * from "./page-ask";
 export * from "./persona";

@@ -1,4 +1,5 @@
 import {
+  ACCOUNT_EXPORT_PATH,
   AUTH_ROUTES,
   BROWSER_LINK_ROUTE,
   type DevHealth,
@@ -97,6 +98,8 @@ const CHECKS: Check[] = [
   expectStatus(AUTH_ROUTES.logout, 405),
   // The assistant is never reachable without a session.
   expectStatus("/chat", 401),
+  // Nor is the account export.
+  expectStatus(ACCOUNT_EXPORT_PATH, 401),
   // Socket tickets need a signed-in user.
   expectStatus(AUTH_ROUTES.ticket, 401, { method: "POST" }),
   // The browser extension's WebSocket only upgrades.

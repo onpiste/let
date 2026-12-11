@@ -292,8 +292,9 @@ struct HistoryView: View {
     }
 }
 
-/// A file for the share sheet, identified for `.sheet(item:)`.
-private struct ExportedFile: Identifiable {
+/// A file for the share sheet, identified for `.sheet(item:)`; the
+/// account export (AccountSection.swift) shares it too.
+struct ExportedFile: Identifiable {
     let url: URL
     var id: URL {
         url

@@ -7,6 +7,7 @@ import type {
   EmailStatus,
   InboxPage
 } from "./email";
+import type { MemoryItem } from "./memory";
 import type { ChatModel, MessageFeedback, MessageVersions } from "./messages";
 import type { PushDevice, PushStatus, WebPushSubscription } from "./push";
 import type { ResearchJob } from "./research";
@@ -80,6 +81,17 @@ export interface AssistantRpc {
   /** A sign-in page to open for the app; listApps shows it once done. */
   connectApp(slug: string): Promise<{ url: string }>;
   disconnectApp(slug: string): Promise<AppsStatus>;
+  /** What the assistant remembers about the user, oldest first. */
+  listMemories(): Promise<MemoryItem[]>;
+  /** Edits memory `id`, or adds one when `id` is null. */
+  saveMemory(id: number | null, content: string): Promise<MemoryItem[]>;
+  deleteMemory(id: number): Promise<MemoryItem[]>;
+  /**
+   * Deletes everything the account holds: chats, memories, skills,
+   * settings, scheduled tasks, connectors, Telegram bot, email address and
+   * knowledge base. The client signs out afterwards.
+   */
+  deleteAccount(): Promise<void>;
   /** The user's skills, by name. */
   listSkills(): Promise<Skill[]>;
   /** Adds a skill, or replaces the one with the same name. */

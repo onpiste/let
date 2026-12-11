@@ -104,6 +104,11 @@
   font-weight: 500;
   font-size: 14px;
 }
+/* The one irreversible action: deleting the account. */
+.primary-btn.danger-btn {
+  background: var(--danger);
+  color: #fff;
+}
 .primary-btn:disabled {
   opacity: 0.6;
   cursor: default;

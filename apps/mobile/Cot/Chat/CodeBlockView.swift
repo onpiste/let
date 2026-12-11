@@ -1,0 +1,53 @@
+import SwiftUI
+import UIKit
+
+/// A fenced code block: its language and a copy button over the code,
+/// which scrolls sideways. Mirrors the code blocks Streamdown draws on the
+/// web (message.tsx, `@streamdown/code`).
+struct CodeBlockView: View {
+    let language: String?
+    let text: String
+
+    @State private var copied = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(language?.isEmpty == false ? language ?? "" : "code")
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button(action: copy) {
+                    Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                        .labelStyle(.iconOnly)
+                        .font(.footnote)
+                        .frame(width: 32, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(copied ? "Copied" : "Copy code")
+            }
+            .padding(.leading, 12)
+            .padding(.trailing, 4)
+            .padding(.top, 4)
+            ScrollView(.horizontal, showsIndicators: false) {
+                Text(text)
+                    .font(.system(.footnote, design: .monospaced))
+                    .padding([.horizontal, .bottom], 12)
+                    .padding(.top, 2)
+            }
+        }
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .sensoryFeedback(.success, trigger: copied) { _, now in now }
+    }
+
+    private func copy() {
+        UIPasteboard.general.string = text
+        copied = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            copied = false
+        }
+    }
+}
