@@ -7,6 +7,13 @@ import { createWorkersAI } from "workers-ai-provider";
 
 import type { Settings } from "@cot/shared";
 
+import { log } from "../../log/logger";
+import {
+  fallbackChain,
+  withCapacityFallback,
+  WORKERS_AI_FALLBACKS
+} from "./model-fallback";
+
 /**
  * The model for the user's chosen provider. A plain string is a Workers AI
  * model id, which Think runs through the AI binding.
@@ -38,7 +45,27 @@ export function paidByUser({ provider, apiKeys }: Settings) {
 /** Like modelFor, but a model object even for Workers AI, for direct calls. */
 export function languageModelFor(settings: Settings, env: Env): LanguageModel {
   const model = modelFor(settings);
-  return typeof model === "string"
-    ? createWorkersAI({ binding: env.AI })(model)
-    : model;
+  if (typeof model !== "string") return model;
+  const workersAI = createWorkersAI({ binding: env.AI });
+  return withWorkersAIFallback(model, (id) => workersAI(id));
+}
+
+/**
+ * A Workers AI model that moves on to the next fallback when its GPU pool is
+ * out of capacity, rather than failing the turn. `build` makes one model.
+ */
+export function withWorkersAIFallback(
+  model: string,
+  build: Parameters<typeof withCapacityFallback>[1]
+) {
+  return withCapacityFallback(
+    fallbackChain(model, WORKERS_AI_FALLBACKS),
+    build,
+    (from, to) => {
+      log.warn("model", "Model out of capacity, falling back", {
+        model: from,
+        fallback: to
+      });
+    }
+  );
 }
