@@ -1,7 +1,7 @@
 import Foundation
 
 /// The conversations (AssistantRpc listChatPage / currentChat / newChat /
-/// openChat / deleteChat / renameChat / searchChats). Each chat is its own agent on the
+/// openChat / deleteChat / renameChat / updateChat / searchChats). Each chat is its own agent on the
 /// server, so opening another one never stops a reply that is still running.
 extension ChatStore {
     /// The newest chats, a page at a time: nil for the first page, then the
@@ -10,6 +10,24 @@ extension ChatStore {
         // listChatPage; listChats (one array) stays for older builds.
         try await socket.call("listChatPage", [cursor.map { .string($0) } ?? .null])
             .decoded(as: ChatPage.self)
+    }
+
+    /// The archive, newest first, in one page.
+    func archivedChats() async throws -> [ChatSummary] {
+        try await socket.call("listChatPage", [.null, .bool(true)])
+            .decoded(as: ChatPage.self).chats
+    }
+
+    /// Pins or unpins a chat, or moves it into the archive or back.
+    func updateChat(_ id: String, pinned: Bool? = nil, archived: Bool? = nil) async throws {
+        var changes: [String: JSONValue] = [:]
+        if let pinned {
+            changes["pinned"] = .bool(pinned)
+        }
+        if let archived {
+            changes["archived"] = .bool(archived)
+        }
+        _ = try await socket.call("updateChat", [.string(id), .object(changes)])
     }
 
     /// The chat to open on start: the one last used, or a new empty one.

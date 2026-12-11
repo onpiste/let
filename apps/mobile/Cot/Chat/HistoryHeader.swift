@@ -9,6 +9,12 @@ struct HistoryHeader: View {
     @Binding var searching: Bool
     /// 0 … 1: how far the list has been pulled towards opening search.
     let pull: CGFloat
+    /// "History", or "Archive" while showing it.
+    var title = "History"
+    /// Back from the archive to the list; nil on the list.
+    var onBack: (() -> Void)?
+    /// Starts picking several chats; nil when there is nothing to pick.
+    var onSelect: (() -> Void)?
     let onNew: () -> Void
     let onClose: () -> Void
 
@@ -36,8 +42,14 @@ struct HistoryHeader: View {
 
     private var bar: some View {
         HStack(spacing: 10) {
-            Text("History").font(.title3.bold())
+            if let onBack {
+                round("chevron.left", label: "Back to chats", action: onBack)
+            }
+            Text(title).font(.title3.bold())
             Spacer()
+            if let onSelect {
+                Button("Select", action: onSelect).font(.subheadline)
+            }
             round("square.and.pencil", label: "New chat", action: onNew)
             searchButton
             round("xmark", label: "Close", action: onClose)

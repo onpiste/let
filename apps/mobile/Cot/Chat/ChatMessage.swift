@@ -116,19 +116,33 @@ struct ChatMessage: Identifiable, Equatable {
         let imageData: Data?
     }
 
-    /// The files attached to a user message, with image bytes for thumbnails
-    /// (`userContent` in message-text.ts).
+    /// The files attached to a user message, with image bytes for thumbnails,
+    /// in the order of its parts (`userContent` in message-text.ts): the
+    /// order an edit's kept-file indices count in (`editedParts`).
     var attachmentPreviews: [FilePreview] {
-        let text = rawText
-        let inline = Self.inlineFile.matches(in: text, range: NSRange(text.startIndex..., in: text))
-            .compactMap { Range($0.range(at: 1), in: text).map { FilePreview(name: String(text[$0]), imageData: nil) } }
-        let files = parts.compactMap { part -> FilePreview? in
-            guard part["type"]?.string == "file" else { return nil }
-            let name = part["filename"]?.string ?? "file"
-            let isImage = part["mediaType"]?.string?.hasPrefix("image/") == true
-            return FilePreview(name: name, imageData: isImage ? Self.dataURLBytes(part["url"]?.string) : nil)
+        parts.flatMap { part -> [FilePreview] in
+            switch part["type"]?.string {
+            case "file":
+                let name = part["filename"]?.string ?? "file"
+                let isImage = part["mediaType"]?.string?.hasPrefix("image/") == true
+                return [FilePreview(name: name, imageData: isImage ? Self.dataURLBytes(part["url"]?.string) : nil)]
+            case "text":
+                let text = part["text"]?.string ?? ""
+                return Self.inlineFile.matches(in: text, range: NSRange(text.startIndex..., in: text))
+                    .compactMap { Range($0.range(at: 1), in: text).map { FilePreview(name: String(text[$0]), imageData: nil) } }
+            default:
+                return []
+            }
         }
-        return files + inline
+    }
+
+    /// The thumbs up ("good") or down ("bad") on a reply (`messageFeedback`).
+    var feedback: String? {
+        switch extra["metadata"]?["feedback"]?.string {
+        case "good": "good"
+        case "bad": "bad"
+        default: nil
+        }
     }
 
     /// Names of the files attached to a user message.

@@ -1,7 +1,7 @@
 import { useAgentChat } from "@cloudflare/think/react";
 import { useAgent } from "agents/react";
 import type { UIMessage } from "ai";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   ASSISTANT,
@@ -179,28 +179,28 @@ export function ChatPane({
     setFindQuery(findRequest.query);
   }, [findRequest, showFind, setFindQuery]);
 
-  const attach = useCallback(
-    async (
-      files: File[],
-      prepare = (file: File): Promise<File> => Promise.resolve(file)
-    ) => {
-      try {
-        const added = await Promise.all(
-          files.map(async (f) => readAttachment(await prepare(f)))
-        );
-        setAttachments((now) => {
-          const next = [...now, ...added];
-          checkTotalSize(next);
-          return next;
-        });
-      } catch (e) {
-        onNotice({ icon: "⚠️", title: "Can't attach", text: errorText(e) });
-      }
-    },
-    [onNotice]
-  );
+  const attach = async (
+    files: File[],
+    prepare = (file: File): Promise<File> => Promise.resolve(file)
+  ) => {
+    try {
+      const added = await Promise.all(
+        files.map(async (f) => readAttachment(await prepare(f)))
+      );
+      const next = [...attachments, ...added];
+      checkTotalSize(next);
+      setAttachments(next);
+    } catch (e) {
+      onNotice({ icon: "⚠️", title: "Can't attach", text: errorText(e) });
+    }
+  };
+  // The drop listener stays put; it calls whichever attach is current.
+  const attachRef = useRef(attach);
+  useEffect(() => {
+    attachRef.current = attach;
+  });
   const dragging = useFileDrop(
-    useCallback((files: File[]) => void attach(files), [attach])
+    useCallback((files: File[]) => void attachRef.current(files), [])
   );
 
   const dispatch = (out: OutgoingMessage, quote: ReplyQuote | null) => {

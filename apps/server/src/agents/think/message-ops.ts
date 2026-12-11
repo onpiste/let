@@ -152,13 +152,29 @@ function descendants(rows: Row[], root: string) {
 
 /**
  * `deleteMessage`: Think reattaches what followed the deleted messages to
- * the message before them, so the conversation stays one path.
+ * the message before them, so the conversation stays one path. A deleted
+ * question also takes its hidden answers (earlier regenerations) along.
  */
 export async function deleteMessage(host: Host, messageId: unknown) {
   if (typeof messageId !== "string") throw new Error("Bad message id.");
   const ids = deletedIds(host.messages, messageId);
   if (ids.length === 0) throw new Error("That message is gone.");
-  await host.session.deleteMessages(ids);
+  const shown = new Set(host.messages.map((m) => m.id));
+  const questions = new Set(
+    host.messages
+      .filter((m) => m.role === "user" && ids.includes(m.id))
+      .map((m) => m.id)
+  );
+  const rows = treeRows(host);
+  const hidden = rows
+    .filter(
+      (row) =>
+        row.parent_id !== null &&
+        questions.has(row.parent_id) &&
+        !shown.has(row.id)
+    )
+    .flatMap((row) => descendants(rows, row.id).map((r) => r.id));
+  await host.session.deleteMessages([...ids, ...hidden]);
   await broadcastMessages(host);
 }
 

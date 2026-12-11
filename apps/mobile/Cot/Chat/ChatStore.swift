@@ -35,6 +35,12 @@ final class ChatStore {
     /// Unread mail outside the archive, for the inbox button's badge; set
     /// from ChatStore+Inbox.swift.
     var unreadEmails = 0
+    /// The shown messages that have other versions; ChatStore+Messages.swift.
+    var versions: [String: MessageVersion] = [:]
+    /// The user's settings, for the model menu; ChatStore+Messages.swift.
+    var settings: PublicSettings?
+    /// The model this chat runs on instead of Settings', if any.
+    var chatModel: ChatModel?
 
     let socket: AgentSocket
     /// The open conversation (ChatSummary.id); nil until the server names one.
@@ -103,6 +109,8 @@ final class ChatStore {
         chatID = id
         messages = []
         queue = []
+        versions = [:]
+        chatModel = nil
         loaded = false
         errorText = nil
         connected = false
@@ -165,16 +173,19 @@ final class ChatStore {
     }
 
     /// Replaces a user message, dropping what followed it, then answers the
-    /// edit (ChatRpc.editMessage; web: chat-pane.tsx editMessage).
+    /// edit (ChatRpc.editMessage; web: use-message-ops.ts edit). `keep`
+    /// lists the attachments left, by index; nil keeps them all.
     /// Busy from the start, so a message sent meanwhile queues behind the
     /// edit's reply instead of racing it.
-    func edit(_ messageID: String, text: String) async {
+    func edit(_ messageID: String, text: String, keep: [Int]? = nil) async {
         guard !busy, let chatSocket else { return }
         status = .submitted
         do {
-            let json = try await chatSocket.call(
-                "editMessage", [.string(messageID), .string(text)]
-            )
+            var args: [JSONValue] = [.string(messageID), .string(text)]
+            if let keep {
+                args.append(.array(keep.map { .number(Double($0)) }))
+            }
+            let json = try await chatSocket.call("editMessage", args)
             // A chat switched to meanwhile owns the turn state now.
             guard self.chatSocket === chatSocket else { return }
             // The server's new transcript may already have replaced it.
@@ -214,6 +225,14 @@ final class ChatStore {
         )
     }
 
+    /// Calls one of the open chat's own callables (ChatRpc).
+    func callChat(_ method: String, _ args: [JSONValue] = []) async throws -> JSONValue {
+        guard let chatSocket else {
+            throw AgentSocket.RPCError(message: "No chat is open.")
+        }
+        return try await chatSocket.call(method, args)
+    }
+
     /// Shows a problem (e.g. a file that can't be attached) under the chat.
     func report(_ message: String) {
         errorText = message
@@ -251,6 +270,7 @@ final class ChatStore {
 
     private func opened() {
         connected = true
+        loadChatModel()
         turnAtProbe = requestID
         chatSocket?.send(
             .object([
@@ -262,6 +282,7 @@ final class ChatStore {
 
     private func assistantOpened() {
         registerPush()
+        loadSettings()
         loadResearch()
         loadUnreadEmails()
         // Once per launch: open the chat last used on any device.
@@ -383,6 +404,9 @@ final class ChatStore {
         }
         messages = incoming
         cache()
+        if status == .ready {
+            loadVersions()
+        }
     }
 
     private func cache() {
@@ -466,6 +490,7 @@ final class ChatStore {
 
     private func finishTurn() {
         cache()
+        loadVersions()
         status = .ready
         stream.end()
         requestID = nil

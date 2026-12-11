@@ -1,5 +1,6 @@
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The message box. Return adds a line; the button sends (queues while the
 /// assistant is replying), or stops the turn when the box is empty. The plus
@@ -16,6 +17,8 @@ struct ComposerView: View {
     let onError: (String) -> Void
     let onSend: () -> Void
     let onStop: () -> Void
+    /// ↑ on a hardware keyboard in the empty box; true if it opened an edit.
+    var onEditLast: () -> Bool = { false }
     @FocusState private var focused: Bool
     @State private var pickingFile = false
     @State private var pickingPhoto = false
@@ -71,6 +74,11 @@ struct ComposerView: View {
                 // keeps a single line comfortably tall.
                 HStack(alignment: .bottom, spacing: 8) {
                     Menu {
+                        // Screenshots and copied images attach from here
+                        // (the web takes them as a paste into the box).
+                        if UIPasteboard.general.hasImages {
+                            Button("Paste image", systemImage: "doc.on.clipboard") { pasteImages() }
+                        }
                         Button("Choose file", systemImage: "doc") { pickingFile = true }
                         Button("Choose photo", systemImage: "photo") { pickingPhoto = true }
                         if CameraPicker.isAvailable {
@@ -88,6 +96,9 @@ struct ComposerView: View {
                         .lineLimit(1 ... 6)
                         .focused($focused)
                         .padding(.vertical, 5)
+                        .onKeyPress(.upArrow) {
+                            text.isEmpty && onEditLast() ? .handled : .ignored
+                        }
 
                     trailingButton
                 }
@@ -119,6 +130,11 @@ struct ComposerView: View {
             }
         }
         .onChange(of: text) { dropEcho() }
+        // Files dragged in (iPad, or from another app) attach like picked ones.
+        .onDrop(of: [.item], isTargeted: nil) { providers in
+            drop(providers)
+            return true
+        }
         // Choosing Reply moves the cursor here, ready for the follow-up.
         .onChange(of: replyTo?.id) {
             if replyTo != nil {
@@ -206,6 +222,40 @@ struct ComposerView: View {
                 }
             }
             return try Attachment.make(name: url.lastPathComponent, data: Data(contentsOf: url))
+        }
+    }
+
+    private func pasteImages() {
+        let images = UIPasteboard.general.images ?? []
+        add(images.map { image in Result { try Attachment.photo(image: image) } })
+    }
+
+    /// Reads each dropped item as a file, then attaches them together.
+    private func drop(_ providers: [NSItemProvider]) {
+        Task {
+            var results: [Result<Attachment, Error>] = []
+            for provider in providers {
+                guard let type = provider.registeredTypeIdentifiers.first else { continue }
+                let name = provider.suggestedName ?? "file"
+                do {
+                    let data = try await withCheckedThrowingContinuation {
+                        (continuation: CheckedContinuation<Data, Error>) in
+                        _ = provider.loadDataRepresentation(forTypeIdentifier: type) { data, error in
+                            if let data {
+                                continuation.resume(returning: data)
+                            } else {
+                                continuation.resume(throwing: error ?? CocoaError(.fileReadUnknown))
+                            }
+                        }
+                    }
+                    let ext = UTType(type)?.preferredFilenameExtension
+                    let file = ext.map { name.hasSuffix(".\($0)") ? name : "\(name).\($0)" } ?? name
+                    results.append(Result { try Attachment.make(name: file, data: data) })
+                } catch {
+                    results.append(.failure(error))
+                }
+            }
+            add(results)
         }
     }
 
