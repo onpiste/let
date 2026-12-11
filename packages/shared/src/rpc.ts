@@ -1,5 +1,5 @@
 import type { AppsStatus } from "./apps";
-import type { ChatPage, ChatSummary } from "./chats";
+import type { ChatChanges, ChatPage, ChatSummary } from "./chats";
 import type {
   EmailCategory,
   EmailDetail,
@@ -7,6 +7,7 @@ import type {
   EmailStatus,
   InboxPage
 } from "./email";
+import type { ChatModel, MessageFeedback, MessageVersions } from "./messages";
 import type { PushDevice, PushStatus, WebPushSubscription } from "./push";
 import type { ResearchJob } from "./research";
 import type { PublicSettings, SettingsPatch } from "./settings";
@@ -29,10 +30,10 @@ export interface AssistantRpc {
   /**
    * Conversations with at least one message, newest first, `CHAT_PAGE_SIZE`
    * at a time: no cursor for the first page, then the `next` of the one
-   * before. Switching between them never interrupts a reply: each runs in
+   * before. With `archived`, the archive instead, in one page. Switching between them never interrupts a reply: each runs in
    * its own agent.
    */
-  listChatPage(cursor?: string | null): Promise<ChatPage>;
+  listChatPage(cursor?: string | null, archived?: boolean): Promise<ChatPage>;
   /**
    * Every conversation, newest first, in one list. Kept for iOS builds
    * from before paging; new clients use `listChatPage`.
@@ -54,6 +55,12 @@ export interface AssistantRpc {
   deleteChat(id: string): Promise<ChatSummary[]>;
   /** Gives a chat the user's own title, which the model then leaves alone. */
   renameChat(id: string, title: string): Promise<void>;
+  /**
+   * Pins a chat to the top of the list (or unpins it), or moves it into the
+   * archive (or back). An archived chat is unpinned, keeps its messages and
+   * still turns up in search.
+   */
+  updateChat(id: string, changes: ChatChanges): Promise<void>;
   /**
    * Conversations whose title or text contains `query` (case-insensitive),
    * newest first, each with a `snippet` around the match.
@@ -125,11 +132,38 @@ export type ChatMessageJson = {
 export interface ChatRpc {
   /**
    * Replaces the user message `messageId` with one saying `text` (its
-   * attachments kept), dropping everything after it from the conversation,
-   * and returns the replacement. Send a `regenerate-message` request next
-   * to answer it.
+   * attachments kept, or only those `keepFiles` lists, as in
+   * `editedParts`), dropping everything after it from the conversation, and
+   * returns the replacement. Send a `regenerate-message` request next to
+   * answer it.
    */
-  editMessage(messageId: string, text: string): Promise<ChatMessageJson>;
+  editMessage(
+    messageId: string,
+    text: string,
+    keepFiles?: number[]
+  ): Promise<ChatMessageJson>;
+  /**
+   * Removes a message from the conversation: a user message with the
+   * replies after it (`deletedIds`), a reply alone. The later messages
+   * stay. Refused while a reply is running.
+   */
+  deleteMessage(messageId: string): Promise<void>;
+  /** The shown messages that have other versions (edits, regenerations). */
+  listVersions(): Promise<MessageVersions>;
+  /**
+   * Shows the version of `messageId` that is `delta` steps away (-1 the
+   * older, 1 the newer), with the conversation that followed it.
+   */
+  showVersion(messageId: string, delta: number): Promise<void>;
+  /** A thumbs up or down on a reply; null takes it back. */
+  setFeedback(
+    messageId: string,
+    feedback: MessageFeedback | null
+  ): Promise<void>;
+  /** The model this chat runs on instead of Settings', or null. */
+  getChatModel(): Promise<ChatModel | null>;
+  /** Runs this chat on another model; null goes back to Settings'. */
+  setChatModel(model: ChatModel | null): Promise<void>;
 }
 
 /** Messages the server pushes to connected clients outside the chat stream. */

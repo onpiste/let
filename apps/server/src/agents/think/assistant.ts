@@ -120,8 +120,8 @@ export class Assistant extends Think<Env> implements AssistantRpc {
   private readonly chats = new ChatDirectory(this, () => this.history);
 
   @callable()
-  async listChatPage(cursor?: string | null) {
-    return this.chats.page(cursor);
+  async listChatPage(cursor?: string | null, archived?: boolean) {
+    return this.chats.page(cursor, archived);
   }
 
   @callable()
@@ -152,6 +152,11 @@ export class Assistant extends Think<Env> implements AssistantRpc {
   @callable()
   async renameChat(id: string, title: string) {
     return this.chats.rename(id, title);
+  }
+
+  @callable()
+  async updateChat(id: string, changes: unknown) {
+    return this.chats.update(id, changes);
   }
 
   @callable()

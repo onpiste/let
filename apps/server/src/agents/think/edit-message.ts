@@ -1,6 +1,6 @@
 import type { UIMessage } from "ai";
 
-import { editedParts, messageReplyTo } from "@cot/shared";
+import { checkKeptFiles, editedParts, messageReplyTo } from "@cot/shared";
 
 /**
  * Where an edit of the user message `messageId` goes, and what it says.
@@ -14,7 +14,8 @@ import { editedParts, messageReplyTo } from "@cot/shared";
 export function editTarget(
   messages: UIMessage[],
   messageId: unknown,
-  text: unknown
+  text: unknown,
+  keepFiles?: unknown
 ) {
   // Callable arguments arrive untyped from the client.
   if (typeof messageId !== "string" || typeof text !== "string") {
@@ -25,7 +26,7 @@ export function editTarget(
   if (original?.role !== "user") {
     throw new Error("That message can't be edited.");
   }
-  const parts = editedParts(original.parts, text);
+  const parts = editedParts(original.parts, text, checkKeptFiles(keepFiles));
   if (parts.length === 0) throw new Error("A message needs text or a file.");
   // An edited reply still replies to the same message.
   const replyTo = messageReplyTo(original);

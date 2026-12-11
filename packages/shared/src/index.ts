@@ -9,6 +9,7 @@ export * from "./knowledge";
 export * from "./llm";
 export * from "./log-groups";
 export * from "./logs";
+export * from "./messages";
 export * from "./page-ask";
 export * from "./push";
 export * from "./reply";

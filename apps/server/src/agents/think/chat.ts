@@ -7,14 +7,28 @@ import {
 import { callable } from "agents";
 import type { LanguageModel, ToolSet, UIMessage } from "ai";
 
-import { DEFAULT_SETTINGS, pageAskOf, type ChatRpc } from "@cot/shared";
+import {
+  DEFAULT_SETTINGS,
+  pageAskOf,
+  type ChatModel,
+  type ChatRpc,
+  type MessageFeedback
+} from "@cot/shared";
 
 import { browserTools } from "../../browser-link/tools";
 import { log } from "../../log/logger";
 import { cannedReply } from "./canned-reply";
+import { ChatModelStore, withChatModel } from "./chat-model";
 import type { ChatServices, TurnSetup } from "./chat-services";
 import { editTarget } from "./edit-message";
 import { stampCreatedAt } from "./history";
+import {
+  deleteMessage,
+  listVersions,
+  setFeedback,
+  type MessageOpsHost,
+  showVersion
+} from "./message-ops";
 import { modelFor } from "./model";
 import { PAGE_ASK_HINT } from "./page-ask";
 import { withReplyContext } from "./reply-context";
@@ -46,6 +60,11 @@ export class Chat extends Think<Env> implements ChatRpc {
 
   /** Whether the turn in progress came from Telegram. */
   private messengerTurn = false;
+
+  /** A turn is running; the transcript isn't to be rewritten under it. */
+  private turnRunning = false;
+
+  private readonly chatModel = new ChatModelStore(this);
 
   /** The owning assistant's name (`google:<sub>`). */
   private get ownerName() {
@@ -115,7 +134,7 @@ export class Chat extends Think<Env> implements ChatRpc {
     // Asked alongside the turn setup: each is a round trip to another
     // Durable Object, and both come before the model's first token.
     const link = this.env.BROWSER_LINK.getByName(this.ownerName);
-    const [setup, linked] = await Promise.all([
+    const [base, linked] = await Promise.all([
       this.services.turn(newTurn, unattended, scheduled),
       link.status().then(
         (status) => status.connected,
@@ -130,7 +149,13 @@ export class Chat extends Think<Env> implements ChatRpc {
         }
       )
     ]);
+    // The chat's own model, if the user picked one for it.
+    const setup = {
+      ...base,
+      settings: withChatModel(base.settings, this.chatModel.get())
+    };
     this.setup = setup;
+    this.turnRunning = true;
     if (setup.refusal) {
       return { model: cannedReply(setup.refusal), activeTools: [] };
     }
@@ -172,6 +197,7 @@ export class Chat extends Think<Env> implements ChatRpc {
   }
 
   override async onChatResponse(result: ChatResponseResult) {
+    this.turnRunning = false;
     await this.report(true);
     // Errors are told in onChatError, which also sees those with no reply.
     const task = scheduledTaskOf(this.messages);
@@ -186,6 +212,7 @@ export class Chat extends Think<Env> implements ChatRpc {
    * get no answer at all. Tell the owner there, with the reason.
    */
   override onChatError(error: unknown) {
+    this.turnRunning = false;
     log.with({ chatId: this.name }).error("chat", "Turn failed", error);
     if (this.messengerTurn) void this.tellMessenger(error);
     const task = scheduledTaskOf(this.messages);
@@ -225,14 +252,69 @@ export class Chat extends Think<Env> implements ChatRpc {
   // ── Callables (ChatRpc) ─────────────────────────────────────────────
 
   @callable()
-  async editMessage(messageId: string, text: string) {
+  async editMessage(messageId: string, text: string, keepFiles?: number[]) {
     const { parentId, message } = editTarget(
       await this.getMessages(),
       messageId,
-      text
+      text,
+      keepFiles
     );
     await this.addMessages([message], { parentId });
     return message;
+  }
+
+  @callable()
+  async deleteMessage(messageId: string) {
+    this.notWhileRunning();
+    await deleteMessage(this.ops, messageId);
+    await this.report(false);
+  }
+
+  @callable()
+  async listVersions() {
+    return listVersions(this.ops);
+  }
+
+  @callable()
+  async showVersion(messageId: string, delta: number) {
+    this.notWhileRunning();
+    await showVersion(this.ops, messageId, delta);
+    await this.report(false);
+  }
+
+  @callable()
+  async setFeedback(messageId: string, feedback: MessageFeedback | null) {
+    await setFeedback(this.ops, messageId, feedback);
+  }
+
+  @callable()
+  async getChatModel() {
+    return this.chatModel.get();
+  }
+
+  @callable()
+  async setChatModel(model: ChatModel | null) {
+    this.chatModel.set(model);
+  }
+
+  /** This chat for message-ops.ts, with Think's protected methods it uses. */
+  private get ops(): MessageOpsHost {
+    return {
+      name: this.name,
+      messages: this.messages,
+      sql: this.sql.bind(this),
+      session: this.session,
+      addMessages: this.addMessages.bind(this),
+      broadcast: (message) => this.broadcast(message),
+      syncMessagesFromStorage: () => this.syncMessagesFromStorage(),
+      updateMessageInHistory: (message) => this.updateMessageInHistory(message)
+    };
+  }
+
+  private notWhileRunning() {
+    if (this.turnRunning) {
+      throw new Error("Wait for the reply to finish first.");
+    }
   }
 
   // ── RPC from the assistant ──────────────────────────────────────────

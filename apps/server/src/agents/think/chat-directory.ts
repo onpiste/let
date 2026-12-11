@@ -1,6 +1,8 @@
 import type { Agent } from "agents";
 import type { UIMessage } from "ai";
 
+import { checkChatChanges } from "@cot/shared";
+
 import { Chat } from "./chat";
 import { migrateChats } from "./chat-migration";
 import { checkChatId, type ChatHistory } from "./history";
@@ -68,8 +70,12 @@ export class ChatDirectory {
     return undefined;
   }
 
-  async page(cursor: unknown) {
+  async page(cursor: unknown, archived: unknown) {
     await this.ready();
+    // The archive is short and seldom opened: one page.
+    if (archived === true) {
+      return { chats: this.history().archived(), next: null };
+    }
     return this.history().page(cursor);
   }
 
@@ -115,6 +121,14 @@ export class ChatDirectory {
     checkChatId(id);
     await this.ready();
     this.history().rename(id, title);
+  }
+
+  async update(id: unknown, changes: unknown) {
+    checkChatId(id);
+    const { pinned, archived } = checkChatChanges(changes);
+    await this.ready();
+    if (archived !== undefined) this.history().archive(id, archived);
+    if (pinned !== undefined) this.history().pin(id, pinned);
   }
 
   async find(query: unknown) {
