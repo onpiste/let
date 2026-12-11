@@ -1,18 +1,18 @@
 import { useAgentChat } from "@cloudflare/think/react";
 import { useAgent } from "agents/react";
 import type { UIMessage } from "ai";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   ASSISTANT,
   chatSocketPath,
+  type PublicSettings,
   type ReplyQuote,
   type ResearchJob,
   type User
 } from "@cot/shared";
 
 import { ArrowDown } from "../components/icons";
-import { chatApi } from "../lib/assistant-rpc";
 import {
   checkTotalSize,
   readAttachment,
@@ -22,17 +22,23 @@ import {
 import { loadChatCache, saveChatCache } from "../lib/chat-cache";
 import { cotFetch, socketOptions } from "../lib/connection";
 import { devLog } from "../lib/dev-log";
+import { loadDraft, saveDraft } from "../lib/drafts";
 import { errorText } from "../lib/errors";
 import type { ChatHost, OutgoingMessage, SlashCommand } from "../lib/host";
 import { parseSlash } from "../lib/slash";
+import { ChatModelPicker } from "./chat-model-picker";
 import { Composer } from "./composer";
 import { EmptyState } from "./empty-state";
+import { FindBar } from "./find-bar";
 import { MessageList } from "./message-list";
 import { hasVisibleContent } from "./message-text";
 import type { Notice } from "./notice-toast";
 import { QueuedList } from "./queued-list";
 import { ResearchList } from "./research-list";
+import { useFileDrop } from "./use-file-drop";
+import { useFind } from "./use-find";
 import { useFollowScroll } from "./use-follow-scroll";
+import { useMessageOps } from "./use-message-ops";
 import { useReconnectOnResume } from "./use-reconnect";
 import { useSendQueue } from "./use-send-queue";
 
@@ -47,6 +53,8 @@ export function ChatPane({
   chatId,
   draft,
   host,
+  settings,
+  findRequest,
   research,
   toolLabels,
   onNotice,
@@ -55,9 +63,13 @@ export function ChatPane({
 }: {
   user: User;
   chatId: string;
-  /** Text to start the message box with. */
+  /** Text to start the message box with; else the chat's saved draft. */
   draft: string;
   host?: ChatHost;
+  /** For the model picker; null until loaded. */
+  settings: PublicSettings | null;
+  /** Each new object opens the find bar, with `query` in it. */
+  findRequest: { query: string } | null;
   research: ResearchJob[];
   toolLabels: Record<string, string>;
   onNotice: (notice: Notice) => void;
@@ -66,13 +78,11 @@ export function ChatPane({
   /** The server doesn't know this chat (deleted elsewhere). */
   onMissing: () => void;
 }) {
-  const [input, setInput] = useState(draft);
+  const [input, setInput] = useState(() => draft || loadDraft(user.id, chatId));
+  useEffect(() => saveDraft(user.id, chatId, input), [user.id, chatId, input]);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   /** The message the next one replies to, quoted above the composer. */
   const [replyTo, setReplyTo] = useState<ReplyQuote | null>(null);
-  // The transcript before a regenerate, to put the old reply back if the
-  // request fails before a new one arrives.
-  const beforeRegenerate = useRef<UIMessage[] | null>(null);
 
   const agent = useAgent({
     agent: ASSISTANT.agent,
@@ -103,18 +113,8 @@ export function ChatPane({
   } = useAgentChat({
     agent,
     experimental_throttle: 50,
-    onFinish: () => {
-      beforeRegenerate.current = null;
-    },
-    onError: () => {
-      const saved = beforeRegenerate.current;
-      beforeRegenerate.current = null;
-      if (saved) {
-        setMessages((shown) =>
-          shown[shown.length - 1]?.role === "user" ? saved : shown
-        );
-      }
-    },
+    onFinish: () => messageOps.settled(),
+    onError: () => messageOps.restoreAfterError(),
     // Show the cached chat at once; the socket sends the real list on
     // connect. Without a cache, fetch it like the SDK does.
     getInitialMessages: async ({ url }) => {
@@ -128,15 +128,21 @@ export function ChatPane({
       return res?.ok ? ((await res.json()) as UIMessage[]) : [];
     }
   });
-  const shown = useRef(messages);
-  useEffect(() => {
-    shown.current = messages;
-  }, [messages]);
 
-  // An edit counts as busy from its first request, so a message sent
-  // meanwhile queues behind the edit's reply instead of racing it.
-  const [editing, setEditing] = useState(false);
-  const busy = editing || status === "streaming" || status === "submitted";
+  const { ref: scrollRef, away, onScroll, follow } = useFollowScroll(messages);
+  const messageOps = useMessageOps({
+    agent,
+    messages,
+    setMessages,
+    regenerate: () => regenerate(),
+    streaming: status === "streaming" || status === "submitted",
+    follow,
+    onReply: setReplyTo,
+    onApproval: (id, approved) =>
+      void addToolApprovalResponse({ id, approved }),
+    onNotice
+  });
+  const { busy } = messageOps;
 
   // Not mid-stream: that would write the whole chat on every chunk.
   useEffect(() => {
@@ -165,57 +171,37 @@ export function ChatPane({
     [sendMessage]
   );
   const queued = useSendQueue(busy, submit);
+  const find = useFind(messages, findRequest?.query ?? null);
+  const { show: showFind, setQuery: setFindQuery } = find;
+  useEffect(() => {
+    if (!findRequest) return;
+    showFind();
+    setFindQuery(findRequest.query);
+  }, [findRequest, showFind, setFindQuery]);
 
-  const { ref: scrollRef, away, onScroll, follow } = useFollowScroll(messages);
-
-  const attach = async (
-    files: File[],
-    prepare = (file: File): Promise<File> => Promise.resolve(file)
-  ) => {
-    try {
-      const added = await Promise.all(
-        files.map(async (f) => readAttachment(await prepare(f)))
-      );
-      const next = [...attachments, ...added];
-      checkTotalSize(next);
-      setAttachments(next);
-    } catch (e) {
-      onNotice({ icon: "⚠️", title: "Can't attach", text: errorText(e) });
-    }
-  };
-
-  // Think keeps the old reply as a hidden branch; the chat shows the new one.
-  const regenerateReply = () => {
-    beforeRegenerate.current = messages;
-    follow();
-    regenerate().catch((e: unknown) =>
-      onNotice({ icon: "⚠️", title: "Can't regenerate", text: errorText(e) })
-    );
-  };
-
-  // The server swaps in the edited message (dropping what followed it),
-  // then a regenerate request answers it like a normal send.
-  const editMessage = async (id: string, text: string) => {
-    if (busy) return;
-    setEditing(true);
-    try {
-      // Trust boundary: the server's UIMessage.
-      const edited = (await chatApi(agent).editMessage(id, text)) as UIMessage;
-      // What's shown now, not when the edit began: the server's broadcast
-      // (or another device's) may have replaced it while the call ran.
-      const now = shown.current;
-      const at = now.findIndex((m) => m.id === id || m.id === edited.id);
-      // Like iOS: if it's gone from what's shown, leave the transcript alone.
-      if (at < 0) return;
-      setMessages([...now.slice(0, at), edited]);
-      follow();
-      await regenerate();
-    } catch (e) {
-      onNotice({ icon: "⚠️", title: "Can't edit", text: errorText(e) });
-    } finally {
-      setEditing(false);
-    }
-  };
+  const attach = useCallback(
+    async (
+      files: File[],
+      prepare = (file: File): Promise<File> => Promise.resolve(file)
+    ) => {
+      try {
+        const added = await Promise.all(
+          files.map(async (f) => readAttachment(await prepare(f)))
+        );
+        setAttachments((now) => {
+          const next = [...now, ...added];
+          checkTotalSize(next);
+          return next;
+        });
+      } catch (e) {
+        onNotice({ icon: "⚠️", title: "Can't attach", text: errorText(e) });
+      }
+    },
+    [onNotice]
+  );
+  const dragging = useFileDrop(
+    useCallback((files: File[]) => void attach(files), [attach])
+  );
 
   const dispatch = (out: OutgoingMessage, quote: ReplyQuote | null) => {
     follow();
@@ -272,6 +258,24 @@ export function ChatPane({
 
   return (
     <>
+      <div className="chat-bar">
+        {find.open ? (
+          <FindBar
+            query={find.query}
+            position={find.position}
+            count={find.count}
+            onQuery={find.setQuery}
+            onStep={find.step}
+            onClose={find.close}
+          />
+        ) : (
+          <ChatModelPicker
+            agent={agent}
+            settings={settings}
+            onNotice={onNotice}
+          />
+        )}
+      </div>
       <main className="scroll" ref={scrollRef} onScroll={onScroll}>
         <div className="column">
           {messages.length === 0 ? (
@@ -281,13 +285,11 @@ export function ChatPane({
               messages={messages}
               busy={busy}
               waiting={waiting}
+              editingId={messageOps.editingId}
+              foundId={find.current}
+              versions={messageOps.versions}
               toolLabels={toolLabels}
-              onApproval={(id, approved) =>
-                void addToolApprovalResponse({ id, approved })
-              }
-              onReply={setReplyTo}
-              onEdit={(id, text) => void editMessage(id, text)}
-              onRegenerate={regenerateReply}
+              ops={messageOps.ops}
             />
           )}
           <div className="h-4" />
@@ -304,6 +306,11 @@ export function ChatPane({
           </div>
         )}
       </main>
+      {dragging && (
+        <div className="drop-zone" aria-hidden="true">
+          Drop files to attach
+        </div>
+      )}
 
       <ResearchList jobs={research} />
       <QueuedList queue={queued.queue} onRemove={queued.remove} />
@@ -326,6 +333,7 @@ export function ChatPane({
         onSend={() => send()}
         onCommand={(command) => runCommand(command, "")}
         onStop={() => void stop()}
+        onEditLast={messageOps.editLast}
       />
     </>
   );

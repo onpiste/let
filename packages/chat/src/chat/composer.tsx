@@ -18,7 +18,8 @@ const MAX_HEIGHT = 200;
 
 /**
  * The message box. Enter sends, Shift+Enter adds a line, and IME
- * composition (e.g. Chinese input) never sends early. Laid out like the iOS
+ * composition (e.g. Chinese input) never sends early. Pasting a file or a
+ * screenshot attaches it; ↑ in the empty box edits the last message. Laid out like the iOS
  * `ComposerView`: a round attach button outside the pill, and inside it the
  * text plus one trailing button (mic while empty, send, queue or stop).
  */
@@ -37,7 +38,8 @@ export function Composer({
   onCancelReply,
   onSend,
   onCommand,
-  onStop
+  onStop,
+  onEditLast
 }: {
   value: string;
   busy: boolean;
@@ -58,6 +60,8 @@ export function Composer({
   /** A command picked from the slash menu that runs without text. */
   onCommand: (command: SlashCommand) => void;
   onStop: () => void;
+  /** ↑ in the empty box; true if it opened an edit. */
+  onEditLast?: () => boolean;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const slash = useSlashMenu(value, commands, onChange, onCommand);
@@ -157,8 +161,24 @@ export function Composer({
               onChange={(e) => {
                 onChange(e.target.value);
               }}
+              // Pasted screenshots and files attach instead of vanishing.
+              onPaste={(e) => {
+                const files = [...e.clipboardData.files];
+                if (files.length === 0) return;
+                e.preventDefault();
+                onAttach(files);
+              }}
               onKeyDown={(e) => {
                 if (slash.onKeyDown(e)) return;
+                if (
+                  e.key === "ArrowUp" &&
+                  value === "" &&
+                  !e.nativeEvent.isComposing &&
+                  onEditLast?.()
+                ) {
+                  e.preventDefault();
+                  return;
+                }
                 if (e.key === "Escape" && replyTo) {
                   e.preventDefault();
                   onCancelReply();

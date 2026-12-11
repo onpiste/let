@@ -1,0 +1,181 @@
+import { code } from "@streamdown/code";
+import { isToolUIPart, type UIMessage } from "ai";
+import { useRef } from "react";
+import { Streamdown } from "streamdown";
+
+import {
+  messageFeedback,
+  messageReplyTo,
+  type MessageFeedback,
+  type MessageVersion,
+  type ReplyQuote
+} from "@cot/shared";
+
+import { AttachmentTile } from "./attachment-tile";
+import { MessageActions } from "./message-actions";
+import { MessageEdit } from "./message-edit";
+import { assistantText, replyQuoteFor, userContent } from "./message-text";
+import { messageAnchor, QuotedMessage } from "./reply-quote";
+import { Thinking } from "./thinking";
+import { ToolChip } from "./tool-chip";
+
+/** What the messages can ask of the chat. */
+export type MessageOps = {
+  onApproval: (id: string, approved: boolean) => void;
+  /** Quote this message in the composer for a follow-up. */
+  onReply: (quote: ReplyQuote) => void;
+  /** Opens (id) or closes (null) the edit box of a user message. */
+  onEditing: (id: string | null) => void;
+  /** Replaces a user message and everything after it with a new answer. */
+  onEdit: (id: string, text: string, keep?: number[]) => void;
+  /** Answers the last user message again, replacing the last reply. */
+  onRegenerate: () => void;
+  onVersion: (id: string, delta: number) => void;
+  onFeedback: (id: string, value: MessageFeedback | null) => void;
+  onDelete: (id: string) => void;
+};
+
+/** One turn: a user bubble, or the assistant's text, reasoning and tools. */
+export function Message({
+  m,
+  isLast,
+  busy,
+  editing,
+  found,
+  version,
+  toolLabels,
+  ops
+}: {
+  m: UIMessage;
+  isLast: boolean;
+  busy: boolean;
+  /** Its edit box is open. */
+  editing: boolean;
+  /** The find bar's current match. */
+  found: boolean;
+  version?: MessageVersion;
+  toolLabels: Record<string, string>;
+  ops: MessageOps;
+}) {
+  const body = useRef<HTMLDivElement>(null);
+  const quote = replyQuoteFor(m);
+  const reply = quote ? () => ops.onReply(quote) : undefined;
+  // Nothing rewrites the transcript while a reply is running.
+  const idle = !busy;
+  const className = `message ${found ? "found" : ""}`;
+  if (m.role === "user") {
+    const { text, files } = userContent(m);
+    const replyTo = messageReplyTo(m);
+    if (editing) {
+      return (
+        <div className={`${className} flex flex-col items-end gap-1`}>
+          <MessageEdit
+            text={text}
+            files={files}
+            onCancel={() => ops.onEditing(null)}
+            onSave={(edited, keep) => {
+              ops.onEditing(null);
+              ops.onEdit(m.id, edited, keep);
+            }}
+          />
+        </div>
+      );
+    }
+    return (
+      <div
+        id={messageAnchor(m.id)}
+        className={`${className} flex flex-col items-end gap-1`}
+      >
+        {replyTo && <QuotedMessage quote={replyTo} />}
+        {files.length > 0 && (
+          <div className="attachments justify-end">
+            {files.map((f, k) => (
+              <AttachmentTile key={k} file={f} large />
+            ))}
+          </div>
+        )}
+        {text && <div className="bubble-user">{text}</div>}
+        {quote && (
+          <MessageActions
+            id={m.id}
+            text={text || files.map((f) => f.name).join(", ")}
+            align="end"
+            version={version}
+            onVersion={idle ? (d) => ops.onVersion(m.id, d) : undefined}
+            onReply={reply}
+            onEdit={idle ? () => ops.onEditing(m.id) : undefined}
+            onDelete={idle ? () => ops.onDelete(m.id) : undefined}
+          />
+        )}
+      </div>
+    );
+  }
+  const answer = assistantText(m);
+  const streaming = busy && isLast;
+  return (
+    <div id={messageAnchor(m.id)} className={`${className} assistant`}>
+      <div ref={body}>
+        {m.parts.map((part, j) => {
+          if (part.type === "reasoning") {
+            return (
+              <Thinking
+                key={j}
+                text={part.text}
+                streaming={streaming && part.state !== "done"}
+              />
+            );
+          }
+          if (part.type === "text") {
+            return (
+              <Streamdown
+                key={j}
+                className="prose-cot"
+                plugins={{ code }}
+                isAnimating={streaming}
+              >
+                {part.text}
+              </Streamdown>
+            );
+          }
+          if (isToolUIPart(part)) {
+            return (
+              <ToolChip
+                key={j}
+                part={part}
+                labels={toolLabels}
+                onApproval={ops.onApproval}
+              />
+            );
+          }
+          return null;
+        })}
+      </div>
+      {answer && !streaming && (
+        <MessageActions
+          id={m.id}
+          text={answer}
+          html={() => proseHtml(body.current)}
+          version={version}
+          speakable
+          feedback={messageFeedback(m)}
+          onVersion={idle ? (d) => ops.onVersion(m.id, d) : undefined}
+          onReply={reply}
+          onRegenerate={isLast && idle ? ops.onRegenerate : undefined}
+          onFeedback={(value) => ops.onFeedback(m.id, value)}
+          onDelete={idle ? () => ops.onDelete(m.id) : undefined}
+        />
+      )}
+    </div>
+  );
+}
+
+/** The reply's rendered text, without reasoning, tools or code buttons. */
+function proseHtml(root: HTMLElement | null) {
+  if (!root) return undefined;
+  const html = [...root.querySelectorAll(".prose-cot")].map((el) => {
+    const copy = el.cloneNode(true) as HTMLElement;
+    for (const button of copy.querySelectorAll("button")) button.remove();
+    return copy.innerHTML;
+  });
+  return html.length ? html.join("") : undefined;
+}

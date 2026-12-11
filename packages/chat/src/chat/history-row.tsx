@@ -1,9 +1,13 @@
 import { useCallback, useState } from "react";
 
-import type { ChatGroup, ChatSummary } from "@cot/shared";
+import {
+  CHAT_TITLE_LENGTH,
+  type ChatGroup,
+  type ChatSummary
+} from "@cot/shared";
 
-import { More } from "../components/icons";
-import { HistoryRowMenu } from "./history-row-menu";
+import { More, Pin } from "../components/icons";
+import { HistoryRowMenu, type RowAction } from "./history-row-menu";
 import { formatTime } from "./time-divider";
 
 /**
@@ -33,46 +37,102 @@ function rowTime(at: number, group: ChatGroup | null) {
 
 /**
  * One chat in the history drawer: title and time on one line, a search
- * snippet below, and a "⋯" menu for Rename and Delete. With a mouse the "⋯"
- * replaces the time on hover; on touch it always shows. The chat scheduled
- * tasks run in has a ⏰ before its title. Mirrors the row in
- * `HistoryView.swift`, whose swipe actions hold the same two.
+ * snippet below, and a "⋯" menu (pin, rename, archive, export, delete).
+ * With a mouse the "⋯" replaces the time on hover; on touch it always
+ * shows. Rename edits the title in place. While selecting, a checkbox
+ * takes the place of opening. The chat scheduled tasks run in has a ⏰
+ * before its title, a pinned one a pin. Mirrors the row in
+ * `HistoryView.swift`, whose swipe actions and menu hold the same.
  */
 export function HistoryRow({
   chat,
   group,
   current,
+  selected,
   onOpen,
-  onRename,
-  onDelete
+  onToggle,
+  onAction,
+  onRename
 }: {
   chat: ChatSummary;
   /** Null while searching: results aren't grouped. */
   group: ChatGroup | null;
   current: boolean;
+  /** Set while selecting: whether this row is checked. */
+  selected?: boolean;
   onOpen: () => void;
-  onRename: () => void;
-  onDelete: () => void;
+  onToggle: () => void;
+  onAction: (action: RowAction) => void;
+  onRename: (title: string) => void;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [renaming, setRenaming] = useState(false);
   // Stable, so the open menu's listeners aren't re-added on every render.
   const close = useCallback(() => setAnchor(null), []);
+  const selecting = selected !== undefined;
+
+  if (renaming) {
+    return (
+      <li className="on">
+        <input
+          className="history-rename"
+          aria-label="Chat title"
+          defaultValue={chat.title}
+          maxLength={CHAT_TITLE_LENGTH}
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- the user asked to rename
+          autoFocus
+          onFocus={(e) => e.currentTarget.select()}
+          onBlur={(e) => {
+            setRenaming(false);
+            onRename(e.currentTarget.value);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+              e.currentTarget.blur();
+            }
+            if (e.key === "Escape") {
+              // Keeps the drawer open; the title stays as it was.
+              e.stopPropagation();
+              e.currentTarget.value = chat.title;
+              e.currentTarget.blur();
+            }
+          }}
+        />
+      </li>
+    );
+  }
 
   return (
     <li
-      className={[current && "on", anchor && "menu-open"]
+      className={[current && "on", anchor && "menu-open", selected && "picked"]
         .filter(Boolean)
         .join(" ")}
     >
       <button
         className="history-item"
         aria-current={current ? "page" : undefined}
-        onClick={onOpen}
+        aria-pressed={selecting ? selected : undefined}
+        onClick={selecting ? onToggle : onOpen}
       >
         <span className="history-line">
+          {selecting && (
+            <input
+              type="checkbox"
+              className="history-check"
+              checked={selected}
+              readOnly
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+          )}
           {/* Where scheduled tasks run, apart from the user's chats. */}
           <span className="history-title">
             {chat.tasks && "⏰ "}
+            {chat.pinned && (
+              <span className="history-pin" aria-label="Pinned">
+                <Pin size={12} />
+              </span>
+            )}
             {chat.title}
           </span>
           <small className="history-time">
@@ -85,26 +145,27 @@ export function HistoryRow({
         </span>
         {chat.snippet && <em>{chat.snippet}</em>}
       </button>
-      <button
-        className="icon-btn history-menu-btn"
-        aria-label={`More for ${chat.title}`}
-        aria-haspopup="menu"
-        aria-expanded={anchor !== null}
-        onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
-      >
-        <More />
-      </button>
+      {!selecting && (
+        <button
+          className="icon-btn history-menu-btn"
+          aria-label={`More for ${chat.title}`}
+          aria-haspopup="menu"
+          aria-expanded={anchor !== null}
+          onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
+        >
+          <More />
+        </button>
+      )}
       {anchor && (
         <HistoryRowMenu
           anchor={anchor}
+          pinned={chat.pinned === true}
+          archived={chat.archived === true}
           onClose={close}
-          onRename={() => {
+          onAction={(action) => {
             close();
-            onRename();
-          }}
-          onDelete={() => {
-            close();
-            onDelete();
+            if (action === "rename") setRenaming(true);
+            else onAction(action);
           }}
         />
       )}

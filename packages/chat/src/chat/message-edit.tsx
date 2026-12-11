@@ -1,27 +1,33 @@
 import { useState } from "react";
 
+import type { FilePreview } from "../lib/file-preview";
+import { AttachmentTile } from "./attachment-tile";
+
 /**
- * A user message being edited in place of its bubble. Sending replaces the
- * message and everything after it with a new answer. Mirrors `MessageEditView`
- * in `MessageRow.swift`.
+ * A user message being edited in place of its bubble: its text, and its
+ * attachments, any of which can be removed. Sending replaces the message
+ * and everything after it with a new answer. Mirrors `MessageEditView` in
+ * `MessageRow.swift`.
  */
 export function MessageEdit({
   text,
-  hasFiles,
+  files,
   onSave,
   onCancel
 }: {
   text: string;
-  /** The message keeps its attachments, so it may be sent without text. */
-  hasFiles: boolean;
-  onSave: (text: string) => void;
+  files: FilePreview[];
+  /** `keep`: the files left, by index; undefined when none was removed. */
+  onSave: (text: string, keep?: number[]) => void;
   onCancel: () => void;
 }) {
   const [value, setValue] = useState(text);
-  const canSave = value.trim() !== "" || hasFiles;
+  const [kept, setKept] = useState(() => files.map((_, i) => i));
+  const canSave = value.trim() !== "" || kept.length > 0;
 
   const save = () => {
-    if (canSave) onSave(value);
+    if (!canSave) return;
+    onSave(value, kept.length === files.length ? undefined : kept);
   };
 
   return (
@@ -32,6 +38,22 @@ export function MessageEdit({
         save();
       }}
     >
+      {kept.length > 0 && (
+        <div className="attachments">
+          {kept.map((i) => {
+            const file = files[i];
+            return (
+              file && (
+                <AttachmentTile
+                  key={i}
+                  file={file}
+                  onRemove={() => setKept(kept.filter((k) => k !== i))}
+                />
+              )
+            );
+          })}
+        </div>
+      )}
       <textarea
         // oxlint-disable-next-line jsx-a11y/no-autofocus -- the user asked to edit
         autoFocus
