@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 
 import type { ChatGroup, ChatSummary } from "@cot/shared";
 
-import { More } from "../components/icons";
+import { Archive, More } from "../components/icons";
 import { HistoryRowMenu } from "./history-row-menu";
 import { formatTime } from "./time-divider";
 
@@ -33,8 +33,9 @@ function rowTime(at: number, group: ChatGroup | null) {
 
 /**
  * One chat in the history drawer: title and time on one line, a search
- * snippet below, and a "⋯" menu for Rename, Archive and Delete. With a mouse the "⋯"
- * replaces the time on hover; on touch it always shows. The chat scheduled
+ * snippet below, an archive button that archives it in one click, and a
+ * "⋯" menu for Rename, Archive and Delete. With a mouse the two buttons
+ * replace the time on hover; on touch they always show. The chat scheduled
  * tasks run in has a ⏰ before its title. Mirrors the row in
  * `HistoryView.swift`, whose swipe actions hold the same three.
  */
@@ -87,15 +88,25 @@ export function HistoryRow({
         </span>
         {chat.snippet && <em>{chat.snippet}</em>}
       </button>
-      <button
-        className="icon-btn history-menu-btn"
-        aria-label={`More for ${chat.title}`}
-        aria-haspopup="menu"
-        aria-expanded={anchor !== null}
-        onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
-      >
-        <More />
-      </button>
+      <span className="history-actions">
+        <button
+          className="icon-btn history-action-btn"
+          aria-label={`Archive ${chat.title}`}
+          title="Archive"
+          onClick={onArchive}
+        >
+          <Archive />
+        </button>
+        <button
+          className="icon-btn history-action-btn"
+          aria-label={`More for ${chat.title}`}
+          aria-haspopup="menu"
+          aria-expanded={anchor !== null}
+          onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}
+        >
+          <More />
+        </button>
+      </span>
       {anchor && (
         <HistoryRowMenu
           anchor={anchor}

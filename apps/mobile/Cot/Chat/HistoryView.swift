@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Conversations in the side drawer: search them, tap to open one, swipe to
-/// rename, archive or delete one, or start a new one. Archived chats leave the
-/// list and its search; Settings lists them (ArchivedChatsView). A chat whose reply is still running says so;
-/// switching away never stops it, and the chat scheduled tasks run in has a ⏰.
-/// Mirrors `history-panel.tsx`.
+/// Conversations in the side drawer: search them, tap to open one, tap its
+/// archive box to archive it in one go, swipe to rename, archive or delete
+/// one, or start a new one. Archived chats leave the list and its search;
+/// Settings lists them (ArchivedChatsView). A chat whose reply is still
+/// running says so; switching away never stops it, and the chat scheduled
+/// tasks run in has a ⏰. Mirrors `history-panel.tsx`.
 struct HistoryView: View {
     let store: ChatStore
     /// Whether the drawer is showing; the list reloads each time it opens.
@@ -156,6 +157,50 @@ struct HistoryView: View {
     }
 
     private func row(_ chat: ChatSummary, time: String) -> some View {
+        // Two buttons in one row: plain styles keep each tap to its own.
+        HStack(spacing: 0) {
+            openButton(chat, time: time)
+            // One tap archives, like the archive button in history-row.tsx.
+            Button {
+                Task { await archive(chat) }
+            } label: {
+                Image(systemName: "archivebox")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, 8)
+            .accessibilityLabel("Archive \(chat.title)")
+        }
+        // No dividers between chats, like the web list.
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(chat.id == store.chatID ? Color(.secondarySystemBackground) : nil)
+        // Delete stays first, so a full swipe still deletes.
+        .swipeActions {
+            Button("Delete", role: .destructive) {
+                Task {
+                    if await perform({ try await store.deleteChat(chat.id) }) {
+                        chats = chats?.filter { $0.id != chat.id }
+                    }
+                }
+            }
+            Button("Rename", systemImage: "pencil") {
+                newTitle = chat.title
+                renaming = chat
+            }
+            .tint(.blue)
+            Button("Archive", systemImage: "archivebox") {
+                Task { await archive(chat) }
+            }
+            .tint(.orange)
+        }
+    }
+
+    /// Title, time and snippet; tapping opens the chat.
+    private func openButton(_ chat: ChatSummary, time: String) -> some View {
         Button {
             store.openChat(chat.id)
             onClose()
@@ -183,34 +228,13 @@ struct HistoryView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
+            .padding(.leading, 20)
+            .padding(.trailing, 4)
             .padding(.vertical, 10)
             .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .foregroundStyle(.primary)
-        // No dividers between chats, like the web list.
-        .listRowInsets(EdgeInsets())
-        .listRowSeparator(.hidden)
-        .listRowBackground(chat.id == store.chatID ? Color(.secondarySystemBackground) : nil)
-        // Delete stays first, so a full swipe still deletes.
-        .swipeActions {
-            Button("Delete", role: .destructive) {
-                Task {
-                    if await perform({ try await store.deleteChat(chat.id) }) {
-                        chats = chats?.filter { $0.id != chat.id }
-                    }
-                }
-            }
-            Button("Rename", systemImage: "pencil") {
-                newTitle = chat.title
-                renaming = chat
-            }
-            .tint(.blue)
-            Button("Archive", systemImage: "archivebox") {
-                Task { await archive(chat) }
-            }
-            .tint(.orange)
-        }
     }
 
     private struct Load: Equatable {
