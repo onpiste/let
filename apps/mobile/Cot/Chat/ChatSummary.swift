@@ -10,12 +10,12 @@ struct ChatSummary: Decodable, Identifiable, Equatable {
     let active: Bool
     /// The chat scheduled tasks run in, apart from the user's own chats.
     let tasks: Bool
+    /// Moved out of the history list (`updateChat`); changed in place.
+    var archived: Bool
     /// The assistant is still answering in this chat.
     let running: Bool
     /// Kept at the top of the list (`updateChat`).
     var pinned: Bool
-    /// In the archive, out of the list.
-    var archived: Bool
     /// From `searchChats`: the text around the first match.
     let snippet: String?
 
@@ -31,6 +31,7 @@ struct ChatSummary: Decodable, Identifiable, Equatable {
         // Missing from servers before the Tasks chat.
         tasks = try c.decodeIfPresent(Bool.self, forKey: .tasks) ?? false
         running = try c.decodeIfPresent(Bool.self, forKey: .running) ?? false
+        // Missing from servers before pinning and archiving.
         pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
         archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         snippet = try c.decodeIfPresent(String.self, forKey: .snippet)

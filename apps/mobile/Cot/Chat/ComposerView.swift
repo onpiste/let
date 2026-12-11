@@ -53,6 +53,7 @@ struct ComposerView: View {
                             AttachmentTileView(
                                 name: attachment.name,
                                 image: attachment.thumbnail,
+                                data: attachment.data,
                                 detail: ByteCountFormatter.string(
                                     fromByteCount: Int64(attachment.size), countStyle: .file
                                 ),

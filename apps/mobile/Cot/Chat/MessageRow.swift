@@ -83,7 +83,8 @@ struct MessageRow: View {
                 ForEach(Array(message.attachmentPreviews.enumerated()), id: \.offset) { _, file in
                     AttachmentTileView(
                         name: file.name,
-                        image: file.imageData.flatMap(UIImage.init(data:)),
+                        image: file.isImage ? file.data.flatMap(UIImage.init(data:)) : nil,
+                        data: file.data,
                         large: true
                     )
                     // A file-only message can be replied to, edited and deleted too.

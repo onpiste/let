@@ -18,6 +18,7 @@ const chat = (id: string, updatedAt = "2026-11-01T10:00:00.000Z") =>
     updatedAt,
     active: false,
     tasks: false,
+    archived: false,
     running: false
   }) satisfies ChatSummary;
 

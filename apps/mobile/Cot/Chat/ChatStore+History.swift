@@ -4,12 +4,14 @@ import Foundation
 /// openChat / deleteChat / renameChat / updateChat / searchChats). Each chat is its own agent on the
 /// server, so opening another one never stops a reply that is still running.
 extension ChatStore {
-    /// The newest chats, a page at a time: nil for the first page, then the
-    /// `next` of the page before.
-    func chats(after cursor: String? = nil) async throws -> ChatPage {
+    /// The newest chats (or the archived ones), a page at a time: nil for
+    /// the first page, then the `next` of the page before.
+    func chats(after cursor: String? = nil, archived: Bool = false) async throws -> ChatPage {
         // listChatPage; listChats (one array) stays for older builds.
-        try await socket.call("listChatPage", [cursor.map { .string($0) } ?? .null])
-            .decoded(as: ChatPage.self)
+        try await socket.call(
+            "listChatPage", [cursor.map { .string($0) } ?? .null, .bool(archived)]
+        )
+        .decoded(as: ChatPage.self)
     }
 
     /// The chat the empty state offers to continue (use-recent-chat.ts);
@@ -24,10 +26,16 @@ extension ChatStore {
         }
     }
 
-    /// The archive, newest first, in one page.
+    /// The whole archive, newest first: every page of it, as it is short.
     func archivedChats() async throws -> [ChatSummary] {
-        try await socket.call("listChatPage", [.null, .bool(true)])
-            .decoded(as: ChatPage.self).chats
+        var all: [ChatSummary] = []
+        var cursor: String?
+        repeat {
+            let page = try await chats(after: cursor, archived: true)
+            all = all.appending(page.chats)
+            cursor = page.next
+        } while cursor != nil
+        return all
     }
 
     /// Pins or unpins a chat, or moves it into the archive or back.
@@ -40,6 +48,10 @@ extension ChatStore {
             changes["archived"] = .bool(archived)
         }
         _ = try await socket.call("updateChat", [.string(id), .object(changes)])
+        // The server moved on from the open chat: show the one it picks next.
+        if archived == true, id == chatID {
+            try await show(chat: currentChat())
+        }
     }
 
     /// The chat to open on start: the one last used, or a new empty one.

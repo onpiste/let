@@ -90,7 +90,7 @@ export function HistoryPanel({
       case "pin":
         return void actions.pin(chat, !chat.pinned);
       case "archive":
-        return void actions.archive([chat], !archive);
+        return void actions.archive([chat], !chat.archived);
       case "export":
         return actions.download(chat);
       case "delete":

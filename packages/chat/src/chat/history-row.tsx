@@ -160,7 +160,7 @@ export function HistoryRow({
         <HistoryRowMenu
           anchor={anchor}
           pinned={chat.pinned === true}
-          archived={chat.archived === true}
+          archived={chat.archived}
           onClose={close}
           onAction={(action) => {
             close();

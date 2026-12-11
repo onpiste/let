@@ -8,10 +8,10 @@ import { errorText } from "../lib/errors";
 const DEBOUNCE_MS = 250;
 
 /**
- * The history list for a search box: the newest chats while `query` is
- * blank, a page at a time as `more` is called, with the pinned ones apart;
- * otherwise the server's matches once typing pauses. With `archived`, the
- * archive instead. Mirrors `HistoryView.swift`'s loading.
+ * The history list for a search box: the newest chats (or archived ones)
+ * while `query` is blank, a page at a time as `more` is called, with the
+ * pinned ones apart; otherwise the server's matches once typing pauses. Mirrors `HistoryView.swift`'s
+ * loading.
  */
 export function useChatSearch(
   agent: AgentHandle,
@@ -29,7 +29,9 @@ export function useChatSearch(
     null
   );
   const needle = query.trim();
-  const next = paging?.query === needle ? paging.next : null;
+  // Search covers both lists; paging belongs to the list shown.
+  const key = needle || (archived ? "\0archived" : "");
+  const next = paging?.query === key ? paging.next : null;
   const loading = useRef(false);
   // Bumped when the query changes, so a late page of the old list is dropped.
   const generation = useRef(0);
@@ -49,8 +51,8 @@ export function useChatSearch(
           .then((page) => {
             if (run !== generation.current) return;
             setChats(page.chats);
-            setPinned(needle || archived ? [] : (page.pinned ?? []));
-            setPaging(page.next ? { query: needle, next: page.next } : null);
+            setPinned(page.pinned ?? []);
+            setPaging(page.next ? { query: key, next: page.next } : null);
             setError(null);
           })
           .catch((e: unknown) => {
@@ -60,7 +62,7 @@ export function useChatSearch(
       needle ? DEBOUNCE_MS : 0
     );
     return () => clearTimeout(timer);
-  }, [agent, needle, archived]);
+  }, [agent, needle, archived, key]);
 
   /** Loads the next page, once at a time. */
   const more = useCallback(() => {
@@ -68,11 +70,11 @@ export function useChatSearch(
     const run = generation.current;
     loading.current = true;
     api(agent)
-      .listChatPage(next)
+      .listChatPage(next, archived)
       .then((page) => {
         if (run !== generation.current) return;
         setChats((shown) => appendChats(shown ?? [], page.chats));
-        setPaging(page.next ? { query: "", next: page.next } : null);
+        setPaging(page.next ? { query: key, next: page.next } : null);
         setError(null);
       })
       .catch((e: unknown) => {
@@ -81,7 +83,7 @@ export function useChatSearch(
       .finally(() => {
         if (run === generation.current) loading.current = false;
       });
-  }, [agent, next]);
+  }, [agent, next, archived, key]);
 
   return {
     chats,

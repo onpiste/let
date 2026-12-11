@@ -13,12 +13,12 @@ export type ChatSummary = {
   active: boolean;
   /** The chat scheduled tasks run in, apart from the user's own chats. */
   tasks: boolean;
+  /** Moved out of the history list with `archiveChat`. */
+  archived: boolean;
   /** The assistant is answering in this chat right now. */
   running: boolean;
-  /** Kept at the top of the list (`pinChat`). */
+  /** Kept at the top of the list (`updateChat`). */
   pinned?: boolean;
-  /** Out of the list, in the archive (`archiveChat`). */
-  archived?: boolean;
   /** From `searchChats`: the text around the first match. */
   snippet?: string;
 };

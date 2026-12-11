@@ -133,8 +133,13 @@ export function useHistoryActions({
   const archive = async (chats: ChatSummary[], archived: boolean) => {
     try {
       await Promise.all(chats.map((c) => rpc.updateChat(c.id, { archived })));
-      drop(chats.map((c) => c.id));
+      const ids = chats.map((c) => c.id);
+      drop(ids);
       setError(null);
+      // The server moved on from the open chat: show the one it picks next.
+      if (archived && currentId && ids.includes(currentId)) {
+        onOpen(await rpc.currentChat());
+      }
     } catch (e) {
       setError(errorText(e));
     }
