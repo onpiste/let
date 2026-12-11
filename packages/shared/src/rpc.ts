@@ -29,12 +29,13 @@ export interface AssistantRpc {
   /**
    * Conversations with at least one message, newest first, `CHAT_PAGE_SIZE`
    * at a time: no cursor for the first page, then the `next` of the one
-   * before. Switching between them never interrupts a reply: each runs in
+   * before. Archived chats are left out, or listed alone when `archived` is
+   * true. Switching between them never interrupts a reply: each runs in
    * its own agent.
    */
-  listChatPage(cursor?: string | null): Promise<ChatPage>;
+  listChatPage(cursor?: string | null, archived?: boolean): Promise<ChatPage>;
   /**
-   * Every conversation, newest first, in one list. Kept for iOS builds
+   * Every conversation not archived, newest first, in one list. Kept for iOS builds
    * from before paging; new clients use `listChatPage`.
    */
   listChats(): Promise<ChatSummary[]>;
@@ -52,11 +53,18 @@ export interface AssistantRpc {
    * every chat left, as older iOS builds expect; new clients ignore it.
    */
   deleteChat(id: string): Promise<ChatSummary[]>;
+  /**
+   * Moves a chat to the archive (`archived` true) or back. It keeps its
+   * messages; sending in it again brings it back on its own. Archiving the
+   * chat in use makes `currentChat` a new one.
+   */
+  archiveChat(id: string, archived: boolean): Promise<void>;
   /** Gives a chat the user's own title, which the model then leaves alone. */
   renameChat(id: string, title: string): Promise<void>;
   /**
    * Conversations whose title or text contains `query` (case-insensitive),
-   * newest first, each with a `snippet` around the match.
+   * newest first, each with a `snippet` around the match. Archived chats
+   * are included, with `archived` set.
    */
   searchChats(query: string): Promise<ChatSummary[]>;
   /** Scheduled tasks, active ones by next run, then paused ones. */

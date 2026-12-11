@@ -33,6 +33,7 @@ type ChatRow = {
   title: string;
   updated_at: string;
   running_since: number | null;
+  archived_at: number | null;
 };
 
 /** The first user text (or attached file name), for the history list. */
@@ -110,6 +111,9 @@ export class ChatHistory {
     if (!columns.some((column) => column.name === "running_since")) {
       this.host.sql`ALTER TABLE chats ADD COLUMN running_since INTEGER`;
     }
+    if (!columns.some((column) => column.name === "archived_at")) {
+      this.host.sql`ALTER TABLE chats ADD COLUMN archived_at INTEGER`;
+    }
     this.index.ensure();
   }
 
@@ -184,10 +188,14 @@ export class ChatHistory {
     this.index.put(id, messages);
   }
 
+  /** A turn starting in an archived chat brings it back to the list. */
   setRunning(id: string, running: boolean) {
     this.host
       .sql`UPDATE chats SET running_since = ${running ? Date.now() : null}
       WHERE id = ${id}`;
+    if (running) {
+      this.host.sql`UPDATE chats SET archived_at = NULL WHERE id = ${id}`;
+    }
   }
 
   /**
@@ -224,30 +232,46 @@ export class ChatHistory {
     this.host.sql`UPDATE chats SET title = ${clean} WHERE id = ${id}`;
   }
 
-  /** Every chat, newest first (search filters it). */
+  /**
+   * Archives a chat, or brings it back: archived chats leave the history
+   * list for its Archived view but keep their messages and stay searchable.
+   * An archived chat is no longer the one in use, so Telegram moves on.
+   */
+  archive(id: string, archived: boolean) {
+    if (!this.ids().has(id)) throw new Error("That chat no longer exists.");
+    this.host.sql`UPDATE chats SET archived_at = ${archived ? Date.now() : null}
+      WHERE id = ${id}`;
+    if (archived && id === this.activeId()) this.setActive(crypto.randomUUID());
+  }
+
+  /** Every chat not archived, newest first. */
   list(): ChatSummary[] {
     return this.summaries(this.host.sql<ChatRow>`
-      SELECT id, title, updated_at, running_since FROM chats
+      SELECT id, title, updated_at, running_since, archived_at FROM chats
+      WHERE archived_at IS NULL
       ORDER BY updated_at DESC, id DESC`);
   }
 
   /**
-   * One page of the history list after `cursor` (the `listChatPage`
-   * callable). Keyset paging: a chat updated meanwhile moves to the top
-   * rather than shifting every later page.
+   * One page of the history list, or of the archived chats, after `cursor`
+   * (the `listChatPage` callable). Keyset paging: a chat updated meanwhile
+   * moves to the top rather than shifting every later page.
    */
-  page(cursor: unknown): ChatPage {
+  page(cursor: unknown, archived: boolean): ChatPage {
     const after = parseChatCursor(cursor);
     // One extra row says whether another page follows.
     const limit = CHAT_PAGE_SIZE + 1;
+    const flag = archived ? 1 : 0;
     const rows = after
       ? this.host.sql<ChatRow>`
-          SELECT id, title, updated_at, running_since FROM chats
-          WHERE updated_at < ${after.updatedAt}
-            OR (updated_at = ${after.updatedAt} AND id < ${after.id})
+          SELECT id, title, updated_at, running_since, archived_at FROM chats
+          WHERE (archived_at IS NOT NULL) = ${flag}
+            AND (updated_at < ${after.updatedAt}
+              OR (updated_at = ${after.updatedAt} AND id < ${after.id}))
           ORDER BY updated_at DESC, id DESC LIMIT ${limit}`
       : this.host.sql<ChatRow>`
-          SELECT id, title, updated_at, running_since FROM chats
+          SELECT id, title, updated_at, running_since, archived_at FROM chats
+          WHERE (archived_at IS NOT NULL) = ${flag}
           ORDER BY updated_at DESC, id DESC LIMIT ${limit}`;
     const chats = this.summaries(rows.slice(0, CHAT_PAGE_SIZE));
     const last = chats.at(-1);
@@ -267,6 +291,7 @@ export class ChatHistory {
       updatedAt: row.updated_at,
       active: row.id === active,
       tasks: row.id === tasks,
+      archived: row.archived_at !== null,
       running:
         row.running_since !== null &&
         now - row.running_since < RUNNING_TIMEOUT_MS
@@ -293,10 +318,13 @@ export class ChatHistory {
   /**
    * The history list filtered to chats whose title or text contains `query`
    * (the `searchChats` callable), each with a snippet around the match.
+   * Archived chats are searched too, marked as such.
    */
   find(query: unknown): ChatSummary[] {
     const needle = checkQuery(query);
-    const all = this.list();
+    const all = this.summaries(this.host.sql<ChatRow>`
+      SELECT id, title, updated_at, running_since, archived_at FROM chats
+      ORDER BY updated_at DESC, id DESC`);
     if (!needle) return all;
     const texts = this.index.firstMatches(needle);
     const results: ChatSummary[] = [];

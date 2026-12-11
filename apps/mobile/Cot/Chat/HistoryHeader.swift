@@ -7,6 +7,8 @@ import SwiftUI
 struct HistoryHeader: View {
     @Binding var query: String
     @Binding var searching: Bool
+    /// Showing the archived chats instead of the history list.
+    @Binding var archived: Bool
     /// 0 … 1: how far the list has been pulled towards opening search.
     let pull: CGFloat
     let onNew: () -> Void
@@ -36,10 +38,11 @@ struct HistoryHeader: View {
 
     private var bar: some View {
         HStack(spacing: 10) {
-            Text("History").font(.title3.bold())
+            Text(archived ? "Archived" : "History").font(.title3.bold())
             Spacer()
             round("square.and.pencil", label: "New chat", action: onNew)
             searchButton
+            archiveButton
             round("xmark", label: "Close", action: onClose)
         }
     }
@@ -71,6 +74,21 @@ struct HistoryHeader: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Search chats")
+    }
+
+    /// Swaps the list for the archived chats and back; tinted while they
+    /// show (the archive toggle in `history-panel.tsx`).
+    private var archiveButton: some View {
+        Button { archived.toggle() } label: {
+            Image(systemName: "archivebox")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(archived ? Color.accentColor : Color.primary)
+                .frame(width: 36, height: 36)
+                .background(Color(.secondarySystemBackground), in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Archived chats")
+        .accessibilityAddTraits(archived ? .isSelected : [])
     }
 
     private var field: some View {

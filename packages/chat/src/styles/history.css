@@ -58,6 +58,11 @@
 .history-head strong {
   flex: 1;
 }
+/* The archive toggle while the archived chats are shown. */
+.history-head .icon-btn.on {
+  background: var(--user-bubble);
+  color: var(--accent);
+}
 .history-search-row {
   display: flex;
   align-items: center;
