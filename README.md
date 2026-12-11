@@ -72,6 +72,9 @@ Cot is meant to be forked and changed. The usual first steps:
    family, or your team.
 4. **Model.** Workers AI works with no extra key; each user can switch to
    OpenAI, Anthropic, Google or DeepSeek with their own key in **Settings → Model**.
+   When a Workers AI model is out of capacity (error 3040), the turn moves on
+   to the models in `WORKERS_AI_FALLBACKS`
+   (`apps/server/src/agents/think/model-fallback.ts`) instead of failing.
    **Usage limits** keep a shared deployment's bill in check. They are `vars`
    in `apps/server/wrangler.jsonc` (`"0"` turns one off):
    - `DAILY_MESSAGE_LIMIT` (default 500) and `MINUTE_MESSAGE_LIMIT`
