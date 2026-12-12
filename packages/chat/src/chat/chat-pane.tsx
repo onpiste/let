@@ -25,6 +25,7 @@ import { devLog } from "../lib/dev-log";
 import { errorText } from "../lib/errors";
 import type { ChatHost, OutgoingMessage, SlashCommand } from "../lib/host";
 import { parseSlash } from "../lib/slash";
+import { ArchivedBar } from "./archived-bar";
 import { Composer } from "./composer";
 import { EmptyState } from "./empty-state";
 import { MessageList } from "./message-list";
@@ -32,6 +33,7 @@ import { hasVisibleContent } from "./message-text";
 import type { Notice } from "./notice-toast";
 import { QueuedList } from "./queued-list";
 import { ResearchList } from "./research-list";
+import { useArchived } from "./use-archived";
 import { useFollowScroll } from "./use-follow-scroll";
 import { useReconnectOnResume } from "./use-reconnect";
 import { useSendQueue } from "./use-send-queue";
@@ -83,6 +85,14 @@ export function ChatPane({
     ...socketOptions()
   });
   useReconnectOnResume(agent);
+  const { archived, unarchive } = useArchived(
+    agent,
+    useCallback(
+      (text: string) =>
+        onNotice({ icon: "⚠️", title: "Can't unarchive", text }),
+      [onNotice]
+    )
+  );
 
   // A 4xx close (the chat was deleted) is final; open another one.
   const missing = agent.connectionError !== null;
@@ -308,25 +318,31 @@ export function ChatPane({
       <ResearchList jobs={research} />
       <QueuedList queue={queued.queue} onRemove={queued.remove} />
       {host?.accessory}
-      <Composer
-        value={input}
-        busy={busy}
-        attachments={attachments}
-        replyTo={replyTo}
-        commands={host?.commands}
-        placeholder={host?.placeholder}
-        onChange={setInput}
-        onAttach={(files) => void attach(files)}
-        onPhoto={(file) => void attach([file], shrinkPhoto)}
-        onError={(text) => onNotice({ icon: "⚠️", title: "Voice input", text })}
-        onRemoveAttachment={(i) =>
-          setAttachments(attachments.filter((_, j) => j !== i))
-        }
-        onCancelReply={() => setReplyTo(null)}
-        onSend={() => send()}
-        onCommand={(command) => runCommand(command, "")}
-        onStop={() => void stop()}
-      />
+      {archived ? (
+        <ArchivedBar onUnarchive={unarchive} />
+      ) : (
+        <Composer
+          value={input}
+          busy={busy}
+          attachments={attachments}
+          replyTo={replyTo}
+          commands={host?.commands}
+          placeholder={host?.placeholder}
+          onChange={setInput}
+          onAttach={(files) => void attach(files)}
+          onPhoto={(file) => void attach([file], shrinkPhoto)}
+          onError={(text) =>
+            onNotice({ icon: "⚠️", title: "Voice input", text })
+          }
+          onRemoveAttachment={(i) =>
+            setAttachments(attachments.filter((_, j) => j !== i))
+          }
+          onCancelReply={() => setReplyTo(null)}
+          onSend={() => send()}
+          onCommand={(command) => runCommand(command, "")}
+          onStop={() => void stop()}
+        />
+      )}
     </>
   );
 }

@@ -41,11 +41,14 @@ describe("archiving chats", () => {
     expect(chats.page(null, false).chats.map((c) => c.id)).toEqual(["b", "a"]);
   });
 
-  it("keeps archived chats in search", () => {
+  it("leaves archived chats out of search", () => {
     const chats = history();
     chats.record("a", said("tomato soup"), false);
+    chats.record("b", said("tomato salad"), false);
     chats.archive("a", true);
-    expect(chats.find("tomato")).toMatchObject([{ id: "a", archived: true }]);
+    expect(chats.find("tomato").map((c) => c.id)).toEqual(["b"]);
+    expect(chats.isArchived("a")).toBe(true);
+    expect(chats.isArchived("b")).toBe(false);
   });
 
   it("brings a chat back when a turn starts in it", () => {

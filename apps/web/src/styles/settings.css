@@ -143,6 +143,17 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* An archived chat's title and date, which open it (archived-settings.tsx). */
+.archived-open {
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) and (pointer: fine) {
+  .archived-open:hover .font-medium {
+    text-decoration: underline;
+  }
+}
 .pill {
   display: inline-block;
   padding: 1px 8px;

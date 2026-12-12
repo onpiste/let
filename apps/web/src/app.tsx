@@ -82,6 +82,7 @@ export default function App() {
       <SettingsPage
         user={user}
         onBack={() => navigate("chat")}
+        onOpenChat={() => navigate("chat")}
         onSignOut={() => void signOut()}
       />
     );

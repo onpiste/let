@@ -7,7 +7,7 @@ import {
   groupChats
 } from "@cot/shared";
 
-import { Archive, Compose, Search, X } from "../components/icons";
+import { Compose, Search, X } from "../components/icons";
 import { api, type AgentHandle } from "../lib/assistant-rpc";
 import { errorText } from "../lib/errors";
 import { HistoryMore } from "./history-more";
@@ -16,8 +16,8 @@ import { useChatSearch } from "./use-chat-search";
 
 /**
  * Conversations in a drawer from the left: search them, open, rename,
- * archive or delete one, or start a new one. The box in the header swaps
- * the list for the archived chats and back. A chat whose reply is still running says so;
+ * archive or delete one, or start a new one. Archived chats leave the list
+ * and its search; Settings lists them. A chat whose reply is still running says so;
  * switching away never stops it. Mirrors `HistoryView.swift`.
  */
 export function HistoryPanel({
@@ -37,11 +37,10 @@ export function HistoryPanel({
   const [query, setQuery] = useState("");
   // Search hides behind an icon until asked for, like `HistoryHeader.swift`.
   const [searchOpen, setSearchOpen] = useState(false);
-  const [archived, setArchived] = useState(false);
   const { chats, setChats, error, setError, hasMore, more } = useChatSearch(
     agent,
     query,
-    archived
+    false
   );
   const searching = query.trim() !== "";
   // Closing plays the slide-out first; onClose unmounts the panel once the
@@ -84,19 +83,14 @@ export function HistoryPanel({
     }
   };
 
-  // Out of the list it is in; search shows both, so it stays there, flipped.
-  const archive = async (id: string, value: boolean) => {
+  // Out of the list and its search, into Settings' Archived chats.
+  const archive = async (id: string) => {
     try {
-      await api(agent).archiveChat(id, value);
-      setChats(
-        (old) =>
-          (searching
-            ? old?.map((c) => (c.id === id ? { ...c, archived: value } : c))
-            : old?.filter((c) => c.id !== id)) ?? null
-      );
+      await api(agent).archiveChat(id, true);
+      setChats((old) => old?.filter((c) => c.id !== id) ?? null);
       setError(null);
       // The server moved on from it: show the chat it picks next.
-      if (value && id === currentId) onOpen(await api(agent).currentChat());
+      if (id === currentId) onOpen(await api(agent).currentChat());
     } catch (e) {
       setError(errorText(e));
     }
@@ -136,7 +130,7 @@ export function HistoryPanel({
         }}
       >
         <div className="history-head">
-          <strong>{archived ? "Archived" : "History"}</strong>
+          <strong>History</strong>
           <button
             className="icon-btn"
             aria-label="New chat"
@@ -157,15 +151,6 @@ export function HistoryPanel({
               <Search />
             </button>
           )}
-          <button
-            className={archived ? "icon-btn on" : "icon-btn"}
-            aria-label="Archived chats"
-            aria-pressed={archived}
-            title={archived ? "Back to history" : "Archived chats"}
-            onClick={() => setArchived(!archived)}
-          >
-            <Archive />
-          </button>
           <button className="icon-btn" onClick={close} aria-label="Close">
             <X />
           </button>
@@ -198,11 +183,7 @@ export function HistoryPanel({
         {error && <p className="error">{error}</p>}
         {chats?.length === 0 && (
           <p className="muted">
-            {searching
-              ? "No matching chats."
-              : archived
-                ? "Nothing archived."
-                : "No conversations yet."}
+            {searching ? "No matching chats." : "No conversations yet."}
           </p>
         )}
         {!chats && !error && <p className="muted">Loading…</p>}
@@ -226,7 +207,7 @@ export function HistoryPanel({
                   current={chat.id === currentId}
                   onOpen={() => open(chat.id)}
                   onRename={() => void rename(chat.id, chat.title)}
-                  onArchive={() => void archive(chat.id, !chat.archived)}
+                  onArchive={() => void archive(chat.id)}
                   onDelete={() => {
                     if (confirm("Delete this conversation?")) {
                       void remove(chat.id);

@@ -58,11 +58,6 @@
 .history-head strong {
   flex: 1;
 }
-/* The archive toggle while the archived chats are shown. */
-.history-head .icon-btn.on {
-  background: var(--user-bubble);
-  color: var(--accent);
-}
 .history-search-row {
   display: flex;
   align-items: center;
@@ -188,25 +183,32 @@
   font-weight: 600;
 }
 
-/* Touch: "⋯" always shows after the time. Mouse: it takes the time's place
-   on hover or focus, so resting rows show only title and time. */
-.history-menu-btn {
-  width: 30px;
-  height: 30px;
+/* Archive and "⋯". Touch: always shown after the time. Mouse: they take
+   the time's place on hover or focus, so resting rows show only title and
+   time, and the title gives way to them. */
+.history-actions {
+  display: flex;
   flex-shrink: 0;
   margin-right: 4px;
 }
+.history-action-btn {
+  width: 30px;
+  height: 30px;
+}
 @media (hover: hover) and (pointer: fine) {
-  .history-menu-btn {
+  .history-actions {
     position: absolute;
     right: 0;
     opacity: 0;
   }
-  .history li:is(:hover, :focus-within, .menu-open) .history-menu-btn {
+  .history li:is(:hover, :focus-within, .menu-open) .history-actions {
     opacity: 1;
   }
   .history li:is(:hover, :focus-within, .menu-open) .history-time {
-    visibility: hidden;
+    display: none;
+  }
+  .history li:is(:hover, :focus-within, .menu-open) .history-line {
+    padding-right: 60px;
   }
 }
 

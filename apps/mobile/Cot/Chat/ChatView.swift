@@ -147,12 +147,16 @@ struct ChatView: View {
                 VStack(spacing: 0) {
                     ResearchView(jobs: store.researchJobs)
                     QueuedView(queue: store.queue, onRemove: store.removeQueued)
-                    ComposerView(
-                        text: $input, attachments: $attachments, busy: store.busy,
-                        replyTo: replyTo, onCancelReply: { replyTo = nil },
-                        token: { auth.token }, onError: { store.report($0) },
-                        onSend: { send(input) }, onStop: store.stopTurn
-                    )
+                    if store.archived {
+                        ArchivedBar(onUnarchive: store.unarchive)
+                    } else {
+                        ComposerView(
+                            text: $input, attachments: $attachments, busy: store.busy,
+                            replyTo: replyTo, onCancelReply: { replyTo = nil },
+                            token: { auth.token }, onError: { store.report($0) },
+                            onSend: { send(input) }, onStop: store.stopTurn
+                        )
+                    }
                 }
             }
             .overlay(alignment: .top) {
@@ -179,7 +183,7 @@ struct ChatView: View {
             TasksView(store: store) { input = $0 }
         }
         .sheet(isPresented: $showSettings) {
-            SettingsView(user: user, auth: auth)
+            SettingsView(user: user, auth: auth, chats: store)
         }
         .task {
             store.onConnectionLost = { Task { await auth.validate() } }
