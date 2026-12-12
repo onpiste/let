@@ -22,7 +22,6 @@ import { loadDraft, saveDraft } from "../lib/drafts";
 import { errorText } from "../lib/errors";
 import type { ChatHost, OutgoingMessage, SlashCommand } from "../lib/host";
 import { parseSlash } from "../lib/slash";
-import { ChatModelPicker } from "./chat-model-picker";
 import { Composer } from "./composer";
 import { EmptyState } from "./empty-state";
 import { FindBar } from "./find-bar";
@@ -240,8 +239,8 @@ export function ChatPane({
 
   return (
     <>
-      <div className="chat-bar">
-        {find.open ? (
+      {find.open && (
+        <div className="chat-bar">
           <FindBar
             query={find.query}
             position={find.position}
@@ -250,14 +249,8 @@ export function ChatPane({
             onStep={find.step}
             onClose={find.close}
           />
-        ) : (
-          <ChatModelPicker
-            agent={agent}
-            settings={settings}
-            onNotice={onNotice}
-          />
-        )}
-      </div>
+        </div>
+      )}
       <main className="scroll" ref={scrollRef} onScroll={onScroll}>
         <div className="column">
           {messages.length === 0 ? (

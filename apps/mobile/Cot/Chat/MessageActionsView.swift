@@ -92,7 +92,7 @@ struct MessageActions: View {
                     ForEach(regenerateModels) { group in
                         Menu(group.info.label) {
                             ForEach(group.models, id: \.self) { name in
-                                Button(ChatModelMenu.label(name)) {
+                                Button(ProviderModels.label(name)) {
                                     action(ChatModel(provider: group.info.id, model: name))
                                 }
                             }

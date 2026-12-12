@@ -13,10 +13,10 @@ import {
 
 import { ChevronRight } from "../components/icons";
 import { AttachmentTile } from "./attachment-tile";
-import type { ModelGroup } from "./chat-model-picker";
 import { MessageActions } from "./message-actions";
 import { MessageEdit } from "./message-edit";
 import { assistantText, replyQuoteFor, userContent } from "./message-text";
+import type { ModelGroup } from "./model-choices";
 import { messageAnchor, QuotedMessage } from "./reply-quote";
 import { Thinking } from "./thinking";
 import { ToolChip } from "./tool-chip";

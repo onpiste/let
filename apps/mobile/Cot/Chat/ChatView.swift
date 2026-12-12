@@ -324,9 +324,6 @@ struct ChatView: View {
                 count: matches.count,
                 onClose: { find = nil }
             )
-        } else if let settings = store.settings {
-            ChatModelMenu(settings: settings, model: store.chatModel, onPick: store.setChatModel)
-                .padding(.bottom, 4)
         }
     }
 

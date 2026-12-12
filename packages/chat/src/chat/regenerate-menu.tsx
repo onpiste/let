@@ -1,7 +1,7 @@
 import type { ChatModel, ProviderId } from "@cot/shared";
 
 import { ChevronDown } from "../components/icons";
-import { modelLabel, type ModelGroup } from "./chat-model-picker";
+import { modelLabel, type ModelGroup } from "./model-choices";
 
 /**
  * "Regenerate with…": a small chevron beside Regenerate that answers again

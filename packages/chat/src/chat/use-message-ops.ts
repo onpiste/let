@@ -6,8 +6,8 @@ import type { ChatModel, MessageVersions, PublicSettings } from "@cot/shared";
 import { chatApi, type AgentHandle } from "../lib/assistant-rpc";
 import { devLog } from "../lib/dev-log";
 import { errorText } from "../lib/errors";
-import { modelChoices } from "./chat-model-picker";
 import type { MessageOps } from "./message";
+import { modelChoices } from "./model-choices";
 import type { Notice } from "./notice-toast";
 
 /**
