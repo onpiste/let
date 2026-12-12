@@ -3,6 +3,7 @@ import type { Agent } from "agents";
 import {
   applySettingsPatch,
   DEFAULT_SETTINGS,
+  type MemoryItem,
   type Settings,
   type SettingsPatch,
   type Skill
@@ -162,6 +163,23 @@ export class AssistantStore {
 
   removeMemory(id: number) {
     this.db.sql`DELETE FROM memories WHERE id = ${id}`;
+  }
+
+  /** For the settings page: with dates, as ISO timestamps. */
+  memoryItems(): MemoryItem[] {
+    return this.db.sql<{ id: number; content: string; created_at: string }>`
+      SELECT id, content, created_at FROM memories ORDER BY id`.map((m) => ({
+      id: m.id,
+      content: m.content,
+      // SQLite's datetime('now') is UTC without the zone.
+      createdAt: `${m.created_at.replace(" ", "T")}Z`
+    }));
+  }
+
+  /** Replaces a memory's text; an edit counts as remembering it anew. */
+  updateMemory(id: number, content: string) {
+    this.db.sql`UPDATE memories SET content = ${content},
+      created_at = datetime('now') WHERE id = ${id}`;
   }
 
   // ── Skills ──────────────────────────────────────────────────────────

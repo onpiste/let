@@ -118,24 +118,46 @@ struct ChatMessage: Identifiable, Equatable {
         let isImage: Bool
     }
 
-    /// The files attached to a user message (`userContent` in message-text.ts).
+    /// The files attached to a user message, with their bytes (thumbnails,
+    /// Quick Look), in the order of its parts (`userContent` in
+    /// message-text.ts): the order an edit's kept-file indices count in
+    /// (`editedParts`).
     var attachmentPreviews: [FilePreview] {
-        let text = rawText
-        let inline = Self.inlineFile.matches(in: text, range: NSRange(text.startIndex..., in: text))
-            .compactMap { match -> FilePreview? in
-                guard let name = Range(match.range(at: 1), in: text) else { return nil }
-                let body = Range(match.range(at: 2), in: text).map { Data(text[$0].utf8) }
-                return FilePreview(name: String(text[name]), data: body, isImage: false)
+        parts.flatMap { part -> [FilePreview] in
+            switch part["type"]?.string {
+            case "file":
+                return [FilePreview(
+                    name: part["filename"]?.string ?? "file",
+                    data: Self.dataURLBytes(part["url"]?.string),
+                    isImage: part["mediaType"]?.string?.hasPrefix("image/") == true
+                )]
+            case "text":
+                let text = part["text"]?.string ?? ""
+                return Self.inlineFile.matches(in: text, range: NSRange(text.startIndex..., in: text))
+                    .compactMap { match -> FilePreview? in
+                        guard let name = Range(match.range(at: 1), in: text) else { return nil }
+                        let body = Range(match.range(at: 2), in: text).map { Data(text[$0].utf8) }
+                        return FilePreview(name: String(text[name]), data: body, isImage: false)
+                    }
+            default:
+                return []
             }
-        let files = parts.compactMap { part -> FilePreview? in
-            guard part["type"]?.string == "file" else { return nil }
-            return FilePreview(
-                name: part["filename"]?.string ?? "file",
-                data: Self.dataURLBytes(part["url"]?.string),
-                isImage: part["mediaType"]?.string?.hasPrefix("image/") == true
-            )
         }
-        return files + inline
+    }
+
+    /// The reply stopped at the model's length limit (`replyTruncated` in
+    /// turns.ts): Continue carries it on.
+    var truncated: Bool {
+        extra["metadata"]?["truncated"]?.bool == true
+    }
+
+    /// The thumbs up ("good") or down ("bad") on a reply (`messageFeedback`).
+    var feedback: String? {
+        switch extra["metadata"]?["feedback"]?.string {
+        case "good": "good"
+        case "bad": "bad"
+        default: nil
+        }
     }
 
     /// Names of the files attached to a user message.

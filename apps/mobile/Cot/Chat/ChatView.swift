@@ -16,6 +16,14 @@ struct ChatView: View {
     @State private var showInbox = false
     /// The email the inbox opens straight to (a banner or push alert).
     @State private var inboxEmail: Int?
+    /// The user message whose edit box is open.
+    @State private var editingID: String?
+    /// The conversation the empty state offers to continue.
+    @State private var recent: ChatSummary?
+    /// Find in this chat (⌘F or the magnifier); nil while closed.
+    @State private var find: ChatFind?
+    /// Words to find once the chat a history search opened is showing.
+    @State private var pendingFind: String?
     /// Auto-scroll with new content until the user drags the list away.
     @State private var following = true
     @State private var endVisible = true
@@ -40,7 +48,14 @@ struct ChatView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 18) {
                         if store.loaded, store.messages.isEmpty {
-                            EmptyStateView(user: user, onSuggestion: send)
+                            EmptyStateView(
+                                user: user,
+                                name: store.settings?.assistantName ?? "Cot",
+                                avatar: store.settings?.assistantAvatar ?? "",
+                                recent: recent,
+                                onSuggestion: send,
+                                onContinue: { store.openChat($0) }
+                            )
                         }
                         ForEach(ChatRow.rows(store.messages), id: \.message.id) { row in
                             if let sent = row.message.createdAt, let before = row.previous,
@@ -54,7 +69,16 @@ struct ChatView: View {
                             TypingDots()
                         }
                         if let error = store.errorText {
-                            Text(error).font(.footnote).foregroundStyle(.red)
+                            if store.replyFailed, !store.busy {
+                                ReplyErrorView(text: error) {
+                                    following = true
+                                    store.regenerate()
+                                } onDismiss: {
+                                    store.dismissError()
+                                }
+                            } else {
+                                Text(error).font(.footnote).foregroundStyle(.red)
+                            }
                         }
                         Color.clear.frame(height: 1).id("end")
                             .onAppear {
@@ -116,6 +140,13 @@ struct ChatView: View {
                         scrollToEnd(proxy)
                     }
                 }
+                // The find bar's current match comes into view.
+                .onChange(of: foundID) {
+                    if let foundID {
+                        following = false
+                        withAnimation { proxy.scrollTo(foundID, anchor: .center) }
+                    }
+                }
                 // The animation is scoped to the button: on the scroll view it
                 // also animated the rows whenever the end marker came and went.
                 .overlay(alignment: .bottom) {
@@ -143,6 +174,8 @@ struct ChatView: View {
                     .animation(.default, value: following || endVisible)
                 }
             }
+            // The model pill, or the find bar in its place (chat-pane.tsx `chat-bar`).
+            .safeAreaInset(edge: .top) { chatBar }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 0) {
                     ResearchView(jobs: store.researchJobs)
@@ -151,7 +184,8 @@ struct ChatView: View {
                         text: $input, attachments: $attachments, busy: store.busy,
                         replyTo: replyTo, onCancelReply: { replyTo = nil },
                         token: { auth.token }, onError: { store.report($0) },
-                        onSend: { send(input) }, onStop: store.stopTurn
+                        onSend: { send(input) }, onStop: store.stopTurn,
+                        onEditLast: editLast
                     )
                 }
             }
@@ -170,7 +204,19 @@ struct ChatView: View {
             .toolbar { toolbar }
         }
         .sideDrawer(isOpen: $showHistory) {
-            HistoryView(store: store, isOpen: showHistory) { showHistory = false }
+            HistoryView(
+                store: store, isOpen: showHistory, token: { auth.token },
+                onOpen: { id, query in
+                    // A search's words are found again in the chat it opened.
+                    if id == store.chatID {
+                        find = query.map { ChatFind(query: $0) } ?? find
+                    } else {
+                        pendingFind = query
+                    }
+                    store.openChat(id)
+                },
+                onClose: { showHistory = false }
+            )
         }
         .sheet(isPresented: $showInbox) {
             InboxView(store: store, openID: inboxEmail) {}
@@ -182,17 +228,35 @@ struct ChatView: View {
             SettingsView(user: user, auth: auth)
         }
         .task {
+            if let chat = store.chatID {
+                input = DraftStore.load(userID: user.id, chatID: chat)
+            }
             store.onConnectionLost = { Task { await auth.validate() } }
             store.start()
             Reminders.registerIfAllowed()
             takePendingEmail()
         }
+        .task(id: store.chatID) {
+            recent = await store.loadRecentChat()
+        }
         .onReceive(NotificationCenter.default.publisher(for: Push.openEmail)) { _ in
             takePendingEmail()
         }
         .onDisappear { store.disconnect() }
-        // A reply belongs to the chat it was started in.
-        .onChange(of: store.chatID) { replyTo = nil }
+        // A reply, a find and an edit belong to the chat they were started
+        // in; the box shows the new chat's draft (lib/drafts.ts).
+        .onChange(of: store.chatID) {
+            replyTo = nil
+            find = pendingFind.map { ChatFind(query: $0) }
+            pendingFind = nil
+            editingID = nil
+            input = store.chatID.map { DraftStore.load(userID: user.id, chatID: $0) } ?? ""
+        }
+        .onChange(of: input) {
+            if let chat = store.chatID {
+                DraftStore.save(input, userID: user.id, chatID: chat)
+            }
+        }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 store.resume()
@@ -206,6 +270,7 @@ struct ChatView: View {
             HStack(spacing: 8) {
                 Button("History", systemImage: "clock") { showHistory = true }
                     .labelStyle(.iconOnly)
+                    .keyboardShortcut("k", modifiers: .command)
                 Circle()
                     .fill(store.connected ? Color.green : Color.gray)
                     .frame(width: 8, height: 8)
@@ -215,7 +280,10 @@ struct ChatView: View {
         ToolbarItemGroup(placement: .topBarTrailing) {
             InboxButton(unread: store.unreadEmails) { openInbox(at: nil) }
             Button("Tasks", systemImage: "calendar") { showTasks = true }
+            Button("Find in chat", systemImage: "magnifyingglass") { find = find ?? ChatFind() }
+                .keyboardShortcut("f", modifiers: .command)
             Button("New chat", systemImage: "square.and.pencil", action: store.startNewChat)
+                .keyboardShortcut("o", modifiers: [.command, .shift])
             Button("Settings", systemImage: "gearshape") { showSettings = true }
         }
     }
@@ -237,19 +305,56 @@ struct ChatView: View {
         }
     }
 
+    /// The find bar's matches and the current one.
+    private var findMatches: [String] {
+        find?.matches(in: store.messages) ?? []
+    }
+
+    private var foundID: String? {
+        find?.current(in: findMatches)?.id
+    }
+
+    @ViewBuilder
+    private var chatBar: some View {
+        if find != nil {
+            let matches = findMatches
+            FindBarView(
+                find: Binding(get: { find ?? ChatFind() }, set: { find = $0 }),
+                position: find?.current(in: matches)?.position ?? 0,
+                count: matches.count,
+                onClose: { find = nil }
+            )
+        } else if let settings = store.settings {
+            ChatModelMenu(settings: settings, model: store.chatModel, onPick: store.setChatModel)
+                .padding(.bottom, 4)
+        }
+    }
+
+    /// ↑ on a hardware keyboard in the empty box: edit the last message.
+    private func editLast() -> Bool {
+        guard !store.busy, let last = store.messages.last(where: \.isUser) else { return false }
+        editingID = last.id
+        return true
+    }
+
     /// One message with its actions; on its own so `body` type-checks in time.
     private func messageRow(_ message: ChatMessage, _ proxy: ScrollViewProxy) -> MessageRow {
         let isLast = message.id == store.messages.last?.id
+        let idle = !store.busy
         // Not mid-reply: an edit or a regenerate would race the turn still running.
-        let onEdit: ((String) -> Void)? = store.busy ? nil : { text in
-            Task { await store.edit(message.id, text: text) }
-        }
-        let onRegenerate: (() -> Void)? =
-            isLast && !store.busy ? { store.regenerate() } : nil
+        let onEdit: ((String, [Int]?) -> Void)? = idle ? { text, keep in
+            Task { await store.edit(message.id, text: text, keep: keep) }
+        } : nil
+        let onRegenerate: ((ChatModel?) -> Void)? = idle && !message.isUser ? { model in
+            following = true
+            store.regenerate(message.id, model: model)
+        } : nil
         return MessageRow(
             message: message,
             toolLabels: store.mcp?.toolLabels ?? [:],
             streaming: store.busy && isLast,
+            found: foundID == message.id,
+            version: store.versions[message.id],
             onApproval: store.respond(toApproval:approved:),
             onReply: { replyTo = $0 },
             onShowMessage: { id in
@@ -257,7 +362,19 @@ struct ChatView: View {
                 withAnimation { proxy.scrollTo(id, anchor: .center) }
             },
             onEdit: onEdit,
-            onRegenerate: onRegenerate
+            onRegenerate: onRegenerate,
+            regenerateModels: store.settings.map(ProviderModels.usable) ?? [],
+            onContinue: isLast && idle ? {
+                following = true
+                store.continueReply()
+            } : nil,
+            onVersion: idle ? { store.showVersion(message.id, delta: $0) } : nil,
+            onFeedback: message.isUser ? nil : { store.setFeedback(message.id, $0) },
+            onDelete: idle ? { store.deleteMessage(message.id) } : nil,
+            editing: Binding(
+                get: { editingID == message.id },
+                set: { editingID = $0 ? message.id : nil }
+            )
         )
     }
 
@@ -281,120 +398,6 @@ struct ChatView: View {
             withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo("end", anchor: .bottom) }
         } else {
             proxy.scrollTo("end", anchor: .bottom)
-        }
-    }
-}
-
-/// When the next message was sent, after a long gap in the conversation.
-/// A message and the time of the one before it, worked out together. A lazy
-/// row is built later than the list, so looking the neighbour up by index
-/// then could run past the end of a list that has since shrunk (switching or
-/// clearing chats, or the server sending a shorter one) and crash.
-private struct ChatRow {
-    let message: ChatMessage
-    let previous: Date?
-
-    static func rows(_ messages: [ChatMessage]) -> [ChatRow] {
-        zip(messages, [nil] + messages.map(\.createdAt)).map {
-            ChatRow(message: $0, previous: $1)
-        }
-    }
-}
-
-private struct TimeDivider: View {
-    let date: Date
-
-    private var text: String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(date) {
-            return date.formatted(.dateTime.hour().minute())
-        }
-        if calendar.isDate(date, equalTo: .now, toGranularity: .year) {
-            return date.formatted(.dateTime.month().day().hour().minute())
-        }
-        return date.formatted(.dateTime.year().month().day().hour().minute())
-    }
-
-    var body: some View {
-        Text(text)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity)
-    }
-}
-
-/// Three dots while waiting for the assistant's first token.
-private struct TypingDots: View {
-    var body: some View {
-        HStack(spacing: 5) {
-            ForEach(0 ..< 3, id: \.self) { index in
-                Circle()
-                    .fill(.secondary)
-                    .frame(width: 7, height: 7)
-                    .phaseAnimator([0.3, 1.0]) { view, opacity in
-                        view.opacity(opacity)
-                    } animation: { _ in
-                        .easeInOut(duration: 0.5).delay(Double(index) * 0.15)
-                    }
-            }
-        }
-        .padding(.vertical, 6)
-    }
-}
-
-/// A reminder or new-mail notice, dismissed after a few seconds; a tap opens
-/// what it is about (an email) or dismisses it. Mirrors notice-toast.tsx.
-private struct NoticeBanner: View {
-    let notice: ChatStore.Notice
-    let onDismiss: () -> Void
-    let onTap: () -> Void
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text(notice.icon)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(notice.title).font(.subheadline.weight(.semibold))
-                Text(notice.text).font(.footnote).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .padding(.horizontal, 16)
-        .padding(.top, 4)
-        .transition(.move(edge: .top).combined(with: .opacity))
-        .onTapGesture(perform: onTap)
-        .task(id: notice.id) {
-            try? await Task.sleep(for: .seconds(6))
-            onDismiss()
-        }
-    }
-}
-
-/// Staying at the newest message while a reply grows. From iOS 18 the scroll
-/// view keeps its bottom edge in place as the content grows, measuring the
-/// lazy rows itself; a `scrollTo` on every chunk instead jumped by the rows'
-/// estimated heights, so the list bounced up and down while streaming.
-private enum ScrollFollow {
-    static var automatic: Bool {
-        if #available(iOS 18.0, *) {
-            return true
-        }
-        return false
-    }
-}
-
-private extension View {
-    /// Opens at the newest message and, from iOS 18, pins the bottom while
-    /// `following`; reading older messages, the reply growing below leaves
-    /// the view where it is.
-    @ViewBuilder
-    func chatScrollAnchors(following: Bool) -> some View {
-        if #available(iOS 18.0, *) {
-            defaultScrollAnchor(.bottom, for: .initialOffset)
-                .defaultScrollAnchor(following ? .bottom : nil, for: .sizeChanges)
-        } else {
-            defaultScrollAnchor(.bottom)
         }
     }
 }

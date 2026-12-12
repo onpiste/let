@@ -1,6 +1,8 @@
 import type { Agent } from "agents";
 import type { UIMessage } from "ai";
 
+import { checkChatChanges, type ExportedChat } from "@cot/shared";
+
 import { Chat } from "./chat";
 import { migrateChats } from "./chat-migration";
 import { checkChatId, type ChatHistory } from "./history";
@@ -125,6 +127,14 @@ export class ChatDirectory {
     this.history().rename(id, title);
   }
 
+  async update(id: unknown, changes: unknown) {
+    checkChatId(id);
+    const { pinned, archived } = checkChatChanges(changes);
+    await this.ready();
+    if (archived !== undefined) this.history().archive(id, archived);
+    if (pinned !== undefined) this.history().pin(id, pinned);
+  }
+
   async find(query: unknown) {
     await this.ready();
     return this.history().find(query);
@@ -152,6 +162,41 @@ export class ChatDirectory {
     await this.open(id);
     await (await this.chat(id)).startTurn(message);
     return id;
+  }
+
+  /** Every chat with its messages, for the account export. */
+  async exportAll(): Promise<ExportedChat[]> {
+    await this.ready();
+    const history = this.history();
+    const listed = history.all();
+    const known = new Map(listed.map((chat) => [chat.id, chat]));
+    const chats: ExportedChat[] = [];
+    for (const { name } of this.host.dynamicAgents.list(Chat)) {
+      const summary = known.get(name);
+      // oxlint-disable-next-line no-await-in-loop -- one chat awake at a time
+      const messages = await (await this.chat(name)).getMessages();
+      if (!summary && messages.length === 0) continue;
+      chats.push({
+        id: name,
+        title: summary?.title ?? "",
+        tasks: summary?.tasks ?? false,
+        updatedAt: summary?.updatedAt ?? null,
+        pinned: summary?.pinned ?? false,
+        archived: summary?.archived ?? false,
+        messages
+      });
+    }
+    return chats;
+  }
+
+  /** Deletes every chat agent (and stops any reply), for account deletion. */
+  async removeAll() {
+    await this.ready();
+    await Promise.all(
+      this.host.dynamicAgents
+        .list(Chat)
+        .map((chat) => this.host.dynamicAgents.delete(Chat, chat.name))
+    );
   }
 
   /** Chats opened but never written in, except the one in use. */

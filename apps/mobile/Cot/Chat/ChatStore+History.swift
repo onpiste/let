@@ -1,7 +1,7 @@
 import Foundation
 
 /// The conversations (AssistantRpc listChatPage / currentChat / newChat /
-/// openChat / deleteChat / archiveChat / renameChat / searchChats). Each chat is its own agent on the
+/// openChat / deleteChat / renameChat / updateChat / searchChats). Each chat is its own agent on the
 /// server, so opening another one never stops a reply that is still running.
 extension ChatStore {
     /// The newest chats (or the archived ones), a page at a time: nil for
@@ -12,6 +12,46 @@ extension ChatStore {
             "listChatPage", [cursor.map { .string($0) } ?? .null, .bool(archived)]
         )
         .decoded(as: ChatPage.self)
+    }
+
+    /// The chat the empty state offers to continue (use-recent-chat.ts);
+    /// nil when there is none or the list can't be read.
+    func loadRecentChat() async -> ChatSummary? {
+        let open = chatID
+        do {
+            return try await chats().chatToContinue(openID: open)
+        } catch {
+            DevLog.warn("chat", "Loading the recent chat failed: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
+    /// The whole archive, newest first: every page of it, as it is short.
+    func archivedChats() async throws -> [ChatSummary] {
+        var all: [ChatSummary] = []
+        var cursor: String?
+        repeat {
+            let page = try await chats(after: cursor, archived: true)
+            all = all.appending(page.chats)
+            cursor = page.next
+        } while cursor != nil
+        return all
+    }
+
+    /// Pins or unpins a chat, or moves it into the archive or back.
+    func updateChat(_ id: String, pinned: Bool? = nil, archived: Bool? = nil) async throws {
+        var changes: [String: JSONValue] = [:]
+        if let pinned {
+            changes["pinned"] = .bool(pinned)
+        }
+        if let archived {
+            changes["archived"] = .bool(archived)
+        }
+        _ = try await socket.call("updateChat", [.string(id), .object(changes)])
+        // The server moved on from the open chat: show the one it picks next.
+        if archived == true, id == chatID {
+            try await show(chat: currentChat())
+        }
     }
 
     /// The chat to open on start: the one last used, or a new empty one.
@@ -39,15 +79,6 @@ extension ChatStore {
         _ = try await socket.call("deleteChat", [.string(id)])
         // The open chat is gone: show the one the server picks next.
         if id == chatID {
-            try await show(chat: currentChat())
-        }
-    }
-
-    /// Moves a chat to the archive or back; it keeps its messages.
-    func archiveChat(_ id: String, archived: Bool) async throws {
-        _ = try await socket.call("archiveChat", [.string(id), .bool(archived)])
-        // The server moved on from it: show the chat it picks next.
-        if archived, id == chatID {
             try await show(chat: currentChat())
         }
     }

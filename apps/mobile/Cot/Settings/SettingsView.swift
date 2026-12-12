@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings sheet: account, assistant persona/model, skills, knowledge base, apps,
+/// Settings sheet: account and its data, assistant persona/model, memory, skills, knowledge base, apps,
 /// connectors, Telegram
 /// and email. Everything is stored in the user's own assistant on the server.
 struct SettingsView: View {
@@ -19,18 +19,16 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Account") {
-                    LabeledContent("Signed in as", value: user.email)
-                    Button("Sign out", role: .destructive) {
-                        dismiss()
-                        Task { await auth.signOut() }
-                    }
+                AccountSection(user: user, model: model, token: { auth.token }) {
+                    dismiss()
+                    Task { await auth.signOut() }
                 }
                 if let error = model.error {
                     Section { Text(error).foregroundStyle(.red) }
                 }
                 if let settings = model.settings {
                     AssistantSection(model: model, settings: settings)
+                    MemorySection(model: model)
                     SkillsSection(model: model)
                     KnowledgeSection(token: { auth.token })
                     AppsSection(model: model)

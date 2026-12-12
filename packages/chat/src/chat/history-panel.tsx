@@ -3,26 +3,31 @@ import { Fragment, useEffect, useState } from "react";
 import {
   CHAT_GROUP_LABELS,
   CHAT_QUERY_LENGTH,
-  CHAT_TITLE_LENGTH,
-  groupChats
+  groupChats,
+  type ChatGroup,
+  type ChatSummary
 } from "@cot/shared";
 
-import { Archive, Compose, Search, X } from "../components/icons";
+import { Archive, ChevronLeft, Compose, Search, X } from "../components/icons";
 import { api, type AgentHandle } from "../lib/assistant-rpc";
-import { errorText } from "../lib/errors";
 import { HistoryMore } from "./history-more";
 import { HistoryRow } from "./history-row";
+import type { RowAction } from "./history-row-menu";
+import { HistorySelectBar } from "./history-select-bar";
 import { useChatSearch } from "./use-chat-search";
+import { useHistoryActions } from "./use-history-actions";
 
 /**
- * Conversations in a drawer from the left: search them, open, rename,
- * archive or delete one, or start a new one. The box in the header swaps
- * the list for the archived chats and back. A chat whose reply is still running says so;
+ * Conversations in a drawer from the left: search them, open one, pin,
+ * rename, archive, export or delete it (several at once in Select), or
+ * start a new one. Pinned chats come first; archived ones wait in the
+ * archive at the bottom. A chat whose reply is still running says so;
  * switching away never stops it. Mirrors `HistoryView.swift`.
  */
 export function HistoryPanel({
   agent,
   currentId,
+  startSearching,
   onOpen,
   onNew,
   onClose
@@ -30,19 +35,21 @@ export function HistoryPanel({
   agent: AgentHandle;
   /** The chat this page shows. */
   currentId: string | null;
-  onOpen: (id: string) => void;
+  /** Open with the search box focused (⌘K). */
+  startSearching: boolean;
+  /** `query`: the search that found it, to find again in the chat. */
+  onOpen: (id: string, query?: string) => void;
   onNew: () => void;
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
   // Search hides behind an icon until asked for, like `HistoryHeader.swift`.
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [archived, setArchived] = useState(false);
-  const { chats, setChats, error, setError, hasMore, more } = useChatSearch(
-    agent,
-    query,
-    archived
-  );
+  const [searchOpen, setSearchOpen] = useState(startSearching);
+  const [archive, setArchive] = useState(false);
+  /** The chats picked while selecting; null when not selecting. */
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const list = useChatSearch(agent, query, archive);
+  const { chats, pinned, error, setError, hasMore, more } = list;
   const searching = query.trim() !== "";
   // Closing plays the slide-out first; onClose unmounts the panel once the
   // drawer's animation ends.
@@ -50,6 +57,13 @@ export function HistoryPanel({
   // Groups are dated from when the drawer opened; it reopens fresh.
   const [openedAt] = useState(() => Date.now());
   const close = () => setClosing(true);
+  const actions = useHistoryActions({
+    agent,
+    currentId,
+    lists: list,
+    onOpen,
+    setError
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -62,7 +76,7 @@ export function HistoryPanel({
   // Shows the chat at once; marking it as the one in use (which Telegram
   // follows) happens in the background, so the switch never waits on it.
   const open = (id: string) => {
-    onOpen(id);
+    onOpen(id, searching ? query.trim() : undefined);
     close();
     api(agent)
       .openChat(id)
@@ -71,54 +85,56 @@ export function HistoryPanel({
       );
   };
 
-  const remove = async (id: string) => {
-    try {
-      await api(agent).deleteChat(id);
-      setChats((old) => old?.filter((c) => c.id !== id) ?? null);
-      // The open chat is gone: show the one the server picks next.
-      if (id === currentId) {
-        onOpen(await api(agent).currentChat());
-      }
-    } catch (e) {
-      setError(errorText(e));
+  const act = (chat: ChatSummary, action: Exclude<RowAction, "rename">) => {
+    switch (action) {
+      case "pin":
+        return void actions.pin(chat, !chat.pinned);
+      case "archive":
+        return void actions.archive([chat], !chat.archived);
+      case "export":
+        return actions.download(chat);
+      case "delete":
+        return actions.remove([chat]);
     }
   };
 
-  // Out of the list it is in; search shows both, so it stays there, flipped.
-  const archive = async (id: string, value: boolean) => {
-    try {
-      await api(agent).archiveChat(id, value);
-      setChats(
-        (old) =>
-          (searching
-            ? old?.map((c) => (c.id === id ? { ...c, archived: value } : c))
-            : old?.filter((c) => c.id !== id)) ?? null
-      );
-      setError(null);
-      // The server moved on from it: show the chat it picks next.
-      if (value && id === currentId) onOpen(await api(agent).currentChat());
-    } catch (e) {
-      setError(errorText(e));
-    }
-  };
+  const all = [...pinned, ...(chats ?? [])];
+  const selected = all.filter((c) => picked?.has(c.id));
+  const toggle = (id: string) =>
+    setPicked((old) => {
+      const next = new Set(old);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
-  const rename = async (id: string, current: string) => {
-    const title = prompt("Rename conversation", current)?.trim();
-    if (!title || title === current) return;
-    if (title.length > CHAT_TITLE_LENGTH) {
-      setError(`Keep the title under ${CHAT_TITLE_LENGTH} characters.`);
-      return;
-    }
-    try {
-      await api(agent).renameChat(id, title);
-      setChats(
-        (old) => old?.map((c) => (c.id === id ? { ...c, title } : c)) ?? null
-      );
-      setError(null);
-    } catch (e) {
-      setError(errorText(e));
-    }
+  // Search results stay in relevance order, without headers.
+  // Rows outside a dated group show the full date (group null).
+  type Section = {
+    key: string;
+    label: string | null;
+    group: ChatGroup | null;
+    chats: ChatSummary[];
   };
+  const loose = (key: string, label: string | null, c: ChatSummary[]) => ({
+    key,
+    label,
+    group: null,
+    chats: c
+  });
+  const sections: Section[] = searching
+    ? [loose("results", null, chats ?? [])]
+    : [
+        ...(pinned.length ? [loose("pinned", "Pinned", pinned)] : []),
+        ...(archive
+          ? [loose("archive", null, chats ?? [])]
+          : groupChats(chats ?? [], openedAt).map(({ group, chats: c }) => ({
+              key: group,
+              label: CHAT_GROUP_LABELS[group],
+              group,
+              chats: c
+            })))
+      ];
 
   return (
     <>
@@ -135,41 +151,64 @@ export function HistoryPanel({
           if (closing && e.target === e.currentTarget) onClose();
         }}
       >
-        <div className="history-head">
-          <strong>{archived ? "Archived" : "History"}</strong>
-          <button
-            className="icon-btn"
-            aria-label="New chat"
-            title="New chat"
-            onClick={() => {
-              onNew();
-              close();
+        {picked ? (
+          <HistorySelectBar
+            count={selected.length}
+            archive={archive}
+            onArchive={() => {
+              void actions.archive(selected, !archive);
+              setPicked(null);
             }}
-          >
-            <Compose />
-          </button>
-          {!searchOpen && (
+            onDelete={() => {
+              actions.remove(selected);
+              setPicked(null);
+            }}
+            onCancel={() => setPicked(null)}
+          />
+        ) : (
+          <div className="history-head">
+            {archive && (
+              <button
+                className="icon-btn"
+                aria-label="Back to chats"
+                onClick={() => setArchive(false)}
+              >
+                <ChevronLeft />
+              </button>
+            )}
+            <strong>{archive ? "Archive" : "History"}</strong>
+            <button
+              className="link-btn"
+              disabled={all.length === 0}
+              onClick={() => setPicked(new Set())}
+            >
+              Select
+            </button>
             <button
               className="icon-btn"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search chats"
+              aria-label="New chat"
+              title="New chat"
+              onClick={() => {
+                onNew();
+                close();
+              }}
             >
-              <Search />
+              <Compose />
             </button>
-          )}
-          <button
-            className={archived ? "icon-btn on" : "icon-btn"}
-            aria-label="Archived chats"
-            aria-pressed={archived}
-            title={archived ? "Back to history" : "Archived chats"}
-            onClick={() => setArchived(!archived)}
-          >
-            <Archive />
-          </button>
-          <button className="icon-btn" onClick={close} aria-label="Close">
-            <X />
-          </button>
-        </div>
+            {!searchOpen && (
+              <button
+                className="icon-btn"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search chats"
+              >
+                <Search />
+              </button>
+            )}
+            <button className="icon-btn" onClick={close} aria-label="Close">
+              <X />
+            </button>
+          </div>
+        )}
         {searchOpen && (
           <div className="history-search-row">
             <input
@@ -196,26 +235,22 @@ export function HistoryPanel({
           </div>
         )}
         {error && <p className="error">{error}</p>}
-        {chats?.length === 0 && (
+        {chats?.length === 0 && pinned.length === 0 && (
           <p className="muted">
             {searching
               ? "No matching chats."
-              : archived
+              : archive
                 ? "Nothing archived."
                 : "No conversations yet."}
           </p>
         )}
         {!chats && !error && <p className="muted">Loading…</p>}
         <ul>
-          {/* Search results stay in relevance order, without headers. */}
-          {(searching
-            ? [{ group: null, chats: chats ?? [] }]
-            : groupChats(chats ?? [], openedAt)
-          ).map(({ group, chats: rows }) => (
-            <Fragment key={group ?? "results"}>
-              {group && (
+          {sections.map(({ key, label, group, chats: rows }) => (
+            <Fragment key={key}>
+              {label && (
                 <li className="history-group" aria-hidden="true">
-                  {CHAT_GROUP_LABELS[group]}
+                  {label}
                 </li>
               )}
               {rows.map((chat) => (
@@ -224,20 +259,35 @@ export function HistoryPanel({
                   chat={chat}
                   group={group}
                   current={chat.id === currentId}
+                  selected={picked ? picked.has(chat.id) : undefined}
                   onOpen={() => open(chat.id)}
-                  onRename={() => void rename(chat.id, chat.title)}
-                  onArchive={() => void archive(chat.id, !chat.archived)}
-                  onDelete={() => {
-                    if (confirm("Delete this conversation?")) {
-                      void remove(chat.id);
-                    }
+                  onToggle={() => toggle(chat.id)}
+                  onAction={(action) => {
+                    if (action !== "rename") act(chat, action);
                   }}
+                  onRename={(title) => void actions.rename(chat, title)}
                 />
               ))}
             </Fragment>
           ))}
           {hasMore && <HistoryMore onMore={more} />}
         </ul>
+        {!archive && !searching && !picked && (
+          <button
+            className="history-archive-link"
+            onClick={() => setArchive(true)}
+          >
+            <Archive /> Archived chats
+          </button>
+        )}
+        {actions.undo && (
+          <output className="history-undo">
+            <span>{actions.undo.text}</span>
+            <button className="link-btn" onClick={actions.undoDelete}>
+              Undo
+            </button>
+          </output>
+        )}
       </aside>
     </>
   );

@@ -8,6 +8,7 @@ import "@cot/chat/styles/chat.css";
 import "@cot/chat/styles/home.css";
 import "@cot/chat/styles/reply.css";
 import "@cot/chat/styles/history.css";
+import "@cot/chat/styles/tools.css";
 import "@cot/chat/styles/interaction.css";
 import "./page-bar.css";
 import { createRoot } from "react-dom/client";

@@ -1,0 +1,103 @@
+import SwiftUI
+import UIKit
+
+/// What a history row's menu and swipes offer (history-row-menu.tsx).
+enum HistoryRowAction {
+    case pin, rename, archive, export, delete
+}
+
+/// One chat in the history drawer: title and time on one line, a snippet
+/// below. Swipe left to delete or archive, right to pin; long-press for
+/// every action. While selecting, a tap checks it instead of opening it.
+/// Mirrors `history-row.tsx`.
+struct HistoryRowView: View {
+    let chat: ChatSummary
+    let time: String
+    let current: Bool
+    /// Set while selecting: whether this row is checked.
+    let picked: Bool?
+    let onTap: () -> Void
+    let onAction: (HistoryRowAction) -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 10) {
+                if let picked {
+                    Image(systemName: picked ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(picked ? Color.accentColor : .secondary)
+                }
+                // Title and time on one line, the title giving way.
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        // Where scheduled tasks run, apart from the user's chats.
+                        Text(chat.tasks ? "⏰ \(chat.title)" : chat.title)
+                            .font(.subheadline)
+                            .fontWeight(current ? .semibold : .regular)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Group {
+                            if chat.running {
+                                Text("Answering…").fontWeight(.semibold).foregroundStyle(.tint)
+                            } else {
+                                Text(time).foregroundStyle(.secondary).monospacedDigit()
+                            }
+                        }
+                        .font(.caption)
+                    }
+                    if let snippet = chat.snippet, !snippet.isEmpty {
+                        Text(snippet).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .foregroundStyle(.primary)
+        // No dividers between chats, like the web list.
+        .listRowInsets(EdgeInsets())
+        .listRowSeparator(.hidden)
+        .listRowBackground(current ? Color(.secondarySystemBackground) : nil)
+        // Delete stays first, so a full swipe still deletes.
+        .swipeActions(edge: .trailing) {
+            Button("Delete", role: .destructive) { onAction(.delete) }
+            Button(chat.archived ? "Unarchive" : "Archive", systemImage: "archivebox") {
+                onAction(.archive)
+            }
+            .tint(.indigo)
+        }
+        .swipeActions(edge: .leading) {
+            if !chat.archived {
+                Button(chat.pinned ? "Unpin" : "Pin", systemImage: chat.pinned ? "pin.slash" : "pin") {
+                    onAction(.pin)
+                }
+                .tint(.orange)
+            }
+        }
+        .contextMenu {
+            if !chat.archived {
+                Button(chat.pinned ? "Unpin" : "Pin", systemImage: chat.pinned ? "pin.slash" : "pin") {
+                    onAction(.pin)
+                }
+            }
+            Button("Rename", systemImage: "pencil") { onAction(.rename) }
+            Button(chat.archived ? "Unarchive" : "Archive", systemImage: "archivebox") {
+                onAction(.archive)
+            }
+            Button("Export", systemImage: "square.and.arrow.up") { onAction(.export) }
+            Button("Delete", systemImage: "trash", role: .destructive) { onAction(.delete) }
+        }
+    }
+}
+
+/// The system share sheet for files (Export).
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context _: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_: UIActivityViewController, context _: Context) {}
+}

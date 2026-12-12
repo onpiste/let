@@ -104,6 +104,11 @@
   font-weight: 500;
   font-size: 14px;
 }
+/* The one irreversible action: deleting the account. */
+.primary-btn.danger-btn {
+  background: var(--danger);
+  color: #fff;
+}
 .primary-btn:disabled {
   opacity: 0.6;
   cursor: default;
@@ -209,4 +214,18 @@
 .callout.warn {
   background: color-mix(in srgb, var(--warn) 14%, transparent);
   color: var(--text);
+}
+
+/* Avatar and name side by side; the avatar box fits one emoji or initials. */
+.persona-row {
+  display: flex;
+  gap: 12px;
+}
+.persona-row .grow {
+  flex: 1;
+}
+.card .persona-avatar input {
+  width: 64px;
+  text-align: center;
+  font-size: 18px;
 }

@@ -57,5 +57,11 @@ export function chatSocketPath(chatId: string) {
   return `sub/${ASSISTANT.chatPath}/${encodeURIComponent(chatId)}`;
 }
 
+/**
+ * Everything the account holds as one JSON download (`AccountExport`):
+ * a GET with the session, like the rest of `/chat`.
+ */
+export const ACCOUNT_EXPORT_PATH = `/${ASSISTANT.basePath}/export`;
+
 /** Where MCP servers send the user back after OAuth; routed like `/chat`. */
 export const MCP_CALLBACK_PATH = `${ASSISTANT.basePath}/mcp-callback`;

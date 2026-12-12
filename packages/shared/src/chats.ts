@@ -17,15 +17,57 @@ export type ChatSummary = {
   archived: boolean;
   /** The assistant is answering in this chat right now. */
   running: boolean;
+  /** Kept at the top of the list (`updateChat`). */
+  pinned?: boolean;
   /** From `searchChats`: the text around the first match. */
   snippet?: string;
 };
 
 /**
  * One page of the history list (`listChatPage`). Pass `next` back to get the
- * page after it; null means this was the last one.
+ * page after it; null means this was the last one. Pinned chats come apart,
+ * all of them, with the first page only; `chats` never holds them, nor
+ * archived ones.
  */
-export type ChatPage = { chats: ChatSummary[]; next: string | null };
+export type ChatPage = {
+  chats: ChatSummary[];
+  next: string | null;
+  pinned?: ChatSummary[];
+};
+
+/** What `updateChat` changes; a field left out stays as it is. */
+export type ChatChanges = { pinned?: boolean; archived?: boolean };
+
+/** Callable arguments arrive untyped from the client. */
+export function checkChatChanges(value: unknown): ChatChanges {
+  if (typeof value !== "object" || value === null) {
+    throw new Error("Bad chat changes.");
+  }
+  const { pinned, archived } = value as Record<string, unknown>;
+  const flag = (v: unknown) => v === undefined || typeof v === "boolean";
+  if (!flag(pinned) || !flag(archived)) throw new Error("Bad chat changes.");
+  return {
+    ...(typeof pinned === "boolean" && { pinned }),
+    ...(typeof archived === "boolean" && { archived })
+  };
+}
+
+/**
+ * The conversation a new chat offers to pick up again: the newest one with
+ * something in it, other than the open chat and the scheduled-tasks chat.
+ * Pinned chats count too, by their date.
+ */
+export function chatToContinue(
+  page: ChatPage,
+  openId: string | null
+): ChatSummary | null {
+  let best: ChatSummary | null = null;
+  for (const chat of [...(page.pinned ?? []), ...page.chats]) {
+    if (chat.id === openId || chat.tasks || !chat.title.trim()) continue;
+    if (!best || chat.updatedAt > best.updatedAt) best = chat;
+  }
+  return best;
+}
 
 /** How many chats `listChatPage` returns at a time. */
 export const CHAT_PAGE_SIZE = 30;
@@ -89,17 +131,45 @@ type MessagePart = { type: string; text?: string };
 
 /**
  * A user message's parts with its typed text replaced by `text`, for
- * `editMessage`: attachments, including text files pasted inline, stay.
+ * `editMessage`. Attachments, including text files pasted inline, stay,
+ * unless `keep` lists which to keep: indices into the message's files in
+ * the order they appear (a file part counts one, each inline file one).
  */
-export function editedParts<P extends MessagePart>(parts: P[], text: string) {
-  const kept: (P | { type: "text"; text: string })[] = parts.flatMap((part) => {
-    if (part.type !== "text" || typeof part.text !== "string") return [part];
-    const files = [...part.text.matchAll(INLINE_FILE)].map((m) => m[0]);
+export function editedParts<P extends MessagePart>(
+  parts: P[],
+  text: string,
+  keep?: number[]
+) {
+  let file = 0;
+  const kept = (): boolean => {
+    const index = file++;
+    return keep === undefined || keep.includes(index);
+  };
+  const out: (P | { type: "text"; text: string })[] = parts.flatMap((part) => {
+    if (part.type !== "text" || typeof part.text !== "string") {
+      return part.type === "file" && !kept() ? [] : [part];
+    }
+    const files = [...part.text.matchAll(INLINE_FILE)]
+      .map((m) => m[0])
+      .filter(() => kept());
     return files.length ? [{ ...part, text: files.join("") }] : [];
   });
   const typed = text.trim();
-  if (typed) kept.push({ type: "text", text: typed });
-  return kept;
+  if (typed) out.push({ type: "text", text: typed });
+  return out;
+}
+
+/** Callable arguments arrive untyped: the file indices an edit keeps. */
+export function checkKeptFiles(value: unknown): number[] | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (
+    !Array.isArray(value) ||
+    value.length > 100 ||
+    !value.every((i) => Number.isInteger(i) && i >= 0)
+  ) {
+    throw new Error("Bad file list.");
+  }
+  return value as number[];
 }
 
 /** Longest query `searchChats` accepts. */

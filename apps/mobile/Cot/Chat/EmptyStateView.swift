@@ -26,12 +26,19 @@ func greeting(for name: String, at date: Date = Date()) -> String {
     return "\(text.dropLast()), \(name)?"
 }
 
-/// The new-chat screen (empty-state.tsx): spark and greeting centred,
-/// starter prompts above the composer. ChatView draws `HomeGlow` behind
+/// The new-chat screen (empty-state.tsx): the assistant's mark and a
+/// greeting centred, starter prompts above the composer, led by the last
+/// conversation to pick it up again. ChatView draws `HomeGlow` behind
 /// it. Each new chat shows it afresh, so the entrance plays each time.
 struct EmptyStateView: View {
     let user: User
+    /// The assistant's name and avatar from settings ("" shows the spark).
+    let name: String
+    let avatar: String
+    /// The conversation to offer to continue, if any.
+    let recent: ChatSummary?
     let onSuggestion: (String) -> Void
+    let onContinue: (String) -> Void
 
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -40,9 +47,7 @@ struct EmptyStateView: View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 24)
             VStack(spacing: 8) {
-                CotMark()
-                    .fill(Glow.gradient)
-                    .frame(width: 44, height: 44)
+                mark
                     .scaleEffect(shown || reduceMotion ? 1 : 0.3)
                     .rotationEffect(.degrees(shown || reduceMotion ? 0 : -120))
                     .opacity(shown ? 1 : 0)
@@ -52,7 +57,7 @@ struct EmptyStateView: View {
                     .font(.system(.largeTitle, design: .serif, weight: .medium))
                     .modifier(FocusIn(shown: shown, still: reduceMotion))
                     .animation(entrance(0.7, delay: 0.3), value: shown)
-                Text("I'm Cot, your personal assistant. What's on your mind?")
+                Text("I'm \(name), your personal assistant. What's on your mind?")
                     .foregroundStyle(.secondary)
                     .modifier(FocusIn(shown: shown, still: reduceMotion))
                     .animation(entrance(0.7, delay: 0.38), value: shown)
@@ -61,13 +66,14 @@ struct EmptyStateView: View {
             .frame(maxWidth: .infinity)
             Spacer(minLength: 32)
             VStack(alignment: .leading, spacing: 2) {
-                ForEach(Array(suggestions.enumerated()), id: \.offset) { i, item in
-                    Button { onSuggestion(item.text) } label: {
+                ForEach(Array(rows.enumerated()), id: \.offset) { i, item in
+                    Button(action: item.action) {
                         HStack(spacing: 14) {
                             Image(systemName: item.icon)
                                 .foregroundStyle(.secondary)
                                 .frame(width: 22)
                             Text(item.text)
+                                .lineLimit(item.oneLine ? 1 : nil)
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                         }
@@ -87,6 +93,44 @@ struct EmptyStateView: View {
         // list's vertical padding, so an empty chat doesn't scroll.
         .containerRelativeFrame(.vertical) { height, _ in height - 24 }
         .onAppear { shown = true }
+    }
+
+    /// The user's avatar in a soft disc, else the spark (home.css `.home-avatar`).
+    @ViewBuilder private var mark: some View {
+        if avatar.isEmpty {
+            CotMark()
+                .fill(Glow.gradient)
+                .frame(width: 44, height: 44)
+        } else {
+            Text(avatar)
+                .font(.system(size: 28))
+                .frame(width: 56, height: 56)
+                .background(.regularMaterial, in: Circle())
+                .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private struct Row {
+        let text: String
+        let icon: String
+        /// The continue row keeps to one line; prompts wrap.
+        let oneLine: Bool
+        let action: () -> Void
+    }
+
+    /// The continue row, then the starter prompts.
+    private var rows: [Row] {
+        var rows = suggestions.map { item in
+            Row(text: item.text, icon: item.icon, oneLine: false) { onSuggestion(item.text) }
+        }
+        if let recent {
+            let row = Row(text: "Continue “\(recent.title)”", icon: "arrowshape.turn.up.left", oneLine: true) {
+                onContinue(recent.id)
+            }
+            rows.insert(row, at: 0)
+        }
+        return rows
     }
 
     private func entrance(_ duration: Double, delay: Double) -> Animation {

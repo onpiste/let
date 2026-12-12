@@ -1,0 +1,243 @@
+/* The chat's tools beyond sending: versions, feedback, find, the model
+   pill, drag-and-drop, and the history drawer's archive, select and undo. */
+
+/* "‹ 2/3 ›" under an edited or regenerated message (version-nav.tsx). */
+.version-nav {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.version-nav .msg-action {
+  width: 22px;
+}
+.version-nav .msg-action:disabled {
+  opacity: 0.35;
+}
+/* A thumb that's been given stays lit. */
+.msg-action.on {
+  color: var(--accent);
+}
+/* Delete waiting for its second press. */
+.msg-action.armed {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+/* Above the messages: the model pill, or the find bar in its place. */
+.chat-bar {
+  display: flex;
+  justify-content: center;
+  min-height: 36px;
+  padding: 4px 12px 0;
+}
+.model-pill select {
+  max-width: 60vw;
+  padding: 4px 26px 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a756c' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 9px center;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  appearance: none;
+}
+.model-pill select:hover {
+  color: var(--text);
+}
+
+.find-bar {
+  display: flex;
+  width: min(100%, 520px);
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  animation: fade-in 0.15s ease;
+}
+.find-bar input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}
+.find-bar input:focus-visible {
+  outline: none;
+}
+.find-count {
+  min-width: 3em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.find-bar .icon-btn:disabled {
+  opacity: 0.35;
+}
+::highlight(find) {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: inherit;
+}
+/* The current match. */
+.message.found {
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* Shown while files are dragged over the page (use-file-drop.ts). */
+.drop-zone {
+  position: fixed;
+  inset: 12px;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+  pointer-events: none;
+  animation: fade-in 0.12s ease;
+}
+
+/* History drawer: rename in place, select, pins, the archive, undo. */
+.history .link-btn {
+  color: var(--muted);
+  font-size: 14px;
+}
+.history .link-btn:disabled {
+  opacity: 0.4;
+}
+.history .link-btn.danger {
+  color: var(--danger);
+}
+@media (hover: hover) and (pointer: fine) {
+  .history .link-btn:not(:disabled, .danger):hover {
+    color: var(--text);
+  }
+}
+.history-rename {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+}
+.history-check {
+  margin-right: 8px;
+  pointer-events: none;
+}
+.history li.picked {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.history-pin {
+  display: inline-flex;
+  margin-right: 4px;
+  color: var(--muted);
+  vertical-align: -1px;
+}
+.history-archive-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .history-archive-link:hover {
+    background: var(--bg);
+    color: var(--text);
+  }
+}
+.history-undo {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+  animation: fade-in 0.15s ease;
+}
+.history-undo .link-btn {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Reply tools (reply-error.tsx, regenerate-menu.tsx, Continue,
+   selection-quote.tsx) ────────────────────────────────────────────── */
+.reply-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  font-size: 14px;
+}
+.reply-error-retry,
+.continue-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.continue-btn {
+  margin-top: 6px;
+}
+
+/* A native select laid over the chevron, so the menu is the system's. */
+.regen-menu {
+  position: relative;
+}
+.regen-menu select {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+/* Floats over the transcript, above the selected words. */
+.scroll {
+  position: relative;
+}
+.selection-quote {
+  position: absolute;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+  animation: fade-in 0.12s ease;
+}

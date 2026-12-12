@@ -34,6 +34,7 @@ type ChatRow = {
   updated_at: string;
   running_since: number | null;
   archived_at: number | null;
+  pinned: number | null;
 };
 
 /** The first user text (or attached file name), for the history list. */
@@ -67,9 +68,19 @@ export function checkChatId(id: unknown): asserts id is string {
  * Stamps each assistant reply with `createdAt` (epoch ms) when its stream
  * starts, so clients can show the time after a long pause. A resumed turn
  * keeps the stamp it already has (Think does not overwrite existing keys).
+ * A reply cut off at the length limit is marked `truncated` as it ends.
  */
-export function stampCreatedAt({ part }: { part: { type: string } }) {
-  return part.type === "start" ? { createdAt: Date.now() } : undefined;
+export function stampCreatedAt({
+  part
+}: {
+  part: { type: string; finishReason?: unknown };
+}) {
+  if (part.type === "start") return { createdAt: Date.now() };
+  // Cut off at the length limit: clients offer Continue (`replyTruncated`).
+  if (part.type === "finish" && part.finishReason === "length") {
+    return { truncated: true };
+  }
+  return undefined;
 }
 
 /**
@@ -113,6 +124,9 @@ export class ChatHistory {
     }
     if (!columns.some((column) => column.name === "archived_at")) {
       this.host.sql`ALTER TABLE chats ADD COLUMN archived_at INTEGER`;
+    }
+    if (!columns.some((column) => column.name === "pinned")) {
+      this.host.sql`ALTER TABLE chats ADD COLUMN pinned INTEGER`;
     }
     this.index.ensure();
   }
@@ -239,22 +253,40 @@ export class ChatHistory {
    */
   archive(id: string, archived: boolean) {
     if (!this.ids().has(id)) throw new Error("That chat no longer exists.");
-    this.host.sql`UPDATE chats SET archived_at = ${archived ? Date.now() : null}
+    // An archived chat leaves the pinned ones too.
+    this.host
+      .sql`UPDATE chats SET archived_at = ${archived ? Date.now() : null},
+      pinned = CASE WHEN ${archived ? 1 : 0} = 1 THEN NULL ELSE pinned END
       WHERE id = ${id}`;
     if (archived && id === this.activeId()) this.setActive(crypto.randomUUID());
+  }
+
+  /** Keeps a chat at the top of the list, or not. */
+  pin(id: string, pinned: boolean) {
+    if (!this.ids().has(id)) throw new Error("That chat no longer exists.");
+    this.host.sql`UPDATE chats SET pinned = ${pinned ? 1 : null}
+      WHERE id = ${id}`;
   }
 
   /** Every chat not archived, newest first. */
   list(): ChatSummary[] {
     return this.summaries(this.host.sql<ChatRow>`
-      SELECT id, title, updated_at, running_since, archived_at FROM chats
-      WHERE archived_at IS NULL
+      SELECT id, title, updated_at, running_since, archived_at, pinned
+      FROM chats WHERE archived_at IS NULL
       ORDER BY updated_at DESC, id DESC`);
+  }
+
+  /** Every chat, archived ones too, newest first (search, export). */
+  all(): ChatSummary[] {
+    return this.summaries(this.host.sql<ChatRow>`
+      SELECT id, title, updated_at, running_since, archived_at, pinned
+      FROM chats ORDER BY updated_at DESC, id DESC`);
   }
 
   /**
    * One page of the history list, or of the archived chats, after `cursor`
-   * (the `listChatPage` callable). Keyset paging: a chat updated meanwhile
+   * (the `listChatPage` callable). Pinned chats are left out of the list
+   * and sent apart, all of them, with its first page. Keyset paging: a chat updated meanwhile
    * moves to the top rather than shifting every later page.
    */
   page(cursor: unknown, archived: boolean): ChatPage {
@@ -262,23 +294,29 @@ export class ChatHistory {
     // One extra row says whether another page follows.
     const limit = CHAT_PAGE_SIZE + 1;
     const flag = archived ? 1 : 0;
+    // Archived chats are never pinned, so this only filters the main list.
     const rows = after
       ? this.host.sql<ChatRow>`
-          SELECT id, title, updated_at, running_since, archived_at FROM chats
-          WHERE (archived_at IS NOT NULL) = ${flag}
+          SELECT id, title, updated_at, running_since, archived_at, pinned
+          FROM chats
+          WHERE (archived_at IS NOT NULL) = ${flag} AND pinned IS NULL
             AND (updated_at < ${after.updatedAt}
               OR (updated_at = ${after.updatedAt} AND id < ${after.id}))
           ORDER BY updated_at DESC, id DESC LIMIT ${limit}`
       : this.host.sql<ChatRow>`
-          SELECT id, title, updated_at, running_since, archived_at FROM chats
-          WHERE (archived_at IS NOT NULL) = ${flag}
+          SELECT id, title, updated_at, running_since, archived_at, pinned
+          FROM chats
+          WHERE (archived_at IS NOT NULL) = ${flag} AND pinned IS NULL
           ORDER BY updated_at DESC, id DESC LIMIT ${limit}`;
     const chats = this.summaries(rows.slice(0, CHAT_PAGE_SIZE));
     const last = chats.at(-1);
-    return {
-      chats,
-      next: rows.length > CHAT_PAGE_SIZE && last ? chatCursor(last) : null
-    };
+    const next = rows.length > CHAT_PAGE_SIZE && last ? chatCursor(last) : null;
+    if (after || archived) return { chats, next };
+    const pinned = this.summaries(this.host.sql<ChatRow>`
+      SELECT id, title, updated_at, running_since, archived_at, pinned
+      FROM chats WHERE pinned IS NOT NULL AND archived_at IS NULL
+      ORDER BY updated_at DESC, id DESC`);
+    return { chats, next, pinned };
   }
 
   private summaries(rows: ChatRow[]): ChatSummary[] {
@@ -294,7 +332,8 @@ export class ChatHistory {
       archived: row.archived_at !== null,
       running:
         row.running_since !== null &&
-        now - row.running_since < RUNNING_TIMEOUT_MS
+        now - row.running_since < RUNNING_TIMEOUT_MS,
+      ...(row.pinned !== null && { pinned: true })
     }));
   }
 
@@ -322,9 +361,7 @@ export class ChatHistory {
    */
   find(query: unknown): ChatSummary[] {
     const needle = checkQuery(query);
-    const all = this.summaries(this.host.sql<ChatRow>`
-      SELECT id, title, updated_at, running_since, archived_at FROM chats
-      ORDER BY updated_at DESC, id DESC`);
+    const all = this.all();
     if (!needle) return all;
     const texts = this.index.firstMatches(needle);
     const results: ChatSummary[] = [];

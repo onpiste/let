@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   appendChats,
   chatCursor,
+  chatToContinue,
   checkChatTitle,
   editedParts,
   parseChatCursor,
@@ -125,5 +126,27 @@ describe("editedParts", () => {
 
   it("drops the text when the edit is blank", () => {
     expect(editedParts([{ type: "text", text: "old" }], "  ")).toEqual([]);
+  });
+});
+
+describe("chatToContinue", () => {
+  it("offers the newest other chat, pinned ones included", () => {
+    const page = {
+      chats: [chat("open", "2026-11-03T10:00:00.000Z"), chat("older")],
+      pinned: [chat("pinned", "2026-11-02T10:00:00.000Z")],
+      next: null
+    };
+    expect(chatToContinue(page, "open")?.id).toBe("pinned");
+  });
+
+  it("skips the tasks chat and untitled chats", () => {
+    const page = {
+      chats: [
+        { ...chat("tasks", "2026-11-05T10:00:00.000Z"), tasks: true },
+        { ...chat("blank", "2026-11-04T10:00:00.000Z"), title: " " }
+      ],
+      next: null
+    };
+    expect(chatToContinue(page, null)).toBeNull();
   });
 });

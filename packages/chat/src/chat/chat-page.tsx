@@ -2,10 +2,13 @@ import type { MCPServersState } from "agents";
 import { useAgent } from "agents/react";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
-import { ASSISTANT, type ServerEvent, type User } from "@cot/shared";
+import {
+  ASSISTANT,
+  type PublicSettings,
+  type ServerEvent,
+  type User
+} from "@cot/shared";
 
-import { Calendar, Clock, Gear, LogOut, Mail, Plus } from "../components/icons";
-import { ThemeToggle } from "../components/theme-toggle";
 import { api } from "../lib/assistant-rpc";
 import { loadChatCache } from "../lib/chat-cache";
 import { socketOptions } from "../lib/connection";
@@ -19,9 +22,12 @@ import { ChatPane } from "./chat-pane";
 import { HistoryPanel } from "./history-panel";
 import { NoticeToast, type Notice } from "./notice-toast";
 import { mcpToolLabels } from "./tool-chip";
+import { TopBar } from "./topbar";
 import { useHostChat } from "./use-host-chat";
+import { useRecentChat } from "./use-recent-chat";
 import { useReconnectOnResume } from "./use-reconnect";
 import { useResearchJobs } from "./use-research-jobs";
+import { useShortcuts } from "./use-shortcuts";
 import { useUnreadEmails } from "./use-unread-emails";
 
 export function ChatPage({
@@ -56,7 +62,17 @@ export function ChatPage({
   const [chatId, setChatId] = useState(
     () => loadChatCache(user.id)?.chatId ?? null
   );
-  const [historyOpen, setHistoryOpen] = useState(false);
+  /** Closed, or open on the list or on its search box. */
+  const [historyOpen, setHistoryOpen] = useState<false | "list" | "search">(
+    false
+  );
+  /** Opens the open chat's find bar; a history search hands its words on. */
+  const [findRequest, setFindRequest] = useState<{
+    chatId: string | null;
+    query: string;
+  } | null>(null);
+  const findInChat = () => setFindRequest({ chatId, query: "" });
+  const [settings, setSettings] = useState<PublicSettings | null>(null);
   const [toast, setToast] = useState<Notice | null>(null);
   // Every warning the user sees is also a log line, so a report like "it
   // said X" can be found later.
@@ -155,6 +171,12 @@ export function ChatPage({
     setUpPush();
     loadResearch(api(agent));
     loadUnread(api(agent));
+    api(agent)
+      .getSettings()
+      .then(setSettings)
+      .catch((e: unknown) =>
+        devLog.warn("chat", "Loading settings failed", { error: String(e) })
+      );
   }, [connected, setUpPush, loadResearch, loadUnread, agent]);
 
   // On the first connection, open the chat last used on any device.
@@ -185,6 +207,19 @@ export function ChatPage({
         })
       );
 
+  /** A chat from the history; from a search, its words are found in it. */
+  const openChat = (id: string, query?: string) => {
+    setChatId(id);
+    setFindRequest(query ? { chatId: id, query } : null);
+  };
+
+  useShortcuts({
+    newChat: startNewChat,
+    searchChats: () => setHistoryOpen("search"),
+    findInChat
+  });
+
+  const recent = useRecentChat(agent, connected, chatId);
   const dismissToast = useCallback(() => setToast(null), []);
   const paneHost = useHostChat(agent, host, setChatId, setToast);
   const askForNotifications = useCallback(
@@ -194,80 +229,25 @@ export function ChatPage({
 
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="flex items-center gap-1">
-          <button
-            className="icon-btn"
-            onClick={() => setHistoryOpen(!historyOpen)}
-            aria-label="History"
-            title="History"
-          >
-            <Clock />
-          </button>
-          <span
-            className={`status ${connected ? "on" : "off"}`}
-            title={connected ? "Connected" : "Reconnecting…"}
-          />
-        </div>
-        <div className="flex items-center gap-1">
-          <button
-            className="icon-btn"
-            onClick={startNewChat}
-            aria-label="New chat"
-            title="New chat"
-          >
-            <Plus />
-          </button>
-          <ThemeToggle />
-          <button
-            className="icon-btn badge-host"
-            onClick={() => onOpenEmail(null)}
-            aria-label={
-              emails.unread > 0 ? `Inbox, ${emails.unread} unread` : "Inbox"
-            }
-            title="Inbox"
-          >
-            <Mail />
-            {emails.unread > 0 && (
-              <span className="badge">
-                {emails.unread > 99 ? "99+" : emails.unread}
-              </span>
-            )}
-          </button>
-          <button
-            className="icon-btn"
-            onClick={onOpenTasks}
-            aria-label="Tasks"
-            title="Tasks"
-          >
-            <Calendar />
-          </button>
-          <button
-            className="icon-btn"
-            onClick={onOpenSettings}
-            aria-label="Settings"
-            title="Settings"
-          >
-            <Gear />
-          </button>
-          {onSignOut && (
-            <button
-              className="icon-btn"
-              onClick={onSignOut}
-              aria-label="Sign out"
-              title={`Sign out ${user.email}`}
-            >
-              <LogOut />
-            </button>
-          )}
-        </div>
-      </header>
+      <TopBar
+        connected={connected}
+        unread={emails.unread}
+        signOutLabel={`Sign out ${user.email}`}
+        onHistory={() => setHistoryOpen(historyOpen ? false : "list")}
+        onNewChat={startNewChat}
+        onFind={findInChat}
+        onInbox={() => onOpenEmail(null)}
+        onTasks={onOpenTasks}
+        onSettings={onOpenSettings}
+        onSignOut={onSignOut}
+      />
 
       {historyOpen && (
         <HistoryPanel
           agent={agent}
           currentId={chatId}
-          onOpen={setChatId}
+          startSearching={historyOpen === "search"}
+          onOpen={openChat}
           onNew={startNewChat}
           onClose={() => setHistoryOpen(false)}
         />
@@ -282,6 +262,11 @@ export function ChatPage({
             chatId={chatId}
             draft={draft}
             host={paneHost}
+            settings={settings}
+            recent={recent}
+            onOpenChat={openChat}
+            // Only for the chat it was asked in.
+            findRequest={findRequest?.chatId === chatId ? findRequest : null}
             research={research.jobs}
             toolLabels={mcpLabels}
             onNotice={setToast}

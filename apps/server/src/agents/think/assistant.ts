@@ -1,22 +1,20 @@
-import { Think } from "@cloudflare/think";
 import type { ThinkMessengers } from "@cloudflare/think/messengers";
 import { callable, getCurrentAgent } from "agents";
 import type { LanguageModel, UIMessage } from "ai";
 
-import {
-  toPublicSettings,
-  type AssistantRpc,
-  type EmailPolicy,
-  type PushDevice,
-  type SettingsPatch,
-  type Skill,
-  type WebPushSubscription
+import type {
+  AssistantRpc,
+  EmailPolicy,
+  PushDevice,
+  WebPushSubscription
 } from "@cot/shared";
 
 import { EmailFeature } from "../../integrations/email/feature";
 import { OwnerPush } from "../../integrations/push";
 import { TelegramChannel } from "../../integrations/telegram/channel";
 import { log } from "../../log/logger";
+import { deleteAccount, exportAccount, type AccountHost } from "./account";
+import { AssistantProfile } from "./assistant-profile";
 import { Chat } from "./chat";
 import { ChatDirectory } from "./chat-directory";
 import { ChatServices } from "./chat-services";
@@ -25,14 +23,12 @@ import { ChatHistory } from "./history";
 import { languageModelFor, modelFor } from "./model";
 import { notifyOwner, reminderNotice, researchNotice } from "./notices";
 import { ResearchJobs } from "./research-jobs";
-import { deleteSkill, saveSkill } from "./skill-save";
-import { AssistantStore } from "./store";
 import { Tasks } from "./tasks";
 
 /**
  * A personal assistant. Each signed-in Google account gets its own Durable
  * Object instance, which keeps that person's settings, long-term memories,
- * skills, scheduled reminders and the catalog of their chats.
+ * skills (those three in assistant-profile.ts), scheduled reminders and the catalog of their chats.
  *
  * Each conversation is a `Chat` agent (chat.ts), a facet of this one, so
  * several can answer at once; they reach back for the user's state through
@@ -43,12 +39,8 @@ import { Tasks } from "./tasks";
  *
  * Only the signed-in owner can reach an instance (see http/router.ts).
  */
-export class Assistant extends Think<Env> implements AssistantRpc {
+export class Assistant extends AssistantProfile implements AssistantRpc {
   // Getters, not fields: Think calls getMessengers() before field init.
-  private get store() {
-    return new AssistantStore(this);
-  }
-
   private get telegram() {
     return new TelegramChannel({
       env: this.env,
@@ -160,6 +152,11 @@ export class Assistant extends Think<Env> implements AssistantRpc {
   }
 
   @callable()
+  async updateChat(id: string, changes: unknown) {
+    return this.chats.update(id, changes);
+  }
+
+  @callable()
   async searchChats(query: string) {
     return this.chats.find(query);
   }
@@ -216,33 +213,34 @@ export class Assistant extends Think<Env> implements AssistantRpc {
     return new Tasks(this).remove(id);
   }
 
-  // ── Settings (callables) ────────────────────────────────────────────
+  // ── Account (callable + Worker RPC) ─────────────────────────────────
 
-  @callable()
-  async getSettings() {
-    return toPublicSettings(this.store.getSettings());
+  private get account(): AccountHost {
+    return {
+      env: this.env,
+      owner: this.name,
+      store: this.store,
+      chats: this.chats,
+      telegram: this.telegram,
+      apps: this.connectors.apps,
+      storage: this.ctx.storage
+    };
+  }
+
+  /**
+   * Everything the account holds, as JSON, for the Worker's export
+   * download. A string: messages aren't typed for DO RPC.
+   */
+  async exportData() {
+    this.store.ensureTables();
+    return JSON.stringify(await exportAccount(this.account));
   }
 
   @callable()
-  async updateSettings(patch: SettingsPatch) {
-    return toPublicSettings(this.store.updateSettings(patch));
-  }
-
-  // ── Skills (callables) ──────────────────────────────────────────────
-
-  @callable()
-  async listSkills() {
-    return this.store.listSkills();
-  }
-
-  @callable()
-  async saveSkill(skill: Skill) {
-    return saveSkill(this.store, skill);
-  }
-
-  @callable()
-  async deleteSkill(name: string) {
-    return deleteSkill(this.store, name);
+  async deleteAccount() {
+    await deleteAccount(this.account);
+    // Start afresh: nothing in memory may outlive the deleted storage.
+    setTimeout(() => this.ctx.abort("Account deleted"), 500);
   }
 
   // ── Connectors (callables): MCP servers and one-tap apps ──────────

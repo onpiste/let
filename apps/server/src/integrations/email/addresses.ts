@@ -37,6 +37,14 @@ export class EmailAddresses extends DurableObject<Env> {
     return candidates.find((alias) => this.claim(alias, userId)) ?? null;
   }
 
+  /** Frees the account's alias, when the account is deleted. */
+  release(userId: string) {
+    this.ctx.storage.sql.exec(
+      "DELETE FROM addresses WHERE user_id = ?",
+      userId
+    );
+  }
+
   userFor(alias: string) {
     return (
       this.ctx.storage.sql

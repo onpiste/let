@@ -23,13 +23,8 @@ struct MarkdownView: View {
             Text(inline(text))
                 .font(level == 1 ? .title2.bold() : level == 2 ? .title3.bold() : .headline)
                 .padding(.top, 4)
-        case let .code(_, text):
-            ScrollView(.horizontal, showsIndicators: false) {
-                Text(text)
-                    .font(.system(.footnote, design: .monospaced))
-                    .padding(12)
-            }
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        case let .code(language, text):
+            CodeBlockView(language: language, text: text)
         case let .bullets(items):
             list(items) { _ in "•" }
         case let .numbered(items):

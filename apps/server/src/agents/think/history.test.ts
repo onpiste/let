@@ -70,3 +70,29 @@ describe("archiving chats", () => {
     expect(() => history().archive("gone", true)).toThrow(/no longer exists/);
   });
 });
+
+describe("pinning chats", () => {
+  it("lists pinned chats apart, with the first page only", () => {
+    const chats = history();
+    chats.record("a", said("first"), false);
+    chats.record("b", said("second"), false);
+    chats.pin("a", true);
+    const page = chats.page(null, false);
+    expect(page.chats.map((c) => c.id)).toEqual(["b"]);
+    expect(page.pinned).toMatchObject([{ id: "a", pinned: true }]);
+    expect(chats.page(null, true).pinned).toBeUndefined();
+
+    chats.pin("a", false);
+    expect(chats.page(null, false).pinned).toEqual([]);
+  });
+
+  it("unpins a chat it archives", () => {
+    const chats = history();
+    chats.record("a", said("hello"), false);
+    chats.pin("a", true);
+    chats.archive("a", true);
+    chats.archive("a", false);
+    expect(chats.page(null, false).pinned).toEqual([]);
+    expect(chats.list()[0]?.pinned).toBeUndefined();
+  });
+});

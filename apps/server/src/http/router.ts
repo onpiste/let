@@ -1,10 +1,12 @@
 import { getAgentByName, routeSubAgentRequest } from "agents";
 
 import {
+  ACCOUNT_EXPORT_PATH,
   ASSISTANT,
   AUTH_ROUTES,
   BROWSER_LINK_ROUTE,
   DEV_LOG_ROUTES,
+  exportFileName,
   KNOWLEDGE_ROUTE,
   LLM_CHAT_COMPLETIONS_ROUTE,
   TRANSCRIBE_ROUTE
@@ -123,6 +125,15 @@ export const router = {
           }
           return await routeSubAgentRequest(request, agent, {
             fromPath: `/${segments.slice(2).join("/")}`
+          });
+        }
+        if (url.pathname === ACCOUNT_EXPORT_PATH) {
+          return new Response(await agent.exportData(), {
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Content-Disposition": `attachment; filename="${exportFileName(new Date())}"`,
+              "Cache-Control": "no-store"
+            }
           });
         }
         if (request.headers.get("Upgrade") === "websocket") {

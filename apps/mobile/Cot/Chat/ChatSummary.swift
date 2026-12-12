@@ -10,14 +10,18 @@ struct ChatSummary: Decodable, Identifiable, Equatable {
     let active: Bool
     /// The chat scheduled tasks run in, apart from the user's own chats.
     let tasks: Bool
-    /// Moved out of the history list with `archiveChat`; changed in place.
+    /// Moved out of the history list (`updateChat`); changed in place.
     var archived: Bool
     /// The assistant is still answering in this chat.
     let running: Bool
+    /// Kept at the top of the list (`updateChat`).
+    var pinned: Bool
     /// From `searchChats`: the text around the first match.
     let snippet: String?
 
-    private enum Keys: String, CodingKey { case id, title, updatedAt, active, tasks, archived, running, snippet }
+    private enum Keys: String, CodingKey {
+        case id, title, updatedAt, active, tasks, running, pinned, archived, snippet
+    }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -26,9 +30,10 @@ struct ChatSummary: Decodable, Identifiable, Equatable {
         active = try c.decode(Bool.self, forKey: .active)
         // Missing from servers before the Tasks chat.
         tasks = try c.decodeIfPresent(Bool.self, forKey: .tasks) ?? false
-        // Missing from servers before archiving.
-        archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         running = try c.decodeIfPresent(Bool.self, forKey: .running) ?? false
+        // Missing from servers before pinning and archiving.
+        pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+        archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         snippet = try c.decodeIfPresent(String.self, forKey: .snippet)
         let iso = try c.decode(String.self, forKey: .updatedAt)
         let formatter = ISO8601DateFormatter()
@@ -39,9 +44,22 @@ struct ChatSummary: Decodable, Identifiable, Equatable {
 
 /// One page of the history list (ChatPage in @cot/shared chats.ts): pass
 /// `next` back to `listChatPage` for the page after it; nil on the last one.
+/// The first page also carries every pinned chat, which `chats` leaves out.
 struct ChatPage: Decodable {
     let chats: [ChatSummary]
     let next: String?
+    let pinned: [ChatSummary]?
+}
+
+extension ChatPage {
+    /// The conversation a new chat offers to pick up again: the newest one
+    /// with a title, other than the open chat and the Tasks chat
+    /// (`chatToContinue` in chats.ts).
+    func chatToContinue(openID: String?) -> ChatSummary? {
+        ((pinned ?? []) + chats)
+            .filter { $0.id != openID && !$0.tasks && !$0.title.trimmingCharacters(in: .whitespaces).isEmpty }
+            .max { $0.updatedAt < $1.updatedAt }
+    }
 }
 
 extension [ChatSummary] {

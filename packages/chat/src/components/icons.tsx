@@ -181,3 +181,63 @@ export const FileIcon = (p: IconProps) => (
     <path d="M14 3v5h5" />
   </Svg>
 );
+
+export const ThumbUp = (p: IconProps & { filled?: boolean }) => (
+  <Svg size={p.size}>
+    <path
+      d="M7 10v11M2 12v7a2 2 0 0 0 2 2h12.4a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 17.8 10H14V5a3 3 0 0 0-3-3l-4 8"
+      fill={p.filled ? "currentColor" : "none"}
+    />
+  </Svg>
+);
+
+export const ThumbDown = (p: IconProps & { filled?: boolean }) => (
+  <Svg size={p.size}>
+    <path
+      d="M17 14V3M22 12V5a2 2 0 0 0-2-2H7.6a2 2 0 0 0-2 1.6l-1.4 7A2 2 0 0 0 6.2 14H10v5a3 3 0 0 0 3 3l4-8"
+      fill={p.filled ? "currentColor" : "none"}
+    />
+  </Svg>
+);
+
+export const Speaker = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+  </Svg>
+);
+
+export const Pin = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 17v5M9 3h6l-1 7 4 3v2H6v-2l4-3-1-7z" />
+  </Svg>
+);
+
+export const Download = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+  </Svg>
+);
+
+export const ChevronLeft = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m15 18-6-6 6-6" />
+  </Svg>
+);
+
+export const ChevronRight = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m9 18 6-6-6-6" />
+  </Svg>
+);
+
+export const ChevronUp = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m18 15-6-6-6 6" />
+  </Svg>
+);
+
+export const ChevronDown = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Svg>
+);

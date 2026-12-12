@@ -1,5 +1,5 @@
 import type { AppsStatus } from "./apps";
-import type { ChatPage, ChatSummary } from "./chats";
+import type { ChatChanges, ChatPage, ChatSummary } from "./chats";
 import type {
   EmailCategory,
   EmailDetail,
@@ -7,6 +7,8 @@ import type {
   EmailStatus,
   InboxPage
 } from "./email";
+import type { MemoryItem } from "./memory";
+import type { ChatModel, MessageFeedback, MessageVersions } from "./messages";
 import type { PushDevice, PushStatus, WebPushSubscription } from "./push";
 import type { ResearchJob } from "./research";
 import type { PublicSettings, SettingsPatch } from "./settings";
@@ -30,7 +32,8 @@ export interface AssistantRpc {
    * Conversations with at least one message, newest first, `CHAT_PAGE_SIZE`
    * at a time: no cursor for the first page, then the `next` of the one
    * before. Archived chats are left out, or listed alone when `archived` is
-   * true. Switching between them never interrupts a reply: each runs in
+   * true; pinned ones come apart, with the main list's first page.
+   * Switching between them never interrupts a reply: each runs in
    * its own agent.
    */
   listChatPage(cursor?: string | null, archived?: boolean): Promise<ChatPage>;
@@ -62,6 +65,11 @@ export interface AssistantRpc {
   /** Gives a chat the user's own title, which the model then leaves alone. */
   renameChat(id: string, title: string): Promise<void>;
   /**
+   * Pins a chat to the top of the list (or unpins it), and/or archives it
+   * like `archiveChat`. An archived chat is unpinned.
+   */
+  updateChat(id: string, changes: ChatChanges): Promise<void>;
+  /**
    * Conversations whose title or text contains `query` (case-insensitive),
    * newest first, each with a `snippet` around the match. Archived chats
    * are included, with `archived` set.
@@ -81,6 +89,17 @@ export interface AssistantRpc {
   /** A sign-in page to open for the app; listApps shows it once done. */
   connectApp(slug: string): Promise<{ url: string }>;
   disconnectApp(slug: string): Promise<AppsStatus>;
+  /** What the assistant remembers about the user, oldest first. */
+  listMemories(): Promise<MemoryItem[]>;
+  /** Edits memory `id`, or adds one when `id` is null. */
+  saveMemory(id: number | null, content: string): Promise<MemoryItem[]>;
+  deleteMemory(id: number): Promise<MemoryItem[]>;
+  /**
+   * Deletes everything the account holds: chats, memories, skills,
+   * settings, scheduled tasks, connectors, Telegram bot, email address and
+   * knowledge base. The client signs out afterwards.
+   */
+  deleteAccount(): Promise<void>;
   /** The user's skills, by name. */
   listSkills(): Promise<Skill[]>;
   /** Adds a skill, or replaces the one with the same name. */
@@ -133,11 +152,44 @@ export type ChatMessageJson = {
 export interface ChatRpc {
   /**
    * Replaces the user message `messageId` with one saying `text` (its
-   * attachments kept), dropping everything after it from the conversation,
-   * and returns the replacement. Send a `regenerate-message` request next
-   * to answer it.
+   * attachments kept, or only those `keepFiles` lists, as in
+   * `editedParts`), dropping everything after it from the conversation, and
+   * returns the replacement. Send a `regenerate-message` request next to
+   * answer it.
    */
-  editMessage(messageId: string, text: string): Promise<ChatMessageJson>;
+  editMessage(
+    messageId: string,
+    text: string,
+    keepFiles?: number[]
+  ): Promise<ChatMessageJson>;
+  /**
+   * Removes a message from the conversation: a user message with the
+   * replies after it (`deletedIds`), a reply alone. The later messages
+   * stay. Refused while a reply is running.
+   */
+  deleteMessage(messageId: string): Promise<void>;
+  /** The shown messages that have other versions (edits, regenerations). */
+  listVersions(): Promise<MessageVersions>;
+  /**
+   * Shows the version of `messageId` that is `delta` steps away (-1 the
+   * older, 1 the newer), with the conversation that followed it.
+   */
+  showVersion(messageId: string, delta: number): Promise<void>;
+  /** A thumbs up or down on a reply; null takes it back. */
+  setFeedback(
+    messageId: string,
+    feedback: MessageFeedback | null
+  ): Promise<void>;
+  /** The model this chat runs on instead of Settings', or null. */
+  getChatModel(): Promise<ChatModel | null>;
+  /** Runs this chat on another model; null goes back to Settings'. */
+  setChatModel(model: ChatModel | null): Promise<void>;
+  /**
+   * Carries on the last reply when the model stopped at its length limit
+   * (`replyTruncated`): a new reply follows it, streamed like any other.
+   * Refused while a reply is running.
+   */
+  continueReply(): Promise<void>;
 }
 
 /** Messages the server pushes to connected clients outside the chat stream. */

@@ -5,6 +5,7 @@
  */
 
 import { APPROVAL_MODES, type ApprovalMode } from "./approval";
+import { AVATAR_MAX, isReplyStyle, type ReplyStyle } from "./persona";
 
 export type ProviderId =
   | "workers-ai"
@@ -63,6 +64,10 @@ export const PROVIDERS: Record<
 
 export type Settings = {
   assistantName: string;
+  /** An emoji or a few letters shown for the assistant; "" shows the spark. */
+  assistantAvatar: string;
+  /** The tone replies take (`REPLY_STYLES`). */
+  replyStyle: ReplyStyle;
   /** Extra instructions appended to the persona. */
   instructions: string;
   /** "auto" mirrors the user's language; otherwise a language name. */
@@ -89,6 +94,8 @@ export type SettingsPatch = Partial<Omit<Settings, "apiKeys">> & {
 
 export const DEFAULT_SETTINGS: Settings = {
   assistantName: "Cot",
+  assistantAvatar: "",
+  replyStyle: "balanced",
   instructions: "",
   language: "auto",
   provider: "workers-ai",
@@ -105,7 +112,12 @@ export function toPublicSettings(settings: Settings): PublicSettings {
   return { ...settings, apiKeys };
 }
 
-const LIMITS = { assistantName: 40, instructions: 4000, language: 40 };
+const LIMITS = {
+  assistantName: 40,
+  assistantAvatar: AVATAR_MAX,
+  instructions: 4000,
+  language: 40
+};
 
 /** Applies a patch, rejecting values the assistant could not run with. */
 export function applySettingsPatch(
@@ -128,6 +140,7 @@ export function applySettingsPatch(
 
   next.assistantName =
     next.assistantName.trim() || DEFAULT_SETTINGS.assistantName;
+  next.assistantAvatar = next.assistantAvatar.trim();
   next.language = next.language.trim() || "auto";
   next.model = next.model.trim();
   for (const [field, max] of Object.entries(LIMITS)) {
@@ -137,6 +150,9 @@ export function applySettingsPatch(
   }
   if (!(next.provider in PROVIDERS)) {
     throw new Error(`Unknown provider: ${next.provider}`);
+  }
+  if (!isReplyStyle(next.replyStyle)) {
+    throw new Error(`Unknown reply style: ${String(next.replyStyle)}`);
   }
   if (!(next.approvalMode in APPROVAL_MODES)) {
     throw new Error(`Unknown approval mode: ${next.approvalMode}`);

@@ -12,6 +12,8 @@ import {
   type SettingsPatch
 } from "@cot/shared";
 
+import { PersonaFields } from "./persona-fields";
+
 const LANGUAGES = [
   "English",
   "中文",
@@ -24,7 +26,7 @@ const KEYED_PROVIDERS = Object.keys(PROVIDERS).filter(
   (p) => p !== "workers-ai"
 ) as KeyedProvider[];
 
-/** Persona, reply language, model provider and API keys. */
+/** Persona (name, avatar, reply style), reply language, model provider and API keys. */
 export function AssistantSettings({ agent }: { agent: AgentHandle }) {
   const [saved, setSaved] = useState<PublicSettings | null>(null);
   const [draft, setDraft] = useState<PublicSettings | null>(null);
@@ -76,6 +78,8 @@ export function AssistantSettings({ agent }: { agent: AgentHandle }) {
     setError(null);
     const patch: SettingsPatch = {
       assistantName: draft.assistantName,
+      assistantAvatar: draft.assistantAvatar,
+      replyStyle: draft.replyStyle,
       instructions: draft.instructions,
       language: draft.language,
       provider: draft.provider,
@@ -99,14 +103,7 @@ export function AssistantSettings({ agent }: { agent: AgentHandle }) {
   return (
     <form className="card" onSubmit={(e) => void save(e)}>
       <h2>Assistant</h2>
-      <label>
-        <span>Name</span>
-        <input
-          value={draft.assistantName}
-          maxLength={40}
-          onChange={(e) => set("assistantName", e.target.value)}
-        />
-      </label>
+      <PersonaFields draft={draft} set={set} />
       <label>
         <span>Reply language</span>
         <input

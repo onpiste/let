@@ -10,6 +10,7 @@ final class SettingsModel {
     private(set) var settings: PublicSettings?
     private(set) var mcp: McpState?
     private(set) var skills: [Skill] = []
+    private(set) var memories: [MemoryItem] = []
     private(set) var apps: AppsStatus?
     private(set) var telegram: TelegramStatus?
     private(set) var email: EmailStatus?
@@ -52,6 +53,7 @@ final class SettingsModel {
             telegram = try await call("getTelegramStatus")
             email = try await call("getEmailStatus")
             skills = try await call("listSkills")
+            memories = try await call("listMemories")
             apps = try await call("listApps")
         }
     }
@@ -71,6 +73,24 @@ final class SettingsModel {
 
     func deleteSkill(_ name: String) async {
         await run { [self] in skills = try await call("deleteSkill", [.string(name)]) }
+    }
+
+    /// Edits memory `id`, or adds one when `id` is nil (saveMemory).
+    func saveMemory(id: Int?, content: String) async -> Bool {
+        let key = id.map { JSONValue.number(Double($0)) } ?? .null
+        return await run { [self] in
+            memories = try await call("saveMemory", [key, .string(content)])
+        }
+    }
+
+    func deleteMemory(_ id: Int) async {
+        await run { [self] in memories = try await call("deleteMemory", [.number(Double(id))]) }
+    }
+
+    /// Erases the whole account on the server (deleteAccount); the caller
+    /// signs out afterwards.
+    func deleteAccount() async -> Bool {
+        await run { [self] in _ = try await socket.call("deleteAccount") }
     }
 
     func addMcp(name: String, url: String) async -> AddMcpResult? {
