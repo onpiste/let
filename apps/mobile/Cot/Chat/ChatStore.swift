@@ -25,6 +25,8 @@ final class ChatStore {
         didSet {
             if let errorText {
                 DevLog.warn("notice", errorText)
+            } else {
+                replyFailed = false
             }
         }
     }
@@ -55,6 +57,9 @@ final class ChatStore {
     /// The transcript before a regenerate dropped the last reply, put back
     /// if the turn fails before a new reply arrives.
     private var beforeRegenerate: [ChatMessage]?
+    /// The last reply failed: `errorText` says why and offers Retry
+    /// (reply-error.tsx), unlike a problem reported outside a turn.
+    private(set) var replyFailed = false
     private var stream = ReplyStream()
     /// Streamed chunks waiting for the next redraw (ReplyBuffer.swift).
     private var replyBuffer = ReplyBuffer()
@@ -162,14 +167,24 @@ final class ChatStore {
         startTurn(trigger: "submit-message")
     }
 
-    /// Answers the last user message again. Think keeps the old reply as a
-    /// hidden branch and shows the new one (web: chat-pane.tsx regenerateReply).
-    func regenerate() {
-        guard !busy, let last = messages.lastIndex(where: \.isUser) else { return }
+    /// Answers again in place of reply `messageID` (by default the last),
+    /// with `model` this once if given. Think keeps the old reply as a hidden
+    /// branch and shows the new one; what followed it goes with it, as with
+    /// the AI SDK's `regenerate({ messageId })` (use-message-ops.ts).
+    func regenerate(_ messageID: String? = nil, model: ChatModel? = nil) {
+        guard !busy else { return }
+        let keep: Int
+        if let messageID, let at = messages.firstIndex(where: { $0.id == messageID }), !messages[at].isUser {
+            keep = at
+        } else if let last = messages.lastIndex(where: \.isUser) {
+            keep = last + 1
+        } else {
+            return
+        }
         errorText = nil
         beforeRegenerate = messages
-        messages.removeSubrange((last + 1)...)
-        startTurn(trigger: "regenerate-message")
+        messages.removeSubrange(keep...)
+        startTurn(trigger: "regenerate-message", extra: model.map { ["model": $0.json] } ?? [:])
     }
 
     /// Replaces a user message, dropping what followed it, then answers the
@@ -205,15 +220,17 @@ final class ChatStore {
     }
 
     /// Posts the transcript as shown and streams the reply; `trigger` is the
-    /// chat protocol's "submit-message" or "regenerate-message".
-    private func startTurn(trigger: String) {
+    /// chat protocol's "submit-message" or "regenerate-message", and `extra`
+    /// the turn's body fields (`TurnRequest` in turns.ts).
+    private func startTurn(trigger: String, extra: [String: JSONValue] = [:]) {
         let id = randomID(length: 8)
         requestID = id
         status = .submitted
-        let body = JSONValue.object([
-            "messages": .array(messages.map(\.json)),
-            "trigger": .string(trigger)
-        ])
+        replyFailed = false
+        var fields = extra
+        fields["messages"] = .array(messages.map(\.json))
+        fields["trigger"] = .string(trigger)
+        let body = JSONValue.object(fields)
         // Queued while the chat reconnects, so the message isn't lost.
         chatSocket?.send(
             .object([
@@ -234,7 +251,12 @@ final class ChatStore {
     }
 
     /// Shows a problem (e.g. a file that can't be attached) under the chat.
+    func dismissError() {
+        errorText = nil
+    }
+
     func report(_ message: String) {
+        replyFailed = false
         errorText = message
     }
 
@@ -445,6 +467,7 @@ final class ChatStore {
         }
         if outcome.failed {
             errorText = outcome.errorText
+            replyFailed = true
         }
         // A regenerate that failed before answering: show the old reply.
         if outcome.aborted, let before = beforeRegenerate, messages.last?.isUser ?? false {

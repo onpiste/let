@@ -145,6 +145,12 @@ struct ChatMessage: Identifiable, Equatable {
         }
     }
 
+    /// The reply stopped at the model's length limit (`replyTruncated` in
+    /// turns.ts): Continue carries it on.
+    var truncated: Bool {
+        extra["metadata"]?["truncated"]?.bool == true
+    }
+
     /// The thumbs up ("good") or down ("bad") on a reply (`messageFeedback`).
     var feedback: String? {
         switch extra["metadata"]?["feedback"]?.string {

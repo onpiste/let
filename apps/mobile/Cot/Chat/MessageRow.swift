@@ -20,8 +20,13 @@ struct MessageRow: View {
     /// Replaces this user message with the edited text and the attachments
     /// kept (nil: all); nil while busy.
     var onEdit: ((String, [Int]?) -> Void)?
-    /// Answers the last user message again; set on the last reply only.
-    var onRegenerate: (() -> Void)?
+    /// Answers again in place of this reply, with a model this once if
+    /// given; nil while busy.
+    var onRegenerate: ((ChatModel?) -> Void)?
+    /// The models "Regenerate with" offers.
+    var regenerateModels: [ProviderModels] = []
+    /// Carries on a reply cut off at the length limit; set on the last one.
+    var onContinue: (() -> Void)?
     /// Steps to another version; nil while busy.
     var onVersion: ((Int) -> Void)?
     /// Thumbs up ("good"), down ("bad") or nil; set on replies.
@@ -31,6 +36,7 @@ struct MessageRow: View {
     /// Opens the edit box from outside (↑ on a hardware keyboard).
     @Binding var editing: Bool
     @State private var confirmingDelete = false
+    @State private var quotingPart = false
 
     private var quote: ReplyQuote? {
         ReplyQuote(message: message)
@@ -57,6 +63,13 @@ struct MessageRow: View {
                 titleVisibility: .visible
             ) {
                 Button("Delete", role: .destructive) { onDelete?() }
+            }
+            .sheet(isPresented: $quotingPart) {
+                QuotePartView(text: message.shareText) { part in
+                    if let quote = ReplyQuote(id: message.id, role: message.role, text: part) {
+                        onReply(quote)
+                    }
+                }
             }
     }
 
@@ -128,10 +141,23 @@ struct MessageRow: View {
                         feedback: message.feedback,
                         onVersion: onVersion,
                         onReply: reply,
+                        onQuotePart: { quotingPart = true },
                         onRegenerate: onRegenerate,
+                        regenerateModels: regenerateModels,
                         onFeedback: onFeedback,
                         onDelete: onDelete == nil ? nil : { confirmingDelete = true }
                     )
+                }
+                if !streaming, message.truncated, let onContinue {
+                    Button(action: onContinue) {
+                        Label("Continue", systemImage: "chevron.right")
+                            .labelStyle(.titleAndIcon)
+                            .font(.footnote.weight(.medium))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .overlay(Capsule().strokeBorder(Color(.systemGray4), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -147,113 +173,6 @@ struct MessageRow: View {
             onEdit: onEdit == nil ? nil : { editing = true },
             onDelete: onDelete == nil ? nil : { confirmingDelete = true }
         )
-    }
-}
-
-/// The buttons under an assistant reply, in the order of
-/// `message-actions.tsx`: versions, reply, copy, regenerate (the last
-/// reply), read aloud, thumbs up and down, share, delete.
-private struct MessageActions: View {
-    let id: String
-    let text: String
-    let version: MessageVersion?
-    let feedback: String?
-    let onVersion: ((Int) -> Void)?
-    let onReply: () -> Void
-    let onRegenerate: (() -> Void)?
-    let onFeedback: ((String?) -> Void)?
-    let onDelete: (() -> Void)?
-    @State private var copied = false
-    private let speech = Speech.shared
-
-    init(
-        id: String, text: String, version: MessageVersion?, feedback: String?,
-        onVersion: ((Int) -> Void)?, onReply: @escaping () -> Void,
-        onRegenerate: (() -> Void)?, onFeedback: ((String?) -> Void)?,
-        onDelete: (() -> Void)?
-    ) {
-        self.id = id
-        self.text = text
-        self.version = version
-        self.feedback = feedback
-        self.onVersion = onVersion
-        self.onReply = onReply
-        self.onRegenerate = onRegenerate
-        self.onFeedback = onFeedback
-        self.onDelete = onDelete
-    }
-
-    private var speaking: Bool {
-        speech.speakingID == id
-    }
-
-    var body: some View {
-        HStack(spacing: 16) {
-            if let version, let onVersion {
-                VersionNavView(version: version, onStep: onVersion)
-            }
-            Button(action: onReply) {
-                Image(systemName: "arrowshape.turn.up.left")
-            }
-            .accessibilityLabel("Reply")
-            Button {
-                UIPasteboard.general.string = text
-                copied = true
-                Task {
-                    try? await Task.sleep(for: .seconds(1.5))
-                    copied = false
-                }
-            } label: {
-                Image(systemName: copied ? "checkmark" : "doc.on.doc")
-            }
-            .accessibilityLabel(copied ? "Copied" : "Copy")
-            .sensoryFeedback(.success, trigger: copied) { _, new in new }
-            if let onRegenerate {
-                Button(action: onRegenerate) {
-                    Image(systemName: "arrow.counterclockwise")
-                }
-                .accessibilityLabel("Regenerate")
-            }
-            Button {
-                if speaking {
-                    speech.stop()
-                } else {
-                    speech.speak(id, markdown: text)
-                }
-            } label: {
-                Image(systemName: speaking ? "stop.fill" : "speaker.wave.2")
-            }
-            .accessibilityLabel(speaking ? "Stop reading" : "Read aloud")
-            if let onFeedback {
-                Button {
-                    onFeedback(feedback == "good" ? nil : "good")
-                } label: {
-                    Image(systemName: feedback == "good" ? "hand.thumbsup.fill" : "hand.thumbsup")
-                }
-                .foregroundStyle(feedback == "good" ? Color.accentColor : .secondary)
-                .accessibilityLabel(feedback == "good" ? "Remove good response" : "Good response")
-                Button {
-                    onFeedback(feedback == "bad" ? nil : "bad")
-                } label: {
-                    Image(systemName: feedback == "bad" ? "hand.thumbsdown.fill" : "hand.thumbsdown")
-                }
-                .foregroundStyle(feedback == "bad" ? Color.accentColor : .secondary)
-                .accessibilityLabel(feedback == "bad" ? "Remove bad response" : "Bad response")
-            }
-            ShareLink(item: text) {
-                Image(systemName: "square.and.arrow.up")
-            }
-            .accessibilityLabel("Share")
-            if let onDelete {
-                Button(action: onDelete) {
-                    Image(systemName: "trash")
-                }
-                .accessibilityLabel("Delete")
-            }
-        }
-        .font(.footnote)
-        .foregroundStyle(.secondary)
-        .buttonStyle(.plain)
     }
 }
 

@@ -100,6 +100,12 @@ struct ComposerView: View {
                         .onKeyPress(.upArrow) {
                             text.isEmpty && onEditLast() ? .handled : .ignored
                         }
+                        // Esc stops a running reply, like the web's composer.
+                        .onKeyPress(.escape) {
+                            guard busy else { return .ignored }
+                            onStop()
+                            return .handled
+                        }
 
                     trailingButton
                 }

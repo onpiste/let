@@ -6,12 +6,16 @@ import { Streamdown } from "streamdown";
 import {
   messageFeedback,
   messageReplyTo,
+  replyTruncated,
+  type ChatModel,
   type MessageFeedback,
   type MessageVersion,
   type ReplyQuote
 } from "@cot/shared";
 
+import { ChevronRight } from "../components/icons";
 import { AttachmentTile } from "./attachment-tile";
+import type { ModelGroup } from "./chat-model-picker";
 import { MessageActions } from "./message-actions";
 import { MessageEdit } from "./message-edit";
 import { assistantText, replyQuoteFor, userContent } from "./message-text";
@@ -28,8 +32,15 @@ export type MessageOps = {
   onEditing: (id: string | null) => void;
   /** Replaces a user message and everything after it with a new answer. */
   onEdit: (id: string, text: string, keep?: number[]) => void;
-  /** Answers the last user message again, replacing the last reply. */
-  onRegenerate: () => void;
+  /**
+   * Answers again in place of reply `id` (its old text stays as a version),
+   * with `model` this once if given.
+   */
+  onRegenerate: (id: string, model?: ChatModel) => void;
+  /** The models "Regenerate with…" offers; empty hides it. */
+  regenerateModels: ModelGroup[];
+  /** Carries on a reply cut off at the length limit. */
+  onContinue: () => void;
   onVersion: (id: string, delta: number) => void;
   onFeedback: (id: string, value: MessageFeedback | null) => void;
   onDelete: (id: string) => void;
@@ -160,10 +171,18 @@ export function Message({
           feedback={messageFeedback(m)}
           onVersion={idle ? (d) => ops.onVersion(m.id, d) : undefined}
           onReply={reply}
-          onRegenerate={isLast && idle ? ops.onRegenerate : undefined}
+          onRegenerate={
+            idle ? (model) => ops.onRegenerate(m.id, model) : undefined
+          }
+          regenerateModels={ops.regenerateModels}
           onFeedback={(value) => ops.onFeedback(m.id, value)}
           onDelete={idle ? () => ops.onDelete(m.id) : undefined}
         />
+      )}
+      {isLast && idle && replyTruncated(m) && (
+        <button type="button" className="continue-btn" onClick={ops.onContinue}>
+          Continue <ChevronRight size={16} />
+        </button>
       )}
     </div>
   );

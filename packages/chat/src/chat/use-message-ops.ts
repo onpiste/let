@@ -1,16 +1,18 @@
 import type { UIMessage } from "ai";
 import { useEffect, useRef, useState } from "react";
 
-import type { MessageVersions } from "@cot/shared";
+import type { ChatModel, MessageVersions, PublicSettings } from "@cot/shared";
 
 import { chatApi, type AgentHandle } from "../lib/assistant-rpc";
 import { devLog } from "../lib/dev-log";
 import { errorText } from "../lib/errors";
+import { modelChoices } from "./chat-model-picker";
 import type { MessageOps } from "./message";
 import type { Notice } from "./notice-toast";
 
 /**
- * What the messages ask of a chat beyond sending: edit, regenerate, step
+ * What the messages ask of a chat beyond sending: edit, regenerate (any
+ * reply, optionally with another model), continue a cut-off reply, step
  * between versions, delete, and rate a reply. Mirrors `ChatStore+Messages.swift`.
  */
 export function useMessageOps({
@@ -18,6 +20,7 @@ export function useMessageOps({
   messages,
   setMessages,
   regenerate,
+  settings,
   streaming,
   follow,
   onReply,
@@ -27,7 +30,13 @@ export function useMessageOps({
   agent: AgentHandle;
   messages: UIMessage[];
   setMessages: (messages: UIMessage[]) => void;
-  regenerate: () => Promise<void>;
+  /** useAgentChat's regenerate: the last reply, or `messageId`'s. */
+  regenerate: (options?: {
+    messageId?: string;
+    body?: Record<string, unknown>;
+  }) => Promise<void>;
+  /** For the "Regenerate with…" models; null until loaded. */
+  settings: PublicSettings | null;
   /** A reply is being sent or streamed. */
   streaming: boolean;
   follow: () => void;
@@ -70,10 +79,20 @@ export function useMessageOps({
   }, [agent, ids]);
 
   // Think keeps the old reply as a hidden branch; the chat shows the new one.
-  const regenerateReply = () => {
+  // The SDK drops the reply (and what followed it) and asks again; a model
+  // goes in the request body, for this answer only (`TurnRequest`).
+  const regenerateReply = (id?: string, model?: ChatModel) => {
     beforeRegenerate.current = messages;
     follow();
-    regenerate().catch(fail("Can't regenerate"));
+    regenerate({
+      ...(id && { messageId: id }),
+      ...(model && { body: { model } })
+    }).catch(fail("Can't regenerate"));
+  };
+
+  const continueReply = () => {
+    follow();
+    chatApi(agent).continueReply().catch(fail("Can't continue"));
   };
 
   // The server swaps in the edited message (dropping what followed it),
@@ -111,6 +130,8 @@ export function useMessageOps({
     onEditing: setEditingId,
     onEdit: (id, text, keep) => void edit(id, text, keep),
     onRegenerate: regenerateReply,
+    regenerateModels: settings ? modelChoices(settings) : [],
+    onContinue: continueReply,
     onVersion: (id, delta) =>
       void chatApi(agent)
         .showVersion(id, delta)
@@ -150,6 +171,8 @@ export function useMessageOps({
     versions: messages.length ? versions : {},
     editingId,
     editLast,
+    /** Answers the last user message again (Retry after a failed reply). */
+    retry: () => regenerateReply(),
     restoreAfterError,
     settled
   };

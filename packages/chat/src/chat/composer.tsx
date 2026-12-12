@@ -184,6 +184,12 @@ export function Composer({
                   onCancelReply();
                   return;
                 }
+                // Esc stops a reply the way the stop button does.
+                if (e.key === "Escape" && busy) {
+                  e.preventDefault();
+                  onStop();
+                  return;
+                }
                 if (
                   e.key === "Enter" &&
                   !e.shiftKey &&
@@ -204,6 +210,7 @@ export function Composer({
                 className="send-btn"
                 onClick={onStop}
                 aria-label="Stop"
+                title="Stop (Esc)"
               >
                 <Square size={18} />
               </button>

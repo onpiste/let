@@ -15,8 +15,15 @@ import type { Notice } from "./notice-toast";
 /** "@cf/openai/gpt-oss-120b" → "gpt-oss-120b". */
 export const modelLabel = (model: string) => model.split("/").pop() ?? model;
 
+/** One provider's models in a picker. */
+export type ModelGroup = {
+  provider: ProviderId;
+  label: string;
+  models: string[];
+};
+
 /** The models offered: each usable provider's suggestions and default. */
-function choices(settings: PublicSettings) {
+export function modelChoices(settings: PublicSettings): ModelGroup[] {
   const usable = (Object.keys(PROVIDERS) as ProviderId[]).filter(
     (p) => p === "workers-ai" || settings.apiKeys[p]
   );
@@ -89,7 +96,7 @@ export function ChatModelPicker({
       });
   };
 
-  const groups = choices(settings);
+  const groups = modelChoices(settings);
   // A model picked earlier that is no longer offered still shows.
   const listed = groups.some(
     (g) => g.provider === model?.provider && g.models.includes(model.model)

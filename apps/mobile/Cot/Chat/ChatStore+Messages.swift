@@ -51,6 +51,13 @@ extension ChatStore {
         perform("deleteMessage", [.string(messageID)])
     }
 
+    /// Carries on the last reply, cut off at the length limit; the new reply
+    /// streams in like any other (ChatRpc.continueReply).
+    func continueReply() {
+        guard !busy else { return }
+        perform("continueReply", [])
+    }
+
     /// "good", "bad", or nil to take the rating back.
     func setFeedback(_ messageID: String, _ value: String?) {
         let rating: JSONValue = value.map { JSONValue.string($0) } ?? .null

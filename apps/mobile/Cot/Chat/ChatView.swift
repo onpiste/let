@@ -69,7 +69,16 @@ struct ChatView: View {
                             TypingDots()
                         }
                         if let error = store.errorText {
-                            Text(error).font(.footnote).foregroundStyle(.red)
+                            if store.replyFailed, !store.busy {
+                                ReplyErrorView(text: error) {
+                                    following = true
+                                    store.regenerate()
+                                } onDismiss: {
+                                    store.dismissError()
+                                }
+                            } else {
+                                Text(error).font(.footnote).foregroundStyle(.red)
+                            }
                         }
                         Color.clear.frame(height: 1).id("end")
                             .onAppear {
@@ -336,8 +345,10 @@ struct ChatView: View {
         let onEdit: ((String, [Int]?) -> Void)? = idle ? { text, keep in
             Task { await store.edit(message.id, text: text, keep: keep) }
         } : nil
-        let onRegenerate: (() -> Void)? =
-            isLast && idle ? { store.regenerate() } : nil
+        let onRegenerate: ((ChatModel?) -> Void)? = idle && !message.isUser ? { model in
+            following = true
+            store.regenerate(message.id, model: model)
+        } : nil
         return MessageRow(
             message: message,
             toolLabels: store.mcp?.toolLabels ?? [:],
@@ -352,6 +363,11 @@ struct ChatView: View {
             },
             onEdit: onEdit,
             onRegenerate: onRegenerate,
+            regenerateModels: store.settings.map(ProviderModels.usable) ?? [],
+            onContinue: isLast && idle ? {
+                following = true
+                store.continueReply()
+            } : nil,
             onVersion: idle ? { store.showVersion(message.id, delta: $0) } : nil,
             onFeedback: message.isUser ? nil : { store.setFeedback(message.id, $0) },
             onDelete: idle ? { store.deleteMessage(message.id) } : nil,

@@ -8,8 +8,11 @@ import { callable } from "agents";
 import type { LanguageModel, ToolSet, UIMessage } from "ai";
 
 import {
+  CONTINUE_HINT,
   DEFAULT_SETTINGS,
   pageAskOf,
+  replyTruncated,
+  turnRequestOf,
   type ChatModel,
   type ChatRpc,
   type MessageFeedback
@@ -169,10 +172,15 @@ export class Chat extends Think<Env> implements ChatRpc {
         }
       )
     ]);
-    // The chat's own model, if the user picked one for it.
+    // A model for this answer only ("Regenerate with…"), else the chat's
+    // own if the user picked one for it.
+    const request = turnRequestOf(ctx.body);
     const setup = {
       ...base,
-      settings: withChatModel(base.settings, this.chatModel.get())
+      settings: withChatModel(
+        base.settings,
+        request.model ?? this.chatModel.get()
+      )
     };
     this.setup = setup;
     this.turnRunning = true;
@@ -209,7 +217,9 @@ export class Chat extends Think<Env> implements ChatRpc {
       model: modelFor(setup.settings),
       instructions: scheduled
         ? `${setup.instructions}\n\n${SCHEDULED_TURN_HINT}`
-        : setup.instructions,
+        : request.continueReply && ctx.continuation
+          ? `${setup.instructions}\n\n${CONTINUE_HINT}`
+          : setup.instructions,
       tools,
       activeTools,
       messages: withReplyContext(this.messages, ctx.messages)
@@ -324,6 +334,20 @@ export class Chat extends Think<Env> implements ChatRpc {
   @callable()
   async setChatModel(model: ChatModel | null) {
     this.chatModel.set(model);
+  }
+
+  @callable()
+  async continueReply() {
+    this.notWhileRunning();
+    if (!replyTruncated(this.messages.at(-1) ?? {})) {
+      throw new Error("Only a reply cut off at its length limit can go on.");
+    }
+    // Not awaited: the new reply streams to every client like any other.
+    void this.continueLastTurn({ continueReply: true }).catch(
+      (error: unknown) => {
+        log.with({ chatId: this.name }).error("chat", "Continue failed", error);
+      }
+    );
   }
 
   /** This chat for message-ops.ts, with Think's protected methods it uses. */

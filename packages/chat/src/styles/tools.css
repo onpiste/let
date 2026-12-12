@@ -179,3 +179,65 @@
   color: var(--accent);
   font-weight: 600;
 }
+
+/* ── Reply tools (reply-error.tsx, regenerate-menu.tsx, Continue,
+   selection-quote.tsx) ────────────────────────────────────────────── */
+.reply-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  font-size: 14px;
+}
+.reply-error-retry,
+.continue-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.continue-btn {
+  margin-top: 6px;
+}
+
+/* A native select laid over the chevron, so the menu is the system's. */
+.regen-menu {
+  position: relative;
+}
+.regen-menu select {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+/* Floats over the transcript, above the selected words. */
+.scroll {
+  position: relative;
+}
+.selection-quote {
+  position: absolute;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+  animation: fade-in 0.12s ease;
+}

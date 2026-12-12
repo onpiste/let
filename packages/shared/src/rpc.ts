@@ -184,6 +184,12 @@ export interface ChatRpc {
   getChatModel(): Promise<ChatModel | null>;
   /** Runs this chat on another model; null goes back to Settings'. */
   setChatModel(model: ChatModel | null): Promise<void>;
+  /**
+   * Carries on the last reply when the model stopped at its length limit
+   * (`replyTruncated`): a new reply follows it, streamed like any other.
+   * Refused while a reply is running.
+   */
+  continueReply(): Promise<void>;
 }
 
 /** Messages the server pushes to connected clients outside the chat stream. */

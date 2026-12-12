@@ -56,6 +56,14 @@ final class ChatToolsTests: XCTestCase {
         XCTAssertEqual(message.attachmentNames, ["a.png", "b.txt", "c.pdf"])
     }
 
+    /// turns.test.ts `replyTruncated`: Continue shows only on a cut-off reply.
+    func testTruncatedIsReadFromMetadata() {
+        var message = text("a", "assistant", "Half a")
+        XCTAssertFalse(message.truncated)
+        message.extra["metadata"] = .object(["truncated": .bool(true)])
+        XCTAssertTrue(message.truncated)
+    }
+
     func testFeedbackIsReadFromMetadata() {
         var message = text("a", "assistant", "Hi")
         XCTAssertNil(message.feedback)

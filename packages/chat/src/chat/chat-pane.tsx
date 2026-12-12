@@ -30,7 +30,9 @@ import { MessageList } from "./message-list";
 import { hasVisibleContent } from "./message-text";
 import type { Notice } from "./notice-toast";
 import { QueuedList } from "./queued-list";
+import { ReplyError } from "./reply-error";
 import { ResearchList } from "./research-list";
+import { SelectionQuote } from "./selection-quote";
 import { useAttachments } from "./use-attachments";
 import { useFind } from "./use-find";
 import { useFollowScroll } from "./use-follow-scroll";
@@ -111,6 +113,8 @@ export function ChatPane({
     regenerate,
     stop,
     status,
+    error,
+    clearError,
     addToolApprovalResponse
   } = useAgentChat({
     agent,
@@ -136,7 +140,8 @@ export function ChatPane({
     agent,
     messages,
     setMessages,
-    regenerate: () => regenerate(),
+    regenerate,
+    settings,
     streaming: status === "streaming" || status === "submitted",
     follow,
     onReply: setReplyTo,
@@ -277,8 +282,19 @@ export function ChatPane({
               ops={messageOps.ops}
             />
           )}
+          {error && !busy && (
+            <ReplyError
+              text={errorText(error)}
+              onRetry={() => {
+                clearError();
+                messageOps.retry();
+              }}
+              onDismiss={clearError}
+            />
+          )}
           <div className="h-4" />
         </div>
+        <SelectionQuote scrollRef={scrollRef} onQuote={setReplyTo} />
         {away && (
           <div className="to-bottom">
             <button

@@ -68,9 +68,19 @@ export function checkChatId(id: unknown): asserts id is string {
  * Stamps each assistant reply with `createdAt` (epoch ms) when its stream
  * starts, so clients can show the time after a long pause. A resumed turn
  * keeps the stamp it already has (Think does not overwrite existing keys).
+ * A reply cut off at the length limit is marked `truncated` as it ends.
  */
-export function stampCreatedAt({ part }: { part: { type: string } }) {
-  return part.type === "start" ? { createdAt: Date.now() } : undefined;
+export function stampCreatedAt({
+  part
+}: {
+  part: { type: string; finishReason?: unknown };
+}) {
+  if (part.type === "start") return { createdAt: Date.now() };
+  // Cut off at the length limit: clients offer Continue (`replyTruncated`).
+  if (part.type === "finish" && part.finishReason === "length") {
+    return { truncated: true };
+  }
+  return undefined;
 }
 
 /**

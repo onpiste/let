@@ -115,3 +115,37 @@ extension View {
         }
     }
 }
+
+/// A reply that failed, where the reply would have been: why, Retry and
+/// dismiss. Mirrors `reply-error.tsx`.
+struct ReplyErrorView: View {
+    let text: String
+    let onRetry: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            (Text("The reply failed. ").bold() + Text(text))
+                .font(.footnote)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: onRetry) {
+                Label("Retry", systemImage: "arrow.counterclockwise")
+                    .font(.footnote.weight(.medium))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            Button(action: onDismiss) {
+                Image(systemName: "xmark").font(.footnote)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel("Dismiss")
+        }
+        .padding(12)
+        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Color.red.opacity(0.3), lineWidth: 1)
+        )
+    }
+}

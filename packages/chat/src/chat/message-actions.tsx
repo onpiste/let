@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-import type { MessageFeedback, MessageVersion } from "@cot/shared";
+import type { ChatModel, MessageFeedback, MessageVersion } from "@cot/shared";
 
 import {
   Check,
@@ -22,6 +22,8 @@ import {
   speechSupported,
   stopSpeaking
 } from "../lib/speech";
+import type { ModelGroup } from "./chat-model-picker";
+import { RegenerateMenu } from "./regenerate-menu";
 import { VersionNav } from "./version-nav";
 
 /** How long Delete waits for its second press. */
@@ -29,7 +31,7 @@ const ARM_MS = 3000;
 
 /**
  * The buttons under a message: its versions, reply, copy, edit (user
- * messages) or regenerate (the last reply), read aloud, thumbs up and down
+ * messages) or regenerate (replies; with another model from the chevron), read aloud, thumbs up and down
  * (replies), share (the system sheet, where there is one) and delete, which
  * asks for a second press. Mirrors `MessageActions` and `MessageMenu` in
  * `MessageRow.swift`.
@@ -46,6 +48,7 @@ export function MessageActions({
   onReply,
   onEdit,
   onRegenerate,
+  regenerateModels,
   onFeedback,
   onDelete
 }: {
@@ -62,7 +65,10 @@ export function MessageActions({
   onVersion?: (delta: number) => void;
   onReply?: () => void;
   onEdit?: () => void;
-  onRegenerate?: () => void;
+  /** Answers again; with a model, that one this once. */
+  onRegenerate?: (model?: ChatModel) => void;
+  /** The models "Regenerate with…" offers. */
+  regenerateModels?: ModelGroup[];
   /** Set on replies: thumbs up, down, or null to take it back. */
   onFeedback?: (value: MessageFeedback | null) => void;
   onDelete?: () => void;
@@ -135,7 +141,10 @@ export function MessageActions({
         void copy();
       })}
       {onEdit && button("Edit", <Pencil />, onEdit)}
-      {onRegenerate && button("Regenerate", <Retry />, onRegenerate)}
+      {onRegenerate && button("Regenerate", <Retry />, () => onRegenerate())}
+      {onRegenerate && regenerateModels && regenerateModels.length > 0 && (
+        <RegenerateMenu groups={regenerateModels} onPick={onRegenerate} />
+      )}
       {speakable &&
         speechSupported &&
         button(
