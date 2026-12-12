@@ -4,11 +4,9 @@ import { useRef } from "react";
 import { Streamdown } from "streamdown";
 
 import {
-  messageFeedback,
   messageReplyTo,
   replyTruncated,
   type ChatModel,
-  type MessageFeedback,
   type MessageVersion,
   type ReplyQuote
 } from "@cot/shared";
@@ -42,8 +40,6 @@ export type MessageOps = {
   /** Carries on a reply cut off at the length limit. */
   onContinue: () => void;
   onVersion: (id: string, delta: number) => void;
-  onFeedback: (id: string, value: MessageFeedback | null) => void;
-  onDelete: (id: string) => void;
 };
 
 /** One turn: a user bubble, or the assistant's text, reasoning and tools. */
@@ -115,7 +111,6 @@ export function Message({
             onVersion={idle ? (d) => ops.onVersion(m.id, d) : undefined}
             onReply={reply}
             onEdit={idle ? () => ops.onEditing(m.id) : undefined}
-            onDelete={idle ? () => ops.onDelete(m.id) : undefined}
           />
         )}
       </div>
@@ -168,15 +163,12 @@ export function Message({
           html={() => proseHtml(body.current)}
           version={version}
           speakable
-          feedback={messageFeedback(m)}
           onVersion={idle ? (d) => ops.onVersion(m.id, d) : undefined}
           onReply={reply}
           onRegenerate={
             idle ? (model) => ops.onRegenerate(m.id, model) : undefined
           }
           regenerateModels={ops.regenerateModels}
-          onFeedback={(value) => ops.onFeedback(m.id, value)}
-          onDelete={idle ? () => ops.onDelete(m.id) : undefined}
         />
       )}
       {isLast && idle && replyTruncated(m) && (

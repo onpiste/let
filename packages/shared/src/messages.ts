@@ -1,29 +1,9 @@
 /**
- * Pure helpers for the per-message operations of a chat (feedback, delete,
- * versions, export, read aloud), shared by the server and every client.
+ * Pure helpers for the per-message operations of a chat (versions, export, read aloud), shared by the server and every client.
  */
 
 import { INLINE_FILE } from "./chats";
 import { PROVIDERS, type ProviderId } from "./settings";
-
-/** A thumbs up or down on a reply, kept in its metadata. */
-export type MessageFeedback = "good" | "bad";
-
-/** The feedback a message carries, if any. */
-export function messageFeedback(message: {
-  metadata?: unknown;
-}): MessageFeedback | undefined {
-  const meta = message.metadata;
-  if (typeof meta !== "object" || meta === null) return undefined;
-  const value = (meta as { feedback?: unknown }).feedback;
-  return value === "good" || value === "bad" ? value : undefined;
-}
-
-/** Callable arguments arrive untyped from the client. */
-export function checkFeedback(value: unknown): MessageFeedback | null {
-  if (value === null || value === "good" || value === "bad") return value;
-  throw new Error("Bad feedback.");
-}
 
 /**
  * Where a message sits among its versions: an edit or a regenerate keeps the
@@ -44,26 +24,6 @@ export function versionStep(
   const at = siblings.indexOf(current);
   if (at < 0) return null;
   return siblings[at + delta] ?? null;
-}
-
-type RoleOnly = { id: string; role: string };
-
-/**
- * The ids `deleteMessage` removes: a user message goes with the replies
- * after it (up to the next user message), so no answer is left to a
- * question that's gone; a reply goes alone.
- */
-export function deletedIds(messages: RoleOnly[], id: string): string[] {
-  const at = messages.findIndex((m) => m.id === id);
-  const target = messages[at];
-  if (!target) return [];
-  if (target.role !== "user") return [id];
-  const ids = [id];
-  for (const m of messages.slice(at + 1)) {
-    if (m.role === "user") break;
-    ids.push(m.id);
-  }
-  return ids;
 }
 
 /** A model to run one chat on, instead of the one in Settings. */

@@ -1,12 +1,7 @@
 import type { Think } from "@cloudflare/think";
 import type { UIMessage } from "ai";
 
-import {
-  checkFeedback,
-  deletedIds,
-  versionStep,
-  type MessageVersions
-} from "@cot/shared";
+import { versionStep, type MessageVersions } from "@cot/shared";
 
 import { log } from "../../log/logger";
 
@@ -25,7 +20,6 @@ export type MessageOpsHost = {
   addMessages: Think<Env>["addMessages"];
   broadcast(message: string): void;
   syncMessagesFromStorage(): Promise<UIMessage[]>;
-  updateMessageInHistory(message: UIMessage): Promise<unknown>;
 };
 
 type Host = MessageOpsHost;
@@ -147,58 +141,5 @@ function descendants(rows: Row[], root: string) {
     if (row.parent_id === null || !inside.has(row.parent_id)) return false;
     inside.add(row.id);
     return true;
-  });
-}
-
-/**
- * `deleteMessage`: Think reattaches what followed the deleted messages to
- * the message before them, so the conversation stays one path. A deleted
- * question also takes its hidden answers (earlier regenerations) along.
- */
-export async function deleteMessage(host: Host, messageId: unknown) {
-  if (typeof messageId !== "string") throw new Error("Bad message id.");
-  const ids = deletedIds(host.messages, messageId);
-  if (ids.length === 0) throw new Error("That message is gone.");
-  const shown = new Set(host.messages.map((m) => m.id));
-  const questions = new Set(
-    host.messages
-      .filter((m) => m.role === "user" && ids.includes(m.id))
-      .map((m) => m.id)
-  );
-  const rows = treeRows(host);
-  const hidden = rows
-    .filter(
-      (row) =>
-        row.parent_id !== null &&
-        questions.has(row.parent_id) &&
-        !shown.has(row.id)
-    )
-    .flatMap((row) => descendants(rows, row.id).map((r) => r.id));
-  await host.session.deleteMessages([...ids, ...hidden]);
-  await broadcastMessages(host);
-}
-
-/** `setFeedback`: kept in the reply's metadata, so every client sees it. */
-export async function setFeedback(
-  host: Host,
-  messageId: unknown,
-  value: unknown
-) {
-  const feedback = checkFeedback(value);
-  const message = host.messages.find((m) => m.id === messageId);
-  if (message?.role !== "assistant") {
-    throw new Error("Only a reply takes feedback.");
-  }
-  const { feedback: _old, ...rest } =
-    typeof message.metadata === "object" && message.metadata !== null
-      ? (message.metadata as Record<string, unknown>)
-      : {};
-  await host.updateMessageInHistory({
-    ...message,
-    metadata: feedback ? { ...rest, feedback } : rest
-  });
-  await broadcastMessages(host);
-  log.with({ chatId: host.name }).info("chat", "Reply feedback", {
-    feedback: feedback ?? "cleared"
   });
 }

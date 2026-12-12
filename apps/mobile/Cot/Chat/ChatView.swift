@@ -369,8 +369,6 @@ struct ChatView: View {
                 store.continueReply()
             } : nil,
             onVersion: idle ? { store.showVersion(message.id, delta: $0) } : nil,
-            onFeedback: message.isUser ? nil : { store.setFeedback(message.id, $0) },
-            onDelete: idle ? { store.deleteMessage(message.id) } : nil,
             editing: Binding(
                 get: { editingID == message.id },
                 set: { editingID = $0 ? message.id : nil }

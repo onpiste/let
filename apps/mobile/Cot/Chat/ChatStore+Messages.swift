@@ -17,7 +17,7 @@ struct ChatModel: Codable, Equatable, Hashable {
 }
 
 /// What the messages ask of a chat beyond sending (ChatRpc): versions,
-/// delete, feedback, and the chat's own model. The server sends the new
+/// continuing a cut-off reply, and the chat's own model. The server sends the new
 /// transcript once it has changed. Mirrors `use-message-ops.ts`.
 extension ChatStore {
     /// Which shown messages have other versions (edits, regenerations).
@@ -45,23 +45,11 @@ extension ChatStore {
         perform("showVersion", [.string(messageID), .number(Double(delta))])
     }
 
-    /// A user message goes with its replies; a reply goes alone.
-    func deleteMessage(_ messageID: String) {
-        guard !busy else { return }
-        perform("deleteMessage", [.string(messageID)])
-    }
-
     /// Carries on the last reply, cut off at the length limit; the new reply
     /// streams in like any other (ChatRpc.continueReply).
     func continueReply() {
         guard !busy else { return }
         perform("continueReply", [])
-    }
-
-    /// "good", "bad", or nil to take the rating back.
-    func setFeedback(_ messageID: String, _ value: String?) {
-        let rating: JSONValue = value.map { JSONValue.string($0) } ?? .null
-        perform("setFeedback", [.string(messageID), rating])
     }
 
     func loadSettings() {

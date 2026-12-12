@@ -64,13 +64,6 @@ final class ChatToolsTests: XCTestCase {
         XCTAssertTrue(message.truncated)
     }
 
-    func testFeedbackIsReadFromMetadata() {
-        var message = text("a", "assistant", "Hi")
-        XCTAssertNil(message.feedback)
-        message.extra["metadata"] = .object(["feedback": .string("good")])
-        XCTAssertEqual(message.feedback, "good")
-    }
-
     /// chats.test.ts `chatToContinue`: the newest other chat, pinned ones
     /// included; never the Tasks chat or an untitled one.
     func testChatToContinue() throws {

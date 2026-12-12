@@ -8,7 +8,7 @@ import type {
   InboxPage
 } from "./email";
 import type { MemoryItem } from "./memory";
-import type { ChatModel, MessageFeedback, MessageVersions } from "./messages";
+import type { ChatModel, MessageVersions } from "./messages";
 import type { PushDevice, PushStatus, WebPushSubscription } from "./push";
 import type { ResearchJob } from "./research";
 import type { PublicSettings, SettingsPatch } from "./settings";
@@ -162,12 +162,6 @@ export interface ChatRpc {
     text: string,
     keepFiles?: number[]
   ): Promise<ChatMessageJson>;
-  /**
-   * Removes a message from the conversation: a user message with the
-   * replies after it (`deletedIds`), a reply alone. The later messages
-   * stay. Refused while a reply is running.
-   */
-  deleteMessage(messageId: string): Promise<void>;
   /** The shown messages that have other versions (edits, regenerations). */
   listVersions(): Promise<MessageVersions>;
   /**
@@ -175,11 +169,6 @@ export interface ChatRpc {
    * older, 1 the newer), with the conversation that followed it.
    */
   showVersion(messageId: string, delta: number): Promise<void>;
-  /** A thumbs up or down on a reply; null takes it back. */
-  setFeedback(
-    messageId: string,
-    feedback: MessageFeedback | null
-  ): Promise<void>;
   /** The model this chat runs on instead of Settings', or null. */
   getChatModel(): Promise<ChatModel | null>;
   /** Runs this chat on another model; null goes back to Settings'. */

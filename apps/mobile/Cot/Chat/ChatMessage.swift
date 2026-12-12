@@ -151,15 +151,6 @@ struct ChatMessage: Identifiable, Equatable {
         extra["metadata"]?["truncated"]?.bool == true
     }
 
-    /// The thumbs up ("good") or down ("bad") on a reply (`messageFeedback`).
-    var feedback: String? {
-        switch extra["metadata"]?["feedback"]?.string {
-        case "good": "good"
-        case "bad": "bad"
-        default: nil
-        }
-    }
-
     /// Names of the files attached to a user message.
     var attachmentNames: [String] {
         attachmentPreviews.map(\.name)

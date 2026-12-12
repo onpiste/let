@@ -135,13 +135,7 @@ export function useMessageOps({
     onVersion: (id, delta) =>
       void chatApi(agent)
         .showVersion(id, delta)
-        .catch(fail("Can't show that version")),
-    onFeedback: (id, value) =>
-      void chatApi(agent)
-        .setFeedback(id, value)
-        .catch(fail("Can't save feedback")),
-    onDelete: (id) =>
-      void chatApi(agent).deleteMessage(id).catch(fail("Can't delete"))
+        .catch(fail("Can't show that version"))
   };
 
   /** A failed regenerate puts the old reply back (useAgentChat onError). */

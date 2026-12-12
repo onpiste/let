@@ -182,24 +182,6 @@ export const FileIcon = (p: IconProps) => (
   </Svg>
 );
 
-export const ThumbUp = (p: IconProps & { filled?: boolean }) => (
-  <Svg size={p.size}>
-    <path
-      d="M7 10v11M2 12v7a2 2 0 0 0 2 2h12.4a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 17.8 10H14V5a3 3 0 0 0-3-3l-4 8"
-      fill={p.filled ? "currentColor" : "none"}
-    />
-  </Svg>
-);
-
-export const ThumbDown = (p: IconProps & { filled?: boolean }) => (
-  <Svg size={p.size}>
-    <path
-      d="M17 14V3M22 12V5a2 2 0 0 0-2-2H7.6a2 2 0 0 0-2 1.6l-1.4 7A2 2 0 0 0 6.2 14H10v5a3 3 0 0 0 3 3l4-8"
-      fill={p.filled ? "currentColor" : "none"}
-    />
-  </Svg>
-);
-
 export const Speaker = (p: IconProps) => (
   <Svg {...p}>
     <path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />

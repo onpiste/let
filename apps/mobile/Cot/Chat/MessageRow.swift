@@ -29,14 +29,8 @@ struct MessageRow: View {
     var onContinue: (() -> Void)?
     /// Steps to another version; nil while busy.
     var onVersion: ((Int) -> Void)?
-    /// Thumbs up ("good"), down ("bad") or nil; set on replies.
-    var onFeedback: ((String?) -> Void)?
-    /// Deletes it (a user message with its replies); nil while busy.
-    var onDelete: (() -> Void)?
     /// Opens the edit box from outside (↑ on a hardware keyboard).
     @Binding var editing: Bool
-    @State private var confirmingDelete = false
-    @State private var quotingPart = false
 
     private var quote: ReplyQuote? {
         ReplyQuote(message: message)
@@ -55,20 +49,6 @@ struct MessageRow: View {
                 if found {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 2)
-                }
-            }
-            .confirmationDialog(
-                message.isUser ? "Delete this message and its reply?" : "Delete this reply?",
-                isPresented: $confirmingDelete,
-                titleVisibility: .visible
-            ) {
-                Button("Delete", role: .destructive) { onDelete?() }
-            }
-            .sheet(isPresented: $quotingPart) {
-                QuotePartView(text: message.shareText) { part in
-                    if let quote = ReplyQuote(id: message.id, role: message.role, text: part) {
-                        onReply(quote)
-                    }
                 }
             }
     }
@@ -100,7 +80,7 @@ struct MessageRow: View {
                         data: file.data,
                         large: true
                     )
-                    // A file-only message can be replied to, edited and deleted too.
+                    // A file-only message can be replied to and edited too.
                     .contextMenu { menu(text: file.name) }
                 }
                 if !message.plainText.isEmpty {
@@ -138,14 +118,10 @@ struct MessageRow: View {
                         id: message.id,
                         text: message.shareText,
                         version: version,
-                        feedback: message.feedback,
                         onVersion: onVersion,
                         onReply: reply,
-                        onQuotePart: { quotingPart = true },
                         onRegenerate: onRegenerate,
-                        regenerateModels: regenerateModels,
-                        onFeedback: onFeedback,
-                        onDelete: onDelete == nil ? nil : { confirmingDelete = true }
+                        regenerateModels: regenerateModels
                     )
                 }
                 if !streaming, message.truncated, let onContinue {
@@ -170,19 +146,17 @@ struct MessageRow: View {
         MessageMenu(
             text: text,
             onReply: reply,
-            onEdit: onEdit == nil ? nil : { editing = true },
-            onDelete: onDelete == nil ? nil : { confirmingDelete = true }
+            onEdit: onEdit == nil ? nil : { editing = true }
         )
     }
 }
 
-/// Long-press menu on a user bubble: the web's reply, copy, edit, share and
-/// delete buttons under it (message-actions.tsx).
+/// Long-press menu on a user bubble: the web's reply, copy, edit and share
+/// buttons under it (message-actions.tsx).
 private struct MessageMenu: View {
     let text: String
     let onReply: () -> Void
     var onEdit: (() -> Void)?
-    var onDelete: (() -> Void)?
 
     var body: some View {
         Button("Reply", systemImage: "arrowshape.turn.up.left", action: onReply)
@@ -194,9 +168,6 @@ private struct MessageMenu: View {
         }
         ShareLink(item: text) {
             Label("Share", systemImage: "square.and.arrow.up")
-        }
-        if let onDelete {
-            Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
         }
     }
 }

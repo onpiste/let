@@ -1,4 +1,4 @@
-/* The chat's tools beyond sending: versions, feedback, find, the model
+/* The chat's tools beyond sending: versions, find, the model
    pill, drag-and-drop, and the history drawer's archive, select and undo. */
 
 /* "‹ 2/3 ›" under an edited or regenerated message (version-nav.tsx). */
@@ -14,15 +14,6 @@
 }
 .version-nav .msg-action:disabled {
   opacity: 0.35;
-}
-/* A thumb that's been given stays lit. */
-.msg-action.on {
-  color: var(--accent);
-}
-/* Delete waiting for its second press. */
-.msg-action.armed {
-  background: color-mix(in srgb, var(--danger) 14%, transparent);
-  color: var(--danger);
 }
 
 /* Above the messages: the model pill, or the find bar in its place. */
@@ -180,8 +171,7 @@
   font-weight: 600;
 }
 
-/* ── Reply tools (reply-error.tsx, regenerate-menu.tsx, Continue,
-   selection-quote.tsx) ────────────────────────────────────────────── */
+/* ── Reply tools (reply-error.tsx, regenerate-menu.tsx, Continue) ──── */
 .reply-error {
   display: flex;
   align-items: center;
@@ -219,25 +209,4 @@
   inset: 0;
   cursor: pointer;
   opacity: 0;
-}
-
-/* Floats over the transcript, above the selected words. */
-.scroll {
-  position: relative;
-}
-.selection-quote {
-  position: absolute;
-  z-index: 5;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: var(--shadow);
-  transform: translateX(-50%);
-  animation: fade-in 0.12s ease;
 }

@@ -14,8 +14,7 @@ import {
   replyTruncated,
   turnRequestOf,
   type ChatModel,
-  type ChatRpc,
-  type MessageFeedback
+  type ChatRpc
 } from "@cot/shared";
 
 import { browserTools } from "../../browser-link/tools";
@@ -25,13 +24,7 @@ import { ChatModelStore, withChatModel } from "./chat-model";
 import type { ChatServices, TurnSetup } from "./chat-services";
 import { editTarget } from "./edit-message";
 import { stampCreatedAt } from "./history";
-import {
-  deleteMessage,
-  listVersions,
-  setFeedback,
-  type MessageOpsHost,
-  showVersion
-} from "./message-ops";
+import { listVersions, type MessageOpsHost, showVersion } from "./message-ops";
 import { modelFor, withWorkersAIFallback } from "./model";
 import { OUT_OF_CAPACITY_MESSAGE, outOfCapacity } from "./model-fallback";
 import { PAGE_ASK_HINT } from "./page-ask";
@@ -303,13 +296,6 @@ export class Chat extends Think<Env> implements ChatRpc {
   }
 
   @callable()
-  async deleteMessage(messageId: string) {
-    this.notWhileRunning();
-    await deleteMessage(this.ops, messageId);
-    await this.report(false);
-  }
-
-  @callable()
   async listVersions() {
     return listVersions(this.ops);
   }
@@ -319,11 +305,6 @@ export class Chat extends Think<Env> implements ChatRpc {
     this.notWhileRunning();
     await showVersion(this.ops, messageId, delta);
     await this.report(false);
-  }
-
-  @callable()
-  async setFeedback(messageId: string, feedback: MessageFeedback | null) {
-    await setFeedback(this.ops, messageId, feedback);
   }
 
   @callable()
@@ -359,8 +340,7 @@ export class Chat extends Think<Env> implements ChatRpc {
       session: this.session,
       addMessages: this.addMessages.bind(this),
       broadcast: (message) => this.broadcast(message),
-      syncMessagesFromStorage: () => this.syncMessagesFromStorage(),
-      updateMessageInHistory: (message) => this.updateMessageInHistory(message)
+      syncMessagesFromStorage: () => this.syncMessagesFromStorage()
     };
   }
 

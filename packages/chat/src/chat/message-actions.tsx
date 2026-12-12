@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-import type { ChatModel, MessageFeedback, MessageVersion } from "@cot/shared";
+import type { ChatModel, MessageVersion } from "@cot/shared";
 
 import {
   Check,
@@ -10,10 +10,7 @@ import {
   Retry,
   Share,
   Speaker,
-  Square,
-  ThumbDown,
-  ThumbUp,
-  Trash
+  Square
 } from "../components/icons";
 import {
   currentlySpeaking,
@@ -26,15 +23,11 @@ import type { ModelGroup } from "./chat-model-picker";
 import { RegenerateMenu } from "./regenerate-menu";
 import { VersionNav } from "./version-nav";
 
-/** How long Delete waits for its second press. */
-const ARM_MS = 3000;
-
 /**
  * The buttons under a message: its versions, reply, copy, edit (user
- * messages) or regenerate (replies; with another model from the chevron), read aloud, thumbs up and down
- * (replies), share (the system sheet, where there is one) and delete, which
- * asks for a second press. Mirrors `MessageActions` and `MessageMenu` in
- * `MessageRow.swift`.
+ * messages) or regenerate (replies; with another model from the chevron),
+ * read aloud (replies) and share (the system sheet, where there is one).
+ * Mirrors `MessageActions` and `MessageMenu` in `MessageRow.swift`.
  */
 export function MessageActions({
   id,
@@ -43,14 +36,11 @@ export function MessageActions({
   align = "start",
   version,
   speakable = false,
-  feedback,
   onVersion,
   onReply,
   onEdit,
   onRegenerate,
-  regenerateModels,
-  onFeedback,
-  onDelete
+  regenerateModels
 }: {
   id: string;
   /** Copied as plain text (Markdown for replies) and spoken. */
@@ -61,7 +51,6 @@ export function MessageActions({
   version?: MessageVersion;
   /** Offer Read aloud (replies). */
   speakable?: boolean;
-  feedback?: MessageFeedback;
   onVersion?: (delta: number) => void;
   onReply?: () => void;
   onEdit?: () => void;
@@ -69,22 +58,12 @@ export function MessageActions({
   onRegenerate?: (model?: ChatModel) => void;
   /** The models "Regenerate with…" offers. */
   regenerateModels?: ModelGroup[];
-  /** Set on replies: thumbs up, down, or null to take it back. */
-  onFeedback?: (value: MessageFeedback | null) => void;
-  onDelete?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
-  const [armed, setArmed] = useState(false);
   const speaking = useSpeaking(id);
   // The Web Share API is missing on most desktop browsers; hide the button
   // there rather than offer one that does nothing.
   const canShare = typeof navigator.share === "function";
-
-  useEffect(() => {
-    if (!armed) return;
-    const t = setTimeout(() => setArmed(false), ARM_MS);
-    return () => clearTimeout(t);
-  }, [armed]);
 
   const copy = async () => {
     try {
@@ -114,15 +93,10 @@ export function MessageActions({
     }
   };
 
-  const button = (
-    label: string,
-    icon: ReactNode,
-    onClick: () => void,
-    extra = ""
-  ) => (
+  const button = (label: string, icon: ReactNode, onClick: () => void) => (
     <button
       type="button"
-      className={`msg-action ${extra}`}
+      className="msg-action"
       aria-label={label}
       title={label}
       onClick={onClick}
@@ -152,37 +126,7 @@ export function MessageActions({
           speaking ? <Square /> : <Speaker />,
           () => (speaking ? stopSpeaking() : speak(id, text))
         )}
-      {onFeedback && (
-        <>
-          {button(
-            feedback === "good" ? "Remove good response" : "Good response",
-            <ThumbUp filled={feedback === "good"} />,
-            () => onFeedback(feedback === "good" ? null : "good"),
-            feedback === "good" ? "on" : ""
-          )}
-          {button(
-            feedback === "bad" ? "Remove bad response" : "Bad response",
-            <ThumbDown filled={feedback === "bad"} />,
-            () => onFeedback(feedback === "bad" ? null : "bad"),
-            feedback === "bad" ? "on" : ""
-          )}
-        </>
-      )}
       {canShare && button("Share", <Share />, () => void share())}
-      {onDelete &&
-        button(
-          armed ? "Press again to delete" : "Delete",
-          <Trash />,
-          () => {
-            if (!armed) {
-              setArmed(true);
-              return;
-            }
-            setArmed(false);
-            onDelete();
-          },
-          armed ? "danger armed" : ""
-        )}
     </div>
   );
 }
