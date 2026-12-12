@@ -178,14 +178,23 @@ struct HistoryView: View {
         .listRowInsets(EdgeInsets())
         .listRowSeparator(.hidden)
         .listRowBackground(chat.id == store.chatID ? Color(.secondarySystemBackground) : nil)
+        // Long press: the same three as the swipe and the web's "⋯" menu.
+        .contextMenu {
+            Button("Rename", systemImage: "pencil") {
+                newTitle = chat.title
+                renaming = chat
+            }
+            Button("Archive", systemImage: "archivebox") {
+                Task { await archive(chat) }
+            }
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                Task { await delete(chat) }
+            }
+        }
         // Delete stays first, so a full swipe still deletes.
         .swipeActions {
             Button("Delete", role: .destructive) {
-                Task {
-                    if await perform({ try await store.deleteChat(chat.id) }) {
-                        chats = chats?.filter { $0.id != chat.id }
-                    }
-                }
+                Task { await delete(chat) }
             }
             Button("Rename", systemImage: "pencil") {
                 newTitle = chat.title
@@ -279,6 +288,12 @@ struct HistoryView: View {
                 }
                 return copy
             }
+        }
+    }
+
+    private func delete(_ chat: ChatSummary) async {
+        if await perform({ try await store.deleteChat(chat.id) }) {
+            chats = chats?.filter { $0.id != chat.id }
         }
     }
 
