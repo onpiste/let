@@ -33,11 +33,10 @@ export function reminderNotice(
     },
     push: reply
       ? {
-          text: clip(`⏰ ${description}\n\n${reply}`, TEXT_MAX),
-          alert: {
-            title: clip(`⏰ ${description}`, 80),
-            body: clip(reply, ALERT_MAX)
-          }
+          // The result alone: the task text is an instruction to the model,
+          // and sent back it reads as the question again and fills the preview.
+          text: clip(reply, TEXT_MAX),
+          alert: { title: "⏰ Reminder", body: clip(reply, ALERT_MAX) }
         }
       : {
           text: `⏰ Reminder: ${description}`,
