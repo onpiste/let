@@ -27,6 +27,8 @@ struct Attachment: Identifiable, Equatable {
     let part: JSONValue
     /// Drawn as the composer's preview tile; nil for anything but images.
     var thumbnail: UIImage?
+    /// The file's bytes, so tapping its tile can open it in Quick Look.
+    var data: Data?
 
     static func make(name: String, data: Data) throws -> Attachment {
         let type = UTType(filenameExtension: (name as NSString).pathExtension)
@@ -37,7 +39,8 @@ struct Attachment: Identifiable, Equatable {
                 part: .object([
                     "type": .string("text"),
                     "text": .string("<file name=\"\(name)\">\n\(body)\n</file>")
-                ])
+                ]),
+                data: data
             )
         }
         let mediaType = type?.preferredMIMEType ?? ""
@@ -82,7 +85,8 @@ struct Attachment: Identifiable, Equatable {
                 "filename": .string(name),
                 "url": .string("data:\(mediaType);base64,\(data.base64EncodedString())")
             ]),
-            thumbnail: mediaType.hasPrefix("image/") ? UIImage(data: data) : nil
+            thumbnail: mediaType.hasPrefix("image/") ? UIImage(data: data) : nil,
+            data: data
         )
     }
 

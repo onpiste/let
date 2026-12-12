@@ -81,6 +81,8 @@ final class AttachmentTests: XCTestCase {
 
         XCTAssertEqual(message.plainText, "Summarise")
         XCTAssertEqual(message.attachmentNames, ["notes.csv"])
+        // Quick Look opens the inline text, not the <file> wrapper.
+        XCTAssertEqual(message.attachmentPreviews.first?.data, Data("a,b\n1,2".utf8))
         XCTAssertTrue(message.parts[0]["text"]?.string?.contains("a,b\n1,2") == true)
     }
 
@@ -92,7 +94,8 @@ final class AttachmentTests: XCTestCase {
         let message = ChatMessage.user(text: "", attachments: [attachment])
 
         XCTAssertNotNil(attachment.thumbnail)
-        XCTAssertEqual(message.attachmentPreviews.first?.imageData, png)
+        XCTAssertEqual(message.attachmentPreviews.first?.data, png)
+        XCTAssertEqual(message.attachmentPreviews.first?.isImage, true)
     }
 
     func testUnsupportedFileIsRejected() {
