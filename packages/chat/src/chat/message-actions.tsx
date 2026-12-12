@@ -22,7 +22,7 @@ import {
   speechSupported,
   stopSpeaking
 } from "../lib/speech";
-import type { ModelGroup } from "./chat-model-picker";
+import type { ModelGroup } from "./model-choices";
 import { RegenerateMenu } from "./regenerate-menu";
 import { VersionNav } from "./version-nav";
 
