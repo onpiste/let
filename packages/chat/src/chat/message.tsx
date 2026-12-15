@@ -5,6 +5,7 @@ import { Streamdown } from "streamdown";
 
 import {
   messageReplyTo,
+  previewLinks,
   replyTruncated,
   type AskUserOutput,
   type ChatModel,
@@ -14,6 +15,7 @@ import {
 
 import { ChevronRight, Reply } from "../components/icons";
 import { AttachmentTile } from "./attachment-tile";
+import { LinkPreviews } from "./link-preview";
 import { MessageActions } from "./message-actions";
 import { MessageEdit } from "./message-edit";
 import { assistantText, replyQuoteFor, userContent } from "./message-text";
@@ -110,6 +112,7 @@ export function Message({
           </div>
         )}
         {text && <div className="bubble-user">{text}</div>}
+        <LinkPreviews links={previewLinks(text, "user")} align="end" />
         {quote && (
           <MessageActions
             id={m.id}
@@ -171,6 +174,7 @@ export function Message({
           return null;
         })}
       </div>
+      {!streaming && <LinkPreviews links={previewLinks(answer, "assistant")} />}
       {answer && !streaming && (
         <MessageActions
           id={m.id}

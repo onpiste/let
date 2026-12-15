@@ -271,6 +271,16 @@ struct ToolCall: Equatable {
         state == .approvalRequested && approvalID != nil
     }
 
+    /// The JPEG a finished `browserScreenshot` returned (BrowserScreenshot
+    /// in @cot/shared); `screenshotOf` on the web.
+    var screenshot: Data? {
+        guard name == "browserScreenshot", isDone,
+              output?["mediaType"]?.string == "image/jpeg",
+              let base64 = output?["data"]?.string
+        else { return nil }
+        return Data(base64Encoded: base64)
+    }
+
     /// The first argument worth showing next to the tool's name.
     var detail: String {
         if name == Artifact.tool {

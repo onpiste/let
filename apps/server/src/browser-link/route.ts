@@ -1,6 +1,7 @@
 import { BROWSER_LINK_PROTOCOL } from "@cot/shared";
 
 import { getUserFromToken } from "../auth/session";
+import { OWNER_HEADER } from "./link";
 
 /**
  * GET BROWSER_LINK_ROUTE (WebSocket): the browser extension's link to the
@@ -21,5 +22,9 @@ export async function handleBrowserLink(request: Request, env: Env) {
       ? await getUserFromToken(token, env)
       : null;
   if (!user) return new Response("Unauthorized", { status: 401 });
-  return await env.BROWSER_LINK.getByName(`google:${user.id}`).fetch(request);
+  const owner = `google:${user.id}`;
+  // The link tells this owner's Assistant when the browser comes and goes.
+  const forwarded = new Request(request);
+  forwarded.headers.set(OWNER_HEADER, owner);
+  return await env.BROWSER_LINK.getByName(owner).fetch(forwarded);
 }

@@ -1,3 +1,4 @@
+import { getAgentByName } from "agents";
 import { DurableObject } from "cloudflare:workers";
 
 import {
@@ -6,13 +7,21 @@ import {
   BROWSER_LINK_PROTOCOL,
   type BrowserCall,
   type BrowserClientFrame,
-  type BrowserLinkStatus
+  type BrowserLinkStatus,
+  type ServerEvent
 } from "@cot/shared";
 
 import { log } from "../log/logger";
 
 /** Stored on each socket, so it survives hibernation. */
-type Attachment = { name: string; version: string };
+type Attachment = {
+  owner: string;
+  name: string | null;
+  version: string | null;
+};
+
+/** Set by route.ts: the Assistant (`google:<id>`) this link belongs to. */
+export const OWNER_HEADER = "X-Cot-Owner";
 
 type Pending = {
   resolve: (value: unknown) => void;
@@ -51,6 +60,12 @@ export class BrowserLink extends DurableObject<Env> {
       old.close(1000, "Replaced by a newer connection");
     }
     this.ctx.acceptWebSocket(pair[1], [TAG]);
+    const attachment: Attachment = {
+      owner: request.headers.get(OWNER_HEADER) ?? "",
+      name: null,
+      version: null
+    };
+    pair[1].serializeAttachment(attachment);
     return new Response(null, {
       status: 101,
       webSocket: pair[0],
@@ -72,10 +87,12 @@ export class BrowserLink extends DurableObject<Env> {
     }
     if (frame.type === "hello") {
       const attachment: Attachment = {
+        owner: attachmentOf(ws)?.owner ?? "",
         name: frame.name.slice(0, 120),
         version: frame.version.slice(0, 40)
       };
       ws.serializeAttachment(attachment);
+      this.announce(ws, this.status());
       return;
     }
     if (frame.type === "result") {
@@ -90,17 +107,41 @@ export class BrowserLink extends DurableObject<Env> {
 
   override webSocketClose(ws: WebSocket, code: number) {
     ws.close(code, "Closed");
+    this.closed(ws);
+  }
+
+  override webSocketError(ws: WebSocket) {
+    this.closed(ws);
   }
 
   status(): BrowserLinkStatus {
-    const ws = this.socket();
-    // Trust boundary: written by webSocketMessage above.
-    const info = ws?.deserializeAttachment() as Attachment | null;
-    return {
-      connected: ws !== null,
-      name: info?.name ?? null,
-      version: info?.version ?? null
+    return statusOf(this.socket());
+  }
+
+  /** Clients show the change unless a newer socket already took over. */
+  private closed(ws: WebSocket) {
+    const rest = this.ctx.getWebSockets(TAG).filter((open) => open !== ws);
+    this.announce(ws, statusOf(rest.at(-1) ?? null));
+  }
+
+  /** Tells the owner's open clients, through their Assistant's socket. */
+  private announce(ws: WebSocket, status: BrowserLinkStatus) {
+    const owner = attachmentOf(ws)?.owner;
+    if (!owner) return;
+    const event: ServerEvent = { type: "browser", status };
+    const send = async () => {
+      const assistant = await getAgentByName(this.env.Assistant, owner);
+      // The Agent's own broadcast, over RPC: every client socket it holds.
+      await assistant.broadcast(JSON.stringify(event));
     };
+    this.ctx.waitUntil(
+      send().catch((error: unknown) => {
+        // The indicator is late until the client asks again; nothing breaks.
+        log.warn("browser", "Announcing the browser link failed", {
+          error: String(error)
+        });
+      })
+    );
   }
 
   /** Runs one operation in the user's browser. Throws when none is open. */
@@ -134,4 +175,19 @@ export class BrowserLink extends DurableObject<Env> {
   private socket(): WebSocket | null {
     return this.ctx.getWebSockets(TAG).at(-1) ?? null;
   }
+}
+
+function attachmentOf(ws: WebSocket) {
+  // Trust boundary: written by this class in fetch and webSocketMessage.
+  return ws.deserializeAttachment() as Attachment | null;
+}
+
+/** Name and version are null until the socket's hello. */
+function statusOf(ws: WebSocket | null): BrowserLinkStatus {
+  const info = ws ? attachmentOf(ws) : null;
+  return {
+    connected: ws !== null,
+    name: info?.name ?? null,
+    version: info?.version ?? null
+  };
 }

@@ -94,9 +94,9 @@ struct MessageRow: View {
                     Text(message.plainText)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .background(
-                            Color.accentColor,
+                            Color.userBubble,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous)
                         )
                         // No `.textSelection`: its long press competed with the
@@ -104,6 +104,10 @@ struct MessageRow: View {
                         // scrolling.
                         .contextMenu { menu(text: message.plainText) }
                 }
+                LinkPreviewList(
+                    links: LinkPreview.previewLinks(in: message.plainText, isUser: true),
+                    alignment: .trailing
+                )
                 if let version, let onVersion {
                     VersionNavView(version: version, onStep: onVersion)
                 }
@@ -129,6 +133,11 @@ struct MessageRow: View {
                     case let .tool(_, call):
                         ToolChipView(call: call, labels: toolLabels, onApproval: onApproval, onAnswer: onAnswer)
                     }
+                }
+                if !streaming {
+                    LinkPreviewList(
+                        links: LinkPreview.previewLinks(in: message.shareText, isUser: false)
+                    )
                 }
                 if !streaming, !message.shareText.isEmpty {
                     MessageActions(
@@ -218,6 +227,8 @@ private struct ReasoningView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
+        // Grey label and chevron, not the accent (web: `thinking.tsx`).
+        .tint(Color.secondary)
     }
 }
 

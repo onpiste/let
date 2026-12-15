@@ -1,4 +1,7 @@
 name: TestFlight
+# Shown in the Actions list the moment the run is queued, so the build number
+# is known before the archive starts.
+run-name: TestFlight build ${{ github.run_number }}
 
 # Archives the iOS app on a macOS runner, signs it and uploads it to
 # TestFlight, so no local Mac is needed. Runs on pushes to main that change
@@ -28,12 +31,59 @@ on:
       - ".github/workflows/testflight.yml"
   workflow_dispatch:
 
-concurrency:
-  group: testflight
-  cancel-in-progress: false
-
 jobs:
+  # Says which build number this run will upload, before the slow macOS job
+  # starts (or waits its turn): on the merged PR, or on the commit for a direct
+  # push, and in the run summary. The upload job edits that comment with the
+  # result, so TestFlight's "1.1 (N)" can be matched to a change.
+  announce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      comment: ${{ steps.post.outputs.comment }}
+      version: ${{ steps.post.outputs.version }}
+    steps:
+      - id: post
+        name: Announce the build number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          BUILD: ${{ github.run_number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          version=$(gh api "repos/$REPO/contents/apps/mobile/project.yml?ref=$SHA" \
+            -H "Accept: application/vnd.github.raw" |
+            sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' | head -1)
+          label="$version ($BUILD)"
+          echo "version=$label" >> "$GITHUB_OUTPUT"
+          echo "::notice::TestFlight build $label from ${SHA:0:7}"
+          echo "### TestFlight build \`$label\` from \`${SHA:0:7}\`" >> "$GITHUB_STEP_SUMMARY"
+          body="⏳ TestFlight build **$label** is on its way ([run]($RUN_URL)). In TestFlight, look for **$label**."
+          pr=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[0].number // empty' || true)
+          if [ -n "$pr" ]; then
+            url=$(gh api "repos/$REPO/issues/$pr/comments" -f body="$body" --jq .url)
+          else
+            url=$(gh api "repos/$REPO/commits/$SHA/comments" -f body="$body" --jq .url)
+          fi
+          echo "comment=$url" >> "$GITHUB_OUTPUT"
+
   upload:
+    needs: announce
+    # Upload even if the announcement couldn't be posted.
+    if: ${{ !cancelled() }}
+    # Only the newest push is built: it carries every earlier change, so a
+    # newer run cancels one still waiting or building (its announcement says
+    # so) instead of queueing behind it.
+    concurrency:
+      group: testflight
+      cancel-in-progress: true
+    permissions:
+      contents: write
+      pull-requests: write
     # App Store Connect only accepts builds made with the iOS 26 SDK or later
     # (Xcode 26), which macos-15 doesn't have by default.
     runs-on: macos-26
@@ -118,8 +168,10 @@ jobs:
           echo "SHARE_PROFILE_NAME=$(install_profile "$SHARE_PROFILE")" >> "$GITHUB_ENV"
           echo "SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
 
-      # The build number must grow with every upload. A UTC timestamp does,
-      # and matches scripts/testflight.sh, so local and CI uploads interleave.
+      # The build number must grow with every upload of a version. The run
+      # number does, is short, and is known when the run is queued (see
+      # announce). scripts/testflight.sh uploads <last run>.<timestamp>, which
+      # sorts between two CI builds.
       - name: Archive
         working-directory: apps/mobile
         run: |
@@ -147,7 +199,7 @@ jobs:
             -destination "generic/platform=iOS" \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            CURRENT_PROJECT_VERSION="$(date -u +%Y%m%d%H%M)" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             "${signing[@]}"
 
       # destination=upload sends the signed build straight to App Store
@@ -191,6 +243,22 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Report the result on the announcement
+        if: always() && needs.announce.outputs.comment != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT: ${{ needs.announce.outputs.comment }}
+          LABEL: ${{ needs.announce.outputs.version }}
+          STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          case "$STATUS" in
+            success) body="✅ TestFlight build **$LABEL** uploaded ([run]($RUN_URL)). It shows up in TestFlight once Apple has processed it, usually 5–15 minutes." ;;
+            cancelled) body="⏹️ TestFlight build **$LABEL** was cancelled ([run]($RUN_URL)); a later build carries this change." ;;
+            *) body="❌ TestFlight build **$LABEL** failed ([run]($RUN_URL))." ;;
+          esac
+          gh api -X PATCH "$COMMENT" -f body="$body" >/dev/null
 
       - name: Clean up signing material
         if: always()

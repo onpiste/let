@@ -37,6 +37,8 @@ final class ChatStore {
     /// Unread mail outside the archive, for the inbox button's badge; set
     /// from ChatStore+Inbox.swift.
     var unreadEmails = 0
+    /// The linked browser extension, for the toolbar; ChatStore+Browser.swift.
+    var browser: BrowserLinkStatus?
     /// The shown messages that have other versions; ChatStore+Messages.swift.
     var versions: [String: MessageVersion] = [:]
     /// The user's settings, for the model menu; ChatStore+Messages.swift.
@@ -334,6 +336,7 @@ final class ChatStore {
         loadSettings()
         loadResearch()
         loadUnreadEmails()
+        loadBrowser()
         // Once per launch: open the chat last used on any device.
         guard !askedCurrent else { return }
         askedCurrent = true
@@ -352,6 +355,8 @@ final class ChatStore {
             mcp = frame["mcp"].flatMap { try? $0.decoded(as: McpState.self) }
         case "reminder", "research", "research-jobs", "email", "inbox":
             handleNotice(frame)
+        case "browser":
+            handleBrowser(frame)
         default:
             break
         }

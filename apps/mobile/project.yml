@@ -9,7 +9,9 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5"
-    MARKETING_VERSION: "1.0"
+    # Build numbers are the TestFlight workflow's run number, so they restart
+    # small; that needs a version above 1.0, whose builds were timestamps.
+    MARKETING_VERSION: "1.1"
     CURRENT_PROJECT_VERSION: "1"
     GENERATE_INFOPLIST_FILE: NO
     # Shared by the app and its share extension (SharedInbox.swift). Each
@@ -28,6 +30,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: runlet.GoodMenu
         PRODUCT_NAME: Cot
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # The web's --accent (tokens.css), so buttons and links match.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1,2"
         # Empty for automatic signing; the TestFlight workflow passes each
         # target's own profile when it signs manually.

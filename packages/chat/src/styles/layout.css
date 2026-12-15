@@ -25,7 +25,7 @@
   max-width: 720px;
   margin: 0 auto;
   /* Mirrors the iOS message list's inset (ChatView.swift). */
-  padding: 0 24px;
+  padding: 0 16px;
 }
 
 /* "Jump to latest" button: zero-height sticky row so it floats over the

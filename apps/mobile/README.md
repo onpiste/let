@@ -104,8 +104,13 @@ phone with the TestFlight app. One-time setup:
    processed the build, add yourself under **TestFlight → Internal Testing**.
 
 After that it runs on every push to `main` that changes `apps/mobile`. The
-build number is a UTC timestamp; bump `MARKETING_VERSION` in `project.yml` for
-a new version.
+build number is the workflow's run number, so TestFlight shows e.g.
+`1.1 (115)`. As soon as a run is queued it is named `TestFlight build 115` in
+the Actions tab and comments the number on the merged pull request (or the
+commit), then edits that comment when the upload finishes. Only the newest
+push is built: a newer run cancels an older one still building, and its
+comment says so. Bump
+`MARKETING_VERSION` in `project.yml` for a new version.
 
 ### From your own Mac
 
@@ -113,8 +118,9 @@ With Xcode installed, `scripts/testflight.sh` archives and uploads from your
 Mac instead, with no runner minutes. Put `TEAM_ID=<your team id>` in
 `~/.config/cot/testflight.env`; it signs with the Apple account in Xcode
 (or set `ASC_KEY_PATH`, `ASC_KEY_ID` and `ASC_ISSUER_ID` there to use an API
-key). It uses the same timestamp build numbers as the workflow, so the two
-can be mixed. `scripts/nightly.sh` runs it too when
+key). It needs `gh` signed in (or `BUILD` set): its build number is
+`<last workflow run>.<timestamp>`, which sorts between two workflow builds, so
+the two can be mixed. `scripts/nightly.sh` runs it too when
 `COT_NIGHTLY_TESTFLIGHT=1` is set in that file; then you may want to drop the
 workflow's `push` trigger.
 
