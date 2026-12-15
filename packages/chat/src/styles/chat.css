@@ -162,11 +162,10 @@
   align-items: center;
   gap: 8px;
   max-width: 100%;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  /* A plain row, not a pill: tool calls stay quiet next to the reply
+     (ToolChipView.swift). */
+  padding: 2px 0;
+  font-size: 13px;
   color: var(--muted);
 }
 .tool-chip .dot,
@@ -371,6 +370,7 @@ button.tool-chip:disabled {
   color: var(--accent-text);
 }
 .mic-btn {
+  background: var(--user-bubble);
   color: var(--muted);
 }
 @media (hover: hover) and (pointer: fine) {

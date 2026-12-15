@@ -71,10 +71,11 @@ struct ToolChipView: View {
                         .frame(width: 8, height: 8)
                     Text(toolTitles[call.name] ?? labels[call.name] ?? call.name)
                         .font(.footnote.weight(.medium))
+                        .foregroundStyle(.secondary)
                     if !call.detail.isEmpty {
                         Text(call.detail)
                             .font(codeDetail.contains(call.name) ? .footnote.monospaced() : .footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.tertiary)
                             .lineLimit(1)
                     }
                     if expandable {
@@ -83,9 +84,9 @@ struct ToolChipView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(Color(.secondarySystemBackground), in: Capsule())
+                // A plain row, not a pill, as on the web (tool-chip.tsx).
+                .padding(.vertical, 2)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(!expandable)
