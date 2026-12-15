@@ -202,7 +202,10 @@ export class Chat extends Think<Env> implements ChatRpc {
       : {};
     const tools = {
       ...assistantTools(services, setup),
-      ...mcpTools(services, setup.mcp),
+      ...mcpTools(services, setup.mcp, {
+        approvalMode: () => this.settings.approvalMode,
+        unattended
+      }),
       // Telegram can't show an artifact, so it gets the file as well.
       ...artifactTools(
         ctx.messenger

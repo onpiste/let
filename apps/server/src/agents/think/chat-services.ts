@@ -122,6 +122,10 @@ export class ChatServices extends RpcTarget implements AssistantServices {
         // Plain JSON Schema from the MCP server.
         inputSchema: (tool.inputSchema as Json | undefined) ?? {
           type: "object"
+        },
+        hints: {
+          readOnly: tool.annotations?.readOnlyHint ?? null,
+          destructive: tool.annotations?.destructiveHint ?? null
         }
       }))
     };
