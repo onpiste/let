@@ -18,6 +18,7 @@ name: TestFlight
 #   IOS_DIST_CERT_P12             base64 of the Apple Distribution .p12
 #   IOS_DIST_CERT_PASSWORD        the .p12's password
 #   IOS_PROVISIONING_PROFILE      base64 of the App Store .mobileprovision
+#   IOS_SHARE_PROVISIONING_PROFILE  the same for the share extension (<bundle id>.share)
 on:
   push:
     branches:
@@ -87,9 +88,10 @@ jobs:
           CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 }}
           CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
           PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          SHARE_PROFILE: ${{ secrets.IOS_SHARE_PROVISIONING_PROFILE }}
         run: |
-          if [ -z "$CERT_PASSWORD" ] || [ -z "$PROFILE" ]; then
-            echo "::error::Set IOS_DIST_CERT_PASSWORD and IOS_PROVISIONING_PROFILE too (apps/mobile/README.md)."
+          if [ -z "$CERT_PASSWORD" ] || [ -z "$PROFILE" ] || [ -z "$SHARE_PROFILE" ]; then
+            echo "::error::Set IOS_DIST_CERT_PASSWORD, IOS_PROVISIONING_PROFILE and IOS_SHARE_PROVISIONING_PROFILE too (apps/mobile/README.md)."
             exit 1
           fi
           keychain="$RUNNER_TEMP/signing.keychain-db"
@@ -103,13 +105,17 @@ jobs:
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           rm -f "$RUNNER_TEMP/dist.p12"
 
-          printf '%s' "$PROFILE" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
-          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
-          uuid=$(/usr/libexec/PlistBuddy -c 'Print UUID' "$RUNNER_TEMP/profile.plist")
-          name=$(/usr/libexec/PlistBuddy -c 'Print Name' "$RUNNER_TEMP/profile.plist")
-          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
-          echo "PROFILE_NAME=$name" >> "$GITHUB_ENV"
+          # Installs one profile and prints its name.
+          install_profile() {
+            printf '%s' "$1" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+            security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+            uuid=$(/usr/libexec/PlistBuddy -c 'Print UUID' "$RUNNER_TEMP/profile.plist")
+            mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+            cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
+            /usr/libexec/PlistBuddy -c 'Print Name' "$RUNNER_TEMP/profile.plist"
+          }
+          echo "PROFILE_NAME=$(install_profile "$PROFILE")" >> "$GITHUB_ENV"
+          echo "SHARE_PROFILE_NAME=$(install_profile "$SHARE_PROFILE")" >> "$GITHUB_ENV"
           echo "SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
 
       # The build number must grow with every upload. A UTC timestamp does,
@@ -118,10 +124,12 @@ jobs:
         working-directory: apps/mobile
         run: |
           if [ "$MANUAL_SIGNING" = true ]; then
+            # project.yml gives each target its own profile from COT_*_PROFILE.
             signing=(
               CODE_SIGN_STYLE=Manual
               "CODE_SIGN_IDENTITY=Apple Distribution"
-              "PROVISIONING_PROFILE_SPECIFIER=$PROFILE_NAME"
+              "COT_APP_PROFILE=$PROFILE_NAME"
+              "COT_SHARE_PROFILE=$SHARE_PROFILE_NAME"
               "OTHER_CODE_SIGN_FLAGS=--keychain $SIGNING_KEYCHAIN"
             )
           else
@@ -150,7 +158,8 @@ jobs:
             signing_xml="<key>signingStyle</key><string>manual</string>
             <key>signingCertificate</key><string>Apple Distribution</string>
             <key>provisioningProfiles</key>
-            <dict><key>$BUNDLE_ID</key><string>$PROFILE_NAME</string></dict>"
+            <dict><key>$BUNDLE_ID</key><string>$PROFILE_NAME</string>
+            <key>$BUNDLE_ID.share</key><string>$SHARE_PROFILE_NAME</string></dict>"
             auth=()
           else
             signing_xml="<key>signingStyle</key><string>automatic</string>"
