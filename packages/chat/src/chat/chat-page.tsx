@@ -246,7 +246,6 @@ export function ChatPage({
         onNewChat={startNewChat}
         onInbox={() => onOpenEmail(null)}
         onTasks={onOpenTasks}
-        onSettings={onOpenSettings}
         onSignOut={onSignOut}
       />
 
@@ -257,6 +256,7 @@ export function ChatPage({
           startSearching={historyOpen === "search"}
           onOpen={openChat}
           onNew={startNewChat}
+          onSettings={onOpenSettings}
           onClose={() => setHistoryOpen(false)}
         />
       )}

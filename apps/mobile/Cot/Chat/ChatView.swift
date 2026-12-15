@@ -241,6 +241,10 @@ struct ChatView: View {
                     }
                     store.openChat(id)
                 },
+                onSettings: {
+                    showHistory = false
+                    showSettings = true
+                },
                 onClose: { showHistory = false }
             )
         }
@@ -308,7 +312,6 @@ struct ChatView: View {
             Button("Tasks", systemImage: "calendar") { showTasks = true }
             Button("New chat", systemImage: "square.and.pencil", action: store.startNewChat)
                 .keyboardShortcut("o", modifiers: [.command, .shift])
-            Button("Settings", systemImage: "gearshape") { showSettings = true }
         }
     }
 

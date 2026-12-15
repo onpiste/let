@@ -8,7 +8,14 @@ import {
   type ChatSummary
 } from "@cot/shared";
 
-import { Archive, ChevronLeft, Compose, Search, X } from "../components/icons";
+import {
+  Archive,
+  ChevronLeft,
+  Compose,
+  Gear,
+  Search,
+  X
+} from "../components/icons";
 import { api, type AgentHandle } from "../lib/assistant-rpc";
 import { HistoryMore } from "./history-more";
 import { HistoryRow } from "./history-row";
@@ -22,7 +29,8 @@ import { useHistoryActions } from "./use-history-actions";
  * rename, archive, export or delete it (several at once in Select), or
  * start a new one. Pinned chats come first; archived ones wait in the
  * archive at the bottom. A chat whose reply is still running says so;
- * switching away never stops it. Mirrors `HistoryView.swift`.
+ * switching away never stops it. Settings sits at the foot of the drawer.
+ * Mirrors `HistoryView.swift`.
  */
 export function HistoryPanel({
   agent,
@@ -30,6 +38,7 @@ export function HistoryPanel({
   startSearching,
   onOpen,
   onNew,
+  onSettings,
   onClose
 }: {
   agent: AgentHandle;
@@ -40,6 +49,7 @@ export function HistoryPanel({
   /** `query`: the search that found it, to find again in the chat. */
   onOpen: (id: string, query?: string) => void;
   onNew: () => void;
+  onSettings: () => void;
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
@@ -288,6 +298,17 @@ export function HistoryPanel({
             </button>
           </output>
         )}
+        <footer className="history-foot">
+          <button
+            className="history-settings"
+            onClick={() => {
+              onSettings();
+              close();
+            }}
+          >
+            <Gear /> Settings
+          </button>
+        </footer>
       </aside>
     </>
   );
