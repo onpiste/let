@@ -41,6 +41,7 @@ import {
   NEEDS_APPROVAL
 } from "./tools";
 import { mcpTools } from "./tools/mcp";
+import { RESET_BY_DEPLOY_MESSAGE, resetByDeploy } from "./turn-errors";
 
 /**
  * One conversation. Each chat is its own agent, a facet of the user's
@@ -254,6 +255,12 @@ export class Chat extends Think<Env> implements ChatRpc {
         error: String(error)
       });
       error = new Error(OUT_OF_CAPACITY_MESSAGE);
+    } else if (resetByDeploy(error)) {
+      // A deploy reset the Durable Object mid-turn: expected, not a bug.
+      log.with({ chatId: this.name }).warn("chat", "Turn cut off by deploy", {
+        error: String(error)
+      });
+      error = new Error(RESET_BY_DEPLOY_MESSAGE);
     } else {
       log.with({ chatId: this.name }).error("chat", "Turn failed", error);
     }
