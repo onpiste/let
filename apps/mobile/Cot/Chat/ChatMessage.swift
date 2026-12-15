@@ -231,6 +231,8 @@ struct ToolCall: Equatable {
     let name: String
     let state: State
     let input: JSONValue?
+    let output: JSONValue?
+    let errorText: String?
     let approvalID: String?
 
     init?(part: JSONValue, name: String) {
@@ -239,6 +241,8 @@ struct ToolCall: Equatable {
         self.name = name
         state = part["state"]?.string.flatMap(State.init(rawValue:)) ?? .inputAvailable
         input = part["input"]
+        output = part["output"]
+        errorText = part["errorText"]?.string
         approvalID = part["approval"]?["id"]?.string
     }
 
@@ -246,8 +250,21 @@ struct ToolCall: Equatable {
         state == .outputAvailable
     }
 
+    /// Errored, denied, or a command that exited non-zero (tool-chip.tsx).
     var isFailed: Bool {
-        state == .outputError
+        if state == .outputError || state == .outputDenied { return true }
+        if let code = exitCode { return code != 0 }
+        return false
+    }
+
+    var isRunning: Bool {
+        state == .inputAvailable || state == .approvalResponded
+    }
+
+    /// The sandbox's exit code, when this is a finished `runCommand`.
+    var exitCode: Int? {
+        guard isDone, let code = output?["exitCode"]?.number else { return nil }
+        return Int(code)
     }
 
     var awaitsApproval: Bool {
