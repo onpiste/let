@@ -44,6 +44,7 @@ struct MessageRow: View {
 
     var body: some View {
         content
+            .swipeToReply(editing || quote == nil ? nil : reply)
             .padding(found ? 6 : 0)
             .overlay {
                 if found {
@@ -70,8 +71,9 @@ struct MessageRow: View {
         } else if message.isUser {
             VStack(alignment: .trailing, spacing: 4) {
                 if let replyTo = message.replyTo {
+                    // The bubble below overlaps the quote's bottom edge.
                     QuotedMessageView(quote: replyTo) { onShowMessage(replyTo.id) }
-                        .padding(.bottom, 4)
+                        .padding(.bottom, -18)
                 }
                 ForEach(Array(message.attachmentPreviews.enumerated()), id: \.offset) { _, file in
                     AttachmentTileView(

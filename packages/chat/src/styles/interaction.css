@@ -92,7 +92,7 @@
   ) {
     transform: none !important;
   }
-  .message :is(.bubble-user, .reply-quote),
+  .message :is(.bubble-user, .reply-quote-wrap),
   .message.assistant,
   .hero,
   .history,

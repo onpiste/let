@@ -151,7 +151,9 @@ export function ChatPane({
     settings,
     streaming: status === "streaming" || status === "submitted",
     follow,
-    onReply: setReplyTo,
+    // Replying to the message already quoted takes the quote back.
+    onReply: (quote) =>
+      setReplyTo((current) => (current?.id === quote.id ? null : quote)),
     onApproval: (id, approved) =>
       void addToolApprovalResponse({ id, approved }),
     onNotice
