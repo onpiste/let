@@ -89,9 +89,8 @@ struct NoticeBanner: View {
 }
 
 /// Staying at the newest message while a reply grows. From iOS 18 the scroll
-/// view keeps its bottom edge in place as the content grows, measuring the
-/// lazy rows itself; a `scrollTo` on every chunk instead jumped by the rows'
-/// estimated heights, so the list bounced up and down while streaming.
+/// view keeps its bottom edge in place as the content grows; a `scrollTo` on
+/// every chunk made the list bounce up and down while streaming.
 enum ScrollFollow {
     static var automatic: Bool {
         if #available(iOS 18.0, *) {
@@ -102,6 +101,17 @@ enum ScrollFollow {
 }
 
 extension View {
+    /// Reports whether this view is within the scroll view's visible
+    /// height, `viewport`; only a change calls `action`, not every scroll.
+    func onScrollVisibility(viewport: CGFloat, _ action: @escaping (Bool) -> Void) -> some View {
+        onGeometryChange(for: Bool.self) { geometry in
+            let frame = geometry.frame(in: .scrollView)
+            return frame.maxY >= 0 && frame.minY <= viewport
+        } action: { visible in
+            action(visible)
+        }
+    }
+
     /// Opens at the newest message and, from iOS 18, pins the bottom while
     /// `following`; reading older messages, the reply growing below leaves
     /// the view where it is.

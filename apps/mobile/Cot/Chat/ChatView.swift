@@ -27,6 +27,8 @@ struct ChatView: View {
     /// Auto-scroll with new content until the user drags the list away.
     @State private var following = true
     @State private var endVisible = true
+    /// The scroll view's height, to tell whether the end is in view.
+    @State private var viewport = CGFloat.greatestFiniteMagnitude
     @Environment(\.scenePhase) private var scenePhase
 
     init(user: User, auth: AuthModel) {
@@ -46,7 +48,11 @@ struct ChatView: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 18) {
+                    // Not lazy: a lazy stack only guesses the height of rows
+                    // it hasn't drawn, so scrolling to the end after a send
+                    // landed short of or past the real end (a blank screen
+                    // either way). A plain stack knows every row's height.
+                    VStack(alignment: .leading, spacing: 18) {
                         if store.loaded, store.messages.isEmpty {
                             EmptyStateView(
                                 user: user,
@@ -57,18 +63,13 @@ struct ChatView: View {
                                 onContinue: { store.openChat($0) }
                             )
                         }
-                        // One view per message: a lazy stack given one or two
-                        // views per element (the divider is conditional)
-                        // misjudges row heights and can blank the list.
                         ForEach(ChatRow.rows(store.messages), id: \.message.id) { row in
-                            VStack(alignment: .leading, spacing: 18) {
-                                if let sent = row.message.createdAt, let before = row.previous,
-                                   sent.timeIntervalSince(before) >= 15 * 60
-                                {
-                                    TimeDivider(date: sent)
-                                }
-                                messageRow(row.message, proxy)
+                            if let sent = row.message.createdAt, let before = row.previous,
+                               sent.timeIntervalSince(before) >= 15 * 60
+                            {
+                                TimeDivider(date: sent)
                             }
+                            messageRow(row.message, proxy)
                         }
                         if waiting {
                             TypingDots()
@@ -85,17 +86,23 @@ struct ChatView: View {
                                 Text(error).font(.footnote).foregroundStyle(.red)
                             }
                         }
+                        // Not onAppear: in a stack that isn't lazy it fires on
+                        // insertion, not when the end scrolls into view.
                         Color.clear.frame(height: 1).id("end")
-                            .onAppear {
-                                endVisible = true
-                                following = true
+                            .onScrollVisibility(viewport: viewport) { visible in
+                                endVisible = visible
+                                if visible {
+                                    following = true
+                                }
                             }
-                            .onDisappear { endVisible = false }
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                    viewport = $0
+                }
                 // A new chat's glow, behind the list and the composer.
                 .background {
                     if store.loaded, store.messages.isEmpty {
@@ -388,17 +395,9 @@ struct ChatView: View {
         replyTo = nil
     }
 
-    /// Following new content jumps without animation: an animated scroll
-    /// on a lazy stack, fired again on every streamed chunk, lands on rows
-    /// it hasn't measured yet and shows a blank screen until they are, so
-    /// the chat seemed to empty and reload after each send. Only the
-    /// scroll-to-latest button animates.
-    ///
-    /// The scroll also waits for the next run-loop turn. Sending changes the
-    /// list, the typing dots and the composer's height in one update; a
-    /// `scrollTo` fired inside it lands on rows the lazy stack hasn't laid out
-    /// yet and shows a blank screen until they are, so every message vanished
-    /// for a moment on send and then came back.
+    /// Following new content jumps without animation; only the
+    /// scroll-to-latest button animates. The jump waits for the next
+    /// run-loop turn, so the rows a send just added are laid out first.
     private func scrollToEnd(_ proxy: ScrollViewProxy, animated: Bool = false) {
         DispatchQueue.main.async {
             if animated {
