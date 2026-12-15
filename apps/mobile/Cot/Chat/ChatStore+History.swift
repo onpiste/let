@@ -62,6 +62,7 @@ extension ChatStore {
     func newChat() async throws {
         let id = try await socket.call("newChat").decoded(as: String.self)
         show(chat: id)
+        markNewChatLoaded()
     }
 
     /// Shows the chat at once; marking it as the one in use (which Telegram

@@ -86,6 +86,12 @@ export function ChatPane({
   /** The message the next one replies to, quoted above the composer. */
   const [replyTo, setReplyTo] = useState<ReplyQuote | null>(null);
 
+  // Read once: the page remounts this pane for every chat.
+  const [held] = useState(() => {
+    const cached = loadChatCache(user.id);
+    return cached?.chatId === chatId ? cached.messages : null;
+  });
+
   const agent = useAgent({
     agent: ASSISTANT.agent,
     basePath: ASSISTANT.basePath,
@@ -119,18 +125,21 @@ export function ChatPane({
     experimental_throttle: 50,
     onFinish: () => messageOps.settled(),
     onError: () => messageOps.restoreAfterError(),
-    // Show the cached chat at once; the socket sends the real list on
-    // connect. Without a cache, fetch it like the SDK does.
-    getInitialMessages: async ({ url }) => {
-      const cached = loadChatCache(user.id);
-      if (cached?.chatId === chatId) return cached.messages;
-      if (!url) return [];
-      // The socket URL may carry a ticket; the fetch authenticates itself.
-      const base = url.split("?")[0] ?? url;
-      const res = await cotFetch(`${base}/get-messages`).catch(() => null);
-      // Trust boundary: the server's UIMessage list.
-      return res?.ok ? ((await res.json()) as UIMessage[]) : [];
-    }
+    // A chat already held here (the cached one, or a new one, cached empty)
+    // shows at once with no loader: even an instant promise suspends and
+    // flashes the spinner. The socket sends the real list on connect.
+    messages: held ?? undefined,
+    // Otherwise fetch it like the SDK does.
+    getInitialMessages: held
+      ? null
+      : async ({ url }) => {
+          if (!url) return [];
+          // The socket URL may carry a ticket; the fetch authenticates itself.
+          const base = url.split("?")[0] ?? url;
+          const res = await cotFetch(`${base}/get-messages`).catch(() => null);
+          // Trust boundary: the server's UIMessage list.
+          return res?.ok ? ((await res.json()) as UIMessage[]) : [];
+        }
   });
 
   const { ref: scrollRef, away, onScroll, follow } = useFollowScroll(messages);

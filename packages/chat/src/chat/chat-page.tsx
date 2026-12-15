@@ -10,7 +10,7 @@ import {
 } from "@cot/shared";
 
 import { api } from "../lib/assistant-rpc";
-import { loadChatCache } from "../lib/chat-cache";
+import { loadChatCache, saveChatCache } from "../lib/chat-cache";
 import { socketOptions } from "../lib/connection";
 import { devLog } from "../lib/dev-log";
 import { errorText } from "../lib/errors";
@@ -195,10 +195,19 @@ export function ChatPage({
     openCurrent();
   }, [connected, openCurrent]);
 
+  // A new chat is known to be empty: cache it so its pane opens at once
+  // rather than loading messages it doesn't have.
+  const openNewChat = useCallback(
+    (id: string) => {
+      saveChatCache(user.id, id, []);
+      setChatId(id);
+    },
+    [user.id]
+  );
   const startNewChat = () =>
     void api(agent)
       .newChat()
-      .then(setChatId)
+      .then(openNewChat)
       .catch((e: unknown) =>
         setToast({
           icon: "⚠️",
@@ -221,7 +230,7 @@ export function ChatPage({
 
   const recent = useRecentChat(agent, connected, chatId);
   const dismissToast = useCallback(() => setToast(null), []);
-  const paneHost = useHostChat(agent, host, setChatId, setToast);
+  const paneHost = useHostChat(agent, host, setChatId, openNewChat, setToast);
   const askForNotifications = useCallback(
     () => requestNotificationPermission(setUpPush),
     [setUpPush]
