@@ -42,6 +42,10 @@ export function useSwipeReply(
     const down = (e: TouchEvent) => {
       const t = e.touches[0];
       if (e.touches.length !== 1 || !t) return;
+      // A wide table or code block scrolls sideways under the finger; a
+      // pull there is that scroll, never a reply.
+      start = null;
+      if (inSideScroller(e.target, el)) return;
       start = { x: t.clientX, y: t.clientY };
       axis = null;
       dx = 0;
@@ -85,4 +89,18 @@ export function useSwipeReply(
       set(0, false);
     };
   }, [ref, enabled]);
+}
+
+/** Whether `target`, up to `root`, sits in a box that scrolls sideways. */
+function inSideScroller(target: EventTarget | null, root: HTMLElement) {
+  for (
+    let node = target instanceof Element ? target : null;
+    node && node !== root;
+    node = node.parentElement
+  ) {
+    if (node.scrollWidth <= node.clientWidth) continue;
+    const { overflowX } = getComputedStyle(node);
+    if (overflowX === "auto" || overflowX === "scroll") return true;
+  }
+  return false;
 }

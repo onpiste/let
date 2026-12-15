@@ -24,6 +24,11 @@ there is no WebView: native text, keyboard, haptics and system sign-in.
 | Settings: model and keys, skills, knowledge base (upload, status, delete, retry), apps, connectors, Telegram, email                                                                                                                                 | `Cot/Settings/`                                                                                                             |
 | Reminder and mail notices                                                                                                                                                                                                                           | in-app banner; APNs push (`Cot/Core/Push.swift`), else a local notification                                                 |
 | Inbox: list, archive, read an email, mark all read, "Ask Cot"; unread badge; tapping a mail banner or push opens the email                                                                                                                          | `Cot/Chat/InboxView.swift`, `EmailView.swift`, `ChatStore+Inbox.swift`                                                      |
+| Share to Cot from any app's share sheet (text, links, photos, PDFs, text files), with a question; sent as a new chat                                                                                                                                | `Share/ShareViewController.swift`, `Cot/Core/SharedInbox.swift`, `Cot/Chat/ChatStore+Share.swift`                           |
+
+Share to Cot has no web counterpart yet: a browser page can only receive
+shares as an installed PWA (the Web Share Target API), and the web app has
+no manifest.
 
 Small platform differences from the web: Copy puts the reply's Markdown on
 the pasteboard (the web adds rich text beside it); images are pasted from
@@ -133,11 +138,30 @@ anywhere with OpenSSL:
    `.mobileprovision`.
 5. Add the repository secrets `IOS_DIST_CERT_P12` (`base64 -w0 dist.p12`, or
    `base64 -i dist.p12` on macOS), `IOS_DIST_CERT_PASSWORD` and
-   `IOS_PROVISIONING_PROFILE` (`base64` of the `.mobileprovision`).
+   `IOS_PROVISIONING_PROFILE` (`base64` of the `.mobileprovision`). Repeat
+   step 4 for the share extension's App ID (`<bundle id>.share`) and add it as
+   `IOS_SHARE_PROVISIONING_PROFILE` (see [Share extension](#share-extension)).
 
 Once `IOS_DIST_CERT_P12` is set the workflow uses it; remove the secret to
 go back to automatic signing. The certificate and profile last a year, so
 renew them (repeat steps 2-5) before they expire.
+
+## Share extension
+
+`Share/` is an app extension that puts Cot in other apps' share sheets. It
+can't hold the chat socket, so it saves what was shared in the App Group
+container (`SharedInbox`) and opens the app with `cot://share`; the app sends
+it as a new chat's first message. If iOS doesn't open the app, the share is
+sent the next time Cot comes to the front.
+
+Both App IDs (`runlet.GoodMenu` and `runlet.GoodMenu.share`) need the **App
+Groups** capability with the group `COT_APP_GROUP` from `project.yml`.
+Automatic signing (Xcode, or the workflow without the `IOS_*` secrets)
+registers them itself. With manual signing, on developer.apple.com create the
+group under **Identifiers → App Groups**, turn on App Groups for both App IDs
+with it, make an App Store profile for each (step 4 above) and set both
+`IOS_PROVISIONING_PROFILE` and `IOS_SHARE_PROVISIONING_PROFILE`, or the
+archive fails because a profile lacks the entitlement.
 
 ## Push notifications
 
@@ -161,11 +185,13 @@ the TestFlight archive fails because the old profile lacks the entitlement.
 
 All in `project.yml`:
 
-- `PRODUCT_BUNDLE_IDENTIFIER`, `CFBundleDisplayName`.
+- `PRODUCT_BUNDLE_IDENTIFIER`, `CFBundleDisplayName` (for the share
+  extension too: its bundle id must start with the app's), and
+  `COT_APP_GROUP`. The TestFlight workflow's `BUNDLE_ID` must match.
 - `CotServerURL`: your Worker's origin (the `routes` pattern in
   `apps/server/wrangler.jsonc`).
-- `CotRedirectURI` and the `CFBundleURLSchemes` entry: the URL scheme sign-in
-  returns to. It must equal `NATIVE_REDIRECT_URI` in
+- `CotRedirectURI` (in both targets) and the `CFBundleURLSchemes` entry: the
+  URL scheme sign-in returns to and the share extension opens. It must equal `NATIVE_REDIRECT_URI` in
   `apps/server/wrangler.jsonc`.
 - Icon: `Cot/Assets.xcassets/AppIcon.appiconset`.
 
