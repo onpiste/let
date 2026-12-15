@@ -272,34 +272,32 @@ export class Chat extends Think<Env> implements ChatRpc {
     } else {
       log.with({ chatId: this.name }).error("chat", "Turn failed", error);
     }
-    if (this.messengerTurn) void this.tellMessenger(error);
+    const reason = error instanceof Error ? error.message : String(error);
+    if (this.messengerTurn) {
+      void this.tell("messenger", () =>
+        this.services.messengerFailed(
+          `Sorry, I couldn't answer that: ${reason}`
+        )
+      );
+    }
     const task = scheduledTaskOf(this.messages);
-    if (task !== null) void this.tellTaskFailed(task, error);
+    // The owner still hears of the task, with why it couldn't run.
+    if (task !== null) {
+      void this.tell("task", () =>
+        this.services.taskDone(task, `Sorry, I couldn't do it: ${reason}`)
+      );
+    }
     return error;
   }
 
-  /** The owner still hears of the task, with why it couldn't run. */
-  private async tellTaskFailed(task: string, error: unknown) {
-    const reason = error instanceof Error ? error.message : String(error);
+  /** Tells whoever waits on the failed turn; a failure there is only logged. */
+  private async tell(who: string, send: () => Promise<unknown>) {
     try {
-      await this.services.taskDone(task, `Sorry, I couldn't do it: ${reason}`);
+      await send();
     } catch (notifyError) {
       log
         .with({ chatId: this.name })
-        .error("chat", "Telling the task failed", notifyError);
-    }
-  }
-
-  private async tellMessenger(error: unknown) {
-    const reason = error instanceof Error ? error.message : String(error);
-    try {
-      await this.services.messengerFailed(
-        `Sorry, I couldn't answer that: ${reason}`
-      );
-    } catch (notifyError) {
-      log
-        .with({ chatId: this.name })
-        .error("chat", "Telling the messenger failed", notifyError);
+        .error("chat", `Telling the ${who} failed`, notifyError);
     }
   }
 
