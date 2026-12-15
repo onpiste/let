@@ -7,7 +7,12 @@ import telegramMessenger from "@cloudflare/think/messengers/telegram";
 import type { TelegramStatus } from "@cot/shared";
 
 import { log } from "../../log/logger";
-import { callTelegram, sendText, telegramApiBase } from "./bot-api";
+import {
+  callTelegram,
+  sendDocument,
+  sendText,
+  telegramApiBase
+} from "./bot-api";
 import {
   newClaim,
   randomHex,
@@ -183,6 +188,13 @@ export class TelegramChannel {
         // Removing the owner from ALLOWED_EMAILS also cuts off Telegram.
         return this.options.ownerAllowed() ? "forward" : "handled";
     }
+  }
+
+  /** Sends the owner of the connected bot a file, e.g. an artifact. */
+  async sendFile(file: Parameters<typeof sendDocument>[3]) {
+    const config = this.config;
+    if (!config?.ownerId) throw new Error("No Telegram bot is connected.");
+    await sendDocument(this.options.env, config.token, config.ownerId, file);
   }
 
   /** Messages the owner of the connected bot, if any, outside the chat. */

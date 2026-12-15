@@ -44,4 +44,10 @@ export type ChatHost = {
    * the same chat after the user left it opens it again.
    */
   openChat?: { id: string } | null;
+  /**
+   * A page that shows an artifact posted to it, for hosts whose content
+   * security policy stops a `srcdoc` frame's scripts (the extension's
+   * sandboxed `artifact.html`). Without it, artifacts use `srcdoc`.
+   */
+  artifactFrame?: string;
 };

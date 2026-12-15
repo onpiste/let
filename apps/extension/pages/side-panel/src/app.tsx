@@ -39,7 +39,10 @@ export function App() {
       prepareSend: ask.prepareSend,
       outgoing: ask.outgoing,
       onOutgoingSent: ask.onOutgoingSent,
-      openChat: ask.openChat
+      openChat: ask.openChat,
+      // The panel's CSP stops a srcdoc frame's scripts; the manifest's
+      // sandboxed page runs them (chrome-extension/public/artifact.html).
+      artifactFrame: chrome.runtime.getURL("artifact.html")
     }),
     [ask]
   );

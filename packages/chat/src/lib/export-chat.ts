@@ -3,6 +3,7 @@ import type { UIMessage } from "ai";
 import { ASSISTANT, chatMarkdown, chatSocketPath } from "@cot/shared";
 
 import { cotFetch } from "./connection";
+import { downloadText } from "./download";
 
 /** A file name from a title: no characters file systems refuse. */
 function fileName(title: string) {
@@ -25,12 +26,5 @@ export async function exportChat(chatId: string, title: string) {
     user: "You",
     assistant: "Assistant"
   });
-  const url = URL.createObjectURL(
-    new Blob([text], { type: "text/markdown;charset=utf-8" })
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName(title);
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadText(text, fileName(title), "text/markdown;charset=utf-8");
 }

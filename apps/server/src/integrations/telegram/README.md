@@ -17,7 +17,7 @@ Each user brings their own bot.
 | File         | What it holds                                                    |
 | ------------ | ---------------------------------------------------------------- |
 | `config.ts`  | `TelegramConfig` (stored in the user's agent), claim codes       |
-| `bot-api.ts` | Bot API calls                                                    |
+| `bot-api.ts` | Bot API calls, including files (artifacts sent as documents)     |
 | `gate.ts`    | Who may reach the assistant through a bot                        |
 | `routes.ts`  | `TelegramRoutes` DO and webhook paths                            |
 | `webhook.ts` | The Worker's webhook handler                                     |
