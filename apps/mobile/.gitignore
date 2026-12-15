@@ -8,3 +8,5 @@ Cot/Cot.entitlements
 
 # Per-developer Debug server (see Local.xcconfig.example)
 Local.xcconfig
+Share/Info.plist
+Share/Share.entitlements

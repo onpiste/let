@@ -44,3 +44,12 @@ export async function sendEmail({
   });
   return result.messageId;
 }
+
+/**
+ * The binding's refusal when Email Sending isn't on for the domain: Email
+ * Routing alone only delivers to the account's verified addresses. That is
+ * the deployment's setup, not a bug, so the caller logs it as a warning.
+ */
+export function unverifiedDestination(error: unknown) {
+  return String(error).includes("not a verified address");
+}

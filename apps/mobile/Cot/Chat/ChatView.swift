@@ -135,6 +135,7 @@ struct ChatView: View {
             store.start()
             Reminders.registerIfAllowed()
             takePendingEmail()
+            await store.sendShared()
         }
         .task(id: store.chatID) {
             recent = await store.loadRecentChat()
@@ -160,6 +161,13 @@ struct ChatView: View {
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 store.resume()
+                Task { await store.sendShared() }
+            }
+        }
+        // The share extension opens the app this way (SharedInbox).
+        .onOpenURL { url in
+            if SharedInbox.isOpenURL(url) {
+                Task { await store.sendShared() }
             }
         }
     }
@@ -175,7 +183,7 @@ struct ChatView: View {
                 onSuggestion: send,
                 onContinue: { store.openChat($0) }
             )
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 24)
             .padding(.vertical, 12)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -185,7 +193,7 @@ struct ChatView: View {
     /// The messages, following the newest while `following`.
     private func messageList(_ proxy: ScrollViewProxy) -> some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 18) {
+            LazyVStack(alignment: .leading, spacing: 32) {
                 // One view per message: a lazy stack given one or two
                 // views per element (the divider is conditional)
                 // misjudges row heights and can blank the list.
@@ -221,7 +229,7 @@ struct ChatView: View {
                     }
                     .onDisappear { endVisible = false }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 24)
             .padding(.vertical, 12)
             // Artifact cards step through other versions in the chat.
             .environment(\.artifactHistory, Artifact.history(in: store.messages))

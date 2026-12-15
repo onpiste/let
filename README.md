@@ -48,7 +48,7 @@ Features:
   - **Assistant**: name, reply language and custom instructions, used by the assistant
   - **Model**: Workers AI (default), OpenAI, Anthropic, Google or DeepSeek with your own API key, and the model id. Keys are stored in your assistant's Durable Object and only the last four characters are ever sent back to the browser. For Workers AI, pick from a list of open models (Kimi, gpt-oss, GLM, Llama, Gemma, Qwen…) or type any model id. Applies to chat and Telegram; the coding agent stays on Workers AI
   - **Skills**: write reusable instructions (name, when to use it, Markdown body). The assistant sees only names and descriptions, and loads a skill's full text with `useSkill` when a request fits. Stored per account
-  - **Connectors (MCP servers)**: pick a popular one or add remote MCP servers by URL, including ones that need OAuth (a popup opens; the callback returns through `/chat/mcp-callback`, so it reaches only your own assistant). Their tools are available in every Think chat
+  - **Connectors (MCP servers)**: pick a popular one or add remote MCP servers by URL, including ones that need OAuth (a popup opens; the callback returns through `/chat/mcp-callback`, so it reaches only your own assistant). Their tools are available in every Think chat. Calls that only read run on their own; anything that may write (by the server's MCP annotations, else the tool's name) waits for your approval unless approvals are set to "Never ask", and is refused in Telegram and scheduled turns
   - **Integrations**: Google account, and your Telegram bot (connect with its token, claim, disconnect)
 - A calm, minimal chat UI with light and dark mode that works on mobile
 

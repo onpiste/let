@@ -10,7 +10,7 @@ import { Inbox } from "./inbox";
 import { Mailbox } from "./mailbox";
 import { emailNotice, triagedNotice } from "./notice";
 import { Outbox } from "./outbox";
-import { sendEmail, threadId } from "./send";
+import { sendEmail, threadId, unverifiedDestination } from "./send";
 
 /** Most mail one assistant sends in a day: a cap on a misled model. */
 const DAILY_SEND_LIMIT = 20;
@@ -117,6 +117,15 @@ export class EmailFeature {
         repliesTo
       });
     } catch (error) {
+      if (unverifiedDestination(error)) {
+        log.warn("email", "Sending is off for this domain", {
+          error: String(error)
+        });
+        throw new Error(
+          `Couldn't send to ${draft.to}: Email Sending isn't turned on for this domain, so mail only reaches the deployer's verified addresses. Give the user the draft to send themselves.`,
+          { cause: error }
+        );
+      }
       log.error("email", "Sending failed", error);
       throw new Error(
         `Sending failed (${String(error)}). Email Sending may not be turned on for this domain yet; give the user the draft to send themselves.`,
