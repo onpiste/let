@@ -35,4 +35,23 @@ final class ArtifactTests: XCTestCase {
         let stars = try XCTUnwrap(Artifact(input: input(title: "***", kind: "svg", content: "<svg/>")))
         XCTAssertEqual(stars.fileName, "artifact.svg")
     }
+
+    func testHistoryGroupsCallsWithTheSameTitleAsVersions() {
+        func call(_ id: String, _ title: String, _ content: String, state: String = "output-available") -> JSONValue {
+            .object([
+                "type": .string("tool-createArtifact"), "toolCallId": .string(id), "state": .string(state),
+                "input": input(title: title, content: content)
+            ])
+        }
+        let messages = [
+            ChatMessage(id: "1", role: "assistant", parts: [.object(["type": .string("text")]), call("a", "Game", "v1")]),
+            ChatMessage(id: "2", role: "assistant", parts: [call("b", "Chart", "c1"), call("c", "game", "v2")]),
+            ChatMessage(id: "3", role: "assistant", parts: [call("d", "Game", "bad", state: "output-error")])
+        ]
+        let history = Artifact.history(in: messages)
+        XCTAssertEqual(history["c"]?.index, 1)
+        XCTAssertEqual(history["a"]?.versions.map(\.content), ["v1", "v2"])
+        XCTAssertEqual(history["b"]?.versions.count, 1)
+        XCTAssertNil(history["d"])
+    }
 }

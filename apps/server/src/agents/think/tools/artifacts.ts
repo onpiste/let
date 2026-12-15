@@ -2,18 +2,23 @@ import { tool } from "ai";
 import { z } from "zod";
 
 import {
+  type Artifact,
   ARTIFACT_KINDS,
   ARTIFACT_LIMITS,
   ARTIFACT_TOOL,
   normalizeArtifact
 } from "@cot/shared";
 
+/** Hands an artifact to a channel that can't render it (Telegram). */
+export type ArtifactSender = (artifact: Artifact) => Promise<void>;
+
 /**
  * Shows the user a page, picture or document. The artifact is the call's
  * input, saved with the chat; clients render it from there in a sandboxed
- * frame (see packages/shared/src/artifacts.ts), so this only validates.
+ * frame (see packages/shared/src/artifacts.ts), so in the app this only
+ * validates. On Telegram, `send` delivers it as a file too.
  */
-export function artifactTools() {
+export function artifactTools(send?: ArtifactSender) {
   return {
     [ARTIFACT_TOOL]: tool({
       description:
@@ -28,6 +33,10 @@ export function artifactTools() {
       }),
       execute: async (input) => {
         const artifact = normalizeArtifact(input);
+        if (send) {
+          await send(artifact);
+          return `Sent to the user on Telegram as a file, "${artifact.title}" (${artifact.kind}); it is also in the chat in the app.`;
+        }
         return `Shown to the user as "${artifact.title}" (${artifact.kind}).`;
       }
     })

@@ -1,7 +1,14 @@
 import { code } from "@streamdown/code";
+import { useRef } from "react";
 import { Streamdown } from "streamdown";
 
 import { artifactDocument, type Artifact } from "@cot/shared";
+
+import { useArtifacts } from "./artifact-context";
+
+/** What the frame may do: no `allow-same-origin`, so its origin is opaque. */
+const SANDBOX =
+  "allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox";
 
 /**
  * An artifact's content, mirroring ArtifactFrame.swift. HTML and SVG run in
@@ -16,6 +23,7 @@ export function ArtifactBody({
   artifact: Artifact;
   className: string;
 }) {
+  const { frameUrl } = useArtifacts();
   if (artifact.kind === "markdown") {
     return (
       <div className={`${className} artifact-doc`}>
@@ -25,13 +33,57 @@ export function ArtifactBody({
       </div>
     );
   }
+  if (frameUrl) {
+    return (
+      <PostedFrame
+        // A new version loads a fresh page rather than writing over one.
+        key={artifact.content}
+        artifact={artifact}
+        frameUrl={frameUrl}
+        className={className}
+      />
+    );
+  }
   return (
     <iframe
       className={className}
       title={artifact.title}
       srcDoc={artifactDocument(artifact)}
-      sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"
+      sandbox={SANDBOX}
       referrerPolicy="no-referrer"
+    />
+  );
+}
+
+/**
+ * The host's frame page, sent the document once it loads. Its origin is
+ * opaque too, so the message can only be addressed to "*"; it holds nothing
+ * but the artifact itself.
+ */
+function PostedFrame({
+  artifact,
+  frameUrl,
+  className
+}: {
+  artifact: Artifact;
+  frameUrl: string;
+  className: string;
+}) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  return (
+    <iframe
+      ref={ref}
+      className={className}
+      title={artifact.title}
+      src={frameUrl}
+      sandbox={SANDBOX}
+      referrerPolicy="no-referrer"
+      onLoad={() =>
+        ref.current?.contentWindow?.postMessage(
+          { cotArtifact: artifactDocument(artifact) },
+          "*"
+        )
+      }
     />
   );
 }

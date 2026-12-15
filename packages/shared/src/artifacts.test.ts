@@ -4,6 +4,7 @@ import {
   ARTIFACT_LIMITS,
   artifactDocument,
   artifactFileName,
+  artifactHistory,
   artifactOf,
   normalizeArtifact
 } from "./artifacts";
@@ -58,5 +59,26 @@ describe("artifactFileName", () => {
     expect(
       artifactFileName({ title: "***", kind: "svg", content: "<svg/>" })
     ).toBe("artifact.svg");
+  });
+});
+
+describe("artifactHistory", () => {
+  const call = (id: string, title: string, content: string, state = "") => ({
+    type: "tool-createArtifact",
+    toolCallId: id,
+    state: state || "output-available",
+    input: { title, kind: "html", content }
+  });
+
+  it("groups calls with the same title as versions, oldest first", () => {
+    const history = artifactHistory([
+      { parts: [{ type: "text" }, call("a", "Game", "v1")] },
+      { parts: [call("b", "Chart", "c1"), call("c", "game", "v2")] },
+      { parts: [call("d", "Game", "bad", "output-error")] }
+    ]);
+    expect(history.c?.index).toBe(1);
+    expect(history.a?.versions.map((v) => v.content)).toEqual(["v1", "v2"]);
+    expect(history.b).toEqual({ versions: [expect.anything()], index: 0 });
+    expect(history.d).toBeUndefined();
   });
 });

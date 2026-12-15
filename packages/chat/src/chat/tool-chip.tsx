@@ -67,7 +67,9 @@ export function ToolChip({
   // Once its input is whole, an artifact shows as itself, not as a chip.
   if (name === ARTIFACT_TOOL && part.state !== "output-error") {
     const artifact = artifactOf(input);
-    if (artifact) return <ArtifactCard artifact={artifact} />;
+    if (artifact) {
+      return <ArtifactCard id={part.toolCallId} artifact={artifact} />;
+    }
   }
   const detail =
     (name === ARTIFACT_TOOL && (input?.title as string)) ||

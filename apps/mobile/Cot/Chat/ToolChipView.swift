@@ -37,7 +37,7 @@ struct ToolChipView: View {
     var body: some View {
         // Once its input is whole, an artifact shows as itself, not as a chip.
         if call.name == Artifact.tool, !call.isFailed, let artifact = Artifact(input: call.input) {
-            ArtifactCardView(artifact: artifact)
+            ArtifactCardView(id: call.callID, artifact: artifact)
         } else {
             chip
         }

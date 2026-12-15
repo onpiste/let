@@ -74,3 +74,42 @@ struct Artifact: Equatable, Sendable {
         return "\(base.isEmpty ? "artifact" : base).\(kind.fileExtension)"
     }
 }
+
+/// Every version of one artifact, oldest first, and which one this is.
+struct ArtifactHistory: Equatable {
+    let versions: [Artifact]
+    let index: Int
+}
+
+extension Artifact {
+    /// The artifacts in a chat by tool call id, each with its versions:
+    /// calls with the same title (in any case) are versions of one artifact.
+    /// Failed calls and ones still streaming in are left out. Mirrors
+    /// `artifactHistory` in artifacts.ts.
+    static func history(in messages: [ChatMessage]) -> [String: ArtifactHistory] {
+        var order: [String] = []
+        var byTitle: [String: [(id: String, artifact: Artifact)]] = [:]
+        for message in messages {
+            for part in message.parts where part["type"]?.string == "tool-\(tool)" {
+                guard part["state"]?.string != "output-error",
+                      let id = part["toolCallId"]?.string,
+                      let artifact = Artifact(input: part["input"])
+                else { continue }
+                let key = artifact.title.lowercased()
+                if byTitle[key] == nil {
+                    order.append(key)
+                }
+                byTitle[key, default: []].append((id, artifact))
+            }
+        }
+        var history: [String: ArtifactHistory] = [:]
+        for key in order {
+            let list = byTitle[key] ?? []
+            let versions = list.map(\.artifact)
+            for (index, entry) in list.enumerated() {
+                history[entry.id] = ArtifactHistory(versions: versions, index: index)
+            }
+        }
+        return history
+    }
+}

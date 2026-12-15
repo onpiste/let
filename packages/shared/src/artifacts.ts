@@ -81,6 +81,13 @@ const EXTENSIONS: Record<ArtifactKind, string> = {
   markdown: "md"
 };
 
+/** The media type of an artifact saved as a file. */
+export const ARTIFACT_MIME_TYPES: Record<ArtifactKind, string> = {
+  html: "text/html;charset=utf-8",
+  svg: "image/svg+xml;charset=utf-8",
+  markdown: "text/markdown;charset=utf-8"
+};
+
 /** A file name for downloading the artifact, from its title. */
 export function artifactFileName(artifact: Artifact) {
   const base =
@@ -90,4 +97,48 @@ export function artifactFileName(artifact: Artifact) {
       .replace(/^-+|-+$/g, "")
       .slice(0, 60) || "artifact";
   return `${base}.${EXTENSIONS[artifact.kind]}`;
+}
+
+/** A message part, as much of it as `artifactHistory` reads. */
+type PartLike = {
+  type: string;
+  toolCallId?: unknown;
+  input?: unknown;
+  state?: unknown;
+};
+
+/** Every version of one artifact, oldest first, and which one this is. */
+export type ArtifactHistory = { versions: Artifact[]; index: number };
+
+/**
+ * The artifacts in a chat by tool call id, each with its versions: calls
+ * with the same title (in any case) are versions of one artifact, since the
+ * model revises one by calling again under its title. Failed calls and ones
+ * still streaming in are left out. Mirrored in Artifact.swift.
+ */
+export function artifactHistory(
+  messages: readonly { parts: readonly PartLike[] }[]
+): Record<string, ArtifactHistory> {
+  const byTitle = new Map<string, { id: string; artifact: Artifact }[]>();
+  for (const message of messages) {
+    for (const part of message.parts) {
+      if (part.type !== `tool-${ARTIFACT_TOOL}`) continue;
+      if (part.state === "output-error") continue;
+      if (typeof part.toolCallId !== "string") continue;
+      const artifact = artifactOf(part.input);
+      if (!artifact) continue;
+      const key = artifact.title.toLowerCase();
+      const list = byTitle.get(key) ?? [];
+      list.push({ id: part.toolCallId, artifact });
+      byTitle.set(key, list);
+    }
+  }
+  const history: Record<string, ArtifactHistory> = {};
+  for (const list of byTitle.values()) {
+    const versions = list.map((entry) => entry.artifact);
+    list.forEach((entry, index) => {
+      history[entry.id] = { versions, index };
+    });
+  }
+  return history;
 }
