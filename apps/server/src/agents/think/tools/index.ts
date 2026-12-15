@@ -6,6 +6,7 @@ import { BROWSER_ACTION_TOOLS } from "../../../browser-link/tools";
 import type { Sandbox } from "../../../tools/sandbox";
 import { chatTools, type ChatReader } from "./chats";
 import { codeTools } from "./code";
+export { artifactTools } from "./artifacts";
 import { emailTools, type InboxReader } from "./email";
 import { knowledgeTools } from "./knowledge";
 import type { MemoryWriter } from "./memory";
@@ -27,7 +28,6 @@ export const NEEDS_APPROVAL = new Set([
   "codeTask",
   ...BROWSER_ACTION_TOOLS
 ]);
-
 /** Tools a chat runs itself: stateless ones, the user's sandbox and documents. */
 export function localTools({
   env,

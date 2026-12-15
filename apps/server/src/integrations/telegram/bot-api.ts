@@ -44,3 +44,28 @@ export async function sendText(
     log.error("telegram", "sendMessage failed", error);
   }
 }
+
+/** Sends a file (an artifact on Telegram); throws on failure. */
+export async function sendDocument(
+  env: Env,
+  token: string,
+  chatId: number | string,
+  file: { name: string; content: string; type: string; caption: string }
+) {
+  const form = new FormData();
+  form.set("chat_id", String(chatId));
+  form.set("caption", file.caption);
+  form.set(
+    "document",
+    new Blob([file.content], { type: file.type }),
+    file.name
+  );
+  const res = await fetch(`${telegramApiBase(env)}/bot${token}/sendDocument`, {
+    method: "POST",
+    body: form
+  });
+  const payload = (await res.json()) as { ok: boolean; description?: string };
+  if (!payload.ok) {
+    throw new Error(`Telegram sendDocument failed: ${payload.description}`);
+  }
+}

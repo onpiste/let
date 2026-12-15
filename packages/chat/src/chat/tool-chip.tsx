@@ -1,8 +1,21 @@
 import { getToolApproval } from "@cloudflare/think/react";
 import type { MCPServersState } from "agents";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
+import { useState } from "react";
 
+import { ARTIFACT_TOOL, artifactOf } from "@cot/shared";
+
+import { ChevronDown, ChevronRight } from "../components/icons";
+import { ArtifactCard } from "./artifact-card";
 import { EmailDraft } from "./email-draft";
+import { commandOutput, ToolDetail } from "./tool-detail";
+
+/** Tools whose detail is a path or command, set in monospace on the chip. */
+const CODE_DETAIL = new Set([
+  "runCommand",
+  "writeSandboxFile",
+  "readSandboxFile"
+]);
 
 const TOOL_LABELS: Record<string, string> = {
   remember: "Saved to memory",
@@ -28,7 +41,8 @@ const TOOL_LABELS: Record<string, string> = {
   sendEmail: "Email",
   listEmails: "Checked inbox",
   searchEmails: "Searched inbox",
-  readEmail: "Read email"
+  readEmail: "Read email",
+  [ARTIFACT_TOOL]: "Artifact"
 };
 
 /** "server · tool" for MCP tools, keyed by the AI SDK tool name. */
@@ -51,16 +65,32 @@ export function ToolChip({
   labels: Record<string, string>;
   onApproval: (id: string, approved: boolean) => void;
 }) {
+  // Opened by the owner; a call that asks for approval starts open, so the
+  // whole command is read before it runs.
+  const [open, setOpen] = useState<boolean | undefined>(undefined);
   if (!isToolUIPart(part)) return null;
   const name = getToolName(part);
-  const status =
-    part.state === "output-available"
-      ? "done"
-      : part.state === "output-error"
-        ? "failed"
-        : "pending";
+  // Tool parts are typed per tool; these are the untyped shapes we read.
   const input = part.input as Record<string, unknown> | undefined;
+  // Once its input is whole, an artifact shows as itself, not as a chip.
+  if (name === ARTIFACT_TOOL && part.state !== "output-error") {
+    const artifact = artifactOf(input);
+    if (artifact) {
+      return <ArtifactCard id={part.toolCallId} artifact={artifact} />;
+    }
+  }
+  const output = part.state === "output-available" ? part.output : undefined;
+  const exit = commandOutput(output)?.exitCode;
+  const status =
+    part.state === "output-error" ||
+    part.state === "output-denied" ||
+    (exit !== undefined && exit !== 0)
+      ? "failed"
+      : part.state === "output-available"
+        ? "done"
+        : "pending";
   const detail =
+    (name === ARTIFACT_TOOL && (input?.title as string)) ||
     (input?.command as string) ||
     (input?.path as string) ||
     (input?.content as string) ||
@@ -71,15 +101,48 @@ export function ToolChip({
     "";
   const approval =
     part.state === "approval-requested" ? getToolApproval(part) : undefined;
+  // The email draft already shows everything a sendEmail call holds.
+  const expandable = name !== "sendEmail";
+  // A call that asked first stays open once approved, so its output shows.
+  const shown =
+    expandable && (open ?? ("approval" in part && part.approval !== undefined));
+  const Chevron = shown ? ChevronDown : ChevronRight;
   return (
     <div className="tool-chip-group">
-      <div className="tool-chip">
+      <button
+        type="button"
+        className="tool-chip"
+        aria-expanded={expandable ? shown : undefined}
+        disabled={!expandable}
+        onClick={() => setOpen(!shown)}
+      >
         <span className={`dot ${status}`} />
         <span className="font-medium">
           {TOOL_LABELS[name] ?? labels[name] ?? name}
         </span>
-        {detail && <span className="truncate opacity-70">· {detail}</span>}
-      </div>
+        {detail && (
+          <span
+            className={`truncate opacity-70 ${CODE_DETAIL.has(name) ? "tool-chip-code" : ""}`}
+          >
+            {detail}
+          </span>
+        )}
+        {expandable && <Chevron size={12} />}
+      </button>
+      {shown && (
+        <ToolDetail
+          view={{
+            name,
+            input,
+            output,
+            errorText:
+              part.state === "output-error" ? part.errorText : undefined,
+            running:
+              part.state === "input-available" ||
+              part.state === "approval-responded"
+          }}
+        />
+      )}
       {name === "sendEmail" && input && <EmailDraft input={input} />}
       {approval && (
         <div className="approval-actions">
