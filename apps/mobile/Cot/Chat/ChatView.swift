@@ -371,7 +371,8 @@ struct ChatView: View {
             found: foundID == message.id,
             version: store.versions[message.id],
             onApproval: store.respond(toApproval:approved:),
-            onReply: { replyTo = $0 },
+            // Replying to the message already quoted takes the quote back.
+            onReply: { replyTo = replyTo?.id == $0.id ? nil : $0 },
             onShowMessage: { id in
                 following = false
                 withAnimation { proxy.scrollTo(id, anchor: .center) }

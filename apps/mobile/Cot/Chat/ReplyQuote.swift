@@ -56,56 +56,40 @@ extension ChatMessage {
     }
 }
 
-/// The replied-to message, small and dim above the user's bubble, joined to
-/// it by a curved line. A tap scrolls to the original. Mirrors
-/// `QuotedMessage` in reply-quote.tsx.
+/// The replied-to message above the user's bubble: a "You replied to"
+/// line, then the quote, small and dim, with the bubble overlapping its
+/// bottom edge. A tap scrolls to the original. Mirrors `QuotedMessage` in
+/// reply-quote.tsx.
 struct QuotedMessageView: View {
     let quote: ReplyQuote
     let onTap: () -> Void
 
     var body: some View {
-        Button(action: onTap) {
-            Text(quote.text)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .lineLimit(3)
-                .multilineTextAlignment(.leading)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(
-                    Color(.secondarySystemBackground).opacity(0.6),
-                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(Color(.systemGray4), lineWidth: 1)
-                )
+        VStack(alignment: .trailing, spacing: 4) {
+            Label(
+                quote.isAssistant ? "You replied to Cot" : "You replied",
+                systemImage: "arrowshape.turn.up.left.fill"
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            Button(action: onTap) {
+                Text(quote.text)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 14)
+                    .padding(.top, 8)
+                    // Room for the bubble that overlaps the bottom.
+                    .padding(.bottom, 22)
+                    .background(
+                        Color(.secondarySystemBackground).opacity(0.6),
+                        in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Replying to: \(quote.text)")
         }
-        .buttonStyle(.plain)
-        .overlay(alignment: .bottomTrailing) {
-            ReplyConnector()
-                .stroke(Color(.systemGray4), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-                .frame(width: 12, height: 14)
-                .offset(x: 13, y: 9)
-                .accessibilityHidden(true)
-        }
-        .padding(.trailing, 16)
-        .accessibilityLabel("Replying to: \(quote.text)")
-    }
-}
-
-/// The ╮ that leads from a quote down to the reply under it.
-private struct ReplyConnector: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - 9, y: rect.minY))
-        path.addQuadCurve(
-            to: CGPoint(x: rect.maxX, y: rect.minY + 9),
-            control: CGPoint(x: rect.maxX, y: rect.minY)
-        )
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        return path
     }
 }
 
