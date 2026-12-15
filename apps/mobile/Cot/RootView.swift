@@ -19,6 +19,7 @@ struct RootView: View {
         .task { await auth.restore() }
         .task {
             DevLog.shared.token = { [auth] in auth.token }
+            LinkPreviewLoader.shared.token = { [auth] in auth.token }
             await DevLog.shared.start()
         }
         .onChange(of: scenePhase) { _, phase in
