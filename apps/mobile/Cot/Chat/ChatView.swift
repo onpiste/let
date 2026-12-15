@@ -57,13 +57,18 @@ struct ChatView: View {
                                 onContinue: { store.openChat($0) }
                             )
                         }
+                        // One view per message: a lazy stack given one or two
+                        // views per element (the divider is conditional)
+                        // misjudges row heights and can blank the list.
                         ForEach(ChatRow.rows(store.messages), id: \.message.id) { row in
-                            if let sent = row.message.createdAt, let before = row.previous,
-                               sent.timeIntervalSince(before) >= 15 * 60
-                            {
-                                TimeDivider(date: sent)
+                            VStack(alignment: .leading, spacing: 18) {
+                                if let sent = row.message.createdAt, let before = row.previous,
+                                   sent.timeIntervalSince(before) >= 15 * 60
+                                {
+                                    TimeDivider(date: sent)
+                                }
+                                messageRow(row.message, proxy)
                             }
-                            messageRow(row.message, proxy)
                         }
                         if waiting {
                             TypingDots()
@@ -388,11 +393,19 @@ struct ChatView: View {
     /// it hasn't measured yet and shows a blank screen until they are, so
     /// the chat seemed to empty and reload after each send. Only the
     /// scroll-to-latest button animates.
+    ///
+    /// The scroll also waits for the next run-loop turn. Sending changes the
+    /// list, the typing dots and the composer's height in one update; a
+    /// `scrollTo` fired inside it lands on rows the lazy stack hasn't laid out
+    /// yet and shows a blank screen until they are, so every message vanished
+    /// for a moment on send and then came back.
     private func scrollToEnd(_ proxy: ScrollViewProxy, animated: Bool = false) {
-        if animated {
-            withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo("end", anchor: .bottom) }
-        } else {
-            proxy.scrollTo("end", anchor: .bottom)
+        DispatchQueue.main.async {
+            if animated {
+                withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo("end", anchor: .bottom) }
+            } else {
+                proxy.scrollTo("end", anchor: .bottom)
+            }
         }
     }
 }
