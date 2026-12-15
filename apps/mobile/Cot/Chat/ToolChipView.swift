@@ -49,6 +49,8 @@ struct ToolChipView: View {
     let call: ToolCall
     let labels: [String: String]
     let onApproval: (String, Bool) -> Void
+    /// Answers an askUser question; nil when it can't be answered now.
+    var onAnswer: ((String, JSONValue) -> Void)?
 
     /// Opened by the owner; a call that asks for approval starts open (and
     /// stays open once approved), so the whole command is read before it runs.
@@ -65,12 +67,27 @@ struct ToolChipView: View {
     }
 
     var body: some View {
-        // Once its input is whole, an artifact shows as itself, not as a chip.
-        if call.name == Artifact.tool, !call.isFailed, let artifact = Artifact(input: call.input) {
+        // A question is a card of its own, not a chip.
+        if call.name == AskUserQuestion.toolName {
+            if let question = AskUserQuestion(input: call.input) {
+                AskUserCardView(
+                    question: question,
+                    output: call.isDone ? call.output : nil,
+                    onAnswer: call.state == .inputAvailable ? answerThisCall : nil
+                )
+            }
+        } else if call.name == Artifact.tool, !call.isFailed, let artifact = Artifact(input: call.input) {
+            // Once its input is whole, an artifact shows as itself, not as a chip.
             ArtifactCardView(id: call.callID, artifact: artifact)
         } else {
             chip
         }
+    }
+
+    private var answerThisCall: ((JSONValue) -> Void)? {
+        guard let onAnswer else { return nil }
+        let id = call.callID
+        return { onAnswer(id, $0) }
     }
 
     private var chip: some View {

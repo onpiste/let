@@ -429,6 +429,11 @@ struct ChatView: View {
             found: foundID == message.id,
             version: store.versions[message.id],
             onApproval: store.respond(toApproval:approved:),
+            // Only the waiting reply's question; an older one was passed by.
+            onAnswer: isLast && idle ? { id, output in
+                following = true
+                store.answer(question: id, output: output)
+            } : nil,
             // Replying to the message already quoted takes the quote back.
             onReply: { replyTo = replyTo?.id == $0.id ? nil : $0 },
             onShowMessage: { id in

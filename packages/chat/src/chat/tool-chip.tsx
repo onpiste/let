@@ -6,12 +6,15 @@ import { useState } from "react";
 import {
   ARTIFACT_TOOL,
   artifactOf,
+  ASK_USER_TOOL,
+  type AskUserOutput,
   BROWSER_SCREENSHOT_TOOL,
   screenshotOf
 } from "@cot/shared";
 
 import { ChevronDown, ChevronRight } from "../components/icons";
 import { ArtifactCard } from "./artifact-card";
+import { AskUserCard } from "./ask-user-card";
 import { EmailDraft } from "./email-draft";
 import { commandOutput, ToolDetail } from "./tool-detail";
 
@@ -76,17 +79,34 @@ export function mcpToolLabels(state: MCPServersState) {
 export function ToolChip({
   part,
   labels,
-  onApproval
+  onApproval,
+  onAnswer
 }: {
   part: UIMessage["parts"][number];
   labels: Record<string, string>;
   onApproval: (id: string, approved: boolean) => void;
+  /** Answers an askUser question; absent when it can't be answered now. */
+  onAnswer?: (toolCallId: string, output: AskUserOutput) => void;
 }) {
   // Opened by the owner; a call that asks for approval starts open, so the
   // whole command is read before it runs.
   const [open, setOpen] = useState<boolean | undefined>(undefined);
   if (!isToolUIPart(part)) return null;
   const name = getToolName(part);
+  // A question is a card of its own, not a chip.
+  if (name === ASK_USER_TOOL) {
+    return (
+      <AskUserCard
+        input={part.input}
+        output={part.state === "output-available" ? part.output : undefined}
+        onAnswer={
+          onAnswer && part.state === "input-available"
+            ? (output) => onAnswer(part.toolCallId, output)
+            : undefined
+        }
+      />
+    );
+  }
   // Tool parts are typed per tool; these are the untyped shapes we read.
   const input = part.input as Record<string, unknown> | undefined;
   // Once its input is whole, an artifact shows as itself, not as a chip.

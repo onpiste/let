@@ -7,6 +7,7 @@ import {
   messageReplyTo,
   previewLinks,
   replyTruncated,
+  type AskUserOutput,
   type ChatModel,
   type MessageVersion,
   type ReplyQuote
@@ -27,6 +28,8 @@ import { useSwipeReply } from "./use-swipe-reply";
 /** What the messages can ask of the chat. */
 export type MessageOps = {
   onApproval: (id: string, approved: boolean) => void;
+  /** Sends the answer to an askUser question, which continues the reply. */
+  onAnswer: (toolCallId: string, output: AskUserOutput) => void;
   /** Quote this message in the composer for a follow-up. */
   onReply: (quote: ReplyQuote) => void;
   /** Opens (id) or closes (null) the edit box of a user message. */
@@ -163,6 +166,8 @@ export function Message({
                 part={part}
                 labels={toolLabels}
                 onApproval={ops.onApproval}
+                // Only the waiting reply's question; an older one was passed by.
+                onAnswer={isLast && idle ? ops.onAnswer : undefined}
               />
             );
           }

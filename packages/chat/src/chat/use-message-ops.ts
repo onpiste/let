@@ -25,6 +25,7 @@ export function useMessageOps({
   follow,
   onReply,
   onApproval,
+  onAnswer,
   onNotice
 }: {
   agent: AgentHandle;
@@ -42,6 +43,7 @@ export function useMessageOps({
   follow: () => void;
   onReply: MessageOps["onReply"];
   onApproval: MessageOps["onApproval"];
+  onAnswer: MessageOps["onAnswer"];
   onNotice: (notice: Notice) => void;
 }) {
   // An edit counts as busy from its first request, so a message sent
@@ -126,6 +128,10 @@ export function useMessageOps({
   // The server sends the new transcript once it has changed.
   const ops: MessageOps = {
     onApproval,
+    onAnswer: (toolCallId, output) => {
+      follow();
+      onAnswer(toolCallId, output);
+    },
     onReply,
     onEditing: setEditingId,
     onEdit: (id, text, keep) => void edit(id, text, keep),

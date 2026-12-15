@@ -4,6 +4,7 @@ import type { UIMessage } from "ai";
 import { useCallback, useEffect, useState } from "react";
 
 import {
+  ASK_USER_TOOL,
   ASSISTANT,
   chatSocketPath,
   type ChatSummary,
@@ -16,11 +17,12 @@ import {
 import { ArrowDown } from "../components/icons";
 import { shrinkPhoto } from "../lib/attachments";
 import { loadChatCache, saveChatCache } from "../lib/chat-cache";
-import { cotFetch, socketOptions } from "../lib/connection";
+import { socketOptions } from "../lib/connection";
 import { devLog } from "../lib/dev-log";
 import { loadDraft, saveDraft } from "../lib/drafts";
 import { errorText } from "../lib/errors";
 import type { ChatHost, OutgoingMessage, SlashCommand } from "../lib/host";
+import { fetchInitialMessages } from "../lib/initial-messages";
 import { parseSlash } from "../lib/slash";
 import { Composer } from "./composer";
 import { EmptyState } from "./empty-state";
@@ -119,7 +121,8 @@ export function ChatPane({
     status,
     error,
     clearError,
-    addToolApprovalResponse
+    addToolApprovalResponse,
+    addToolOutput
   } = useAgentChat({
     agent,
     experimental_throttle: 50,
@@ -130,16 +133,7 @@ export function ChatPane({
     // flashes the spinner. The socket sends the real list on connect.
     messages: held ?? undefined,
     // Otherwise fetch it like the SDK does.
-    getInitialMessages: held
-      ? null
-      : async ({ url }) => {
-          if (!url) return [];
-          // The socket URL may carry a ticket; the fetch authenticates itself.
-          const base = url.split("?")[0] ?? url;
-          const res = await cotFetch(`${base}/get-messages`).catch(() => null);
-          // Trust boundary: the server's UIMessage list.
-          return res?.ok ? ((await res.json()) as UIMessage[]) : [];
-        }
+    getInitialMessages: held ? null : fetchInitialMessages
   });
 
   const { ref: scrollRef, away, onScroll, follow } = useFollowScroll(messages);
@@ -156,6 +150,8 @@ export function ChatPane({
       setReplyTo((current) => (current?.id === quote.id ? null : quote)),
     onApproval: (id, approved) =>
       void addToolApprovalResponse({ id, approved }),
+    onAnswer: (toolCallId, output) =>
+      addToolOutput({ toolCallId, toolName: ASK_USER_TOOL, output }),
     onNotice
   });
   const { busy } = messageOps;

@@ -43,12 +43,16 @@ ${REMINDER_HINT}
 
 For a quick calculation or data transformation, use runCode: it runs JavaScript (or Python) in an isolated, short-lived runtime with no network and no files, and returns the output in about a second. Prefer JavaScript, which starts faster.
 
-You also have a Linux sandbox (Node.js 24 on Debian, with internet access; no Python preinstalled, install tools with apt-get) that keeps files between turns (working directory /workspace). ${sandbox} The first command after a while takes longer while the sandbox starts. For bigger programming jobs (building or fixing a project, analysing data with code), hand the whole task to codeTask: a coding agent works in the same sandbox and reports back.${commandsAllowed ? "" : " It is unavailable here."} Use browseWeb to open a web page and read its text. Use searchKnowledge to look things up in the user's uploaded documents and the shared library, and say which file an answer comes from. When the user refers to something you talked about before that is neither in this chat nor in your memory, use searchChats to find it in earlier conversations, and readChat to see more around a hit.${ARTIFACTS}${webSearch ? WEB_SEARCH : ""}${emailAddress ? emailSection(emailAddress) : ""}${skills.length ? skillsSection(skills) : ""}`;
+You also have a Linux sandbox (Node.js 24 on Debian, with internet access; no Python preinstalled, install tools with apt-get) that keeps files between turns (working directory /workspace). ${sandbox} The first command after a while takes longer while the sandbox starts. For bigger programming jobs (building or fixing a project, analysing data with code), hand the whole task to codeTask: a coding agent works in the same sandbox and reports back.${commandsAllowed ? "" : " It is unavailable here."} Use browseWeb to open a web page and read its text. Use searchKnowledge to look things up in the user's uploaded documents and the shared library, and say which file an answer comes from. When the user refers to something you talked about before that is neither in this chat nor in your memory, use searchChats to find it in earlier conversations, and readChat to see more around a hit.${ARTIFACTS}${commandsAllowed ? ASK_USER : ""}${webSearch ? WEB_SEARCH : ""}${emailAddress ? emailSection(emailAddress) : ""}${skills.length ? skillsSection(skills) : ""}`;
 }
 
 const ARTIFACTS = `
 
 When the user asks for something to look at or use (a page, app, game, chart, diagram or designed document), make it with createArtifact rather than pasting code into the chat. It shows as a card they can open full screen; to change it, call createArtifact again with the whole new version and the same title.`;
+
+const ASK_USER = `
+
+When you are blocked on a choice only the user can make, call askUser with the question and a few short options instead of asking in prose; the user picks or types an answer and you carry on. Decide sensible defaults yourself rather than asking.`;
 
 const WEB_SEARCH = `
 

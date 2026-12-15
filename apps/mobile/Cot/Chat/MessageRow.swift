@@ -13,6 +13,8 @@ struct MessageRow: View {
     /// Where it sits among its versions, if it has others.
     var version: MessageVersion?
     let onApproval: (String, Bool) -> Void
+    /// Answers an askUser question; set on the waiting last reply only.
+    var onAnswer: ((String, JSONValue) -> Void)?
     /// Quote this message in the composer for a follow-up.
     let onReply: (ReplyQuote) -> Void
     /// Scroll to the message with this id (a tapped quote's original).
@@ -129,7 +131,7 @@ struct MessageRow: View {
                     case let .reasoning(_, text, streaming):
                         ReasoningView(text: text, streaming: streaming)
                     case let .tool(_, call):
-                        ToolChipView(call: call, labels: toolLabels, onApproval: onApproval)
+                        ToolChipView(call: call, labels: toolLabels, onApproval: onApproval, onAnswer: onAnswer)
                     }
                 }
                 if !streaming {
