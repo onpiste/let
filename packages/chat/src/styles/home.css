@@ -13,16 +13,19 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding-top: 24px;
 }
+/* Little fixed padding: the screen should fit a short window without a
+   scrollbar; the auto margins centre it when there is room. */
 .home-intro {
   margin: auto 0;
-  padding: 32px 0;
+  padding: 16px 0;
   text-align: center;
 }
 
 /* Painted under everything (the composer pill is opaque, so it stays
-   legible). Blurred blobs, so no hard gradient edges show. */
+   legible). Blurred blobs, so no hard gradient edges show. It grows in once
+   and then holds still: a looping scale re-rasters this screen-wide layer
+   every frame, which made the page stutter. */
 .home-glow {
   position: fixed;
   z-index: -1;
@@ -60,9 +63,7 @@
       transparent 70%
     );
   transform-origin: 50% 100%;
-  animation:
-    glow-in 1.2s var(--ease-out) both,
-    glow-breathe 9s ease-in-out 1.2s infinite alternate;
+  animation: glow-in 1.2s var(--ease-out) both;
 }
 
 .home-mark {
@@ -126,12 +127,16 @@
     transform: scaleY(0.6);
   }
 }
-/* Slow enough to read as light, not motion. */
-@keyframes glow-breathe {
-  to {
-    transform: scale(1.06, 1.12);
+/* Short windows: tighter prompts, so the screen still fits. */
+@media (max-height: 640px) {
+  .home-mark {
+    margin-bottom: 12px;
+  }
+  .home-suggestions .suggestion {
+    padding-block: 8px;
   }
 }
+
 @keyframes spark-in {
   from {
     opacity: 0;
