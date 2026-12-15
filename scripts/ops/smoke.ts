@@ -4,6 +4,7 @@ import {
   BROWSER_LINK_ROUTE,
   type DevHealth,
   DEV_LOG_ROUTES,
+  LINK_PREVIEW_ROUTE,
   LLM_CHAT_COMPLETIONS_ROUTE
 } from "@cot/shared";
 
@@ -102,6 +103,8 @@ const CHECKS: Check[] = [
   expectStatus(ACCOUNT_EXPORT_PATH, 401),
   // Socket tickets need a signed-in user.
   expectStatus(AUTH_ROUTES.ticket, 401, { method: "POST" }),
+  // Link previews fetch pages for signed-in users only.
+  expectStatus(`${LINK_PREVIEW_ROUTE}?url=https://example.com`, 401),
   // The browser extension's WebSocket only upgrades.
   expectStatus(BROWSER_LINK_ROUTE, 426),
   // The OpenAI-compatible route the browser extension uses.

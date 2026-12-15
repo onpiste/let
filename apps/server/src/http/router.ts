@@ -8,6 +8,7 @@ import {
   DEV_LOG_ROUTES,
   exportFileName,
   KNOWLEDGE_ROUTE,
+  LINK_PREVIEW_ROUTE,
   LLM_CHAT_COMPLETIONS_ROUTE,
   TRANSCRIBE_ROUTE
 } from "@cot/shared";
@@ -26,6 +27,7 @@ import {
   handleDevStatus
 } from "../log/routes";
 import { handleRoot } from "./landing";
+import { handleLinkPreview } from "./link-preview";
 import { jsonResponse } from "./responses";
 import { handleTranscribe } from "./transcribe";
 
@@ -81,6 +83,13 @@ export const router = {
           return new Response("Unauthorized", { status: 401 });
         }
         return await handleTranscribe(request, env);
+      }
+
+      if (url.pathname === LINK_PREVIEW_ROUTE) {
+        if (!(await getUserFromRequest(request, env))) {
+          return new Response("Unauthorized", { status: 401 });
+        }
+        return await handleLinkPreview(request);
       }
 
       if (url.pathname === BROWSER_LINK_ROUTE) {

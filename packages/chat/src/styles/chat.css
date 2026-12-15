@@ -804,3 +804,69 @@ button.tile-card {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* A card for a link in a message (link-preview.tsx ↔
+   LinkPreviewView.swift): picture, site, title and description. */
+.link-previews {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.link-card {
+  display: flex;
+  flex-direction: column;
+  width: min(320px, 75vw);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.link-card:hover {
+  border-color: var(--muted);
+}
+.link-card-image {
+  width: 100%;
+  aspect-ratio: 1.91 / 1;
+  object-fit: cover;
+  background: var(--user-bubble);
+}
+.link-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+}
+.link-card-site {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.link-card-site img {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+.link-card-title,
+.link-card-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.link-card-title {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.link-card-desc {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}

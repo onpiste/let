@@ -98,6 +98,10 @@ struct MessageRow: View {
                         // menu's (which has Copy) and held up scrolling.
                         .contextMenu { menu(text: message.plainText) }
                 }
+                LinkPreviewList(
+                    links: LinkPreview.previewLinks(in: message.plainText, isUser: true),
+                    alignment: .trailing
+                )
                 if let version, let onVersion {
                     VersionNavView(version: version, onStep: onVersion)
                 }
@@ -115,6 +119,11 @@ struct MessageRow: View {
                     case let .tool(_, call):
                         ToolChipView(call: call, labels: toolLabels, onApproval: onApproval)
                     }
+                }
+                if !streaming {
+                    LinkPreviewList(
+                        links: LinkPreview.previewLinks(in: message.shareText, isUser: false)
+                    )
                 }
                 if !streaming, !message.shareText.isEmpty {
                     MessageActions(
