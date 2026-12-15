@@ -13,10 +13,10 @@ enum Glow {
 }
 
 /// The warm light rising from behind the composer on a new chat
-/// (home.css `.home-glow`): fades and grows in, then breathes slowly.
+/// (home.css `.home-glow`): fades and grows in once, then holds still (a
+/// looping scale redraws the blurred layer every frame).
 struct HomeGlow: View {
     @State private var shown = false
-    @State private var breathe = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
 
@@ -33,11 +33,7 @@ struct HomeGlow: View {
             }
             .frame(width: size.width, height: size.height)
             .blur(radius: 30)
-            .scaleEffect(
-                x: breathe ? 1.06 : 1,
-                y: breathe ? 1.12 : (shown || reduceMotion ? 1 : 0.6),
-                anchor: .bottom
-            )
+            .scaleEffect(x: 1, y: shown || reduceMotion ? 1 : 0.6, anchor: .bottom)
             .frame(maxHeight: .infinity, alignment: .bottom)
         }
         .opacity(shown ? 1 : 0)
@@ -45,10 +41,6 @@ struct HomeGlow: View {
         .accessibilityHidden(true)
         .onAppear {
             withAnimation(.timingCurve(0.23, 1, 0.32, 1, duration: 1.2)) { shown = true }
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 9).delay(1.2).repeatForever()) {
-                breathe = true
-            }
         }
     }
 

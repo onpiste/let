@@ -123,6 +123,13 @@ final class ChatStore {
         connectChat(id)
     }
 
+    /// A chat just created is known to be empty: show the new-chat screen at
+    /// once rather than a spinner until the socket says so (the web caches
+    /// it empty, chat-page.tsx `openNewChat`).
+    func markNewChatLoaded() {
+        loaded = true
+    }
+
     private func connectChat(_ id: String) {
         // chatSocketPath in @cot/shared routes.ts; ids are UUIDs.
         let chat = AgentSocket(

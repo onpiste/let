@@ -15,6 +15,8 @@ export function useHostChat(
   agent: AgentHandle,
   host: ChatHost | undefined,
   setChatId: (id: string) => void,
+  /** Opens a chat just created, so known to be empty. */
+  openNewChat: (id: string) => void,
   onNotice: (notice: Notice) => void
 ) {
   const wanted = host?.openChat;
@@ -42,7 +44,7 @@ export function useHostChat(
     api(agent)
       .newChat()
       .then((id) => {
-        setChatId(id);
+        openNewChat(id);
         setReady(outgoing);
       })
       .catch((e: unknown) =>
@@ -52,7 +54,7 @@ export function useHostChat(
           text: errorText(e)
         })
       );
-  }, [outgoing, agent, setChatId, onNotice]);
+  }, [outgoing, agent, openNewChat, onNotice]);
 
   return useMemo(
     () =>
