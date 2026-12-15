@@ -20,7 +20,7 @@ struct ChatView: View {
     @State private var editingID: String?
     /// The conversation the empty state offers to continue.
     @State private var recent: ChatSummary?
-    /// Find in this chat (⌘F or the magnifier); nil while closed.
+    /// Find in this chat (⌘F, or a history search); nil while closed.
     @State private var find: ChatFind?
     /// Words to find once the chat a history search opened is showing.
     @State private var pendingFind: String?
@@ -220,6 +220,14 @@ struct ChatView: View {
             .animation(.default, value: store.notice)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
+            // ⌘F still finds in this chat; there is no toolbar button for it
+            // (search lives in the history drawer), as in `topbar.tsx`.
+            .background {
+                Button("Find in chat") { find = find ?? ChatFind() }
+                    .keyboardShortcut("f", modifiers: .command)
+                    .opacity(0)
+                    .accessibilityHidden(true)
+            }
         }
         .sideDrawer(isOpen: $showHistory) {
             HistoryView(
@@ -298,8 +306,6 @@ struct ChatView: View {
         ToolbarItemGroup(placement: .topBarTrailing) {
             InboxButton(unread: store.unreadEmails) { openInbox(at: nil) }
             Button("Tasks", systemImage: "calendar") { showTasks = true }
-            Button("Find in chat", systemImage: "magnifyingglass") { find = find ?? ChatFind() }
-                .keyboardShortcut("f", modifiers: .command)
             Button("New chat", systemImage: "square.and.pencil", action: store.startNewChat)
                 .keyboardShortcut("o", modifiers: [.command, .shift])
             Button("Settings", systemImage: "gearshape") { showSettings = true }

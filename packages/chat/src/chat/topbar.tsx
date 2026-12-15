@@ -1,20 +1,12 @@
 import type { ReactNode } from "react";
 
-import {
-  Calendar,
-  Clock,
-  Gear,
-  LogOut,
-  Mail,
-  Plus,
-  Search
-} from "../components/icons";
+import { Calendar, Clock, Gear, LogOut, Mail, Plus } from "../components/icons";
 import { ThemeToggle } from "../components/theme-toggle";
 import { shortcutLabel } from "./use-shortcuts";
 
 /**
  * The chat page's top bar: history and connection on the left; new chat,
- * find in chat, theme, inbox, tasks, settings (and sign-out in the
+ * theme, inbox, tasks, settings (and sign-out in the
  * extension) on the right. Mirrors the toolbar in `ChatView.swift`.
  */
 export function TopBar({
@@ -23,7 +15,6 @@ export function TopBar({
   signOutLabel,
   onHistory,
   onNewChat,
-  onFind,
   onInbox,
   onTasks,
   onSettings,
@@ -34,7 +25,6 @@ export function TopBar({
   signOutLabel: string;
   onHistory: () => void;
   onNewChat: () => void;
-  onFind: () => void;
   onInbox: () => void;
   onTasks: () => void;
   onSettings: () => void;
@@ -61,7 +51,6 @@ export function TopBar({
       </div>
       <div className="flex items-center gap-1">
         {icon(`New chat (${shortcutLabel("O", true)})`, <Plus />, onNewChat)}
-        {icon(`Find in chat (${shortcutLabel("F")})`, <Search />, onFind)}
         <ThemeToggle />
         <button
           className="icon-btn badge-host"
