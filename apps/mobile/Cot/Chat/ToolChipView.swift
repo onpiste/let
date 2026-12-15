@@ -39,31 +39,64 @@ private let toolTitles: [String: String] = [
     "browserBack": "Went back in browser"
 ]
 
-/// A tool call as a chip, with Approve / Reject when the tool asks first.
-/// Mirrors tool-chip.tsx.
+/// Tools whose detail is a path or command, set in monospace on the chip.
+private let codeDetail: Set = ["runCommand", "writeSandboxFile", "readSandboxFile"]
+
+/// A tool call as a chip that opens to show what it did (ToolDetailView),
+/// with Approve / Reject when the tool asks first. Mirrors tool-chip.tsx.
 struct ToolChipView: View {
     let call: ToolCall
     let labels: [String: String]
     let onApproval: (String, Bool) -> Void
 
+    /// Opened by the owner; a call that asks for approval starts open (and
+    /// stays open once approved), so the whole command is read before it runs.
+    @State private var open: Bool?
+
+    /// The email draft already shows everything a sendEmail call holds,
+    /// and the image everything a screenshot does.
+    private var expandable: Bool {
+        call.name != "sendEmail" && call.name != "browserScreenshot"
+    }
+
+    private var shown: Bool {
+        expandable && (open ?? (call.approvalID != nil))
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(call.isDone ? .green : call.isFailed ? .red : .orange)
-                    .frame(width: 8, height: 8)
-                Text(toolTitles[call.name] ?? labels[call.name] ?? call.name)
-                    .font(.footnote.weight(.medium))
-                if !call.detail.isEmpty {
-                    Text("· \(call.detail)")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+            Button {
+                withAnimation(.easeOut(duration: 0.15)) { open = !shown }
+            } label: {
+                HStack(spacing: 8) {
+                    Circle()
+                        .fill(call.isFailed ? .red : call.isDone ? .green : .orange)
+                        .frame(width: 8, height: 8)
+                    Text(toolTitles[call.name] ?? labels[call.name] ?? call.name)
+                        .font(.footnote.weight(.medium))
+                    if !call.detail.isEmpty {
+                        Text(call.detail)
+                            .font(codeDetail.contains(call.name) ? .footnote.monospaced() : .footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    if expandable {
+                        Image(systemName: shown ? "chevron.down" : "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(Color(.secondarySystemBackground), in: Capsule())
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(Color(.secondarySystemBackground), in: Capsule())
+            .buttonStyle(.plain)
+            .disabled(!expandable)
+            .accessibilityValue(expandable ? (shown ? "Expanded" : "Collapsed") : "")
+
+            if shown {
+                ToolDetailView(call: call)
+            }
 
             if call.name == "sendEmail", let input = call.input {
                 EmailDraftView(input: input)
