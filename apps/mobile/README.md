@@ -107,7 +107,9 @@ After that it runs on every push to `main` that changes `apps/mobile`. The
 build number is the workflow's run number, so TestFlight shows e.g.
 `1.1 (115)`. As soon as a run is queued it is named `TestFlight build 115` in
 the Actions tab and comments the number on the merged pull request (or the
-commit), then edits that comment when the upload finishes. Bump
+commit), then edits that comment when the upload finishes. Only the newest
+push is built: a newer run cancels an older one still building, and its
+comment says so. Bump
 `MARKETING_VERSION` in `project.yml` for a new version.
 
 ### From your own Mac

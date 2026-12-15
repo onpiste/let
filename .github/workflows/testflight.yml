@@ -75,11 +75,12 @@ jobs:
     needs: announce
     # Upload even if the announcement couldn't be posted.
     if: ${{ !cancelled() }}
-    # One upload at a time; a newer push replaces a run still waiting here,
-    # and its build carries the waiting run's changes too.
+    # Only the newest push is built: it carries every earlier change, so a
+    # newer run cancels one still waiting or building (its announcement says
+    # so) instead of queueing behind it.
     concurrency:
       group: testflight
-      cancel-in-progress: false
+      cancel-in-progress: true
     permissions:
       contents: write
       pull-requests: write
