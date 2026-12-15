@@ -135,6 +135,7 @@ struct ChatView: View {
             store.start()
             Reminders.registerIfAllowed()
             takePendingEmail()
+            await store.sendShared()
         }
         .task(id: store.chatID) {
             recent = await store.loadRecentChat()
@@ -160,6 +161,13 @@ struct ChatView: View {
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 store.resume()
+                Task { await store.sendShared() }
+            }
+        }
+        // The share extension opens the app this way (SharedInbox).
+        .onOpenURL { url in
+            if SharedInbox.isOpenURL(url) {
+                Task { await store.sendShared() }
             }
         }
     }

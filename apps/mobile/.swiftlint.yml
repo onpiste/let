@@ -3,6 +3,7 @@
 included:
   - Cot
   - CotTests
+  - Share
 excluded:
   - Cot.xcodeproj
   - build

@@ -12,18 +12,26 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     GENERATE_INFOPLIST_FILE: NO
+    # Shared by the app and its share extension (SharedInbox.swift). Each
+    # App ID needs the App Groups capability with this group (see README.md).
+    COT_APP_GROUP: group.runlet.GoodMenu
 targets:
   Cot:
     type: application
     platform: iOS
     sources:
       - path: Cot
+    dependencies:
+      - target: CotShare
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: runlet.GoodMenu
         PRODUCT_NAME: Cot
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
+        # Empty for automatic signing; the TestFlight workflow passes each
+        # target's own profile when it signs manually.
+        PROVISIONING_PROFILE_SPECIFIER: $(COT_APP_PROFILE)
       # Which APNs gateway the app's tokens belong to; Push.swift tells the
       # server the same thing.
       configs:
@@ -42,6 +50,8 @@ targets:
       path: Cot/Cot.entitlements
       properties:
         aps-environment: $(APS_ENVIRONMENT)
+        com.apple.security.application-groups:
+          - $(COT_APP_GROUP)
     info:
       path: Cot/Info.plist
       properties:
@@ -75,6 +85,44 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
             CFBundleURLSchemes: [cot]
+        CotAppGroup: $(COT_APP_GROUP)
+  # "Cot" in other apps' share sheets: saves what is shared to the App Group
+  # and opens the app with cot://share, which sends it (Share/).
+  CotShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Share
+      - path: Cot/Core/SharedInbox.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: runlet.GoodMenu.share
+        PRODUCT_NAME: CotShare
+        TARGETED_DEVICE_FAMILY: "1,2"
+        PROVISIONING_PROFILE_SPECIFIER: $(COT_SHARE_PROFILE)
+    entitlements:
+      path: Share/Share.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(COT_APP_GROUP)
+    info:
+      path: Share/Info.plist
+      properties:
+        CFBundleDisplayName: CotBot
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CotAppGroup: $(COT_APP_GROUP)
+        # The app's scheme, to open it; same value as the app's.
+        CotRedirectURI: cot://auth/callback
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 4
+              NSExtensionActivationSupportsFileWithMaxCount: 4
   CotTests:
     type: bundle.unit-test
     platform: iOS
