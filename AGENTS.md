@@ -130,7 +130,7 @@ in `apps/mobile/README.md`, and note the gap rather than hiding it.
 
 They should also **look alike**. Keep the rough layout and styling of each
 screen the same on both: the same controls in the same order and places
-(e.g. the composer is a round attach button, then a pill holding the text
+(e.g. the composer is one tall pill holding a round plus button, the text
 and one trailing button that is a mic while empty and send/stop otherwise),
 similar shapes, sizes and spacing, and the same colour roles. Each platform
 may use its native widgets, fonts and icons; it may not rearrange the

@@ -320,10 +320,11 @@ button.tool-chip:disabled {
 }
 
 .composer-wrap {
-  padding: 8px 16px 12px;
+  /* Lifted off the window's bottom edge, as in Muse. */
+  padding: 8px 16px max(24px, env(safe-area-inset-bottom));
 }
-/* Mirrors the iOS ComposerView: round attach button, then a filled pill
-   holding the text and one trailing action. */
+/* Mirrors the iOS ComposerView: one tall pill holding the plus, the text and
+   one trailing action (10 + 32 + 10 + 2 = 54px on one line). */
 .composer {
   max-width: 720px;
   margin: 0 auto;
@@ -336,11 +337,12 @@ button.tool-chip:disabled {
   min-width: 0;
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  padding: 4px 4px 4px 14px;
-  border-radius: 20px;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 27px;
   border: 1px solid var(--line);
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 .composer textarea {
   flex: 1;
@@ -352,9 +354,8 @@ button.tool-chip:disabled {
   color: var(--text);
   font: inherit;
   font-size: 15.5px;
-  /* 22 + 8 padding = 30, the send button's height, so the pill is 40px
-     like the attach button beside it. */
-  line-height: 22px;
+  /* 24 + 8 padding = 32, the buttons' height, so one line sits centred. */
+  line-height: 24px;
   padding: 4px 0;
   max-height: 200px;
 }
@@ -363,8 +364,8 @@ button.tool-chip:disabled {
 }
 .send-btn,
 .mic-btn {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -389,10 +390,11 @@ button.tool-chip:disabled {
 }
 .voice-bar {
   align-items: center;
-  padding: 4px;
-  border-radius: 20px;
+  padding: 10px;
+  border-radius: 27px;
   border: 1px solid var(--line);
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 .voice-wave {
   flex: 1;
@@ -511,21 +513,20 @@ button.tool-chip:disabled {
   }
 }
 
-/* Same height and outline as the composer pill beside it (4 + 30 + 4 + 2). */
+/* Inside the pill, filled like the mic button at its other end. */
 .attach-btn {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
+  background: var(--user-bubble);
+  color: var(--muted);
 }
 @media (hover: hover) and (pointer: fine) {
   .attach-btn:hover {
-    background: var(--user-bubble);
+    color: var(--text);
   }
 }
 .attach-menu {
@@ -533,8 +534,9 @@ button.tool-chip:disabled {
 }
 .attach-popover {
   position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
+  /* Clears the pill's top edge (10px padding + border). */
+  bottom: calc(100% + 17px);
+  left: -6px;
   z-index: 10;
   display: flex;
   min-width: 160px;

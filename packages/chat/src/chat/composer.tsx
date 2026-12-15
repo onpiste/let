@@ -20,8 +20,8 @@ const MAX_HEIGHT = 200;
  * The message box. Enter sends, Shift+Enter adds a line, and IME
  * composition (e.g. Chinese input) never sends early. Pasting a file or a
  * screenshot attaches it; ↑ in the empty box edits the last message. Laid out like the iOS
- * `ComposerView`: a round attach button outside the pill, and inside it the
- * text plus one trailing button (mic while empty, send, queue or stop).
+ * `ComposerView`: one tall pill holding the plus, the text and one trailing
+ * button (mic while empty, send, queue or stop).
  */
 export function Composer({
   value,
@@ -148,8 +148,8 @@ export function Composer({
             send();
           }}
         >
-          <AttachMenu onAttach={onAttach} onPhoto={onPhoto} />
           <div className="composer-box">
+            <AttachMenu onAttach={onAttach} onPhoto={onPhoto} />
             <textarea
               ref={textareaRef}
               value={value}

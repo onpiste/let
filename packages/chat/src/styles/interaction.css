@@ -54,18 +54,20 @@
 }
 
 /* Fingers need bigger targets than a mouse; grow the small buttons on touch
-   screens. Send and mic sit inside the pill, so they grow their hit area
-   instead of their size. */
+   screens. Attach, send and mic sit inside the pill, so they grow their hit
+   area instead of their size. */
 @media (pointer: coarse) {
   .msg-action,
   .reply-preview-close {
     width: 36px;
     height: 36px;
   }
+  .attach-btn,
   .send-btn,
   .mic-btn {
     position: relative;
   }
+  .attach-btn::after,
   .send-btn::after,
   .mic-btn::after {
     content: "";

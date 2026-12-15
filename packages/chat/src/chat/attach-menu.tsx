@@ -6,7 +6,7 @@ const ACCEPT =
   "text/*,image/*,application/pdf,.md,.csv,.json,.yaml,.yml,.log,.py,.js,.ts,.tsx,.go,.rs,.java,.sql";
 
 /**
- * The round plus button left of the composer pill. It opens a small menu to
+ * The round plus button at the start of the composer pill. It opens a small menu to
  * choose files or take a photo with the camera, like the plus `Menu` in
  * `ComposerView.swift`. Phone browsers open the camera for `capture`; desktop
  * browsers ignore it and show an image picker.
