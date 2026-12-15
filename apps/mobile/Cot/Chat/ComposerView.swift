@@ -88,7 +88,9 @@ struct ComposerView: View {
                     } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 20, weight: .medium))
-                            .foregroundStyle(.secondary)
+                            // A plain grey: `.secondary` in a button derives
+                            // from the tint and came out blue.
+                            .foregroundStyle(Color.secondary)
                             .frame(width: 32, height: 32)
                     }
                     .accessibilityLabel("Attach files")
@@ -123,7 +125,7 @@ struct ComposerView: View {
             }
         }
         // Same inset as the message list (ChatView.swift).
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 16)
         .padding(.vertical, 8)
         // No bar behind the controls, like iMessage: the page background
         // shows through, so the keyboard's rounded corners reveal the same colour.
@@ -196,7 +198,7 @@ struct ComposerView: View {
             } label: {
                 Image(systemName: "mic")
                     .font(.system(size: 18))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.secondary)
                     .frame(width: 32, height: 32)
             }
             .accessibilityLabel("Voice input")

@@ -92,9 +92,9 @@ struct MessageRow: View {
                     Text(message.plainText)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .background(
-                            Color.accentColor,
+                            Color.userBubble,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous)
                         )
                         // No `.textSelection`: its long press competed with the
@@ -225,6 +225,8 @@ private struct ReasoningView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
+        // Grey label and chevron, not the accent (web: `thinking.tsx`).
+        .tint(Color.secondary)
     }
 }
 

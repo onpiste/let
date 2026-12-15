@@ -76,6 +76,26 @@ struct ChatView: View {
                         onEditLast: editLast
                     )
                 }
+                .background {
+                    // The chat fades out above the composer and stops at
+                    // it, instead of showing through around and under it.
+                    // The empty state keeps its glow, so nothing there.
+                    if !showsEmptyState {
+                        VStack(spacing: 0) {
+                            LinearGradient(
+                                colors: [
+                                    Color(.systemBackground).opacity(0),
+                                    Color(.systemBackground)
+                                ],
+                                startPoint: .top, endPoint: .bottom
+                            )
+                            .frame(height: 20)
+                            Color(.systemBackground)
+                        }
+                        .padding(.top, -20)
+                        .ignoresSafeArea(edges: .bottom)
+                    }
+                }
             }
             .overlay(alignment: .top) {
                 if let notice = store.notice {
@@ -183,7 +203,7 @@ struct ChatView: View {
                 onSuggestion: send,
                 onContinue: { store.openChat($0) }
             )
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -229,7 +249,7 @@ struct ChatView: View {
                     }
                     .onDisappear { endVisible = false }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 16)
             .padding(.vertical, 12)
             // Artifact cards step through other versions in the chat.
             .environment(\.artifactHistory, Artifact.history(in: store.messages))
