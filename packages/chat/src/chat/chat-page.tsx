@@ -244,10 +244,8 @@ export function ChatPage({
         signOutLabel={`Sign out ${user.email}`}
         onHistory={() => setHistoryOpen(historyOpen ? false : "list")}
         onNewChat={startNewChat}
-        onFind={findInChat}
         onInbox={() => onOpenEmail(null)}
         onTasks={onOpenTasks}
-        onSettings={onOpenSettings}
         onSignOut={onSignOut}
       />
 
@@ -258,6 +256,7 @@ export function ChatPage({
           startSearching={historyOpen === "search"}
           onOpen={openChat}
           onNew={startNewChat}
+          onSettings={onOpenSettings}
           onClose={() => setHistoryOpen(false)}
         />
       )}

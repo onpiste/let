@@ -1,21 +1,14 @@
 import type { ReactNode } from "react";
 
-import {
-  Calendar,
-  Clock,
-  Gear,
-  LogOut,
-  Mail,
-  Plus,
-  Search
-} from "../components/icons";
+import { Calendar, Clock, LogOut, Mail, Plus } from "../components/icons";
 import { ThemeToggle } from "../components/theme-toggle";
 import { shortcutLabel } from "./use-shortcuts";
 
 /**
  * The chat page's top bar: history and connection on the left; new chat,
- * find in chat, theme, inbox, tasks, settings (and sign-out in the
- * extension) on the right. Mirrors the toolbar in `ChatView.swift`.
+ * theme, inbox, tasks (and sign-out in the extension) on the right.
+ * Settings lives in the history drawer. Mirrors the toolbar in
+ * `ChatView.swift`.
  */
 export function TopBar({
   connected,
@@ -23,10 +16,8 @@ export function TopBar({
   signOutLabel,
   onHistory,
   onNewChat,
-  onFind,
   onInbox,
   onTasks,
-  onSettings,
   onSignOut
 }: {
   connected: boolean;
@@ -34,10 +25,8 @@ export function TopBar({
   signOutLabel: string;
   onHistory: () => void;
   onNewChat: () => void;
-  onFind: () => void;
   onInbox: () => void;
   onTasks: () => void;
-  onSettings: () => void;
   onSignOut?: () => void;
 }) {
   const icon = (label: string, child: ReactNode, onClick: () => void) => (
@@ -61,7 +50,6 @@ export function TopBar({
       </div>
       <div className="flex items-center gap-1">
         {icon(`New chat (${shortcutLabel("O", true)})`, <Plus />, onNewChat)}
-        {icon(`Find in chat (${shortcutLabel("F")})`, <Search />, onFind)}
         <ThemeToggle />
         <button
           className="icon-btn badge-host"
@@ -75,7 +63,6 @@ export function TopBar({
           )}
         </button>
         {icon("Tasks", <Calendar />, onTasks)}
-        {icon("Settings", <Gear />, onSettings)}
         {onSignOut && (
           <button
             className="icon-btn"

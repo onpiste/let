@@ -20,19 +20,26 @@ struct ChatView: View {
     @State private var editingID: String?
     /// The conversation the empty state offers to continue.
     @State private var recent: ChatSummary?
-    /// Find in this chat (⌘F or the magnifier); nil while closed.
+    /// Find in this chat (⌘F, or a history search); nil while closed.
     @State private var find: ChatFind?
     /// Words to find once the chat a history search opened is showing.
     @State private var pendingFind: String?
     /// Auto-scroll with new content until the user drags the list away.
     @State private var following = true
     @State private var endVisible = true
+    /// Bumped to scroll to the newest message (`scrollsToEnd(on:proxy:)`).
+    @State private var endRequest = EndScrollRequest()
     @Environment(\.scenePhase) private var scenePhase
 
     init(user: User, auth: AuthModel) {
         self.user = user
         self.auth = auth
         _store = State(initialValue: ChatStore(userID: user.id, token: { auth.token }))
+    }
+
+    /// The new-chat screen shows in place of messages.
+    private var showsEmptyState: Bool {
+        store.loaded && store.messages.isEmpty
     }
 
     private var waiting: Bool {
@@ -45,138 +52,14 @@ struct ChatView: View {
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 18) {
-                        if store.loaded, store.messages.isEmpty {
-                            EmptyStateView(
-                                user: user,
-                                name: store.settings?.assistantName ?? "Cot",
-                                avatar: store.settings?.assistantAvatar ?? "",
-                                recent: recent,
-                                onSuggestion: send,
-                                onContinue: { store.openChat($0) }
-                            )
-                        }
-                        // One view per message: a lazy stack given one or two
-                        // views per element (the divider is conditional)
-                        // misjudges row heights and can blank the list.
-                        ForEach(ChatRow.rows(store.messages), id: \.message.id) { row in
-                            VStack(alignment: .leading, spacing: 18) {
-                                if let sent = row.message.createdAt, let before = row.previous,
-                                   sent.timeIntervalSince(before) >= 15 * 60
-                                {
-                                    TimeDivider(date: sent)
-                                }
-                                messageRow(row.message, proxy)
-                            }
-                        }
-                        if waiting {
-                            TypingDots()
-                        }
-                        if let error = store.errorText {
-                            if store.replyFailed, !store.busy {
-                                ReplyErrorView(text: error) {
-                                    following = true
-                                    store.regenerate()
-                                } onDismiss: {
-                                    store.dismissError()
-                                }
-                            } else {
-                                Text(error).font(.footnote).foregroundStyle(.red)
-                            }
-                        }
-                        Color.clear.frame(height: 1).id("end")
-                            .onAppear {
-                                endVisible = true
-                                following = true
-                            }
-                            .onDisappear { endVisible = false }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                }
-                .scrollDismissesKeyboard(.interactively)
-                // A new chat's glow, behind the list and the composer.
-                .background {
-                    if store.loaded, store.messages.isEmpty {
-                        HomeGlow().ignoresSafeArea()
-                    }
-                }
-                // A chat not shown before has nothing cached: spin until the
-                // server sends it rather than show a blank screen.
-                .overlay {
-                    if !store.loaded, store.messages.isEmpty {
-                        ProgressView().controlSize(.large)
-                    }
-                }
-                // The cached chat is there from the first frame, so no
-                // messages change fires; start at the newest message.
-                .chatScrollAnchors(following: following)
-                .onAppear { scrollToEnd(proxy) }
-                // Dragging toward older messages takes over from auto-scroll,
-                // including mid-stream; it resumes once the end is back in view.
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 8)
-                        .onChanged {
-                            if $0.translation.height > 0 {
-                                following = false
-                            }
-                        }
-                        .onEnded { _ in
-                            if endVisible {
-                                following = true
-                            }
-                        }
-                )
-                // A new message always scrolls; a reply growing does too
-                // where the scroll view can't stay at the bottom by itself.
-                .onChange(of: store.messages.count) {
-                    if following {
-                        scrollToEnd(proxy)
-                    }
-                }
-                .onChange(of: store.messages) {
-                    if following, !ScrollFollow.automatic {
-                        scrollToEnd(proxy)
-                    }
-                }
-                .onChange(of: waiting) {
-                    if following {
-                        scrollToEnd(proxy)
-                    }
-                }
-                // The find bar's current match comes into view.
-                .onChange(of: foundID) {
-                    if let foundID {
-                        following = false
-                        withAnimation { proxy.scrollTo(foundID, anchor: .center) }
-                    }
-                }
-                // The animation is scoped to the button: on the scroll view it
-                // also animated the rows whenever the end marker came and went.
-                .overlay(alignment: .bottom) {
-                    ZStack {
-                        if !following, !endVisible {
-                            Button {
-                                following = true
-                                scrollToEnd(proxy, animated: true)
-                            } label: {
-                                Image(systemName: "arrow.down")
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .frame(width: 36, height: 36)
-                                    .background(.regularMaterial, in: Circle())
-                                    .overlay(Circle().strokeBorder(
-                                        Color(.systemGray4),
-                                        lineWidth: 1
-                                    ))
-                            }
-                            .buttonStyle(.plain)
-                            .padding(.bottom, 8)
-                            .transition(.scale.combined(with: .opacity))
-                            .accessibilityLabel("Scroll to latest")
-                        }
-                    }
-                    .animation(.default, value: following || endVisible)
+                // The new-chat screen is a scroll view of its own, never a row
+                // of the message list: kept in the list, the screen-tall view
+                // giving way to one short message left the list scrolled past
+                // its content, blank until pulled down.
+                if showsEmptyState {
+                    emptyState
+                } else {
+                    messageList(proxy)
                 }
             }
             // The model pill, or the find bar in its place (chat-pane.tsx `chat-bar`).
@@ -207,6 +90,14 @@ struct ChatView: View {
             .animation(.default, value: store.notice)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
+            // ⌘F still finds in this chat; there is no toolbar button for it
+            // (search lives in the history drawer), as in `topbar.tsx`.
+            .background {
+                Button("Find in chat") { find = find ?? ChatFind() }
+                    .keyboardShortcut("f", modifiers: .command)
+                    .opacity(0)
+                    .accessibilityHidden(true)
+            }
         }
         .sideDrawer(isOpen: $showHistory) {
             HistoryView(
@@ -219,6 +110,10 @@ struct ChatView: View {
                         pendingFind = query
                     }
                     store.openChat(id)
+                },
+                onSettings: {
+                    showHistory = false
+                    showSettings = true
                 },
                 onClose: { showHistory = false }
             )
@@ -269,6 +164,149 @@ struct ChatView: View {
         }
     }
 
+    /// The new-chat screen with its glow, behind the composer too.
+    private var emptyState: some View {
+        ScrollView {
+            EmptyStateView(
+                user: user,
+                name: store.settings?.assistantName ?? "Cot",
+                avatar: store.settings?.assistantAvatar ?? "",
+                recent: recent,
+                onSuggestion: send,
+                onContinue: { store.openChat($0) }
+            )
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background { HomeGlow().ignoresSafeArea() }
+    }
+
+    /// The messages, following the newest while `following`.
+    private func messageList(_ proxy: ScrollViewProxy) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 18) {
+                // One view per message: a lazy stack given one or two
+                // views per element (the divider is conditional)
+                // misjudges row heights and can blank the list.
+                ForEach(ChatRow.rows(store.messages), id: \.message.id) { row in
+                    VStack(alignment: .leading, spacing: 18) {
+                        if let sent = row.message.createdAt, let before = row.previous,
+                           sent.timeIntervalSince(before) >= 15 * 60
+                        {
+                            TimeDivider(date: sent)
+                        }
+                        messageRow(row.message, proxy)
+                    }
+                }
+                if waiting {
+                    TypingDots()
+                }
+                if let error = store.errorText {
+                    if store.replyFailed, !store.busy {
+                        ReplyErrorView(text: error) {
+                            following = true
+                            store.regenerate()
+                        } onDismiss: {
+                            store.dismissError()
+                        }
+                    } else {
+                        Text(error).font(.footnote).foregroundStyle(.red)
+                    }
+                }
+                Color.clear.frame(height: 1).id("end")
+                    .onAppear {
+                        endVisible = true
+                        following = true
+                    }
+                    .onDisappear { endVisible = false }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            // Artifact cards step through other versions in the chat.
+            .environment(\.artifactHistory, Artifact.history(in: store.messages))
+        }
+        .scrollDismissesKeyboard(.interactively)
+        // A chat not shown before has nothing cached: spin until the
+        // server sends it rather than show a blank screen.
+        .overlay {
+            if !store.loaded, store.messages.isEmpty {
+                ProgressView().controlSize(.large)
+            }
+        }
+        // Opens at the newest message and, from iOS 18, keeps the bottom in
+        // place as messages arrive and the reply grows.
+        .chatScrollAnchors(following: following)
+        .scrollsToEnd(on: endRequest, proxy: proxy)
+        .onAppear {
+            if !ScrollFollow.automatic {
+                scrollToEnd()
+            }
+        }
+        // Dragging toward older messages takes over from auto-scroll,
+        // including mid-stream; it resumes once the end is back in view.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 8)
+                .onChanged {
+                    if $0.translation.height > 0 {
+                        following = false
+                    }
+                }
+                .onEnded { _ in
+                    if endVisible {
+                        following = true
+                    }
+                }
+        )
+        // A new message scrolls down only when the end is out of view (the
+        // user had scrolled up); in view, the bottom anchor already keeps it
+        // there. Before iOS 18 nothing does, so every change scrolls.
+        .onChange(of: store.messages.count) { followNewContent() }
+        .onChange(of: store.messages) {
+            if !ScrollFollow.automatic {
+                followNewContent()
+            }
+        }
+        .onChange(of: waiting) { followNewContent() }
+        // The find bar's current match comes into view.
+        .onChange(of: foundID) {
+            if let foundID {
+                following = false
+                withAnimation { proxy.scrollTo(foundID, anchor: .center) }
+            }
+        }
+        // The animation is scoped to the button: on the scroll view it
+        // also animated the rows whenever the end marker came and went.
+        .overlay(alignment: .bottom) {
+            ZStack {
+                if !following, !endVisible {
+                    Button {
+                        following = true
+                        scrollToEnd(animated: true)
+                    } label: {
+                        Image(systemName: "arrow.down")
+                            .font(.system(size: 15, weight: .semibold))
+                            .frame(width: 36, height: 36)
+                            .background(.regularMaterial, in: Circle())
+                            .overlay(Circle().strokeBorder(
+                                Color(.systemGray4),
+                                lineWidth: 1
+                            ))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.bottom, 8)
+                    .transition(.scale.combined(with: .opacity))
+                    .accessibilityLabel("Scroll to latest")
+                }
+            }
+            .animation(.default, value: following || endVisible)
+        }
+        // A fresh scroll view for each chat: kept, the offset of the last
+        // chat's longer content outlived it and opened the new one scrolled
+        // off the top. Everything above is rebuilt with it.
+        .id(store.chatID)
+    }
+
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
@@ -285,11 +323,8 @@ struct ChatView: View {
         ToolbarItemGroup(placement: .topBarTrailing) {
             InboxButton(unread: store.unreadEmails) { openInbox(at: nil) }
             Button("Tasks", systemImage: "calendar") { showTasks = true }
-            Button("Find in chat", systemImage: "magnifyingglass") { find = find ?? ChatFind() }
-                .keyboardShortcut("f", modifiers: .command)
             Button("New chat", systemImage: "square.and.pencil", action: store.startNewChat)
                 .keyboardShortcut("o", modifiers: [.command, .shift])
-            Button("Settings", systemImage: "gearshape") { showSettings = true }
         }
     }
 
@@ -363,7 +398,8 @@ struct ChatView: View {
                 following = true
                 store.answer(question: id, output: output)
             } : nil,
-            onReply: { replyTo = $0 },
+            // Replying to the message already quoted takes the quote back.
+            onReply: { replyTo = replyTo?.id == $0.id ? nil : $0 },
             onShowMessage: { id in
                 following = false
                 withAnimation { proxy.scrollTo(id, anchor: .center) }
@@ -393,24 +429,13 @@ struct ChatView: View {
         replyTo = nil
     }
 
-    /// Following new content jumps without animation: an animated scroll
-    /// on a lazy stack, fired again on every streamed chunk, lands on rows
-    /// it hasn't measured yet and shows a blank screen until they are, so
-    /// the chat seemed to empty and reload after each send. Only the
-    /// scroll-to-latest button animates.
-    ///
-    /// The scroll also waits for the next run-loop turn. Sending changes the
-    /// list, the typing dots and the composer's height in one update; a
-    /// `scrollTo` fired inside it lands on rows the lazy stack hasn't laid out
-    /// yet and shows a blank screen until they are, so every message vanished
-    /// for a moment on send and then came back.
-    private func scrollToEnd(_ proxy: ScrollViewProxy, animated: Bool = false) {
-        DispatchQueue.main.async {
-            if animated {
-                withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo("end", anchor: .bottom) }
-            } else {
-                proxy.scrollTo("end", anchor: .bottom)
-            }
+    private func followNewContent() {
+        if following, !endVisible || !ScrollFollow.automatic {
+            scrollToEnd()
         }
+    }
+
+    private func scrollToEnd(animated: Bool = false) {
+        endRequest = EndScrollRequest(count: endRequest.count + 1, animated: animated)
     }
 }

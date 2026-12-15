@@ -134,6 +134,27 @@
     color: var(--text);
   }
 }
+/* Settings at the foot of the drawer (HistoryView.swift's footer). */
+.history-foot {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.history-settings {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .history-settings:hover {
+    background: var(--bg);
+  }
+}
 .history-undo {
   position: sticky;
   bottom: 0;

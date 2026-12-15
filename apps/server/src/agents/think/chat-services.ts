@@ -2,9 +2,18 @@ import type { MCPClientManager } from "agents/mcp/client";
 import type { UIMessage } from "ai";
 import { RpcTarget } from "cloudflare:workers";
 
-import type { EmailDraft, Settings, Skill, TaskSchedule } from "@cot/shared";
+import {
+  ARTIFACT_MIME_TYPES,
+  artifactFileName,
+  type Artifact,
+  type EmailDraft,
+  type Settings,
+  type Skill,
+  type TaskSchedule
+} from "@cot/shared";
 
 import type { EmailFeature } from "../../integrations/email/feature";
+import { log } from "../../log/logger";
 import { searchWeb } from "../../tools/web-search";
 import { setReminder, type ReminderAgent } from "../common/reminders";
 import { countTurn } from "../common/usage";
@@ -44,6 +53,13 @@ export type ChatServicesHost = {
   mcp: MCPClientManager;
   /** Messages the owner on Telegram, outside the chat. */
   notifyMessenger: (text: string) => Promise<void>;
+  /** Sends the owner a file on Telegram (an artifact it can't show). */
+  sendMessengerFile: (file: {
+    name: string;
+    content: string;
+    type: string;
+    caption: string;
+  }) => Promise<void>;
   /** Tells the owner, on every channel, what a scheduled task came to. */
   notifyTask: (description: string, reply: string | null) => Promise<void>;
 };
@@ -219,6 +235,26 @@ export class ChatServices extends RpcTarget implements AssistantServices {
   /** Only reached once the owner approved the call in the chat. */
   async sendEmail(draft: EmailDraft) {
     return this.host.email.send(draft);
+  }
+
+  // ── Artifacts ───────────────────────────────────────────────────────
+
+  /** A Telegram turn's artifact, sent as a file there. */
+  async sendArtifact(artifact: Artifact) {
+    try {
+      await this.host.sendMessengerFile({
+        name: artifactFileName(artifact),
+        content: artifact.content,
+        type: ARTIFACT_MIME_TYPES[artifact.kind],
+        caption: artifact.title
+      });
+    } catch (error) {
+      // The model is told and can say so; the artifact is still in the app.
+      log
+        .with({ chatId: this.chatId })
+        .warn("telegram", "Artifact file not sent", { error: String(error) });
+      throw error;
+    }
   }
 
   // ── MCP ─────────────────────────────────────────────────────────────

@@ -5,7 +5,8 @@ import SwiftUI
 /// in Select), or start a new one. Pinned chats come first; archived ones
 /// wait in the archive at the bottom. A chat whose reply is still running
 /// says so; switching away never stops it, and the chat scheduled tasks run
-/// in has a ⏰. Mirrors `history-panel.tsx`.
+/// in has a ⏰. Settings sits at the foot of the drawer. Mirrors
+/// `history-panel.tsx`.
 struct HistoryView: View {
     let store: ChatStore
     /// Whether the drawer is showing; the list reloads each time it opens.
@@ -13,6 +14,7 @@ struct HistoryView: View {
     let token: () -> String?
     /// Opens a chat; `query` is the search that found it, to find again.
     let onOpen: (String, String?) -> Void
+    let onSettings: () -> Void
     let onClose: () -> Void
 
     @State private var model: HistoryModel
@@ -23,12 +25,14 @@ struct HistoryView: View {
 
     init(
         store: ChatStore, isOpen: Bool, token: @escaping () -> String?,
-        onOpen: @escaping (String, String?) -> Void, onClose: @escaping () -> Void
+        onOpen: @escaping (String, String?) -> Void,
+        onSettings: @escaping () -> Void, onClose: @escaping () -> Void
     ) {
         self.store = store
         self.isOpen = isOpen
         self.token = token
         self.onOpen = onOpen
+        self.onSettings = onSettings
         self.onClose = onClose
         _model = State(initialValue: HistoryModel(store: store))
     }
@@ -88,6 +92,7 @@ struct HistoryView: View {
                 .padding(12)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+            footer
         }
         .animation(.default, value: model.undoText)
         .task(id: Load(isOpen: isOpen, query: needle, archive: model.showingArchive)) {
@@ -221,6 +226,24 @@ struct HistoryView: View {
                     openSearch()
                 }
             }
+        }
+    }
+
+    /// Settings at the foot of the drawer (`.history-foot` on the web).
+    private var footer: some View {
+        VStack(spacing: 0) {
+            Divider()
+            Button {
+                onSettings()
+            } label: {
+                Label("Settings", systemImage: "gearshape")
+                    .font(.subheadline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
     }
 

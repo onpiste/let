@@ -1,14 +1,15 @@
 import type { ReplyQuote } from "@cot/shared";
 
-import { X } from "../components/icons";
+import { Reply, X } from "../components/icons";
 
 /** Element id of a message in the list, so a quote can jump to it. */
 export const messageAnchor = (id: string) => `msg-${id}`;
 
 /**
- * The message a user replied to, small and dim above their bubble, joined
- * to it by a curved line. Tapping it scrolls to the original when it is
- * still in the chat. Mirrors `QuotedMessageView` in ReplyQuote.swift.
+ * The message a user replied to, above their bubble: a "You replied to"
+ * line, then the quote, small and dim, with the bubble overlapping its
+ * corner. Tapping it scrolls to the original when it is still in the chat.
+ * Mirrors `QuotedMessageView` in ReplyQuote.swift.
  */
 export function QuotedMessage({ quote }: { quote: ReplyQuote }) {
   const jump = () =>
@@ -16,14 +17,20 @@ export function QuotedMessage({ quote }: { quote: ReplyQuote }) {
       .getElementById(messageAnchor(quote.id))
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
   return (
-    <button
-      type="button"
-      className="reply-quote"
-      onClick={jump}
-      aria-label={`Replying to: ${quote.text}`}
-    >
-      <span className="reply-quote-text">{quote.text}</span>
-    </button>
+    <div className="reply-quote-wrap">
+      <span className="reply-quote-label">
+        <Reply size={16} />
+        {quote.role === "assistant" ? "You replied to Cot" : "You replied"}
+      </span>
+      <button
+        type="button"
+        className="reply-quote"
+        onClick={jump}
+        aria-label={`Replying to: ${quote.text}`}
+      >
+        <span className="reply-quote-text">{quote.text}</span>
+      </button>
+    </div>
   );
 }
 

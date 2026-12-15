@@ -1,15 +1,25 @@
 /* Replying to one message (reply-quote.tsx ↔ ReplyQuote.swift). */
 
-/* The quoted message above a user's bubble: smaller and dimmer, inset from
-   the right so a curved line can join it to the bubble below. */
+/* Above a user's bubble: who was replied to, then the quote, which the
+   bubble below overlaps at its bottom edge (Muse-style). */
+.reply-quote-wrap {
+  max-width: 85%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.reply-quote-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
 .reply-quote {
-  position: relative;
-  max-width: 75%;
-  margin: 0 16px 6px 0;
-  padding: 8px 14px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--user-bubble) 55%, transparent);
+  padding: 8px 14px 22px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--user-bubble) 45%, transparent);
   color: var(--muted);
   font-size: 13px;
   line-height: 1.45;
@@ -19,17 +29,10 @@
 .reply-quote:hover {
   color: var(--text);
 }
-.reply-quote::after {
-  content: "";
-  position: absolute;
-  right: -13px;
-  bottom: -9px;
-  width: 11px;
-  height: 14px;
-  border-top: 1.5px solid var(--line);
-  border-right: 1.5px solid var(--line);
-  border-top-right-radius: 9px;
-  pointer-events: none;
+/* The reply sits over the quote's last few pixels, drawn on top of it. */
+.reply-quote-wrap + * {
+  position: relative;
+  margin-top: -18px;
 }
 .reply-quote-text,
 .reply-preview-text {
@@ -86,4 +89,21 @@
     background: var(--surface);
     color: var(--text);
   }
+}
+
+/* Behind a message being pulled to reply (use-swipe-reply.ts). */
+.swipe-reply-icon {
+  position: absolute;
+  top: 50%;
+  left: -36px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--user-bubble);
+  color: var(--text);
+  opacity: var(--swipe-progress, 0);
+  transform: translateY(-50%) scale(calc(0.6 + var(--swipe-progress, 0) * 0.4));
+  pointer-events: none;
 }

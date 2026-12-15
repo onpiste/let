@@ -93,7 +93,7 @@
 
 /* Only the newest exchange rises in (the last two children, counting the
    typing dots), so opening a long chat shows its history at once. */
-.message:nth-last-child(-n + 2) :is(.bubble-user, .reply-quote),
+.message:nth-last-child(-n + 2) :is(.bubble-user, .reply-quote-wrap),
 .message.assistant:nth-last-child(-n + 2) {
   animation: rise 0.25s var(--ease-out);
 }
@@ -199,6 +199,76 @@
   gap: 6px;
   max-width: 100%;
 }
+button.tool-chip {
+  cursor: pointer;
+  text-align: left;
+}
+button.tool-chip:disabled {
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.tool-chip:not(:disabled):hover {
+    color: var(--text);
+  }
+}
+.tool-chip > svg {
+  flex-shrink: 0;
+}
+.tool-chip-code,
+.tool-detail-pre,
+.tool-detail-where {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* An opened tool chip: where it ran, what ran and what came back, read
+   like a terminal (tool-detail.tsx ↔ ToolDetailView.swift). */
+.tool-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 12px;
+  animation: fade-in 0.12s ease;
+}
+.tool-detail-where,
+.tool-detail-label {
+  color: var(--muted);
+}
+.tool-detail-pre {
+  max-height: 320px;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tool-detail-cmd {
+  color: var(--text);
+}
+.tool-detail-prompt {
+  color: var(--accent);
+  user-select: none;
+}
+.tool-detail-stderr {
+  color: var(--danger);
+}
+.tool-detail-exit {
+  align-self: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.tool-detail-exit.ok {
+  color: var(--ok);
+}
+.tool-detail-exit.bad {
+  color: var(--danger);
+}
+
 .approval-actions {
   display: flex;
   align-items: center;

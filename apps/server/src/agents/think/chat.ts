@@ -34,7 +34,12 @@ import {
   SCHEDULED_TURN_HINT,
   scheduledTaskOf
 } from "./scheduled-turn";
-import { assistantTools, localTools, NEEDS_APPROVAL } from "./tools";
+import {
+  artifactTools,
+  assistantTools,
+  localTools,
+  NEEDS_APPROVAL
+} from "./tools";
 import { unansweredQuestion } from "./tools/ask-user";
 import { mcpTools } from "./tools/mcp";
 
@@ -202,6 +207,12 @@ export class Chat extends Think<Env> implements ChatRpc {
     const tools = {
       ...assistantTools(services, setup),
       ...mcpTools(services, setup.mcp),
+      // Telegram can't show an artifact, so it gets the file as well.
+      ...artifactTools(
+        ctx.messenger
+          ? (artifact) => services.sendArtifact(artifact)
+          : undefined
+      ),
       ...browser
     };
     // Telegram has no approval buttons and a scheduled turn nobody to press

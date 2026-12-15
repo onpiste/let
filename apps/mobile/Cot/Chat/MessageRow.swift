@@ -33,6 +33,8 @@ struct MessageRow: View {
     var onVersion: ((Int) -> Void)?
     /// Opens the edit box from outside (↑ on a hardware keyboard).
     @Binding var editing: Bool
+    /// The text shown in the "Select Text" sheet, while it is open.
+    @State private var selecting: SelectedText?
 
     private var quote: ReplyQuote? {
         ReplyQuote(message: message)
@@ -46,6 +48,7 @@ struct MessageRow: View {
 
     var body: some View {
         content
+            .swipeToReply(editing || quote == nil ? nil : reply)
             .padding(found ? 6 : 0)
             .overlay {
                 if found {
@@ -53,6 +56,7 @@ struct MessageRow: View {
                         .strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 2)
                 }
             }
+            .sheet(item: $selecting) { SelectTextSheet(text: $0.text) }
     }
 
     @ViewBuilder
@@ -72,8 +76,9 @@ struct MessageRow: View {
         } else if message.isUser {
             VStack(alignment: .trailing, spacing: 4) {
                 if let replyTo = message.replyTo {
+                    // The bubble below overlaps the quote's bottom edge.
                     QuotedMessageView(quote: replyTo) { onShowMessage(replyTo.id) }
-                        .padding(.bottom, 4)
+                        .padding(.bottom, -18)
                 }
                 ForEach(Array(message.attachmentPreviews.enumerated()), id: \.offset) { _, file in
                     AttachmentTileView(
@@ -94,7 +99,9 @@ struct MessageRow: View {
                             Color.accentColor,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous)
                         )
-                        .textSelection(.enabled)
+                        // No `.textSelection`: its long press competed with the
+                        // menu's (which has Copy and Select Text) and held up
+                        // scrolling.
                         .contextMenu { menu(text: message.plainText) }
                 }
                 if let version, let onVersion {
@@ -109,6 +116,14 @@ struct MessageRow: View {
                     switch item {
                     case let .text(_, text):
                         MarkdownView(source: text)
+                            // In place of `.textSelection`, which on iOS
+                            // only copies a whole paragraph.
+                            .contextMenu {
+                                menu(
+                                    text: message.shareText,
+                                    selectable: message.shareText.markdownPlainText
+                                )
+                            }
                     case let .reasoning(_, text, streaming):
                         ReasoningView(text: text, streaming: streaming)
                     case let .tool(_, call):
@@ -142,22 +157,32 @@ struct MessageRow: View {
         }
     }
 
-    /// Long-press menu on a user bubble: the web's buttons under it.
+    /// Long-press menu on a message: the web's buttons under it, and
+    /// "Select Text" for copying part of it (`selectable`, or `text`).
     @ViewBuilder
-    private func menu(text: String) -> some View {
+    private func menu(text: String, selectable: String? = nil) -> some View {
         MessageMenu(
             text: text,
             onReply: reply,
-            onEdit: onEdit == nil ? nil : { editing = true }
+            onSelect: { selecting = SelectedText(text: selectable ?? text) },
+            onEdit: !message.isUser || onEdit == nil ? nil : { editing = true }
         )
     }
 }
 
-/// Long-press menu on a user bubble: the web's reply, copy, edit and share
-/// buttons under it (message-actions.tsx).
+/// The text a "Select Text" sheet opens with.
+private struct SelectedText: Identifiable {
+    let id = UUID()
+    let text: String
+}
+
+/// Long-press menu on a message: the web's reply, copy, edit and share
+/// buttons under it (message-actions.tsx), and Select Text, which the web
+/// does in place with the browser's selection.
 private struct MessageMenu: View {
     let text: String
     let onReply: () -> Void
+    let onSelect: () -> Void
     var onEdit: (() -> Void)?
 
     var body: some View {
@@ -165,6 +190,7 @@ private struct MessageMenu: View {
         Button("Copy", systemImage: "doc.on.doc") {
             UIPasteboard.general.string = text
         }
+        Button("Select Text", systemImage: "selection.pin.in.out", action: onSelect)
         if let onEdit {
             Button("Edit", systemImage: "pencil", action: onEdit)
         }

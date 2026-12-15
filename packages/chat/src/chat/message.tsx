@@ -12,7 +12,7 @@ import {
   type ReplyQuote
 } from "@cot/shared";
 
-import { ChevronRight } from "../components/icons";
+import { ChevronRight, Reply } from "../components/icons";
 import { AttachmentTile } from "./attachment-tile";
 import { MessageActions } from "./message-actions";
 import { MessageEdit } from "./message-edit";
@@ -21,6 +21,7 @@ import type { ModelGroup } from "./model-choices";
 import { messageAnchor, QuotedMessage } from "./reply-quote";
 import { Thinking } from "./thinking";
 import { ToolChip } from "./tool-chip";
+import { useSwipeReply } from "./use-swipe-reply";
 
 /** What the messages can ask of the chat. */
 export type MessageOps = {
@@ -68,8 +69,10 @@ export function Message({
   ops: MessageOps;
 }) {
   const body = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
   const quote = replyQuoteFor(m);
   const reply = quote ? () => ops.onReply(quote) : undefined;
+  useSwipeReply(row, editing ? undefined : reply);
   // Nothing rewrites the transcript while a reply is running.
   const idle = !busy;
   const className = `message ${found ? "found" : ""}`;
@@ -93,9 +96,11 @@ export function Message({
     }
     return (
       <div
+        ref={row}
         id={messageAnchor(m.id)}
-        className={`${className} flex flex-col items-end gap-1`}
+        className={`${className} relative flex flex-col items-end gap-1`}
       >
+        {quote && <SwipeIcon />}
         {replyTo && <QuotedMessage quote={replyTo} />}
         {files.length > 0 && (
           <div className="attachments justify-end">
@@ -122,7 +127,12 @@ export function Message({
   const answer = assistantText(m);
   const streaming = busy && isLast;
   return (
-    <div id={messageAnchor(m.id)} className={`${className} assistant`}>
+    <div
+      ref={row}
+      id={messageAnchor(m.id)}
+      className={`${className} assistant relative`}
+    >
+      {quote && <SwipeIcon />}
       <div ref={body}>
         {m.parts.map((part, j) => {
           if (part.type === "reasoning") {
@@ -182,6 +192,15 @@ export function Message({
         </button>
       )}
     </div>
+  );
+}
+
+/** The arrow a pulled message uncovers (use-swipe-reply.ts). */
+function SwipeIcon() {
+  return (
+    <span className="swipe-reply-icon" aria-hidden>
+      <Reply size={16} />
+    </span>
   );
 }
 

@@ -100,7 +100,7 @@ export const DEFAULT_SETTINGS: Settings = {
   language: "auto",
   provider: "workers-ai",
   model: PROVIDERS["workers-ai"].defaultModel,
-  approvalMode: "ask",
+  approvalMode: "auto",
   apiKeys: {}
 };
 

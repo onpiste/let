@@ -116,6 +116,58 @@ extension View {
     }
 }
 
+/// A request to scroll the chat to its newest message; a new value asks again.
+struct EndScrollRequest: Equatable {
+    var count = 0
+    var animated = false
+}
+
+extension View {
+    /// Scrolls to the end on each new `request`. From iOS 18 to the scroll
+    /// view's bottom edge, which SwiftUI clamps to the content it has laid
+    /// out; `scrollTo("end")` instead aimed at a lazy row by its estimated
+    /// place, and on a short list (a chat's first message) ran past the
+    /// content and left the screen blank. Before iOS 18 there is no edge
+    /// to scroll to, so the marker it is, a run-loop turn later so the rows
+    /// are laid out first.
+    @ViewBuilder
+    func scrollsToEnd(on request: EndScrollRequest, proxy: ScrollViewProxy) -> some View {
+        if #available(iOS 18.0, *) {
+            modifier(EdgeScroll(request: request))
+        } else {
+            onChange(of: request) {
+                DispatchQueue.main.async {
+                    if request.animated {
+                        withAnimation(.easeOut(duration: 0.15)) {
+                            proxy.scrollTo("end", anchor: .bottom)
+                        }
+                    } else {
+                        proxy.scrollTo("end", anchor: .bottom)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct EdgeScroll: ViewModifier {
+    let request: EndScrollRequest
+    @State private var position = ScrollPosition(edge: .bottom)
+
+    func body(content: Content) -> some View {
+        content
+            .scrollPosition($position)
+            .onChange(of: request) {
+                if request.animated {
+                    withAnimation(.easeOut(duration: 0.15)) { position.scrollTo(edge: .bottom) }
+                } else {
+                    position.scrollTo(edge: .bottom)
+                }
+            }
+    }
+}
+
 /// A reply that failed, where the reply would have been: why, Retry and
 /// dismiss. Mirrors `reply-error.tsx`.
 struct ReplyErrorView: View {
