@@ -8,6 +8,7 @@ export * from "./chats";
 export * from "./connectors";
 export * from "./email";
 export * from "./knowledge";
+export * from "./link-preview";
 export * from "./llm";
 export * from "./log-groups";
 export * from "./logs";
