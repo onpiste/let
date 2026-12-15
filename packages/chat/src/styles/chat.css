@@ -316,7 +316,7 @@ button.tool-chip:disabled {
 }
 
 .composer-wrap {
-  padding: 8px 16px 12px;
+  padding: 8px 24px 12px;
 }
 /* Mirrors the iOS ComposerView: round attach button, then a filled pill
    holding the text and one trailing action. */

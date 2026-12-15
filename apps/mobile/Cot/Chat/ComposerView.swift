@@ -122,7 +122,8 @@ struct ComposerView: View {
                 )
             }
         }
-        .padding(.horizontal, 12)
+        // Same inset as the message list (ChatView.swift).
+        .padding(.horizontal, 24)
         .padding(.vertical, 8)
         // No bar behind the controls, like iMessage: the page background
         // shows through, so the keyboard's rounded corners reveal the same colour.
