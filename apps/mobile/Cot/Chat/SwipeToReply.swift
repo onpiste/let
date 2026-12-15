@@ -110,11 +110,31 @@ private struct ReplyPan: UIGestureRecognizerRepresentable {
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         /// Only a pull to the right: anything else fails at once and is
-        /// left to the scroll view (and the history drawer's swipe).
+        /// left to the scroll view (and the history drawer's swipe). A pull
+        /// that starts on a wide table or code block is its sideways
+        /// scroll, never a reply.
         func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
             guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
             let velocity = pan.velocity(in: pan.view)
-            return velocity.x > abs(velocity.y) * 1.5
+            return velocity.x > abs(velocity.y) * 1.5 && !startsInSideScroller(pan)
+        }
+
+        /// Whether the touch began in a scroll view wider than its frame,
+        /// between the touched view and the message.
+        private func startsInSideScroller(_ pan: UIPanGestureRecognizer) -> Bool {
+            guard let window = pan.view?.window else { return false }
+            let now = pan.location(in: window)
+            let moved = pan.translation(in: window)
+            let start = CGPoint(x: now.x - moved.x, y: now.y - moved.y)
+            var view = window.hitTest(start, with: nil)
+            while let current = view, current !== pan.view {
+                if let scroll = current as? UIScrollView,
+                   scroll.contentSize.width > scroll.bounds.width + 1 {
+                    return true
+                }
+                view = current.superview
+            }
+            return false
         }
 
         /// The long-press menu and the drawer keep working alongside it.
