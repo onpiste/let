@@ -94,7 +94,8 @@ struct MessageRow: View {
                             Color.accentColor,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous)
                         )
-                        .textSelection(.enabled)
+                        // No `.textSelection`: its long press competed with the
+                        // menu's (which has Copy) and held up scrolling.
                         .contextMenu { menu(text: message.plainText) }
                 }
                 if let version, let onVersion {

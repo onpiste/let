@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// A light pull to the right on a message quotes it in the composer: the
 /// message follows the finger, a reply arrow fades in behind it, a tick of
@@ -14,9 +15,6 @@ private struct SwipeToReply: ViewModifier {
     private static let maxOffset: CGFloat = 80
 
     @State private var offset: CGFloat = 0
-    /// Decided on the first few points: a vertical move is a scroll and
-    /// leaves the message alone for the rest of that drag.
-    @State private var horizontal: Bool?
 
     private var progress: CGFloat {
         min(offset / Self.threshold, 1)
@@ -37,7 +35,109 @@ private struct SwipeToReply: ViewModifier {
                     .accessibilityHidden(true)
             }
             .sensoryFeedback(.impact(weight: .light), trigger: progress >= 1) { _, armed in armed }
-            .simultaneousGesture(onReply == nil ? nil : drag)
+            .modifier(ReplyGesture(enabled: onReply != nil, onChange: follow, onEnd: release))
+    }
+
+    /// Moves the message with a pull of `x` points, rubber-banding past the
+    /// threshold.
+    private func follow(_ x: CGFloat) {
+        let raw = max(0, x)
+        let eased = raw > Self.threshold
+            ? Self.threshold + (raw - Self.threshold) / 3
+            : raw
+        offset = min(eased, Self.maxOffset)
+    }
+
+    /// Springs back; a finished pull past the threshold is the reply, a
+    /// cancelled one (a call, a scroll taking over) isn't.
+    private func release(finished: Bool) {
+        if finished, offset >= Self.threshold {
+            onReply?()
+        }
+        withAnimation(.spring(duration: 0.3)) { offset = 0 }
+    }
+}
+
+/// The pull itself. From iOS 18 it is a UIKit pan that only begins for a
+/// rightward, mostly horizontal move, so a vertical drag never reaches it
+/// and the chat scrolls from any point on a message. A SwiftUI
+/// `DragGesture` claimed every drag past a few points, whatever its
+/// direction, and held the scroll view up: the list often wouldn't move
+/// when a drag started on a message, mostly the user's own on the right.
+private struct ReplyGesture: ViewModifier {
+    let enabled: Bool
+    let onChange: (CGFloat) -> Void
+    let onEnd: (Bool) -> Void
+
+    func body(content: Content) -> some View {
+        if !enabled {
+            content
+        } else if #available(iOS 18.0, *) {
+            content.gesture(ReplyPan(onChange: onChange, onEnd: onEnd))
+        } else {
+            content.modifier(ReplyDrag(onChange: onChange, onEnd: onEnd))
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct ReplyPan: UIGestureRecognizerRepresentable {
+    let onChange: (CGFloat) -> Void
+    let onEnd: (Bool) -> Void
+
+    func makeCoordinator(converter _: CoordinateSpaceConverter) -> Coordinator {
+        Coordinator()
+    }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context _: Context) {
+        switch pan.state {
+        case .began, .changed:
+            onChange(pan.translation(in: pan.view).x)
+        case .ended:
+            onEnd(true)
+        case .cancelled, .failed:
+            onEnd(false)
+        default:
+            break
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        /// Only a pull to the right: anything else fails at once and is
+        /// left to the scroll view (and the history drawer's swipe).
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
+            let velocity = pan.velocity(in: pan.view)
+            return velocity.x > abs(velocity.y) * 1.5
+        }
+
+        /// The long-press menu and the drawer keep working alongside it.
+        func gestureRecognizer(
+            _: UIGestureRecognizer,
+            shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer
+        ) -> Bool {
+            true
+        }
+    }
+}
+
+/// iOS 17: a SwiftUI drag that settles its direction on the first points.
+private struct ReplyDrag: ViewModifier {
+    let onChange: (CGFloat) -> Void
+    let onEnd: (Bool) -> Void
+
+    /// Decided on the first few points: a vertical move is a scroll and
+    /// leaves the message alone for the rest of that drag.
+    @State private var horizontal: Bool?
+
+    func body(content: Content) -> some View {
+        content.simultaneousGesture(drag)
     }
 
     private var drag: some Gesture {
@@ -48,19 +148,15 @@ private struct SwipeToReply: ViewModifier {
                 if horizontal == nil {
                     horizontal = x > abs(y) * 1.5
                 }
-                guard horizontal == true else { return }
-                let raw = max(0, x)
-                let eased = raw > Self.threshold
-                    ? Self.threshold + (raw - Self.threshold) / 3
-                    : raw
-                offset = min(eased, Self.maxOffset)
+                if horizontal == true {
+                    onChange(x)
+                }
             }
             .onEnded { _ in
-                if horizontal == true, offset >= Self.threshold {
-                    onReply?()
+                if horizontal == true {
+                    onEnd(true)
                 }
                 horizontal = nil
-                withAnimation(.spring(duration: 0.3)) { offset = 0 }
             }
     }
 }
