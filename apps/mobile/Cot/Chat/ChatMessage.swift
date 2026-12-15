@@ -231,6 +231,7 @@ struct ToolCall: Equatable {
     let name: String
     let state: State
     let input: JSONValue?
+    let output: JSONValue?
     let approvalID: String?
 
     init?(part: JSONValue, name: String) {
@@ -239,6 +240,7 @@ struct ToolCall: Equatable {
         self.name = name
         state = part["state"]?.string.flatMap(State.init(rawValue:)) ?? .inputAvailable
         input = part["input"]
+        output = part["output"]
         approvalID = part["approval"]?["id"]?.string
     }
 
@@ -252,6 +254,16 @@ struct ToolCall: Equatable {
 
     var awaitsApproval: Bool {
         state == .approvalRequested && approvalID != nil
+    }
+
+    /// The JPEG a finished `browserScreenshot` returned (BrowserScreenshot
+    /// in @cot/shared); `screenshotOf` on the web.
+    var screenshot: Data? {
+        guard name == "browserScreenshot", isDone,
+              output?["mediaType"]?.string == "image/jpeg",
+              let base64 = output?["data"]?.string
+        else { return nil }
+        return Data(base64Encoded: base64)
     }
 
     /// The first argument worth showing next to the tool's name.

@@ -23,6 +23,7 @@ import { HistoryPanel } from "./history-panel";
 import { NoticeToast, type Notice } from "./notice-toast";
 import { mcpToolLabels } from "./tool-chip";
 import { TopBar } from "./topbar";
+import { useBrowserStatus } from "./use-browser-status";
 import { useHostChat } from "./use-host-chat";
 import { useRecentChat } from "./use-recent-chat";
 import { useReconnectOnResume } from "./use-reconnect";
@@ -86,6 +87,8 @@ export function ChatPage({
   const { onEvent: onResearchEvent, load: loadResearch } = research;
   const emails = useUnreadEmails();
   const { onEvent: onEmailEvent, load: loadUnread } = emails;
+  const browser = useBrowserStatus();
+  const { onEvent: onBrowserEvent, load: loadBrowser } = browser;
 
   const agent = useAgent({
     agent: ASSISTANT.agent,
@@ -121,6 +124,7 @@ export function ChatPage({
           const data = JSON.parse(String(message.data)) as Partial<ServerEvent>;
           onResearchEvent(data);
           onEmailEvent(data);
+          onBrowserEvent(data);
           if (data.type === "reminder" && data.description) {
             setToast({ icon: "⏰", title: "Reminder", text: data.description });
             notify("Cot reminder", data.description);
@@ -153,7 +157,7 @@ export function ChatPage({
           // Not JSON — ignore.
         }
       },
-      [onResearchEvent, onEmailEvent]
+      [onResearchEvent, onEmailEvent, onBrowserEvent]
     )
   });
 
@@ -171,13 +175,14 @@ export function ChatPage({
     setUpPush();
     loadResearch(api(agent));
     loadUnread(api(agent));
+    loadBrowser(api(agent));
     api(agent)
       .getSettings()
       .then(setSettings)
       .catch((e: unknown) =>
         devLog.warn("chat", "Loading settings failed", { error: String(e) })
       );
-  }, [connected, setUpPush, loadResearch, loadUnread, agent]);
+  }, [connected, setUpPush, loadResearch, loadUnread, loadBrowser, agent]);
 
   // On the first connection, open the chat last used on any device.
   const askedCurrent = useRef(false);
@@ -240,6 +245,7 @@ export function ChatPage({
     <div className="app">
       <TopBar
         connected={connected}
+        browser={browser.browser}
         unread={emails.unread}
         signOutLabel={`Sign out ${user.email}`}
         onHistory={() => setHistoryOpen(historyOpen ? false : "list")}

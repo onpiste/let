@@ -1,4 +1,8 @@
-import { BROWSER_LINK_OPS, type BrowserLinkOp } from "@cot/shared";
+import {
+  BROWSER_LINK_OPS,
+  type BrowserLinkOp,
+  type BrowserScreenshot
+} from "@cot/shared";
 
 import type BrowserContext from "../browser/context";
 import { readPageContent } from "../page-content";
@@ -68,6 +72,18 @@ async function element({ browserContext }: OperationDeps, index: number) {
   return { page, node };
 }
 
+/** Lower than the vision agent's 80: it is stored in the chat. */
+const SCREENSHOT_QUALITY = 60;
+
+async function screenshot({
+  browserContext
+}: OperationDeps): Promise<BrowserScreenshot> {
+  const page = await browserContext.getCurrentPage();
+  const data = await page.takeScreenshot(false, SCREENSHOT_QUALITY);
+  if (!data) throw new Error("Couldn't capture the tab.");
+  return { mediaType: "image/jpeg", data };
+}
+
 /**
  * Runs one BrowserLink operation from Cot (see BROWSER_LINK_OPS in
  * @cot/shared) on the user's browser with the extension's page primitives.
@@ -127,6 +143,8 @@ export async function runOperation(
     case BROWSER_LINK_OPS.back:
       await (await browserContext.getCurrentPage()).goBack();
       return "Went back.";
+    case BROWSER_LINK_OPS.screenshot:
+      return await screenshot(deps);
     default:
       throw new Error(`Unknown browser operation: ${String(operation)}`);
   }

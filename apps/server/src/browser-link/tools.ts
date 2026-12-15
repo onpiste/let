@@ -4,7 +4,9 @@ import { z } from "zod";
 import {
   type ApprovalMode,
   BROWSER_LINK_OPS,
-  type BrowserLinkOp
+  BROWSER_SCREENSHOT_TOOL,
+  type BrowserLinkOp,
+  screenshotOf
 } from "@cot/shared";
 
 /** The BrowserLink stub, reduced to what the tools use. */
@@ -82,6 +84,29 @@ export function browserTools(
           .describe("Move to the next table found on the page")
       }),
       execute: run(BROWSER_LINK_OPS.extractTable)
+    }),
+    [BROWSER_SCREENSHOT_TOOL]: tool({
+      description:
+        "Take a screenshot of the visible part of the current tab in the user's browser, to see the page as they do (layout, images, charts) or to show them what is open. The user sees it in the chat too. Prefer browserReadPage for text.",
+      inputSchema: z.object({}),
+      execute: async () => {
+        const shot = screenshotOf(
+          await link.call(BROWSER_LINK_OPS.screenshot, {})
+        );
+        if (!shot) throw new Error("The browser sent no screenshot.");
+        return shot;
+      },
+      // The model sees the image itself, not its base64 text.
+      toModelOutput: ({ output }) => ({
+        type: "content",
+        value: [
+          {
+            type: "file",
+            mediaType: output.mediaType,
+            data: { type: "data", data: output.data }
+          }
+        ]
+      })
     }),
     browserNavigate: tool({
       description: "Load a URL in the current tab of the user's browser.",

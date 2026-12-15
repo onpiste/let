@@ -17,8 +17,9 @@ import { AssistantStore } from "./store";
 const MEMORY_COUNT = 200;
 
 /**
- * The part of the assistant the user shapes by hand: settings, skills and
- * long-term memories, each read and written straight from its own tables.
+ * The part of the assistant the user shapes by hand: settings, skills,
+ * long-term memories, each read and written straight from its own tables,
+ * and the browser they linked with the Cot extension.
  * `Assistant` (assistant.ts) extends it with chats, integrations and the
  * rest; the class split only keeps each file to one job.
  */
@@ -85,5 +86,12 @@ export abstract class AssistantProfile extends Think<Env> {
     this.store.removeMemory(checkMemoryId(id));
     log.info("memory", "Memory deleted");
     return this.store.memoryItems();
+  }
+
+  // ── Browser link (callable; browser-link/link.ts) ────────────────────
+
+  @callable()
+  async getBrowserStatus() {
+    return await this.env.BROWSER_LINK.getByName(this.name).status();
   }
 }
