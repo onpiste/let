@@ -36,7 +36,8 @@ private let toolTitles: [String: String] = [
     "browserType": "Typed in browser",
     "browserPressKey": "Pressed keys in browser",
     "browserScroll": "Scrolled browser",
-    "browserBack": "Went back in browser"
+    "browserBack": "Went back in browser",
+    Artifact.tool: "Artifact"
 ]
 
 /// Tools whose detail is a path or command, set in monospace on the chip.
@@ -64,6 +65,15 @@ struct ToolChipView: View {
     }
 
     var body: some View {
+        // Once its input is whole, an artifact shows as itself, not as a chip.
+        if call.name == Artifact.tool, !call.isFailed, let artifact = Artifact(input: call.input) {
+            ArtifactCardView(id: call.callID, artifact: artifact)
+        } else {
+            chip
+        }
+    }
+
+    private var chip: some View {
         VStack(alignment: .leading, spacing: 8) {
             Button {
                 withAnimation(.easeOut(duration: 0.15)) { open = !shown }

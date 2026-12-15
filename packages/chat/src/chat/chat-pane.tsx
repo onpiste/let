@@ -282,6 +282,7 @@ export function ChatPane({
               foundId={find.current}
               versions={messageOps.versions}
               toolLabels={toolLabels}
+              artifactFrame={host?.artifactFrame}
               ops={messageOps.ops}
             />
           )}

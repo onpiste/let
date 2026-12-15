@@ -223,6 +223,8 @@ struct ChatView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
+            // Artifact cards step through other versions in the chat.
+            .environment(\.artifactHistory, Artifact.history(in: store.messages))
         }
         .scrollDismissesKeyboard(.interactively)
         // A chat not shown before has nothing cached: spin until the

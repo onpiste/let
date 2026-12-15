@@ -108,6 +108,14 @@ const manifest = withOperaSidebar(
         world: "MAIN"
       }
     ],
+    // Cot's artifacts (apps and pages the assistant makes) run here: a
+    // sandboxed page has an opaque origin and no extension APIs, and its
+    // CSP, unlike the side panel's, lets the page's own and CDN scripts run.
+    sandbox: { pages: ["artifact.html"] },
+    content_security_policy: {
+      sandbox:
+        "sandbox allow-scripts allow-forms allow-popups allow-modals; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; child-src 'self';"
+    },
     web_accessible_resources: [
       {
         resources: [

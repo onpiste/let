@@ -181,6 +181,7 @@ export class Assistant extends AssistantProfile implements AssistantRpc {
       email: this.email,
       mcp: this.mcp,
       notifyMessenger: (text) => this.telegram.notify(text),
+      sendMessengerFile: (file) => this.telegram.sendFile(file),
       notifyTask: (description, reply) =>
         this.notify(reminderNotice(description, reply))
     });

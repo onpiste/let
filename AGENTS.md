@@ -257,14 +257,17 @@ working on a `prod-error`, `regression` or `deploy-failed` issue, follow the
 
 - Small, focused commits with an imperative subject ("Add …", "Fix …").
 - Don't commit build output (`dist/`, `.wrangler/`) or `node_modules/`.
-- **Small changes go straight to `main`**: a bug fix, copy or style tweak,
-  docs, config, or a contained change to one feature. Commit and push to
-  `main`; it deploys to production (`.github/workflows/deploy.yml`).
-- **Large changes go through a pull request**: a new feature, a refactor
-  across modules, a change to `@cot/shared` contracts (`AssistantRpc`,
-  routes, settings), storage or Durable Object migrations, auth, or anything
-  risky to roll back. Work on a branch, open a PR, and merge once CI (and
-  the `iOS` workflow, when `apps/mobile` changed) is green. When unsure,
-  open a PR.
+- **Changes that don't touch the architecture go straight to `main`**: bug
+  fixes, copy or style tweaks, docs, config, and features built along the
+  existing seams (a new tool, setting, screen or chat behavior). Agents,
+  including ones working on a `claude/*` branch, merge their work into
+  `main` and push it there without asking; it deploys to production
+  (`.github/workflows/deploy.yml`).
+- **Architecture changes go through a pull request**: a new layer, workspace
+  or seam, a refactor across modules, a change to `@cot/shared` contracts
+  (`AssistantRpc`, routes, settings), storage or Durable Object migrations,
+  auth, or anything risky to roll back. Work on a branch, open a PR, and
+  merge once CI (and the `iOS` workflow, when `apps/mobile` changed) is
+  green. When unsure whether it counts as architecture, open a PR.
 - Either way, run the definition-of-done checks before pushing, because
   whatever lands on `main` deploys.
