@@ -1,17 +1,28 @@
 import type { ReactNode } from "react";
 
-import { Calendar, Clock, LogOut, Mail, Plus } from "../components/icons";
+import type { BrowserLinkStatus } from "@cot/shared";
+
+import {
+  Calendar,
+  Clock,
+  LogOut,
+  Mail,
+  Monitor,
+  Plus
+} from "../components/icons";
 import { ThemeToggle } from "../components/theme-toggle";
 import { shortcutLabel } from "./use-shortcuts";
 
 /**
- * The chat page's top bar: history and connection on the left; new chat,
+ * The chat page's top bar: history, connection and (while the extension
+ * is linked) the user's browser on the left; new chat,
  * theme, inbox, tasks (and sign-out in the extension) on the right.
  * Settings lives in the history drawer. Mirrors the toolbar in
  * `ChatView.swift`.
  */
 export function TopBar({
   connected,
+  browser,
   unread,
   signOutLabel,
   onHistory,
@@ -21,6 +32,7 @@ export function TopBar({
   onSignOut
 }: {
   connected: boolean;
+  browser: BrowserLinkStatus | null;
   unread: number;
   signOutLabel: string;
   onHistory: () => void;
@@ -47,6 +59,17 @@ export function TopBar({
           className={`status ${connected ? "on" : "off"}`}
           title={connected ? "Connected" : "Reconnecting…"}
         />
+        {browser?.connected && (
+          <span
+            className="browser-linked"
+            title={`Cot can use ${browser.name ?? "your browser"}`}
+          >
+            <Monitor size={12} />
+            <span className="sr-only">
+              Browser linked: {browser.name ?? "Chrome"}
+            </span>
+          </span>
+        )}
       </div>
       <div className="flex items-center gap-1">
         {icon(`New chat (${shortcutLabel("O", true)})`, <Plus />, onNewChat)}

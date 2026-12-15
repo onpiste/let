@@ -31,6 +31,14 @@
   background: var(--warn);
 }
 
+/* The linked browser: shown only while the extension is connected. */
+.browser-linked {
+  display: grid;
+  place-items: center;
+  margin-left: 4px;
+  color: var(--ok);
+}
+
 @media (max-width: 400px) {
   .topbar {
     padding: 10px 12px;

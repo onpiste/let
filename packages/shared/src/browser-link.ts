@@ -67,8 +67,29 @@ export const BROWSER_LINK_OPS = {
   type: "type",
   pressKey: "press_key",
   scroll: "scroll",
-  back: "back"
+  back: "back",
+  /** A JPEG of the current tab's visible part, as a `BrowserScreenshot`. */
+  screenshot: "screenshot"
 } as const;
 
 export type BrowserLinkOp =
   (typeof BROWSER_LINK_OPS)[keyof typeof BROWSER_LINK_OPS];
+
+/** The chat tool that shows the model (and the chat) the user's tab. */
+export const BROWSER_SCREENSHOT_TOOL = "browserScreenshot";
+
+/** The `screenshot` operation's result, and the screenshot tool's output. */
+export type BrowserScreenshot = {
+  mediaType: "image/jpeg";
+  /** Base64, without a `data:` prefix. */
+  data: string;
+};
+
+/** The screenshot in a tool part's output, or null if it holds none. */
+export function screenshotOf(output: unknown): BrowserScreenshot | null {
+  if (typeof output !== "object" || output === null) return null;
+  const { mediaType, data } = output as Partial<BrowserScreenshot>;
+  return mediaType === "image/jpeg" && typeof data === "string" && data
+    ? { mediaType, data }
+    : null;
+}

@@ -25,6 +25,18 @@ private let toolTitles: [String: String] = [
     "listEmails": "Checked inbox",
     "searchEmails": "Searched inbox",
     "readEmail": "Read email",
+    "browserState": "Looked at your browser",
+    "browserReadPage": "Read browser tab",
+    "browserExtractTable": "Scraped table",
+    "browserScreenshot": "Browser screenshot",
+    "browserNavigate": "Opened page in browser",
+    "browserOpenTab": "Opened browser tab",
+    "browserSwitchTab": "Switched browser tab",
+    "browserClick": "Clicked in browser",
+    "browserType": "Typed in browser",
+    "browserPressKey": "Pressed keys in browser",
+    "browserScroll": "Scrolled browser",
+    "browserBack": "Went back in browser",
     Artifact.tool: "Artifact"
 ]
 
@@ -42,9 +54,10 @@ struct ToolChipView: View {
     /// stays open once approved), so the whole command is read before it runs.
     @State private var open: Bool?
 
-    /// The email draft already shows everything a sendEmail call holds.
+    /// The email draft already shows everything a sendEmail call holds,
+    /// and the image everything a screenshot does.
     private var expandable: Bool {
-        call.name != "sendEmail"
+        call.name != "sendEmail" && call.name != "browserScreenshot"
     }
 
     private var shown: Bool {
@@ -98,6 +111,16 @@ struct ToolChipView: View {
 
             if call.name == "sendEmail", let input = call.input {
                 EmailDraftView(input: input)
+            }
+
+            if let data = call.screenshot, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 360, alignment: .leading)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.separator)))
+                    .accessibilityLabel("Screenshot of the browser tab")
             }
 
             if call.awaitsApproval, let id = call.approvalID {

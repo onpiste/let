@@ -80,4 +80,22 @@ final class ChatToolsTests: XCTestCase {
         XCTAssertEqual(page.chatToContinue(openID: "open")?.id, "pinned")
         XCTAssertEqual(page.chatToContinue(openID: "pinned")?.id, "open")
     }
+
+    /// browser-link.test.ts `screenshotOf`: only a finished screenshot with a JPEG shows.
+    func testScreenshotIsReadFromAFinishedCall() throws {
+        func call(_ state: String, _ output: JSONValue) -> ToolCall? {
+            ToolCall(
+                part: .object([
+                    "toolCallId": .string("t"),
+                    "state": .string(state),
+                    "output": output
+                ]),
+                name: "browserScreenshot"
+            )
+        }
+        let shot: JSONValue = .object(["mediaType": .string("image/jpeg"), "data": .string("AQID")])
+        XCTAssertEqual(try XCTUnwrap(call("output-available", shot)).screenshot, Data([1, 2, 3]))
+        XCTAssertNil(call("input-available", shot)?.screenshot)
+        XCTAssertNil(call("output-available", .string("text"))?.screenshot)
+    }
 }

@@ -499,7 +499,7 @@ export default class Page {
     }
   }
 
-  async takeScreenshot(fullPage = false): Promise<string | null> {
+  async takeScreenshot(fullPage = false, quality = 80): Promise<string | null> {
     if (!this._puppeteerPage) {
       throw new Error("Puppeteer page is not connected");
     }
@@ -521,12 +521,11 @@ export default class Page {
         }
       });
 
-      // Take the screenshot using JPEG format with 80% quality
       const screenshot = await this._puppeteerPage.screenshot({
         fullPage: fullPage,
         encoding: "base64",
         type: "jpeg",
-        quality: 80 // Good balance between quality and file size
+        quality
       });
 
       // Clean up the style element

@@ -3,7 +3,12 @@ import type { MCPServersState } from "agents";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 import { useState } from "react";
 
-import { ARTIFACT_TOOL, artifactOf } from "@cot/shared";
+import {
+  ARTIFACT_TOOL,
+  artifactOf,
+  BROWSER_SCREENSHOT_TOOL,
+  screenshotOf
+} from "@cot/shared";
 
 import { ChevronDown, ChevronRight } from "../components/icons";
 import { ArtifactCard } from "./artifact-card";
@@ -42,6 +47,18 @@ const TOOL_LABELS: Record<string, string> = {
   listEmails: "Checked inbox",
   searchEmails: "Searched inbox",
   readEmail: "Read email",
+  browserState: "Looked at your browser",
+  browserReadPage: "Read browser tab",
+  browserExtractTable: "Scraped table",
+  [BROWSER_SCREENSHOT_TOOL]: "Browser screenshot",
+  browserNavigate: "Opened page in browser",
+  browserOpenTab: "Opened browser tab",
+  browserSwitchTab: "Switched browser tab",
+  browserClick: "Clicked in browser",
+  browserType: "Typed in browser",
+  browserPressKey: "Pressed keys in browser",
+  browserScroll: "Scrolled browser",
+  browserBack: "Went back in browser",
   [ARTIFACT_TOOL]: "Artifact"
 };
 
@@ -101,8 +118,13 @@ export function ToolChip({
     "";
   const approval =
     part.state === "approval-requested" ? getToolApproval(part) : undefined;
-  // The email draft already shows everything a sendEmail call holds.
-  const expandable = name !== "sendEmail";
+  const shot =
+    name === BROWSER_SCREENSHOT_TOOL && part.state === "output-available"
+      ? screenshotOf(part.output)
+      : null;
+  // The email draft already shows everything a sendEmail call holds, and
+  // the image everything a screenshot does.
+  const expandable = name !== "sendEmail" && name !== BROWSER_SCREENSHOT_TOOL;
   // A call that asked first stays open once approved, so its output shows.
   const shown =
     expandable && (open ?? ("approval" in part && part.approval !== undefined));
@@ -144,6 +166,13 @@ export function ToolChip({
         />
       )}
       {name === "sendEmail" && input && <EmailDraft input={input} />}
+      {shot && (
+        <img
+          className="tool-screenshot"
+          src={`data:${shot.mediaType};base64,${shot.data}`}
+          alt="Screenshot of the browser tab"
+        />
+      )}
       {approval && (
         <div className="approval-actions">
           <button

@@ -53,4 +53,33 @@ describe("browser tools", () => {
     expect(String(output).length).toBeLessThan(13_000);
     expect(String(output)).toContain("truncated");
   });
+
+  it("shows the model the screenshot as an image", async () => {
+    const shot = { mediaType: "image/jpeg", data: "abc" };
+    const { tools, call } = setup("auto", shot);
+    const screenshot = tools.browserScreenshot;
+    expect(screenshot?.needsApproval).toBeUndefined();
+    const output = await screenshot?.execute?.({}, options);
+    expect(call).toHaveBeenCalledWith("screenshot", {});
+    expect(output).toEqual(shot);
+    expect(
+      await screenshot?.toModelOutput?.({ toolCallId: "t", input: {}, output })
+    ).toEqual({
+      type: "content",
+      value: [
+        {
+          type: "file",
+          mediaType: "image/jpeg",
+          data: { type: "data", data: "abc" }
+        }
+      ]
+    });
+  });
+
+  it("fails when the browser sends no image", async () => {
+    const { tools } = setup("auto", "nope");
+    await expect(
+      tools.browserScreenshot?.execute?.({}, options)
+    ).rejects.toThrow("no screenshot");
+  });
 });

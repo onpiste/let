@@ -168,6 +168,12 @@ export const Mail = (p: IconProps) => (
     <path d="m3 7 9 6 9-6" />
   </Svg>
 );
+export const Monitor = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
+  </Svg>
+);
 export const Reply = (p: IconProps) => (
   <Svg {...p}>
     <path d="M9 14 4 9l5-5" />

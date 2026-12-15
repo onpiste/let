@@ -346,6 +346,14 @@ struct ChatView: View {
                     .fill(store.connected ? Color.green : Color.gray)
                     .frame(width: 8, height: 8)
                     .accessibilityLabel(store.connected ? "Connected" : "Reconnecting")
+                // The linked browser, shown only while the extension is
+                // connected; topbar.tsx's `browser-linked` on the web.
+                if let browser = store.browser, browser.connected {
+                    Image(systemName: "desktopcomputer")
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                        .accessibilityLabel("Browser linked: \(browser.name ?? "Chrome")")
+                }
             }
         }
         ToolbarItemGroup(placement: .topBarTrailing) {

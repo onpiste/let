@@ -1,4 +1,5 @@
 import type { AppsStatus } from "./apps";
+import type { BrowserLinkStatus } from "./browser-link";
 import type { ChatChanges, ChatPage, ChatSummary } from "./chats";
 import type {
   EmailCategory,
@@ -135,6 +136,11 @@ export interface AssistantRpc {
   registerWebPush(subscription: WebPushSubscription): Promise<PushStatus>;
   /** Deep Research runs still going, oldest first. */
   listResearch(): Promise<ResearchJob[]>;
+  /**
+   * Whether the Cot browser extension is linked, so chats can use the
+   * user's browser. `browser` events keep it current afterwards.
+   */
+  getBrowserStatus(): Promise<BrowserLinkStatus>;
 }
 
 /** A message as the chat protocol carries it (the AI SDK's `UIMessage`). */
@@ -188,6 +194,8 @@ export type ServerEvent =
   | { type: "research"; topic: string; ok: boolean; timestamp: string }
   /** The running Deep Research runs changed: one started, was checked or ended. */
   | { type: "research-jobs"; jobs: ResearchJob[] }
+  /** The browser extension linked or unlinked (`getBrowserStatus`). */
+  | { type: "browser"; status: BrowserLinkStatus }
   /** Mail was read or (un)archived on some client; the badge's new count. */
   | { type: "inbox"; unread: number }
   | {
