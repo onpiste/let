@@ -29,9 +29,18 @@ fi
 cd "$root/apps/mobile"
 xcodegen generate
 
-# The build number must grow with every upload. A UTC timestamp does, and
-# matches the TestFlight workflow, so local and CI uploads interleave.
-build=$(date -u +%Y%m%d%H%M)
+# The build number must grow with every upload. CI uses the TestFlight
+# workflow's run number; this uses <last run number>.<UTC timestamp>, which
+# sorts after that run and before the next one. Set BUILD to override.
+if [ -z "${BUILD:-}" ]; then
+  last=$(gh api "repos/{owner}/{repo}/actions/workflows/testflight.yml/runs?per_page=1" \
+    --jq '.workflow_runs[0].run_number // 0') ||
+    { echo "Install and sign in to gh, or set BUILD." >&2; exit 1; }
+  build="$last.$(date -u +%y%m%d%H%M)"
+else
+  build=$BUILD
+fi
+echo "Building TestFlight build $build."
 xcodebuild archive \
   -project Cot.xcodeproj \
   -scheme Cot \
