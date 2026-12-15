@@ -34,7 +34,12 @@ import {
   SCHEDULED_TURN_HINT,
   scheduledTaskOf
 } from "./scheduled-turn";
-import { assistantTools, localTools, NEEDS_APPROVAL } from "./tools";
+import {
+  assistantTools,
+  localTools,
+  NEEDS_APPROVAL,
+  NEEDS_SCREEN
+} from "./tools";
 import { mcpTools } from "./tools/mcp";
 
 /**
@@ -200,10 +205,13 @@ export class Chat extends Think<Env> implements ChatRpc {
       ...browser
     };
     // Telegram has no approval buttons and a scheduled turn nobody to press
-    // them, so those tools are withheld there.
+    // them, so those tools are withheld there; Telegram can't show an
+    // artifact either, though a scheduled turn's chat can.
     const activeTools = unattended
       ? [...Object.keys(ctx.tools), ...Object.keys(tools)].filter(
-          (name) => !NEEDS_APPROVAL.has(name)
+          (name) =>
+            !NEEDS_APPROVAL.has(name) &&
+            !(ctx.messenger && NEEDS_SCREEN.has(name))
         )
       : undefined;
     return {

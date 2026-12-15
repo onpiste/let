@@ -24,7 +24,8 @@ private let toolTitles: [String: String] = [
     "sendEmail": "Email",
     "listEmails": "Checked inbox",
     "searchEmails": "Searched inbox",
-    "readEmail": "Read email"
+    "readEmail": "Read email",
+    Artifact.tool: "Artifact"
 ]
 
 /// A tool call as a chip, with Approve / Reject when the tool asks first.
@@ -34,6 +35,15 @@ struct ToolChipView: View {
     let onApproval: (String, Bool) -> Void
 
     var body: some View {
+        // Once its input is whole, an artifact shows as itself, not as a chip.
+        if call.name == Artifact.tool, !call.isFailed, let artifact = Artifact(input: call.input) {
+            ArtifactCardView(artifact: artifact)
+        } else {
+            chip
+        }
+    }
+
+    private var chip: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Circle()

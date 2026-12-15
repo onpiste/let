@@ -1,9 +1,10 @@
 import type { ToolSet } from "ai";
 
-import type { ApprovalMode, Skill } from "@cot/shared";
+import { ARTIFACT_TOOL, type ApprovalMode, type Skill } from "@cot/shared";
 
 import { BROWSER_ACTION_TOOLS } from "../../../browser-link/tools";
 import type { Sandbox } from "../../../tools/sandbox";
+import { artifactTools } from "./artifacts";
 import { chatTools, type ChatReader } from "./chats";
 import { codeTools } from "./code";
 import { emailTools, type InboxReader } from "./email";
@@ -28,6 +29,9 @@ export const NEEDS_APPROVAL = new Set([
   ...BROWSER_ACTION_TOOLS
 ]);
 
+/** Tools whose result only a screen shows, withheld from Telegram turns. */
+export const NEEDS_SCREEN = new Set([ARTIFACT_TOOL]);
+
 /** Tools a chat runs itself: stateless ones, the user's sandbox and documents. */
 export function localTools({
   env,
@@ -45,7 +49,8 @@ export function localTools({
     ...sandboxTools(sandbox, approvalMode),
     ...codeTools(env, sandbox, approvalMode),
     ...researchTools(env),
-    ...knowledgeTools(env, owner)
+    ...knowledgeTools(env, owner),
+    ...artifactTools()
   };
 }
 

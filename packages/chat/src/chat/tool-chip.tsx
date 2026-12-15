@@ -2,6 +2,9 @@ import { getToolApproval } from "@cloudflare/think/react";
 import type { MCPServersState } from "agents";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 
+import { ARTIFACT_TOOL, artifactOf } from "@cot/shared";
+
+import { ArtifactCard } from "./artifact-card";
 import { EmailDraft } from "./email-draft";
 
 const TOOL_LABELS: Record<string, string> = {
@@ -28,7 +31,8 @@ const TOOL_LABELS: Record<string, string> = {
   sendEmail: "Email",
   listEmails: "Checked inbox",
   searchEmails: "Searched inbox",
-  readEmail: "Read email"
+  readEmail: "Read email",
+  [ARTIFACT_TOOL]: "Artifact"
 };
 
 /** "server · tool" for MCP tools, keyed by the AI SDK tool name. */
@@ -60,7 +64,13 @@ export function ToolChip({
         ? "failed"
         : "pending";
   const input = part.input as Record<string, unknown> | undefined;
+  // Once its input is whole, an artifact shows as itself, not as a chip.
+  if (name === ARTIFACT_TOOL && part.state !== "output-error") {
+    const artifact = artifactOf(input);
+    if (artifact) return <ArtifactCard artifact={artifact} />;
+  }
   const detail =
+    (name === ARTIFACT_TOOL && (input?.title as string)) ||
     (input?.command as string) ||
     (input?.path as string) ||
     (input?.content as string) ||
