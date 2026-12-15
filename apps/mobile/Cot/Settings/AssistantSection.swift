@@ -12,7 +12,7 @@ struct AssistantSection: View {
     @State private var instructions = ""
     @State private var provider = "workers-ai"
     @State private var modelName = ""
-    @State private var approvalMode = "ask"
+    @State private var approvalMode = "auto"
     @State private var keys: [String: String] = [:]
     @State private var loaded = false
 
