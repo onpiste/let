@@ -92,6 +92,13 @@ struct NoticeBanner: View {
 /// view keeps its bottom edge in place as the content grows, measuring the
 /// lazy rows itself; a `scrollTo` on every chunk instead jumped by the rows'
 /// estimated heights, so the list bounced up and down while streaming.
+/// What the chat's scroll view is showing; a new value starts a fresh one
+/// (ChatView's `.id`), so no stale offset carries over.
+struct ScrollIdentity: Hashable {
+    let chat: String?
+    let empty: Bool
+}
+
 enum ScrollFollow {
     static var automatic: Bool {
         if #available(iOS 18.0, *) {

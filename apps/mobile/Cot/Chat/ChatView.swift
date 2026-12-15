@@ -35,6 +35,11 @@ struct ChatView: View {
         _store = State(initialValue: ChatStore(userID: user.id, token: { auth.token }))
     }
 
+    /// The new-chat screen shows in place of messages.
+    private var showsEmptyState: Bool {
+        store.loaded && store.messages.isEmpty
+    }
+
     private var waiting: Bool {
         // Until the reply shows something: it opens as an empty message long
         // before the model's first token arrives (chat-pane.tsx `waiting`).
@@ -47,7 +52,7 @@ struct ChatView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 18) {
-                        if store.loaded, store.messages.isEmpty {
+                        if showsEmptyState {
                             EmptyStateView(
                                 user: user,
                                 name: store.settings?.assistantName ?? "Cot",
@@ -98,7 +103,7 @@ struct ChatView: View {
                 .scrollDismissesKeyboard(.interactively)
                 // A new chat's glow, behind the list and the composer.
                 .background {
-                    if store.loaded, store.messages.isEmpty {
+                    if showsEmptyState {
                         HomeGlow().ignoresSafeArea()
                     }
                 }
@@ -178,6 +183,14 @@ struct ChatView: View {
                     }
                     .animation(.default, value: following || endVisible)
                 }
+                // A fresh scroll view for each chat, and again once the
+                // new-chat screen gives way to the first message. Kept, the
+                // offset of the longer content before (the last chat, or the
+                // screen-tall empty state) outlived it, so a new chat opened
+                // scrolled half off the top and a first message sat above
+                // the screen until pulled down. Everything above is rebuilt
+                // with it, so `onAppear` scrolls the new one to its end.
+                .id(ScrollIdentity(chat: store.chatID, empty: showsEmptyState))
             }
             // The model pill, or the find bar in its place (chat-pane.tsx `chat-bar`).
             .safeAreaInset(edge: .top) { chatBar }
