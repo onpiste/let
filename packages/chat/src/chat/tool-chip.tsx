@@ -159,7 +159,7 @@ export function ToolChip({
         onClick={() => setOpen(!shown)}
       >
         <span className={`dot ${status}`} />
-        <span className="font-medium">
+        <span className="shrink-0 font-medium whitespace-nowrap">
           {TOOL_LABELS[name] ?? labels[name] ?? name}
         </span>
         {detail && (

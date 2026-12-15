@@ -102,6 +102,9 @@ struct ToolChipView: View {
                     Text(toolTitles[call.name] ?? labels[call.name] ?? call.name)
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(.secondary)
+                        // The label never wraps; the detail truncates instead.
+                        .lineLimit(1)
+                        .fixedSize()
                     if !call.detail.isEmpty {
                         Text(call.detail)
                             .font(codeDetail.contains(call.name) ? .footnote.monospaced() : .footnote)

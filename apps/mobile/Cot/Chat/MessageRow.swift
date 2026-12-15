@@ -226,6 +226,8 @@ private struct ReasoningView: View {
             Text(streaming ? "Thinking…" : "Thought")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+                // Lines up with the tool chips' labels, past their 8pt dot.
+                .padding(.leading, 16)
         }
         // Grey label and chevron, not the accent (web: `thinking.tsx`).
         .tint(Color.secondary)

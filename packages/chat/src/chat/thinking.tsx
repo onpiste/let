@@ -1,3 +1,5 @@
+import { ChevronRight } from "../components/icons";
+
 export function Thinking({
   text,
   streaming
@@ -8,7 +10,10 @@ export function Thinking({
   if (!text.trim()) return null;
   return (
     <details className="thinking" open={streaming}>
-      <summary>{streaming ? "Thinking…" : "Thought process"}</summary>
+      <summary>
+        {streaming ? "Thinking…" : "Thought process"}
+        <ChevronRight size={12} />
+      </summary>
       <div className="whitespace-pre-wrap">{text}</div>
     </details>
   );

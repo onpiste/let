@@ -218,6 +218,10 @@ button.tool-chip:disabled {
 .tool-chip > svg {
   flex-shrink: 0;
 }
+.tool-chip-code {
+  /* Monospace runs wide; one size down keeps it level with the label. */
+  font-size: 12px;
+}
 .tool-chip-code,
 .tool-detail-pre,
 .tool-detail-where {
@@ -284,18 +288,41 @@ button.tool-chip:disabled {
   font-size: 13px;
 }
 
+/* Reasoning sits in the same column as the tool chips: its label lines up
+   with theirs (past the 6px dot and 8px gap) and its chevron trails, as on
+   a chip (thinking.tsx ↔ ReasoningView in MessageRow.swift). */
 .thinking {
   font-size: 13px;
   color: var(--muted);
-  border-left: 2px solid var(--line);
-  padding-left: 12px;
 }
 .thinking summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0 2px 14px;
   cursor: pointer;
+  list-style: none;
   user-select: none;
 }
+.thinking summary::-webkit-details-marker {
+  display: none;
+}
+.thinking summary svg {
+  flex-shrink: 0;
+  transition: transform 150ms ease-out;
+}
+.thinking[open] summary svg {
+  transform: rotate(90deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .thinking summary:hover {
+    color: var(--text);
+  }
+}
 .thinking div {
-  margin-top: 6px;
+  margin: 6px 0 0 2px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
   max-height: 240px;
   overflow: auto;
 }
