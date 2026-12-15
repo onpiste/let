@@ -231,6 +231,7 @@ struct ToolCall: Equatable {
     let name: String
     let state: State
     let input: JSONValue?
+    let output: JSONValue?
     let approvalID: String?
 
     init?(part: JSONValue, name: String) {
@@ -239,6 +240,7 @@ struct ToolCall: Equatable {
         self.name = name
         state = part["state"]?.string.flatMap(State.init(rawValue:)) ?? .inputAvailable
         input = part["input"]
+        output = part["output"]
         approvalID = part["approval"]?["id"]?.string
     }
 

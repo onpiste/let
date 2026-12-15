@@ -35,6 +35,7 @@ import {
   scheduledTaskOf
 } from "./scheduled-turn";
 import { assistantTools, localTools, NEEDS_APPROVAL } from "./tools";
+import { unansweredQuestion } from "./tools/ask-user";
 import { mcpTools } from "./tools/mcp";
 
 /**
@@ -124,6 +125,10 @@ export class Chat extends Think<Env> implements ChatRpc {
 
   override getSystemPrompt() {
     return this.setup?.instructions ?? "";
+  }
+
+  override repairInterruptedToolPart(part: UIMessage["parts"][number]) {
+    return unansweredQuestion(part) ?? super.repairInterruptedToolPart(part);
   }
 
   // The sandbox is per user, shared by every chat.

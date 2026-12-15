@@ -1,9 +1,10 @@
 import type { ToolSet } from "ai";
 
-import type { ApprovalMode, Skill } from "@cot/shared";
+import { ASK_USER_TOOL, type ApprovalMode, type Skill } from "@cot/shared";
 
 import { BROWSER_ACTION_TOOLS } from "../../../browser-link/tools";
 import type { Sandbox } from "../../../tools/sandbox";
+import { askUserTools } from "./ask-user";
 import { chatTools, type ChatReader } from "./chats";
 import { codeTools } from "./code";
 import { emailTools, type InboxReader } from "./email";
@@ -17,10 +18,11 @@ import { skillTools } from "./skills";
 import { webTools, type WebAccess } from "./web";
 
 /**
- * Tools that wait for the user to approve them in the chat. Telegram has no
- * approval buttons, so these are withheld from Telegram turns.
+ * Tools that wait for the user to approve or answer them in the chat.
+ * Telegram has no buttons for them, so these are withheld from Telegram turns.
  */
 export const NEEDS_APPROVAL = new Set([
+  ASK_USER_TOOL,
   "sendEmail",
   "runCommand",
   "writeSandboxFile",
@@ -45,6 +47,7 @@ export function localTools({
     ...sandboxTools(sandbox, approvalMode),
     ...codeTools(env, sandbox, approvalMode),
     ...researchTools(env),
+    ...askUserTools(),
     ...knowledgeTools(env, owner)
   };
 }

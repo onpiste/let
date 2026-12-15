@@ -734,6 +734,78 @@ button.tile-card {
   white-space: pre-wrap;
 }
 
+/* The assistant's askUser question (ask-user-card.tsx ↔ AskUserCardView). */
+.ask-user {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 560px);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.ask-user-question {
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+.ask-user-answer {
+  color: var(--muted);
+}
+.ask-user-answer::before {
+  content: "↳ ";
+}
+.ask-user-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ask-user-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  text-align: left;
+  cursor: pointer;
+}
+.ask-user-option .muted {
+  font-size: 13px;
+}
+.ask-user-option.picked {
+  border-color: var(--accent);
+}
+.ask-user-option:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+@media (hover: hover) {
+  .ask-user-option:not(:disabled):hover {
+    border-color: var(--accent);
+  }
+}
+.ask-user-other {
+  display: flex;
+  gap: 8px;
+}
+.ask-user-other input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.ask-user-other .primary-btn {
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
 /* A user message being edited (message-edit.tsx ↔ MessageEditView). */
 .msg-edit {
   width: min(100%, 560px);

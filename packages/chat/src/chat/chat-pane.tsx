@@ -4,6 +4,7 @@ import type { UIMessage } from "ai";
 import { useCallback, useEffect, useState } from "react";
 
 import {
+  ASK_USER_TOOL,
   ASSISTANT,
   chatSocketPath,
   type ChatSummary,
@@ -119,7 +120,8 @@ export function ChatPane({
     status,
     error,
     clearError,
-    addToolApprovalResponse
+    addToolApprovalResponse,
+    addToolOutput
   } = useAgentChat({
     agent,
     experimental_throttle: 50,
@@ -154,6 +156,8 @@ export function ChatPane({
     onReply: setReplyTo,
     onApproval: (id, approved) =>
       void addToolApprovalResponse({ id, approved }),
+    onAnswer: (toolCallId, output) =>
+      addToolOutput({ toolCallId, toolName: ASK_USER_TOOL, output }),
     onNotice
   });
   const { busy } = messageOps;

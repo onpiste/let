@@ -2,6 +2,9 @@ import { getToolApproval } from "@cloudflare/think/react";
 import type { MCPServersState } from "agents";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 
+import { ASK_USER_TOOL, type AskUserOutput } from "@cot/shared";
+
+import { AskUserCard } from "./ask-user-card";
 import { EmailDraft } from "./email-draft";
 
 const TOOL_LABELS: Record<string, string> = {
@@ -45,14 +48,31 @@ export function mcpToolLabels(state: MCPServersState) {
 export function ToolChip({
   part,
   labels,
-  onApproval
+  onApproval,
+  onAnswer
 }: {
   part: UIMessage["parts"][number];
   labels: Record<string, string>;
   onApproval: (id: string, approved: boolean) => void;
+  /** Answers an askUser question; absent when it can't be answered now. */
+  onAnswer?: (toolCallId: string, output: AskUserOutput) => void;
 }) {
   if (!isToolUIPart(part)) return null;
   const name = getToolName(part);
+  // A question is a card of its own, not a chip.
+  if (name === ASK_USER_TOOL) {
+    return (
+      <AskUserCard
+        input={part.input}
+        output={part.state === "output-available" ? part.output : undefined}
+        onAnswer={
+          onAnswer && part.state === "input-available"
+            ? (output) => onAnswer(part.toolCallId, output)
+            : undefined
+        }
+      />
+    );
+  }
   const status =
     part.state === "output-available"
       ? "done"

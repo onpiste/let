@@ -295,6 +295,26 @@ final class ChatStore {
         )
     }
 
+    /// Sends the answer to an askUser question as the tool's output, which
+    /// continues the reply (chat-pane.tsx `addToolOutput`).
+    func answer(question toolCallID: String, output: JSONValue) {
+        guard let index = messages.lastIndex(where: { $0.partIndex(toolCallID: toolCallID) != nil }),
+              let partIndex = messages[index].partIndex(toolCallID: toolCallID)
+        else { return }
+        messages[index].parts[partIndex].set("state", .string("output-available"))
+        messages[index].parts[partIndex].set("output", output)
+        status = .submitted
+        chatSocket?.send(
+            .object([
+                "type": .string("cf_agent_tool_result"),
+                "toolCallId": .string(toolCallID),
+                "toolName": .string(AskUserQuestion.toolName),
+                "output": output,
+                "autoContinue": .bool(true)
+            ])
+        )
+    }
+
     // MARK: Socket events
 
     private func opened() {

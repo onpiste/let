@@ -32,8 +32,31 @@ struct ToolChipView: View {
     let call: ToolCall
     let labels: [String: String]
     let onApproval: (String, Bool) -> Void
+    /// Answers an askUser question; nil when it can't be answered now.
+    var onAnswer: ((String, JSONValue) -> Void)?
 
     var body: some View {
+        // A question is a card of its own, not a chip.
+        if call.name == AskUserQuestion.toolName {
+            if let question = AskUserQuestion(input: call.input) {
+                AskUserCardView(
+                    question: question,
+                    output: call.isDone ? call.output : nil,
+                    onAnswer: call.state == .inputAvailable ? answerThisCall : nil
+                )
+            }
+        } else {
+            chip
+        }
+    }
+
+    private var answerThisCall: ((JSONValue) -> Void)? {
+        guard let onAnswer else { return nil }
+        let id = call.callID
+        return { onAnswer(id, $0) }
+    }
+
+    private var chip: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Circle()
