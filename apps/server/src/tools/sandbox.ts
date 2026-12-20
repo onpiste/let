@@ -6,6 +6,9 @@ import { isTimeout } from "./timeout";
 /** Output longer than this is cut so one command can't flood the context. */
 const MAX_OUTPUT = 8000;
 
+/** How much of a failed command's stderr the debug log keeps. */
+const STDERR_LOG_CHARS = 500;
+
 /**
  * Cloudflare's managed image (Node.js 24 on Debian Trixie slim). It needs no
  * Dockerfile or registry push, so deploys don't build anything.
@@ -109,11 +112,17 @@ export class Sandbox extends DurableObject<Env> {
     timeoutMs = 60_000
   ): Promise<CommandResult> {
     const result = await this.sh('eval "$1"', command, { timeoutMs });
-    // Developer mode only, and no command or output: they are chat content.
+    // Developer mode only; no command or stdout: they are chat content.
     if (result.exitCode !== 0) {
       this.log.info("sandbox", "Command exited non-zero", {
         exitCode: result.exitCode,
         stderrChars: result.stderr.length
+      });
+      // The start of stderr says why it failed. It can hold chat content, so
+      // it goes to debug only, never info and above.
+      this.log.debug("sandbox", "Command stderr", {
+        exitCode: result.exitCode,
+        stderr: result.stderr.slice(0, STDERR_LOG_CHARS)
       });
     }
     return {
