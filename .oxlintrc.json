@@ -27,6 +27,9 @@
     "**/.next/**",
     "**/.open-next/**",
     "apps/extension/packages/hmr/build/**",
+    // Picot (imported Tauri app) keeps its own Biome setup until it is
+    // migrated to Cot's rules; see apps/picot/AGENTS.md.
+    "apps/picot/**",
     // Third-party agent skills, installed by `npx skills add` and pinned in
     // skills-lock.json; they follow their authors' style, not ours.
     ".agents/skills/*/**",

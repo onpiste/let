@@ -3,6 +3,9 @@
   // Knip finds dead code: unused files, exports, types and dependencies.
   // Entry points come from its plugins (Vite, Wrangler, TypeScript), so only
   // exceptions belong here. Explain every ignore.
+  // Picot (imported Tauri app) is plain JS with its own Biome checks and
+  // Vitest suite; it is not wired into Cot's dead-code rules yet.
+  "ignoreWorkspaces": ["apps/picot"],
   "ignoreDependencies": [
     // Workers runtime modules (`cloudflare:workers`), not an npm package.
     "cloudflare"
