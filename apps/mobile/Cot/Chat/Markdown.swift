@@ -26,7 +26,7 @@ enum MarkdownParser {
 
         func flush() {
             if !paragraph.isEmpty {
-                blocks.append(.paragraph(paragraph.joined(separator: "\n")))
+                blocks += withImages(paragraph.joined(separator: "\n"))
             }
             if !bullets.isEmpty {
                 blocks.append(.bullets(bullets))
@@ -82,9 +82,6 @@ enum MarkdownParser {
                     rows.append(cells)
                 }
                 blocks.append(.table(header: header, rows: rows))
-            } else if let image = imageLine(trimmed) {
-                flush()
-                blocks.append(.image(alt: image.alt, url: image.url))
             } else if ["---", "***", "___"].contains(trimmed) {
                 flush()
                 blocks.append(.rule)
@@ -148,23 +145,37 @@ enum MarkdownParser {
         }
     }
 
-    /// `![alt](url)` or `![alt](url "title")` alone on its line. Inline
-    /// images inside a sentence stay text: `AttributedString` can't hold them.
-    private static func imageLine(_ line: String) -> (alt: String, url: String)? {
-        guard line.hasPrefix("!["), line.hasSuffix(")"),
-              let close = line.range(of: "](")
-        else { return nil }
-        let alt = String(line[line.index(line.startIndex, offsetBy: 2) ..< close.lowerBound])
-        var target = line[close.upperBound ..< line.index(before: line.endIndex)]
-            .trimmingCharacters(in: .whitespaces)
-        if let space = target.firstIndex(of: " ") {
-            target = String(target[..<space])
+    /// `![alt](url)` or `![alt](url "title")`; the URL may be in `<…>`.
+    private static let imagePattern = try? NSRegularExpression(
+        pattern: #"!\[([^\]]*)\]\(\s*<?([^\s)>]+)>?(?:\s+"[^"]*")?\s*\)"#
+    )
+
+    /// Splits a paragraph around its images, so an image in mid-sentence gets
+    /// its own row between the text before and after it, as on the web where
+    /// Streamdown wraps each image in a block. `AttributedString` can't hold
+    /// an image inline.
+    static func withImages(_ text: String) -> [MarkdownBlock] {
+        guard let pattern = imagePattern else { return [.paragraph(text)] }
+        let ns = text as NSString
+        var blocks: [MarkdownBlock] = []
+        var cursor = 0
+        func addText(upTo end: Int) {
+            let piece = ns.substring(with: NSRange(location: cursor, length: end - cursor))
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if !piece.isEmpty {
+                blocks.append(.paragraph(piece))
+            }
         }
-        if target.hasPrefix("<"), target.hasSuffix(">") {
-            target = String(target.dropFirst().dropLast())
+        for match in pattern.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            addText(upTo: match.range.location)
+            blocks.append(.image(
+                alt: ns.substring(with: match.range(at: 1)),
+                url: ns.substring(with: match.range(at: 2))
+            ))
+            cursor = match.range.location + match.range.length
         }
-        guard !target.isEmpty, !alt.contains("]") else { return nil }
-        return (alt: alt, url: target)
+        addText(upTo: ns.length)
+        return blocks
     }
 
     private static func bulletItem(_ line: String) -> String? {

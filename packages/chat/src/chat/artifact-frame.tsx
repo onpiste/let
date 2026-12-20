@@ -5,6 +5,9 @@ import { Streamdown } from "streamdown";
 import { artifactDocument, type Artifact } from "@cot/shared";
 
 import { useArtifacts } from "./artifact-context";
+import { MarkdownImage } from "./markdown-image";
+
+const markdownComponents = { img: MarkdownImage };
 
 /** What the frame may do: no `allow-same-origin`, so its origin is opaque. */
 const SANDBOX =
@@ -27,7 +30,11 @@ export function ArtifactBody({
   if (artifact.kind === "markdown") {
     return (
       <div className={`${className} artifact-doc`}>
-        <Streamdown className="prose-cot" plugins={{ code }}>
+        <Streamdown
+          className="prose-cot"
+          plugins={{ code }}
+          components={markdownComponents}
+        >
           {artifact.content}
         </Streamdown>
       </div>

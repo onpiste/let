@@ -70,7 +70,7 @@ final class MarkdownParserTests: XCTestCase {
         )
     }
 
-    func testStandaloneImageLine() {
+    func testImages() {
         let blocks = MarkdownParser.parse(
             """
             Look:
@@ -86,7 +86,9 @@ final class MarkdownParserTests: XCTestCase {
                 .paragraph("Look:"),
                 .image(alt: "A cat", url: "https://example.com/cat.png"),
                 .image(alt: "", url: "/files/a.png"),
-                .paragraph("Text with ![inline](x.png) image."),
+                .paragraph("Text with"),
+                .image(alt: "inline", url: "x.png"),
+                .paragraph("image."),
             ]
         )
     }

@@ -16,6 +16,7 @@ import {
 import { ChevronRight, Reply } from "../components/icons";
 import { AttachmentTile } from "./attachment-tile";
 import { LinkPreviews } from "./link-preview";
+import { MarkdownImage } from "./markdown-image";
 import { MessageActions } from "./message-actions";
 import { MessageEdit } from "./message-edit";
 import { assistantText, replyQuoteFor, userContent } from "./message-text";
@@ -24,6 +25,8 @@ import { messageAnchor, QuotedMessage } from "./reply-quote";
 import { Thinking } from "./thinking";
 import { ToolChip } from "./tool-chip";
 import { useSwipeReply } from "./use-swipe-reply";
+
+const markdownComponents = { img: MarkdownImage };
 
 /** What the messages can ask of the chat. */
 export type MessageOps = {
@@ -153,6 +156,7 @@ export function Message({
                 key={j}
                 className="prose-cot"
                 plugins={{ code }}
+                components={markdownComponents}
                 isAnimating={streaming}
               >
                 {part.text}

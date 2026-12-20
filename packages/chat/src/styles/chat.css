@@ -1046,3 +1046,16 @@ button.tile-card {
   font-size: 13px;
   line-height: 1.4;
 }
+
+/* markdown-image.tsx ↔ MarkdownImage.swift: a reply's image, click to zoom. */
+.markdown-image {
+  display: block;
+  margin: 0.75rem 0;
+  max-width: 100%;
+  cursor: zoom-in;
+}
+.markdown-image img {
+  display: block;
+  max-width: 100%;
+  border-radius: 8px;
+}
