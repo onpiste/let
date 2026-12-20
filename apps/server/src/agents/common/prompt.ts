@@ -26,7 +26,7 @@ export function buildPersona(settings: Settings) {
 
 /** How to use long-term memory, followed by what is remembered so far. */
 export function memorySection(memories: Memory[]) {
-  return `You have a long-term memory about the user. When they share something worth remembering (name, preferences, people in their life, goals, ongoing projects, important dates), save it with the remember tool without asking. Use what you know naturally — don't recite the memory back. If something you remembered is no longer true, forget it and remember the new fact.
+  return `You have a long-term memory about the user. When they share something worth remembering (name, preferences, people in their life, goals, ongoing projects, important dates), save it with the remember tool without asking. Reminders and things to do at a set time are scheduled tasks, not memories: schedule them, and don't also remember them. Use what you know naturally — don't recite the memory back. If something you remembered is no longer true, forget it and remember the new fact.
 
 What you remember about the user:
 ${formatMemories(memories)}`;
