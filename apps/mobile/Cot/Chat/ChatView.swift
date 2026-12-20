@@ -213,10 +213,11 @@ struct ChatView: View {
     /// The messages, following the newest while `following`.
     private func messageList(_ proxy: ScrollViewProxy) -> some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 32) {
-                // One view per message: a lazy stack given one or two
-                // views per element (the divider is conditional)
-                // misjudges row heights and can blank the list.
+            // Not lazy, like the web's list: a LazyVStack guesses the height
+            // of rows it hasn't drawn, and every scroll to the end (a send,
+            // the typing dots, a reply starting) landed by that guess, past
+            // the content in a long chat, blank until the rows were measured.
+            VStack(alignment: .leading, spacing: 32) {
                 ForEach(ChatRow.rows(store.messages), id: \.message.id) { row in
                     VStack(alignment: .leading, spacing: 18) {
                         if let sent = row.message.createdAt, let before = row.previous,
@@ -224,7 +225,7 @@ struct ChatView: View {
                         {
                             TimeDivider(date: sent)
                         }
-                        messageRow(row.message, proxy)
+                        messageRow(row.message, proxy).equatable()
                     }
                 }
                 if waiting {
@@ -287,10 +288,8 @@ struct ChatView: View {
                 }
         )
         // A new message (one sent, a reply starting) and the typing dots
-        // always scroll to the bottom edge while following. Left to the
-        // bottom anchor when the end looked in view, a send could leave the
-        // list scrolled past its new rows, blank until the first token came
-        // in: `endVisible` still held the frame before the rows were laid out.
+        // always scroll to the bottom edge while following: `endVisible`
+        // still describes the frame before the new rows were laid out.
         // A growing reply is left to the anchor from iOS 18; before it,
         // nothing keeps the bottom, so every change scrolls.
         .onChange(of: store.messages.count) { followNewRow() }
