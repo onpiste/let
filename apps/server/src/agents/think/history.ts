@@ -35,6 +35,7 @@ type ChatRow = {
   running_since: number | null;
   archived_at: number | null;
   pinned: number | null;
+  unread: number | null;
 };
 
 /** The first user text (or attached file name), for the history list. */
@@ -127,6 +128,9 @@ export class ChatHistory {
     }
     if (!columns.some((column) => column.name === "pinned")) {
       this.host.sql`ALTER TABLE chats ADD COLUMN pinned INTEGER`;
+    }
+    if (!columns.some((column) => column.name === "unread")) {
+      this.host.sql`ALTER TABLE chats ADD COLUMN unread INTEGER`;
     }
     this.index.ensure();
   }
@@ -261,6 +265,15 @@ export class ChatHistory {
     if (archived && id === this.activeId()) this.setActive(crypto.randomUUID());
   }
 
+  /**
+   * A reply that ended with nobody looking at the chat (Telegram, a
+   * scheduled task, a client that moved on) leaves it unread until opened.
+   */
+  setUnread(id: string, unread: boolean) {
+    this.host.sql`UPDATE chats SET unread = ${unread ? 1 : null}
+      WHERE id = ${id}`;
+  }
+
   /** Keeps a chat at the top of the list, or not. */
   pin(id: string, pinned: boolean) {
     if (!this.ids().has(id)) throw new Error("That chat no longer exists.");
@@ -271,7 +284,7 @@ export class ChatHistory {
   /** Every chat not archived, newest first. */
   list(): ChatSummary[] {
     return this.summaries(this.host.sql<ChatRow>`
-      SELECT id, title, updated_at, running_since, archived_at, pinned
+      SELECT id, title, updated_at, running_since, archived_at, pinned, unread
       FROM chats WHERE archived_at IS NULL
       ORDER BY updated_at DESC, id DESC`);
   }
@@ -279,7 +292,7 @@ export class ChatHistory {
   /** Every chat, archived ones too, newest first (search, export). */
   all(): ChatSummary[] {
     return this.summaries(this.host.sql<ChatRow>`
-      SELECT id, title, updated_at, running_since, archived_at, pinned
+      SELECT id, title, updated_at, running_since, archived_at, pinned, unread
       FROM chats ORDER BY updated_at DESC, id DESC`);
   }
 
@@ -297,14 +310,14 @@ export class ChatHistory {
     // Archived chats are never pinned, so this only filters the main list.
     const rows = after
       ? this.host.sql<ChatRow>`
-          SELECT id, title, updated_at, running_since, archived_at, pinned
+          SELECT id, title, updated_at, running_since, archived_at, pinned, unread
           FROM chats
           WHERE (archived_at IS NOT NULL) = ${flag} AND pinned IS NULL
             AND (updated_at < ${after.updatedAt}
               OR (updated_at = ${after.updatedAt} AND id < ${after.id}))
           ORDER BY updated_at DESC, id DESC LIMIT ${limit}`
       : this.host.sql<ChatRow>`
-          SELECT id, title, updated_at, running_since, archived_at, pinned
+          SELECT id, title, updated_at, running_since, archived_at, pinned, unread
           FROM chats
           WHERE (archived_at IS NOT NULL) = ${flag} AND pinned IS NULL
           ORDER BY updated_at DESC, id DESC LIMIT ${limit}`;
@@ -313,7 +326,7 @@ export class ChatHistory {
     const next = rows.length > CHAT_PAGE_SIZE && last ? chatCursor(last) : null;
     if (after || archived) return { chats, next };
     const pinned = this.summaries(this.host.sql<ChatRow>`
-      SELECT id, title, updated_at, running_since, archived_at, pinned
+      SELECT id, title, updated_at, running_since, archived_at, pinned, unread
       FROM chats WHERE pinned IS NOT NULL AND archived_at IS NULL
       ORDER BY updated_at DESC, id DESC`);
     return { chats, next, pinned };
@@ -333,7 +346,8 @@ export class ChatHistory {
       running:
         row.running_since !== null &&
         now - row.running_since < RUNNING_TIMEOUT_MS,
-      ...(row.pinned !== null && { pinned: true })
+      ...(row.pinned !== null && { pinned: true }),
+      ...(row.unread !== null && { unread: true })
     }));
   }
 

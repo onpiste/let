@@ -41,7 +41,8 @@ function rowTime(at: number, group: ChatGroup | null) {
  * With a mouse the "⋯" replaces the time on hover; on touch it always
  * shows. Rename edits the title in place. While selecting, a checkbox
  * takes the place of opening. The chat scheduled tasks run in has a ⏰
- * before its title, a pinned one a pin. Mirrors the row in
+ * before its title, a pinned one a pin. A reply that came while the chat
+ * wasn't open puts a dot before the title and makes it bold. Mirrors the row in
  * `HistoryView.swift`, whose swipe actions and menu hold the same.
  */
 export function HistoryRow({
@@ -70,6 +71,7 @@ export function HistoryRow({
   // Stable, so the open menu's listeners aren't re-added on every render.
   const close = useCallback(() => setAnchor(null), []);
   const selecting = selected !== undefined;
+  const unread = chat.unread === true && !current && !chat.running;
 
   if (renaming) {
     return (
@@ -104,7 +106,12 @@ export function HistoryRow({
 
   return (
     <li
-      className={[current && "on", anchor && "menu-open", selected && "picked"]
+      className={[
+        current && "on",
+        anchor && "menu-open",
+        selected && "picked",
+        unread && "unread"
+      ]
         .filter(Boolean)
         .join(" ")}
     >
@@ -125,6 +132,7 @@ export function HistoryRow({
               aria-hidden="true"
             />
           )}
+          {unread && <span className="history-unread" aria-label="Unread" />}
           {/* Where scheduled tasks run, apart from the user's chats. */}
           <span className="history-title">
             {chat.tasks && "⏰ "}

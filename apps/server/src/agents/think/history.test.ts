@@ -96,3 +96,18 @@ describe("pinning chats", () => {
     expect(chats.list()[0]?.pinned).toBeUndefined();
   });
 });
+
+describe("unread chats", () => {
+  it("marks a chat unread until it is seen", () => {
+    const chats = history();
+    chats.record("a", said("hello"), false);
+    expect(chats.list()[0]?.unread).toBeUndefined();
+
+    chats.setUnread("a", true);
+    expect(chats.list()).toMatchObject([{ id: "a", unread: true }]);
+    expect(chats.page(null, false).chats).toMatchObject([{ unread: true }]);
+
+    chats.setUnread("a", false);
+    expect(chats.list()[0]?.unread).toBeUndefined();
+  });
+});

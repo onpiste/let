@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { resetByDeploy } from "./turn-errors";
+
+// The logger reaches `cloudflare:workers`, which only exists in workerd.
+vi.mock("../../log/logger", () => ({ log: {} }));
 
 describe("resetByDeploy", () => {
   // The error from issue #64, raised by Think's stream recovery.

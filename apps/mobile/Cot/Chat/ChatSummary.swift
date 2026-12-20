@@ -16,11 +16,13 @@ struct ChatSummary: Decodable, Identifiable, Equatable {
     let running: Bool
     /// Kept at the top of the list (`updateChat`).
     var pinned: Bool
+    /// A reply came while no client had the chat open; cleared by `openChat`.
+    var unread: Bool
     /// From `searchChats`: the text around the first match.
     let snippet: String?
 
     private enum Keys: String, CodingKey {
-        case id, title, updatedAt, active, tasks, running, pinned, archived, snippet
+        case id, title, updatedAt, active, tasks, running, pinned, unread, archived, snippet
     }
 
     init(from decoder: Decoder) throws {
@@ -34,6 +36,8 @@ struct ChatSummary: Decodable, Identifiable, Equatable {
         // Missing from servers before pinning and archiving.
         pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
         archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
+        // Missing from servers before unread chats, and sent only when set.
+        unread = try c.decodeIfPresent(Bool.self, forKey: .unread) ?? false
         snippet = try c.decodeIfPresent(String.self, forKey: .snippet)
         let iso = try c.decode(String.self, forKey: .updatedAt)
         let formatter = ISO8601DateFormatter()
