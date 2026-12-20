@@ -4,7 +4,7 @@ import {
   type TurnConfig,
   type TurnContext
 } from "@cloudflare/think";
-import { callable } from "agents";
+import { callable, type Connection, type ConnectionContext } from "agents";
 import type { LanguageModel, ToolSet, UIMessage } from "ai";
 
 import {
@@ -26,7 +26,6 @@ import { editTarget } from "./edit-message";
 import { stampCreatedAt } from "./history";
 import { listVersions, type MessageOpsHost, showVersion } from "./message-ops";
 import { modelFor, withWorkersAIFallback } from "./model";
-import { OUT_OF_CAPACITY_MESSAGE, outOfCapacity } from "./model-fallback";
 import { PAGE_ASK_HINT } from "./page-ask";
 import { withReplyContext } from "./reply-context";
 import {
@@ -42,7 +41,7 @@ import {
 } from "./tools";
 import { unansweredQuestion } from "./tools/ask-user";
 import { mcpTools } from "./tools/mcp";
-import { RESET_BY_DEPLOY_MESSAGE, resetByDeploy } from "./turn-errors";
+import { turnFailure } from "./turn-errors";
 
 /**
  * One conversation. Each chat is its own agent, a facet of the user's
@@ -239,6 +238,12 @@ export class Chat extends Think<Env> implements ChatRpc {
     };
   }
 
+  /** Every client opens a chat through its socket, whatever led there. */
+  override async onConnect(connection: Connection, ctx: ConnectionContext) {
+    await super.onConnect(connection, ctx);
+    await this.tell("history", () => this.services.seen());
+  }
+
   override async onChatResponse(result: ChatResponseResult) {
     this.turnRunning = false;
     await this.report(true);
@@ -256,22 +261,7 @@ export class Chat extends Think<Env> implements ChatRpc {
    */
   override onChatError(error: unknown) {
     this.turnRunning = false;
-    // Every model being busy is expected now and then, and not ours to fix:
-    // a warning, not an error issue, and a reply the user can act on.
-    if (outOfCapacity(error)) {
-      log.with({ chatId: this.name }).warn("chat", "Models out of capacity", {
-        error: String(error)
-      });
-      error = new Error(OUT_OF_CAPACITY_MESSAGE);
-    } else if (resetByDeploy(error)) {
-      // A deploy reset the Durable Object mid-turn: expected, not a bug.
-      log.with({ chatId: this.name }).warn("chat", "Turn cut off by deploy", {
-        error: String(error)
-      });
-      error = new Error(RESET_BY_DEPLOY_MESSAGE);
-    } else {
-      log.with({ chatId: this.name }).error("chat", "Turn failed", error);
-    }
+    error = turnFailure(error, this.name);
     const reason = error instanceof Error ? error.message : String(error);
     if (this.messengerTurn) {
       void this.tell("messenger", () =>
@@ -302,7 +292,9 @@ export class Chat extends Think<Env> implements ChatRpc {
   }
 
   private async report(turnEnded: boolean) {
-    await this.services.saved(await this.getMessages(), turnEnded);
+    // A client connected to this chat watched the reply arrive.
+    const watched = [...this.getConnections()].length > 0;
+    await this.services.saved(await this.getMessages(), turnEnded, watched);
   }
 
   // ── Callables (ChatRpc) ─────────────────────────────────────────────

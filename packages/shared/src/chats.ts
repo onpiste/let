@@ -19,6 +19,8 @@ export type ChatSummary = {
   running: boolean;
   /** Kept at the top of the list (`updateChat`). */
   pinned?: boolean;
+  /** A reply came while no client had the chat open; cleared by `openChat`. */
+  unread?: boolean;
   /** From `searchChats`: the text around the first match. */
   snippet?: string;
 };

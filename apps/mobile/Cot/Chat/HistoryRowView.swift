@@ -9,7 +9,8 @@ enum HistoryRowAction {
 /// One chat in the history drawer: title and time on one line, a snippet
 /// below. Swipe left to delete or archive, right to pin; long-press for
 /// every action. While selecting, a tap checks it instead of opening it.
-/// Mirrors `history-row.tsx`.
+/// A reply that came while the chat wasn't open puts a dot before the title
+/// and makes it bold. Mirrors `history-row.tsx`.
 struct HistoryRowView: View {
     let chat: ChatSummary
     let time: String
@@ -18,6 +19,8 @@ struct HistoryRowView: View {
     let picked: Bool?
     let onTap: () -> Void
     let onAction: (HistoryRowAction) -> Void
+
+    private var unread: Bool { chat.unread && !current && !chat.running }
 
     var body: some View {
         Button(action: onTap) {
@@ -29,10 +32,17 @@ struct HistoryRowView: View {
                 // Title and time on one line, the title giving way.
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        if unread {
+                            Circle()
+                                .fill(Color.accentColor)
+                                .frame(width: 8, height: 8)
+                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+                                .accessibilityLabel("Unread")
+                        }
                         // Where scheduled tasks run, apart from the user's chats.
                         Text(chat.tasks ? "⏰ \(chat.title)" : chat.title)
                             .font(.subheadline)
-                            .fontWeight(current ? .semibold : .regular)
+                            .fontWeight(current || unread ? .semibold : .regular)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Group {

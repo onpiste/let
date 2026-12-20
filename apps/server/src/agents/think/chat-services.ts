@@ -136,11 +136,20 @@ export class ChatServices extends RpcTarget implements AssistantServices {
     await this.host.notifyMessenger(text);
   }
 
-  /** The chat's messages after a turn ended (or a report was added). */
-  async saved(messages: UIMessage[], turnEnded: boolean) {
+  /**
+   * The chat's messages after a turn ended (or a report was added).
+   * `watched`: a client has the chat open, so the reply was seen.
+   */
+  async saved(messages: UIMessage[], turnEnded: boolean, watched: boolean) {
     const { history, env } = this.host;
     history.record(this.chatId, messages, turnEnded ? false : null);
+    if (turnEnded && !watched) history.setUnread(this.chatId, true);
     await history.autoTitle(env.AI, this.chatId, messages);
+  }
+
+  /** A client opened the chat, so a reply it was waiting on is seen. */
+  async seen() {
+    this.host.history.setUnread(this.chatId, false);
   }
 
   // ── Memory ──────────────────────────────────────────────────────────
