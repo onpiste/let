@@ -76,7 +76,8 @@ export function TasksPage({
               className={`card task ${task.paused ? "paused" : ""}`}
               key={task.id}
             >
-              <strong>{task.description}</strong>
+              {/* The title only; the full instruction is in the tooltip. */}
+              <strong title={task.description}>{task.title}</strong>
               <span className="muted">
                 {describeSchedule(task.schedule)}
                 {task.paused
@@ -90,7 +91,7 @@ export function TasksPage({
                   className="link-btn"
                   onClick={() =>
                     onEditInChat(
-                      `Change the task "${task.description}" (id ${task.id}): `
+                      `Change the task "${task.title}" (id ${task.id}): `
                     )
                   }
                 >

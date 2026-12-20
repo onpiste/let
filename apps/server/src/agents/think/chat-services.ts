@@ -8,8 +8,7 @@ import {
   type Artifact,
   type EmailDraft,
   type Settings,
-  type Skill,
-  type TaskSchedule
+  type Skill
 } from "@cot/shared";
 
 import type { EmailFeature } from "../../integrations/email/feature";
@@ -22,7 +21,7 @@ import { paidByUser } from "./model";
 import type { ResearchJobs } from "./research-jobs";
 import type { AssistantStore } from "./store";
 import { buildSystemPrompt } from "./system-prompt";
-import { Tasks } from "./tasks";
+import { Tasks, type TaskChange } from "./tasks";
 import type { AssistantServices } from "./tools";
 import type { Json, McpToolInfo } from "./tools/mcp";
 
@@ -193,8 +192,18 @@ export class ChatServices extends RpcTarget implements AssistantServices {
     await this.host.notifyTask(description, reply);
   }
 
-  async setReminder(when: Date | string | number, description: string) {
-    return setReminder(this.host.agent, this.host.env, when, description);
+  async setReminder(
+    when: Date | string | number,
+    description: string,
+    title?: string
+  ) {
+    return setReminder(
+      this.host.agent,
+      this.host.env,
+      when,
+      description,
+      title
+    );
   }
 
   private get tasks() {
@@ -205,10 +214,7 @@ export class ChatServices extends RpcTarget implements AssistantServices {
     return this.tasks.list();
   }
 
-  async updateTask(
-    id: string,
-    change: { description?: string; schedule?: TaskSchedule }
-  ) {
+  async updateTask(id: string, change: TaskChange) {
     return this.tasks.update(id, change);
   }
 
