@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { requiresApproval, type ApprovalMode } from "@cot/shared";
 
+import { log } from "../../../log/logger";
 import type { Sandbox } from "../../../tools/sandbox";
 import { runCodeTask } from "../../pi/code-agent";
 
@@ -32,6 +33,12 @@ export function codeTools(
             signal: abortSignal
           });
         } catch (error) {
+          // Stopped by the user is expected; any other failure is a bug.
+          if (abortSignal?.aborted) {
+            log.warn("sandbox", "Code task stopped", { error: String(error) });
+          } else {
+            log.error("sandbox", "Code task failed", error);
+          }
           return `The coding agent failed: ${String(error)}`;
         }
       }
