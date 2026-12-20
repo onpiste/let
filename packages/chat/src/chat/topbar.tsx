@@ -2,22 +2,15 @@ import type { ReactNode } from "react";
 
 import type { BrowserLinkStatus } from "@cot/shared";
 
-import {
-  Calendar,
-  Clock,
-  LogOut,
-  Mail,
-  Monitor,
-  Plus
-} from "../components/icons";
+import { Clock, LogOut, Mail, Monitor, Plus } from "../components/icons";
 import { ThemeToggle } from "../components/theme-toggle";
 import { shortcutLabel } from "./use-shortcuts";
 
 /**
  * The chat page's top bar: history, connection and (while the extension
  * is linked) the user's browser on the left; new chat,
- * theme, inbox, tasks (and sign-out in the extension) on the right.
- * Settings lives in the history drawer. Mirrors the toolbar in
+ * theme, inbox (and sign-out in the extension) on the right. Scheduled
+ * tasks and Settings live in the history drawer. Mirrors the toolbar in
  * `ChatView.swift`.
  */
 export function TopBar({
@@ -28,7 +21,6 @@ export function TopBar({
   onHistory,
   onNewChat,
   onInbox,
-  onTasks,
   onSignOut
 }: {
   connected: boolean;
@@ -38,7 +30,6 @@ export function TopBar({
   onHistory: () => void;
   onNewChat: () => void;
   onInbox: () => void;
-  onTasks: () => void;
   onSignOut?: () => void;
 }) {
   const icon = (label: string, child: ReactNode, onClick: () => void) => (
@@ -85,7 +76,6 @@ export function TopBar({
             <span className="badge">{unread > 99 ? "99+" : unread}</span>
           )}
         </button>
-        {icon("Tasks", <Calendar />, onTasks)}
         {onSignOut && (
           <button
             className="icon-btn"

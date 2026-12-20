@@ -131,6 +131,10 @@ struct ChatView: View {
                     }
                     store.openChat(id)
                 },
+                onTasks: {
+                    showHistory = false
+                    showTasks = true
+                },
                 onSettings: {
                     showHistory = false
                     showSettings = true
@@ -361,7 +365,6 @@ struct ChatView: View {
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
             InboxButton(unread: store.unreadEmails) { openInbox(at: nil) }
-            Button("Tasks", systemImage: "calendar") { showTasks = true }
             Button("New chat", systemImage: "square.and.pencil", action: store.startNewChat)
                 .keyboardShortcut("o", modifiers: [.command, .shift])
         }

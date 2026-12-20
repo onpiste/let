@@ -10,6 +10,7 @@ import {
 
 import {
   Archive,
+  Calendar,
   ChevronLeft,
   Compose,
   Gear,
@@ -29,7 +30,8 @@ import { useHistoryActions } from "./use-history-actions";
  * rename, archive, export or delete it (several at once in Select), or
  * start a new one. Pinned chats come first; archived ones wait in the
  * archive at the bottom. A chat whose reply is still running says so;
- * switching away never stops it. Settings sits at the foot of the drawer.
+ * switching away never stops it. Scheduled tasks open from a row above the
+ * chats, like the ChatGPT app's drawer; Settings sits at the foot.
  * Mirrors `HistoryView.swift`.
  */
 export function HistoryPanel({
@@ -38,6 +40,7 @@ export function HistoryPanel({
   startSearching,
   onOpen,
   onNew,
+  onTasks,
   onSettings,
   onClose
 }: {
@@ -49,6 +52,7 @@ export function HistoryPanel({
   /** `query`: the search that found it, to find again in the chat. */
   onOpen: (id: string, query?: string) => void;
   onNew: () => void;
+  onTasks: () => void;
   onSettings: () => void;
   onClose: () => void;
 }) {
@@ -244,6 +248,17 @@ export function HistoryPanel({
             </button>
           </div>
         )}
+        {!archive && !searching && !picked && (
+          <button
+            className="history-nav"
+            onClick={() => {
+              onTasks();
+              close();
+            }}
+          >
+            <Calendar /> Scheduled tasks
+          </button>
+        )}
         {error && <p className="error">{error}</p>}
         {chats?.length === 0 && pinned.length === 0 && (
           <p className="muted">
@@ -300,7 +315,7 @@ export function HistoryPanel({
         )}
         <footer className="history-foot">
           <button
-            className="history-settings"
+            className="history-nav"
             onClick={() => {
               onSettings();
               close();

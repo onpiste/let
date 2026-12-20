@@ -5,8 +5,8 @@ import SwiftUI
 /// in Select), or start a new one. Pinned chats come first; archived ones
 /// wait in the archive at the bottom. A chat whose reply is still running
 /// says so; switching away never stops it, and the chat scheduled tasks run
-/// in has a ⏰. Settings sits at the foot of the drawer. Mirrors
-/// `history-panel.tsx`.
+/// in has a ⏰. Scheduled tasks open from a row above the chats; Settings
+/// sits at the foot of the drawer. Mirrors `history-panel.tsx`.
 struct HistoryView: View {
     let store: ChatStore
     /// Whether the drawer is showing; the list reloads each time it opens.
@@ -14,6 +14,7 @@ struct HistoryView: View {
     let token: () -> String?
     /// Opens a chat; `query` is the search that found it, to find again.
     let onOpen: (String, String?) -> Void
+    let onTasks: () -> Void
     let onSettings: () -> Void
     let onClose: () -> Void
 
@@ -26,12 +27,14 @@ struct HistoryView: View {
     init(
         store: ChatStore, isOpen: Bool, token: @escaping () -> String?,
         onOpen: @escaping (String, String?) -> Void,
+        onTasks: @escaping () -> Void,
         onSettings: @escaping () -> Void, onClose: @escaping () -> Void
     ) {
         self.store = store
         self.isOpen = isOpen
         self.token = token
         self.onOpen = onOpen
+        self.onTasks = onTasks
         self.onSettings = onSettings
         self.onClose = onClose
         _model = State(initialValue: HistoryModel(store: store))
@@ -133,6 +136,18 @@ struct HistoryView: View {
                     }
                 }
                 .accessibilityHidden(true)
+            if needle.isEmpty, !model.showingArchive, model.picked == nil {
+                // `.history-nav` above the chats on the web.
+                Button(action: onTasks) {
+                    Label("Scheduled tasks", systemImage: "calendar")
+                        .font(.subheadline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.vertical, 6)
+                .listRowSeparator(.hidden)
+            }
             if let error = model.error {
                 Text(error).font(.footnote).foregroundStyle(.red)
             }

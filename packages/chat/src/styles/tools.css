@@ -140,7 +140,8 @@
   padding-top: 8px;
   border-top: 1px solid var(--line);
 }
-.history-settings {
+/* A destination row: Scheduled tasks above the chats, Settings below. */
+.history-nav {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -151,7 +152,7 @@
   font-size: 14px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .history-settings:hover {
+  .history-nav:hover {
     background: var(--bg);
   }
 }
