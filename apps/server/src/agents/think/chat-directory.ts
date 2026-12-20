@@ -140,10 +140,14 @@ export class ChatDirectory {
     return this.history().find(query);
   }
 
-  /** Adds a message to a chat (null or gone: the one in use), no turn. */
+  /**
+   * Adds a message to a chat (null or gone: the one in use), no turn.
+   * Returns the chat it went to.
+   */
   async post(chatId: string | null, message: UIMessage) {
     const id = chatId && this.exists(chatId) ? chatId : await this.current();
     await (await this.chat(id)).addReport(message);
+    return id;
   }
 
   /**

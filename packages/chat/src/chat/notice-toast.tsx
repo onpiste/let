@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+import type { ChatTarget } from "@cot/shared";
+
 const VISIBLE_MS = 8000;
 
 export type Notice = {
@@ -8,11 +10,13 @@ export type Notice = {
   text: string;
   /** A new email's id: clicking opens it in the inbox. */
   emailId?: number;
+  /** A task's result or a research report: clicking opens that message. */
+  chat?: ChatTarget;
 };
 
 /**
- * A fired reminder or a new email. Dismisses itself; a click opens what it
- * is about (`onOpen`), or just dismisses it.
+ * A fired reminder, a research report or a new email. Dismisses itself;
+ * a click opens what it is about (`onOpen`), or just dismisses it.
  */
 export function NoticeToast({
   notice,

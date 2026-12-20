@@ -50,7 +50,9 @@ final class ChatStore {
     /// The open conversation (ChatSummary.id); nil until the server names one.
     private(set) var chatID: String?
     private var chatSocket: AgentSocket?
-    private var askedCurrent = false
+    /// Set once the launch's chat is chosen: the one last used, or one a
+    /// tapped alert opened first (`openChat`), which the former mustn't undo.
+    var askedCurrent = false
     private let token: () -> String?
     private let userID: String?
     var onConnectionLost: (() -> Void)?

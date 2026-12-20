@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { ChatPage } from "@cot/chat/chat/chat-page";
-import { emailIdFromPath, inboxPath, type User } from "@cot/shared";
+import {
+  chatTargetFromPath,
+  emailIdFromPath,
+  inboxPath,
+  type User
+} from "@cot/shared";
 
 import { fetchCurrentUser, signOut as requestSignOut } from "./lib/auth";
 import { InboxPage } from "./pages/inbox/inbox-page";
@@ -12,7 +17,8 @@ import { TasksPage } from "./pages/tasks/tasks-page";
 // ── Routing ───────────────────────────────────────────────────────────
 // A few pages, so a router library isn't worth it: the path picks the page
 // and history.pushState keeps the back button working. `/inbox/12` opens
-// one email; push alerts for new mail link there (sw.js).
+// one email; push alerts for new mail link there (sw.js), and those for a
+// task's result or a research report to `/chats/<id>/<message>`.
 
 type Page = "chat" | "settings" | "tasks" | "inbox";
 
@@ -33,6 +39,13 @@ export default function App() {
   const [emailId, setEmailId] = useState(() =>
     emailIdFromPath(location.pathname)
   );
+  // The chat a notification opened, read once; the address then goes back
+  // to `/` so switching chats doesn't leave a stale one there.
+  const [openAt] = useState(() => {
+    const target = chatTargetFromPath(location.pathname);
+    if (target) history.replaceState(null, "", "/");
+    return target;
+  });
   // Text to put in the chat box, e.g. from the Tasks page's Edit button.
   const [draft, setDraft] = useState("");
 
@@ -111,6 +124,7 @@ export default function App() {
     <ChatPage
       user={user}
       draft={draft}
+      openAt={openAt}
       onAuthCheck={refresh}
       onOpenSettings={() => navigate("settings")}
       onOpenTasks={() => navigate("tasks")}

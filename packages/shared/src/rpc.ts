@@ -189,9 +189,16 @@ export interface ChatRpc {
 
 /** Messages the server pushes to connected clients outside the chat stream. */
 export type ServerEvent =
-  | { type: "reminder"; description: string; timestamp: string }
-  /** A Deep Research run ended; its report (or error) is now in the chat. */
-  | { type: "research"; topic: string; ok: boolean; timestamp: string }
+  /** `path` (chatPath) opens the task's reply, when there is one. */
+  | { type: "reminder"; description: string; timestamp: string; path?: string }
+  /** A Deep Research run ended; its report (or error) is now in the chat at `path`. */
+  | {
+      type: "research";
+      topic: string;
+      ok: boolean;
+      timestamp: string;
+      path?: string;
+    }
   /** The running Deep Research runs changed: one started, was checked or ended. */
   | { type: "research-jobs"; jobs: ResearchJob[] }
   /** The browser extension linked or unlinked (`getBrowserStatus`). */

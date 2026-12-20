@@ -5,6 +5,7 @@ import { RpcTarget } from "cloudflare:workers";
 import {
   ARTIFACT_MIME_TYPES,
   artifactFileName,
+  chatPath,
   type Artifact,
   type EmailDraft,
   type Settings,
@@ -59,8 +60,15 @@ export type ChatServicesHost = {
     type: string;
     caption: string;
   }) => Promise<void>;
-  /** Tells the owner, on every channel, what a scheduled task came to. */
-  notifyTask: (description: string, reply: string | null) => Promise<void>;
+  /**
+   * Tells the owner, on every channel, what a scheduled task came to;
+   * `path` (chatPath) opens the reply.
+   */
+  notifyTask: (
+    description: string,
+    reply: string | null,
+    path: string
+  ) => Promise<void>;
 };
 
 /**
@@ -187,9 +195,20 @@ export class ChatServices extends RpcTarget implements AssistantServices {
 
   // ── Reminders ───────────────────────────────────────────────────────
 
-  /** A scheduled task's turn ended; `reply` is what the model answered. */
-  async taskDone(description: string, reply: string | null) {
-    await this.host.notifyTask(description, reply);
+  /**
+   * A scheduled task's turn ended; `reply` is what the model answered, in
+   * the message `messageId` when it saved one.
+   */
+  async taskDone(
+    description: string,
+    reply: string | null,
+    messageId?: string
+  ) {
+    await this.host.notifyTask(
+      description,
+      reply,
+      chatPath(this.chatId, messageId)
+    );
   }
 
   async setReminder(

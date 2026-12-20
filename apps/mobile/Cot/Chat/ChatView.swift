@@ -24,6 +24,8 @@ struct ChatView: View {
     @State private var find: ChatFind?
     /// Words to find once the chat a history search opened is showing.
     @State private var pendingFind: String?
+    /// The message a tapped alert opened, scrolled to once it has loaded.
+    @State private var jumpTo: String?
     /// Auto-scroll with new content until the user drags the list away.
     @State private var following = true
     @State private var endVisible = true
@@ -103,6 +105,9 @@ struct ChatView: View {
                         store.notice = nil
                         if let id = notice.emailID {
                             openInbox(at: id)
+                        } else if let path = notice.path {
+                            // The same way in as tapping the system alert.
+                            Push.open(path: path)
                         }
                     }
                 }
@@ -159,6 +164,7 @@ struct ChatView: View {
             store.start()
             Reminders.registerIfAllowed()
             takePendingEmail()
+            takePendingChat()
             await store.sendShared()
         }
         .task(id: store.chatID) {
@@ -166,6 +172,9 @@ struct ChatView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: Push.openEmail)) { _ in
             takePendingEmail()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Push.openChat)) { _ in
+            takePendingChat()
         }
         .onDisappear { store.disconnect() }
         // A reply, a find and an edit belong to the chat they were started
@@ -303,6 +312,7 @@ struct ChatView: View {
                 followNewContent()
             }
         }
+        .jumpsToMessage($jumpTo, in: store.messages, proxy: proxy, following: $following)
         // The find bar's current match comes into view.
         .onChange(of: foundID) {
             if let foundID {
@@ -385,6 +395,19 @@ struct ChatView: View {
         Task { @MainActor in
             openInbox(at: id)
         }
+    }
+
+    /// A chat message a tapped alert asked for (see `Push.open`), shown
+    /// over whatever sheet was open.
+    private func takePendingChat() {
+        guard let target = Push.pendingChat else { return }
+        Push.pendingChat = nil
+        showInbox = false
+        showTasks = false
+        showHistory = false
+        showSettings = false
+        jumpTo = target.messageID
+        store.openChat(target.chatID)
     }
 
     /// The find bar's matches and the current one.

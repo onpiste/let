@@ -68,6 +68,7 @@ extension ChatStore {
     /// Shows the chat at once; marking it as the one in use (which Telegram
     /// follows) happens in the background, so the switch never waits on it.
     func openChat(_ id: String) {
+        askedCurrent = true
         show(chat: id)
         Task {
             do { _ = try await socket.call("openChat", [.string(id)]) } catch {
