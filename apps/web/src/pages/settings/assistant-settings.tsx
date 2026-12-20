@@ -4,6 +4,8 @@ import { api, type AgentHandle } from "@cot/chat/lib/assistant-rpc";
 import { errorText } from "@cot/chat/lib/errors";
 import {
   APPROVAL_MODES,
+  DEFAULT_PERSONA,
+  PERSONA_MAX,
   PROVIDERS,
   type ApprovalMode,
   type KeyedProvider,
@@ -80,6 +82,7 @@ export function AssistantSettings({ agent }: { agent: AgentHandle }) {
       assistantName: draft.assistantName,
       assistantAvatar: draft.assistantAvatar,
       replyStyle: draft.replyStyle,
+      persona: draft.persona,
       instructions: draft.instructions,
       language: draft.language,
       provider: draft.provider,
@@ -121,6 +124,29 @@ export function AssistantSettings({ agent }: { agent: AgentHandle }) {
           ))}
         </datalist>
       </label>
+      <label>
+        <span>Persona</span>
+        <textarea
+          rows={3}
+          maxLength={PERSONA_MAX}
+          value={draft.persona || DEFAULT_PERSONA}
+          aria-describedby="persona-hint"
+          onChange={(e) => set("persona", e.target.value)}
+        />
+      </label>
+      <p className="muted" id="persona-hint">
+        How the system prompt starts: who the assistant is. {"{name}"} stands
+        for its name. Tool and memory guidance always follows.{" "}
+        {draft.persona && draft.persona.trim() !== DEFAULT_PERSONA && (
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => set("persona", "")}
+          >
+            Reset to default
+          </button>
+        )}
+      </p>
       <label>
         <span>Instructions</span>
         <textarea

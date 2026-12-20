@@ -153,6 +153,20 @@ export class ChatServices extends RpcTarget implements AssistantServices {
     this.host.store.removeMemory(id);
   }
 
+  // ── Persona ─────────────────────────────────────────────────────────
+
+  /** Only reached once the owner approved the call in the chat. */
+  async updatePersona(change: { persona?: string; instructions?: string }) {
+    const settings = this.host.store.updateSettings(change);
+    log.info("settings", "Persona updated from chat", {
+      persona: change.persona !== undefined,
+      instructions: change.instructions !== undefined
+    });
+    return settings.persona
+      ? "Saved. The new persona applies from the next message."
+      : "Saved. The default persona applies from the next message.";
+  }
+
   // ── Earlier chats ───────────────────────────────────────────────────
 
   async searchChats(query: string) {

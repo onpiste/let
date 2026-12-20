@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Name, avatar, reply style, language, instructions, model provider and API keys.
+/// Name, avatar, reply style, language, persona, instructions, model provider and API keys.
 struct AssistantSection: View {
     let model: SettingsModel
     let settings: PublicSettings
@@ -9,6 +9,7 @@ struct AssistantSection: View {
     @State private var avatar = ""
     @State private var replyStyle = "balanced"
     @State private var language = ""
+    @State private var persona = Persona.defaultText
     @State private var instructions = ""
     @State private var provider = "workers-ai"
     @State private var modelName = ""
@@ -39,6 +40,25 @@ struct AssistantSection: View {
             }
             TextField("Language (auto mirrors yours)", text: $language)
                 .textInputAutocapitalization(.never)
+            // Mirrors the Persona field in assistant-settings.tsx.
+            VStack(alignment: .leading) {
+                HStack {
+                    Text("Persona").font(.footnote).foregroundStyle(.secondary)
+                    Spacer()
+                    if persona.trimmingCharacters(in: .whitespacesAndNewlines) != Persona.defaultText {
+                        Button("Reset to default") { persona = Persona.defaultText }
+                            .font(.footnote)
+                            .buttonStyle(.borderless)
+                    }
+                }
+                TextEditor(text: $persona)
+                    .frame(minHeight: 90)
+                    .onChange(of: persona) {
+                        if persona.count > Persona.max {
+                            persona = String(persona.prefix(Persona.max))
+                        }
+                    }
+            }
             VStack(alignment: .leading) {
                 Text("Instructions").font(.footnote).foregroundStyle(.secondary)
                 TextEditor(text: $instructions).frame(minHeight: 90)
@@ -47,7 +67,7 @@ struct AssistantSection: View {
             Text("Assistant")
         } footer: {
             Text(
-                "Avatar: an emoji or a couple of letters; leave it empty for the spark. \(ReplyStyles.hint(replyStyle))"
+                "Avatar: an emoji or a couple of letters; leave it empty for the spark. \(ReplyStyles.hint(replyStyle)) Persona: how the system prompt starts; {name} stands for the assistant's name, and tool and memory guidance always follows."
             )
         }
         Section {
@@ -130,6 +150,7 @@ struct AssistantSection: View {
         avatar = settings.assistantAvatar ?? ""
         replyStyle = settings.replyStyle ?? "balanced"
         language = settings.language
+        persona = settings.persona.flatMap { $0.isEmpty ? nil : $0 } ?? Persona.defaultText
         instructions = settings.instructions
         provider = settings.provider
         modelName = settings.model
@@ -142,6 +163,7 @@ struct AssistantSection: View {
             "assistantName": .string(name),
             "assistantAvatar": .string(avatar),
             "replyStyle": .string(replyStyle),
+            "persona": .string(persona),
             "instructions": .string(instructions),
             "language": .string(language),
             "provider": .string(provider),

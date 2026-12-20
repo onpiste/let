@@ -3,6 +3,7 @@ import SwiftUI
 private let toolTitles: [String: String] = [
     "remember": "Saved to memory",
     "forget": "Removed from memory",
+    "updatePersona": "Updated persona",
     "scheduleTask": "Reminder set",
     "getScheduledTasks": "Checked reminders",
     "cancelScheduledTask": "Reminder cancelled",
