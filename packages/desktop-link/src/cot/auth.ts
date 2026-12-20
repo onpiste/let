@@ -9,8 +9,8 @@ import {
 } from "@cot/shared";
 
 const TIMEOUT_MS = 5 * 60_000;
-const DONE_PAGE =
-  "<!doctype html><meta charset=utf-8><title>Cot Desktop</title><body style='font:16px system-ui;margin:3rem'>Signed in. You can close this tab and return to Cot Desktop.";
+const donePage = (appName: string) =>
+  `<!doctype html><meta charset=utf-8><title>${appName}</title><body style='font:16px system-ui;margin:3rem'>Signed in. You can close this tab and return to ${appName}.`;
 
 const base64Url = (b: Buffer) => b.toString("base64url");
 
@@ -21,7 +21,8 @@ const base64Url = (b: Buffer) => b.toString("base64url");
  */
 export async function signIn(
   origin: string,
-  openBrowser: (url: string) => void
+  openBrowser: (url: string) => void,
+  appName: string
 ): Promise<NativeTokenResponse> {
   const verifier = base64Url(randomBytes(32));
   const challenge = base64Url(createHash("sha256").update(verifier).digest());
@@ -50,7 +51,7 @@ export async function signIn(
           return;
         }
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        res.end(DONE_PAGE);
+        res.end(donePage(appName));
         clearTimeout(timer);
         resolve(got);
       });

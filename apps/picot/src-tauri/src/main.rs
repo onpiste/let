@@ -4,6 +4,7 @@ mod acp_launch;
 mod acp_manager;
 mod appimage_env;
 mod child_supervision;
+mod cot_link;
 mod git_pi_runner;
 mod git_service;
 mod host_data;
@@ -936,6 +937,17 @@ fn setup_native_runtime(app: &AppHandle, static_dir: PathBuf) -> Result<(), Stri
     );
     app.manage(runtimes);
     app.manage(host);
+    app.manage(cot_link::CotLink::start(cot_link::CotLinkConfig {
+        binary: cot_link::find_binary(app.path().resource_dir().ok()),
+        data_dir: metadata_path
+            .parent()
+            .map(|dir| dir.join("cot-link"))
+            .unwrap_or_else(|| PathBuf::from("cot-link")),
+        // Forks set their own deployment at build time.
+        origin: option_env!("PICOT_COT_ORIGIN")
+            .unwrap_or("https://runlet.us")
+            .to_string(),
+    }));
     app.manage(WorkspaceLauncher {
         metadata,
         launch: launch_resolver,

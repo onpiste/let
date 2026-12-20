@@ -1,4 +1,3 @@
-import type { DesktopState, LinkView, TunnelView } from "../shared/api";
 import type { Policy } from "./bridge/policy";
 import { startBridge, type Bridge } from "./bridge/server";
 import type { Activity } from "./bridge/tools/define";
@@ -6,6 +5,7 @@ import { signIn } from "./cot/auth";
 import { registerBridge, unregisterBridge } from "./cot/register";
 import { AuthError } from "./cot/rpc";
 import type { JsonStore } from "./json-store";
+import type { LinkState, LinkView, TunnelView } from "./state";
 import { Tunnel } from "./tunnel";
 import { newSecret, type Vault } from "./vault";
 
@@ -21,9 +21,11 @@ export type ControllerDeps = {
   policy: JsonStore<Policy>;
   prefs: JsonStore<Prefs>;
   computerName: string;
+  /** Shown in Cot's server list and on the sign-in page, e.g. "Cot Desktop". */
+  appName: string;
   openBrowser: (url: string) => void;
   cloudflared: () => Promise<string>;
-  onChange: (state: DesktopState) => void;
+  onChange: (state: LinkState) => void;
 };
 
 const ACTIVITY_MAX = 100;
@@ -66,7 +68,7 @@ export class Controller {
     await this.bridge?.close();
   }
 
-  state(): DesktopState {
+  state(): LinkState {
     const { vault, policy, prefs } = this.deps;
     const data = vault.get();
     return {
@@ -91,7 +93,11 @@ export class Controller {
 
   async signIn() {
     const { prefs, vault, openBrowser } = this.deps;
-    const result = await signIn(prefs.get().origin, openBrowser);
+    const result = await signIn(
+      prefs.get().origin,
+      openBrowser,
+      this.deps.appName
+    );
     vault.update({
       token: result.token,
       tokenExpiresAt: result.expiresAt,
@@ -178,7 +184,7 @@ export class Controller {
       const id = await registerBridge({
         origin: this.deps.prefs.get().origin,
         token,
-        name: `${this.deps.computerName} (Cot Desktop)`,
+        name: `${this.deps.computerName} (${this.deps.appName})`,
         url,
         previousId: serverId ?? null
       });

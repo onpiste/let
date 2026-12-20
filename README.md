@@ -221,6 +221,11 @@ Claude Code, Codex, Pi) from the web app, iOS or Telegram. No deployment
 change is needed beyond `NATIVE_REDIRECT_URI`, which already enables native
 sign-in.
 
+[Picot](apps/picot/README.md), the desktop app for the Pi coding agent, does
+the same from Settings → Cot. Both run the same code,
+[`@cot/desktop-link`](packages/desktop-link/README.md). Forks set Picot's
+default deployment with `PICOT_COT_ORIGIN` at build time.
+
 ## iOS app
 
 `apps/mobile` is a native SwiftUI app (iOS 17+): system Google sign-in,

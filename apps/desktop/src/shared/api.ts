@@ -1,36 +1,9 @@
-import type { User } from "@cot/shared";
-
-import type { Policy } from "../main/bridge/policy";
-import type { Activity } from "../main/bridge/tools/define";
+import type { LinkState, Policy } from "@cot/desktop-link";
 
 export type { Policy };
 
-export type TunnelView =
-  | { status: "off" }
-  | { status: "starting" }
-  | { status: "up"; url: string }
-  | { status: "error"; error: string };
-
-export type LinkView =
-  | { status: "idle" }
-  | { status: "registering" }
-  | { status: "registered" }
-  | { status: "error"; error: string };
-
 /** Everything the settings window shows. Secrets never appear in it. */
-export type DesktopState = {
-  origin: string;
-  user: User | null;
-  /** The token expired or was refused. */
-  needsSignIn: boolean;
-  tunnel: TunnelView;
-  link: LinkView;
-  policy: Policy;
-  activity: Activity[];
-  tunnelHost: string;
-  hasTunnelToken: boolean;
-  platform: string;
-};
+export type DesktopState = LinkState;
 
 /** What the window may ask the app to do (exposed by the preload script). */
 export type DesktopApi = {

@@ -344,6 +344,8 @@ impl HostServer {
                 post(deny_device_request),
             )
             .route("/v2/remote-access", get(remote_access))
+            .route("/v2/cot-link", get(cot_link_state))
+            .route("/v2/cot-link/{method}", post(cot_link_command))
             .route(
                 "/api/files/content",
                 get(read_file_content).put(write_file_content),
@@ -606,6 +608,60 @@ async fn remote_access(
     let b64 = base64::engine::general_purpose::STANDARD.encode(svg_str.as_bytes());
     let data_url = format!("data:image/svg+xml;base64,{b64}");
     Ok(Json(json!({ "dataUrl": data_url, "url": url })))
+}
+
+/// The Cot link's state for Settings → Cot. Desktop window only: a paired
+/// phone must not see or change what this computer exposes to Cot.
+async fn cot_link_state(
+    State(state): State<Arc<HostState>>,
+    peer: ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    uri: Uri,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    if !trusted_loopback_request(peer, &headers, &uri) {
+        return Err(api_error(StatusCode::FORBIDDEN, "loopback_required"));
+    }
+    let link = cot_link_handle(&state)?;
+    Ok(Json(link.state()))
+}
+
+/// Relays one Settings → Cot command (sign in, folders, …) to the sidecar.
+async fn cot_link_command(
+    State(state): State<Arc<HostState>>,
+    peer: ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    uri: Uri,
+    axum::extract::Path(method): axum::extract::Path<String>,
+    body: Option<Json<Value>>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    if !trusted_loopback_request(peer, &headers, &uri) {
+        return Err(api_error(StatusCode::FORBIDDEN, "loopback_required"));
+    }
+    if !crate::cot_link::ALLOWED_METHODS.contains(&method.as_str()) {
+        return Err(api_error(StatusCode::NOT_FOUND, "unknown_command"));
+    }
+    let link = cot_link_handle(&state)?;
+    let params = body.map(|Json(value)| value).unwrap_or(Value::Null);
+    match link.call(&method, params).await {
+        Ok(result) => Ok(Json(json!({ "result": result, "state": link.state() }))),
+        Err(message) => Err(api_error_with_detail(
+            StatusCode::BAD_REQUEST,
+            "cot_link_failed",
+            &message,
+        )),
+    }
+}
+
+fn cot_link_handle(
+    state: &HostState,
+) -> Result<crate::cot_link::CotLink, (StatusCode, Json<Value>)> {
+    use tauri::Manager as _;
+    state
+        .app_handle
+        .as_ref()
+        .and_then(|app| app.try_state::<crate::cot_link::CotLink>())
+        .map(|link| link.inner().clone())
+        .ok_or_else(|| api_error(StatusCode::SERVICE_UNAVAILABLE, "cot_link_unavailable"))
 }
 
 #[derive(Deserialize)]

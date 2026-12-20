@@ -5,6 +5,7 @@ import { setupRemoteAccessHeader } from "../workspace/remote-access-header.js";
 import { setupUpdateIndicator } from "../workspace/update-indicator.js";
 import { setupAppearanceSettings } from "./appearance-settings.js";
 import { loadCostDashboard } from "./cost-dashboard.js";
+import { setupCotLinkPanel } from "./cot-link.js";
 import { setupLanguageSelector } from "./language-selector.js";
 import { setupModelsPage } from "./models-page.js";
 import { setupPackageBrowse } from "./package-browse.js";
@@ -139,6 +140,7 @@ export function setupSettingsPanel({
       })
     : null;
   const remoteAccess = setupRemoteAccessPanel();
+  const cotLink = setupCotLinkPanel();
   const packageTab = setupPackageSkillsTab({
     container: document.getElementById("settings-package-skills"),
     rpcCommand: skillsRpc,
@@ -237,6 +239,9 @@ export function setupSettingsPanel({
     if (target === "configuration") loadConfiguration();
     if (target === "models") loadModels();
     if (target === "remote-access") void remoteAccess.load();
+    // Poll the link only while its page is open.
+    if (target === "cot") void cotLink.load();
+    else cotLink.stop();
   }
 
   function buildThemeGrid() {
