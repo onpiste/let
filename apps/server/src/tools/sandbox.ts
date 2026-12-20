@@ -1,5 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
 
+import { log } from "../log/logger";
+import { isTimeout } from "./timeout";
+
 /** Output longer than this is cut so one command can't flood the context. */
 const MAX_OUTPUT = 8000;
 
@@ -37,6 +40,12 @@ function clip(text: string) {
  * stops after IDLE_MS without a command, which is when /workspace is lost.
  */
 export class Sandbox extends DurableObject<Env> {
+  /** Tags lines with the owning account (`google:<sub>`), the DO's name. */
+  private get log() {
+    const user = this.ctx.id.name;
+    return user ? log.with({ user }) : log;
+  }
+
   private ensureRunning() {
     const container = this.ctx.container;
     if (!container) throw new Error("The sandbox container is not configured");
@@ -56,27 +65,43 @@ export class Sandbox extends DurableObject<Env> {
     arg: string,
     options: { stdin?: ReadableStream; timeoutMs?: number } = {}
   ): Promise<CommandResult> {
-    const container = this.ensureRunning();
-    await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
-    const process = await container.exec(
-      ["sh", "-c", IN_WORKSPACE + script, "sh", arg],
-      {
-        stdin: options.stdin,
-        signal: AbortSignal.timeout(options.timeoutMs ?? 60_000)
+    const timeoutMs = options.timeoutMs ?? 60_000;
+    try {
+      const container = this.ensureRunning();
+      await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
+      const process = await container.exec(
+        ["sh", "-c", IN_WORKSPACE + script, "sh", arg],
+        { stdin: options.stdin, signal: AbortSignal.timeout(timeoutMs) }
+      );
+      const { exitCode, stdout, stderr } = await process.output();
+      const decoder = new TextDecoder();
+      return {
+        exitCode,
+        stdout: decoder.decode(stdout),
+        stderr: decoder.decode(stderr)
+      };
+    } catch (error) {
+      // A slow command is the model's problem, not an outage; anything else
+      // (container won't start, exec or RPC broke) is ours to look at.
+      if (isTimeout(error)) {
+        this.log.warn("sandbox", "Command timed out", { timeoutMs });
+      } else {
+        this.log.error("sandbox", "Container command failed", error);
       }
-    );
-    const { exitCode, stdout, stderr } = await process.output();
-    const decoder = new TextDecoder();
-    return {
-      exitCode,
-      stdout: decoder.decode(stdout),
-      stderr: decoder.decode(stderr)
-    };
+      throw error;
+    }
   }
 
   override async alarm() {
     const container = this.ctx.container;
-    if (container?.running) await container.destroy();
+    if (!container?.running) return;
+    try {
+      await container.destroy();
+    } catch (error) {
+      // Rethrown so the alarm retries: a container left running is billed.
+      this.log.error("sandbox", "Stopping the idle container failed", error);
+      throw error;
+    }
   }
 
   async runCommand(
@@ -84,6 +109,13 @@ export class Sandbox extends DurableObject<Env> {
     timeoutMs = 60_000
   ): Promise<CommandResult> {
     const result = await this.sh('eval "$1"', command, { timeoutMs });
+    // Developer mode only, and no command or output: they are chat content.
+    if (result.exitCode !== 0) {
+      this.log.info("sandbox", "Command exited non-zero", {
+        exitCode: result.exitCode,
+        stderrChars: result.stderr.length
+      });
+    }
     return {
       exitCode: result.exitCode,
       stdout: clip(result.stdout),
@@ -98,6 +130,9 @@ export class Sandbox extends DurableObject<Env> {
       { stdin: new Blob([content]).stream() }
     );
     if (result.exitCode !== 0) {
+      this.log.warn("sandbox", "Writing a file failed", {
+        exitCode: result.exitCode
+      });
       throw new Error(result.stderr.trim() || `Could not write ${path}`);
     }
     return `Wrote ${content.length} characters to ${path}.`;
@@ -106,6 +141,9 @@ export class Sandbox extends DurableObject<Env> {
   async readFile(path: string) {
     const result = await this.sh('cat -- "$1"', path);
     if (result.exitCode !== 0) {
+      this.log.warn("sandbox", "Reading a file failed", {
+        exitCode: result.exitCode
+      });
       throw new Error(result.stderr.trim() || `Could not read ${path}`);
     }
     return clip(result.stdout);
