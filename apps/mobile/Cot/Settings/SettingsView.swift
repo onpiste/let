@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings sheet: account and its data, assistant persona/model, memory, skills, knowledge base, apps,
+/// Settings sheet: account and its data, assistant persona/model, skills, knowledge base, apps,
 /// connectors, Telegram
 /// and email. Everything is stored in the user's own assistant on the server.
 struct SettingsView: View {
@@ -28,7 +28,6 @@ struct SettingsView: View {
                 }
                 if let settings = model.settings {
                     AssistantSection(model: model, settings: settings)
-                    MemorySection(model: model)
                     SkillsSection(model: model)
                     KnowledgeSection(token: { auth.token })
                     AppsSection(model: model)

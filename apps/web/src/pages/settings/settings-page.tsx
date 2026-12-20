@@ -11,7 +11,6 @@ import { EmailSettings } from "./email-settings";
 import { IntegrationSettings } from "./integration-settings";
 import { KnowledgeSettings } from "./knowledge-settings";
 import { McpSettings } from "./mcp-settings";
-import { MemorySettings } from "./memory-settings";
 import { SkillsSettings } from "./skills-settings";
 
 /**
@@ -50,7 +49,6 @@ export function SettingsPage({
         <div className="column settings">
           <AccountSettings user={user} agent={agent} onSignOut={onSignOut} />
           <AssistantSettings agent={agent} />
-          <MemorySettings agent={agent} epoch={epoch} />
           <SkillsSettings agent={agent} epoch={epoch} />
           <KnowledgeSettings />
           <AppsSettings agent={agent} epoch={epoch} />
