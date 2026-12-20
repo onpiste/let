@@ -286,16 +286,20 @@ struct ChatView: View {
                     }
                 }
         )
-        // A new message scrolls down only when the end is out of view (the
-        // user had scrolled up); in view, the bottom anchor already keeps it
-        // there. Before iOS 18 nothing does, so every change scrolls.
-        .onChange(of: store.messages.count) { followNewContent() }
+        // A new message (one sent, a reply starting) and the typing dots
+        // always scroll to the bottom edge while following. Left to the
+        // bottom anchor when the end looked in view, a send could leave the
+        // list scrolled past its new rows, blank until the first token came
+        // in: `endVisible` still held the frame before the rows were laid out.
+        // A growing reply is left to the anchor from iOS 18; before it,
+        // nothing keeps the bottom, so every change scrolls.
+        .onChange(of: store.messages.count) { followNewRow() }
+        .onChange(of: waiting) { followNewRow() }
         .onChange(of: store.messages) {
             if !ScrollFollow.automatic {
                 followNewContent()
             }
         }
-        .onChange(of: waiting) { followNewContent() }
         // The find bar's current match comes into view.
         .onChange(of: foundID) {
             if let foundID {
@@ -463,6 +467,12 @@ struct ChatView: View {
         input = ""
         attachments = []
         replyTo = nil
+    }
+
+    private func followNewRow() {
+        if following {
+            scrollToEnd()
+        }
     }
 
     private func followNewContent() {
