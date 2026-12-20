@@ -36,6 +36,32 @@ final class ChatStoreTests: XCTestCase {
         XCTAssertEqual(store.messages[1].parts[0]["text"]?.string, "Hello")
     }
 
+    /// After a tool approval the server streams the rest of the reply as a
+    /// continuation whose `start` names no message; it once became a second
+    /// copy of the reply.
+    func testContinuationExtendsTheLastReply() {
+        let store = ChatStore(token: { nil })
+        store
+            .handle(
+                frame(
+                    #"{"type":"cf_agent_chat_messages","messages":[{"id":"u","role":"user","parts":[{"type":"text","text":"hi"}]},{"id":"a","role":"assistant","parts":[{"type":"tool-updatePersona","toolCallId":"c","state":"approval-responded"}]}]}"#
+                )
+            )
+        func continued(_ chunk: String, done: Bool = false) -> JSONValue {
+            var value = response(id: "r2", chunk: chunk, done: done)
+            value.set("continuation", .bool(true))
+            return value
+        }
+        store.handle(continued(#"{"type":"start"}"#))
+        store.handle(continued(#"{"type":"text-start","id":"t"}"#))
+        store.handle(continued(#"{"type":"text-delta","id":"t","delta":"Done"}"#))
+        store.handle(continued("", done: true))
+
+        XCTAssertEqual(store.messages.map(\.id), ["u", "a"])
+        XCTAssertEqual(store.messages[1].parts.count, 2)
+        XCTAssertEqual(store.messages[1].parts[1]["text"]?.string, "Done")
+    }
+
     func testServerListKeepsTheReplyThatIsStillStreaming() {
         let store = ChatStore(token: { nil })
         store.handle(response(id: "r", chunk: #"{"type":"start","messageId":"a"}"#))

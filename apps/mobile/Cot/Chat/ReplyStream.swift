@@ -91,6 +91,15 @@ struct ReplyStream {
         id: String, replay: Bool, continuation: Bool, in messages: inout [ChatMessage]
     ) {
         reducer = ChunkReducer()
+        // A continuation (e.g. after a tool approval) extends the last
+        // assistant message, whose id its `start` chunk need not carry.
+        // Appending a new one showed the reply twice until the next reload.
+        if continuation, !messages.contains(where: { $0.id == id }),
+           let last = messages.last, !last.isUser
+        {
+            messageID = last.id
+            return
+        }
         messageID = id
         if let index = messages.firstIndex(where: { $0.id == id }) {
             // A resumed stream replays from its first chunk; rebuild the reply.
