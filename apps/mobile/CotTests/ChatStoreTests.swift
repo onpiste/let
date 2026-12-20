@@ -156,6 +156,7 @@ final class ScheduledTaskTests: XCTestCase {
         )
         let tasks = try XCTUnwrap(json).decoded(as: [ScheduledTask].self)
 
-        XCTAssertEqual(tasks[0].statusText, "Repeats (0 9 * * 1) · Paused")
+        XCTAssertEqual(tasks[0].timeText, "Paused")
+        XCTAssertEqual(tasks[0].scheduleText, "Repeats (0 9 * * 1)")
     }
 }
