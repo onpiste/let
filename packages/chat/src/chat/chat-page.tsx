@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import {
   ASSISTANT,
+  type ChatTarget,
   type PublicSettings,
   type ServerEvent,
   type User
@@ -35,6 +36,7 @@ export function ChatPage({
   user,
   draft,
   host,
+  openAt,
   onSignOut,
   onAuthCheck,
   onOpenSettings,
@@ -46,6 +48,8 @@ export function ChatPage({
   draft: string;
   /** What the host page adds (the extension's page bar); see ChatHost. */
   host?: ChatHost;
+  /** A chat (and message) to open instead of the last used: a tapped alert's. */
+  openAt?: ChatTarget | null;
   /**
    * Shows a sign-out button in the top bar. The web app leaves it out and
    * signs out from Settings, as iOS does; the extension's side panel, whose
@@ -61,7 +65,7 @@ export function ChatPage({
   const [connected, setConnected] = useState(false);
   // The open chat: the cached one at once, then the server's choice.
   const [chatId, setChatId] = useState(
-    () => loadChatCache(user.id)?.chatId ?? null
+    () => openAt?.chatId ?? loadChatCache(user.id)?.chatId ?? null
   );
   /** Closed, or open on the list or on its search box. */
   const [historyOpen, setHistoryOpen] = useState<false | "list" | "search">(
@@ -184,7 +188,8 @@ export function ChatPage({
       );
   }, [connected, setUpPush, loadResearch, loadUnread, loadBrowser, agent]);
 
-  // On the first connection, open the chat last used on any device.
+  // On the first connection, open the chat last used on any device, or
+  // mark the one a notification opened as the chat in use.
   const askedCurrent = useRef(false);
   const openCurrent = useCallback(() => {
     api(agent)
@@ -197,8 +202,16 @@ export function ChatPage({
   useEffect(() => {
     if (!connected || askedCurrent.current) return;
     askedCurrent.current = true;
-    openCurrent();
-  }, [connected, openCurrent]);
+    if (!openAt) return openCurrent();
+    // A chat that is gone refuses its socket, and the pane opens another.
+    api(agent)
+      .openChat(openAt.chatId)
+      .catch((e: unknown) =>
+        devLog.warn("chat", "Marking the open chat failed", {
+          error: String(e)
+        })
+      );
+  }, [connected, openCurrent, openAt, agent]);
 
   // A new chat is known to be empty: cache it so its pane opens at once
   // rather than loading messages it doesn't have.
@@ -281,6 +294,7 @@ export function ChatPage({
             onOpenChat={openChat}
             // Only for the chat it was asked in.
             findRequest={findRequest?.chatId === chatId ? findRequest : null}
+            jumpTo={openAt?.chatId === chatId ? openAt.messageId : null}
             research={research.jobs}
             toolLabels={mcpLabels}
             onNotice={setToast}

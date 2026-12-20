@@ -1,7 +1,12 @@
 import type { Agent } from "agents";
 import type { UIMessage } from "ai";
 
-import type { ResearchJob, ServerEvent, Settings } from "@cot/shared";
+import {
+  chatPath,
+  type ResearchJob,
+  type ServerEvent,
+  type Settings
+} from "@cot/shared";
 
 import { log } from "../../log/logger";
 import { researchState, startResearch } from "../../tools/deep-research";
@@ -18,7 +23,8 @@ export type ResearchHost = Agent<Env> & {
   /** The schedule callback that polls a job. */
   checkResearch(id: string): Promise<void>;
   /** Adds a message to a chat (null: the one in use) without a turn. */
-  postToChat(chatId: string | null, message: UIMessage): Promise<void>;
+  /** Returns the chat the message went to. */
+  postToChat(chatId: string | null, message: UIMessage): Promise<string>;
 };
 
 type JobRow = {
@@ -61,7 +67,12 @@ export class ResearchJobs {
     private readonly host: ResearchHost,
     private readonly env: Env,
     private readonly store: { getSettings(): Settings } & WebUsageStore,
-    private readonly onFinished: (topic: string, ok: boolean) => Promise<void>
+    /** `path` (chatPath) is the report, which a notification opens. */
+    private readonly onFinished: (
+      topic: string,
+      ok: boolean,
+      path: string
+    ) => Promise<void>
   ) {}
 
   /** The Gemini key to use now; null leaves out web search and research. */
@@ -236,12 +247,13 @@ export class ResearchJobs {
     const text = ok
       ? `**Deep research: ${job.topic}**\n\n${body}`
       : `Deep research on "${job.topic}" failed: ${body}`;
-    await this.host.postToChat(job.chat_id, {
-      id: crypto.randomUUID(),
+    const id = crypto.randomUUID();
+    const chatId = await this.host.postToChat(job.chat_id, {
+      id,
       role: "assistant",
       parts: [{ type: "text", text }],
       metadata: { createdAt: Date.now() }
     });
-    await this.onFinished(job.topic, ok);
+    await this.onFinished(job.topic, ok, chatPath(chatId, id));
   }
 }

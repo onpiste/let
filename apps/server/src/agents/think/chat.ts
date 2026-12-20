@@ -250,7 +250,11 @@ export class Chat extends Think<Env> implements ChatRpc {
     // Errors are told in onChatError, which also sees those with no reply.
     const task = scheduledTaskOf(this.messages);
     if (task !== null && result.status !== "error") {
-      await this.services.taskDone(task, replyText(result.message) || null);
+      await this.services.taskDone(
+        task,
+        replyText(result.message) || null,
+        result.message.id
+      );
     }
   }
 

@@ -16,6 +16,11 @@ enum Push {
     static var pendingEmail: Int?
     /// Posted when `pendingEmail` is set while the app is running.
     static let openEmail = Notification.Name("CotOpenEmail")
+    /// A chat message a tapped alert asked to open (a task's result, a
+    /// research report), kept like `pendingEmail` until `ChatView` takes it.
+    static var pendingChat: ChatTarget?
+    /// Posted when `pendingChat` is set while the app is running.
+    static let openChat = Notification.Name("CotOpenChat")
 
     // Which APNs gateway the token belongs to: builds run from Xcode get
     // sandbox tokens; TestFlight and App Store builds production ones.
@@ -32,8 +37,14 @@ enum Push {
     }
 
     /// A tapped alert's `path` (PushAlert in integrations/push.ts): the web
-    /// path of what it is about, e.g. `/inbox/12` for a new email.
+    /// path of what it is about, e.g. `/inbox/12` for a new email or
+    /// `/chats/<id>/<message>` for a task's result.
     static func open(path: String) {
+        if let target = ChatTarget(path: path) {
+            pendingChat = target
+            NotificationCenter.default.post(name: openChat, object: nil)
+            return
+        }
         let prefix = "/inbox/"
         guard path.hasPrefix(prefix), let id = Int(path.dropFirst(prefix.count)) else { return }
         pendingEmail = id

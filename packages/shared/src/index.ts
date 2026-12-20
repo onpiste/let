@@ -5,6 +5,7 @@ export * from "./browser-link";
 export * from "./apps";
 export * from "./ask-user";
 export * from "./chat-groups";
+export * from "./chat-path";
 export * from "./chats";
 export * from "./connectors";
 export * from "./email";

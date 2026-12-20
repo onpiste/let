@@ -20,41 +20,54 @@ function clip(text: string, max: number) {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
-/** A scheduled task fired; `reply` is what the assistant made of it. */
+/**
+ * A scheduled task fired; `reply` is what the assistant made of it, and
+ * `path` (chatPath) the reply in the Tasks chat, which a tap opens.
+ */
 export function reminderNotice(
   description: string,
-  reply: string | null
+  reply: string | null,
+  path?: string
 ): OwnerNotice {
+  const at = path ? { path } : {};
   return {
     event: {
       type: "reminder",
       description,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      ...at
     },
     push: reply
       ? {
           // The result alone: the task text is an instruction to the model,
           // and sent back it reads as the question again and fills the preview.
           text: clip(reply, TEXT_MAX),
-          alert: { title: "⏰ Reminder", body: clip(reply, ALERT_MAX) }
+          alert: { title: "⏰ Reminder", body: clip(reply, ALERT_MAX), ...at }
         }
       : {
           text: `⏰ Reminder: ${description}`,
-          alert: { title: "⏰ Reminder", body: description }
+          alert: { title: "⏰ Reminder", body: description, ...at }
         }
   };
 }
 
-export function researchNotice(topic: string, ok: boolean): OwnerNotice {
+/** `path` (chatPath) is the report in its chat, which a tap opens. */
+export function researchNotice(
+  topic: string,
+  ok: boolean,
+  path?: string
+): OwnerNotice {
   const title = ok ? "🔎 Research ready" : "🔎 Research failed";
+  const at = path ? { path } : {};
   return {
     event: {
       type: "research",
       topic,
       ok,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      ...at
     },
-    push: { text: `${title}: ${topic}`, alert: { title, body: topic } }
+    push: { text: `${title}: ${topic}`, alert: { title, body: topic, ...at } }
   };
 }
 

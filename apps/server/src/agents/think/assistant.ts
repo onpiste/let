@@ -81,8 +81,8 @@ export class Assistant extends AssistantProfile implements AssistantRpc {
   }
 
   private get research() {
-    return new ResearchJobs(this, this.env, this.store, (topic, ok) =>
-      this.notify(researchNotice(topic, ok))
+    return new ResearchJobs(this, this.env, this.store, (topic, ok, path) =>
+      this.notify(researchNotice(topic, ok, path))
     );
   }
 
@@ -183,14 +183,14 @@ export class Assistant extends AssistantProfile implements AssistantRpc {
       mcp: this.mcp,
       notifyMessenger: (text) => this.telegram.notify(text),
       sendMessengerFile: (file) => this.telegram.sendFile(file),
-      notifyTask: (description, reply) =>
-        this.notify(reminderNotice(description, reply))
+      notifyTask: (description, reply, path) =>
+        this.notify(reminderNotice(description, reply, path))
     });
   }
 
   /** Adds a message to a chat without a turn (research-jobs.ts). */
   async postToChat(chatId: string | null, message: UIMessage) {
-    await this.chats.post(chatId, message);
+    return this.chats.post(chatId, message);
   }
 
   // ── Scheduled tasks (callables) ─────────────────────────────────────

@@ -1,0 +1,39 @@
+import SwiftUI
+
+extension View {
+    /// Scrolls to the message `target` names once it is among `messages`,
+    /// then clears it: what a tapped alert opened (`Push.pendingChat`), such
+    /// as a task's result. Mirrors `useMessageJump` in @cot/chat.
+    func jumpsToMessage(
+        _ target: Binding<String?>,
+        in messages: [ChatMessage],
+        proxy: ScrollViewProxy,
+        following: Binding<Bool>
+    ) -> some View {
+        modifier(MessageJump(target: target, messages: messages, proxy: proxy, following: following))
+    }
+}
+
+private struct MessageJump: ViewModifier {
+    @Binding var target: String?
+    let messages: [ChatMessage]
+    let proxy: ScrollViewProxy
+    @Binding var following: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear(perform: jump)
+            .onChange(of: target) { jump() }
+            .onChange(of: messages) { jump() }
+    }
+
+    private func jump() {
+        guard let id = target, messages.contains(where: { $0.id == id }) else { return }
+        target = nil
+        following = false
+        // A run-loop turn later: a chat just shown first settles at its end.
+        DispatchQueue.main.async {
+            withAnimation { proxy.scrollTo(id, anchor: .top) }
+        }
+    }
+}
