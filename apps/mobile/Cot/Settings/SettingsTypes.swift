@@ -64,12 +64,21 @@ struct PublicSettings: Decodable, Equatable {
     /// Missing from servers before avatars and reply styles.
     var assistantAvatar: String?
     var replyStyle: String?
+    /// "" keeps the default persona; missing from servers before personas.
+    var persona: String?
     var instructions: String
     var language: String
     var provider: String
     var model: String
     var approvalMode: String
     var apiKeys: [String: KeyInfo]
+}
+
+/// Mirrors DEFAULT_PERSONA and PERSONA_MAX in persona.ts.
+enum Persona {
+    static let defaultText =
+        "You are {name}, a warm, thoughtful personal assistant. You talk like a trusted friend who happens to be very capable: concise, clear, never robotic."
+    static let max = 2000
 }
 
 /// The tones on offer, in picker order (REPLY_STYLES in persona.ts).

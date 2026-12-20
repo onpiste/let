@@ -12,6 +12,7 @@ import { emailTools, type InboxReader } from "./email";
 import { knowledgeTools } from "./knowledge";
 import type { MemoryWriter } from "./memory";
 import { memoryTools } from "./memory";
+import { personaTools, type PersonaWriter } from "./persona";
 import { reminderTools, type Reminders } from "./reminders";
 import { researchTools } from "./research";
 import { sandboxTools } from "./sandbox";
@@ -28,6 +29,7 @@ export const NEEDS_APPROVAL = new Set([
   "runCommand",
   "writeSandboxFile",
   "codeTask",
+  "updatePersona",
   ...BROWSER_ACTION_TOOLS
 ]);
 /** Tools a chat runs itself: stateless ones, the user's sandbox and documents. */
@@ -54,6 +56,7 @@ export function localTools({
 
 /** What the assistant does for its chats (see chat-services.ts). */
 export type AssistantServices = MemoryWriter &
+  PersonaWriter &
   ChatReader &
   Reminders &
   WebAccess &
@@ -70,6 +73,7 @@ export function assistantTools(
 ): ToolSet {
   return {
     ...memoryTools(services),
+    ...personaTools(services),
     ...chatTools(services),
     ...reminderTools(services),
     ...(setup.webSearch ? webTools(services) : {}),

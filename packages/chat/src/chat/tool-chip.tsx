@@ -28,6 +28,7 @@ const CODE_DETAIL = new Set([
 const TOOL_LABELS: Record<string, string> = {
   remember: "Saved to memory",
   forget: "Removed from memory",
+  updatePersona: "Updated persona",
   scheduleTask: "Reminder set",
   getScheduledTasks: "Checked reminders",
   cancelScheduledTask: "Reminder cancelled",

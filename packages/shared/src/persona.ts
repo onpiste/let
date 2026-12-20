@@ -35,6 +35,31 @@ export const REPLY_STYLES: Record<
   }
 };
 
+/**
+ * The opening of the system prompt: who the assistant is. Users can replace
+ * it in settings; `{name}` stands for the assistant's name. Mirrored as
+ * `Persona.defaultText` in SettingsTypes.swift.
+ */
+export const DEFAULT_PERSONA =
+  "You are {name}, a warm, thoughtful personal assistant. You talk like a trusted friend who happens to be very capable: concise, clear, never robotic.";
+
+/** Longest persona a user may write. */
+export const PERSONA_MAX = 2000;
+
+/**
+ * The persona as stored: "" when it is the default, so a later change to
+ * DEFAULT_PERSONA reaches everyone who never customised it.
+ */
+export function normalizePersona(persona: string) {
+  const trimmed = persona.trim();
+  return trimmed === DEFAULT_PERSONA ? "" : trimmed;
+}
+
+/** The persona line for the prompt, with the assistant's name filled in. */
+export function renderPersona(persona: string, name: string) {
+  return (persona.trim() || DEFAULT_PERSONA).replaceAll("{name}", name);
+}
+
 /** An avatar is a short mark: an emoji or a few letters, or "" for the spark. */
 export const AVATAR_MAX = 16;
 

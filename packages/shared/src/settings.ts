@@ -5,7 +5,13 @@
  */
 
 import { APPROVAL_MODES, type ApprovalMode } from "./approval";
-import { AVATAR_MAX, isReplyStyle, type ReplyStyle } from "./persona";
+import {
+  AVATAR_MAX,
+  isReplyStyle,
+  normalizePersona,
+  PERSONA_MAX,
+  type ReplyStyle
+} from "./persona";
 
 export type ProviderId =
   | "workers-ai"
@@ -68,6 +74,11 @@ export type Settings = {
   assistantAvatar: string;
   /** The tone replies take (`REPLY_STYLES`). */
   replyStyle: ReplyStyle;
+  /**
+   * Replaces the opening of the system prompt (`DEFAULT_PERSONA`); "" keeps
+   * the default. Tool guidance after it stays fixed.
+   */
+  persona: string;
   /** Extra instructions appended to the persona. */
   instructions: string;
   /** "auto" mirrors the user's language; otherwise a language name. */
@@ -96,6 +107,7 @@ export const DEFAULT_SETTINGS: Settings = {
   assistantName: "Cot",
   assistantAvatar: "",
   replyStyle: "balanced",
+  persona: "",
   instructions: "",
   language: "auto",
   provider: "workers-ai",
@@ -115,6 +127,7 @@ export function toPublicSettings(settings: Settings): PublicSettings {
 const LIMITS = {
   assistantName: 40,
   assistantAvatar: AVATAR_MAX,
+  persona: PERSONA_MAX,
   instructions: 4000,
   language: 40
 };
@@ -141,6 +154,7 @@ export function applySettingsPatch(
   next.assistantName =
     next.assistantName.trim() || DEFAULT_SETTINGS.assistantName;
   next.assistantAvatar = next.assistantAvatar.trim();
+  next.persona = normalizePersona(next.persona);
   next.language = next.language.trim() || "auto";
   next.model = next.model.trim();
   for (const [field, max] of Object.entries(LIMITS)) {
