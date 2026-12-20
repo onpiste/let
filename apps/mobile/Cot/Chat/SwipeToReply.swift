@@ -110,22 +110,31 @@ private struct ReplyPan: UIGestureRecognizerRepresentable {
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         /// Only a pull to the right: anything else fails at once and is
-        /// left to the scroll view (and the history drawer's swipe). A pull
-        /// that starts on a wide table or code block is its sideways
-        /// scroll, never a reply.
+        /// left to the scroll view. A pull from the screen's edge opens the
+        /// history drawer instead, and one that starts on a wide table or
+        /// code block is its sideways scroll; neither is a reply.
         func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
-            guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
+            guard let pan = recognizer as? UIPanGestureRecognizer,
+                  let window = pan.view?.window else { return false }
             let velocity = pan.velocity(in: pan.view)
-            return velocity.x > abs(velocity.y) * 1.5 && !startsInSideScroller(pan)
+            let start = startPoint(pan, in: window)
+            return velocity.x > abs(velocity.y) * 1.5
+                && start.x >= sideDrawerEdge
+                && !startsInSideScroller(pan, at: start, in: window)
+        }
+
+        /// Where the touch went down, in window coordinates.
+        private func startPoint(_ pan: UIPanGestureRecognizer, in window: UIWindow) -> CGPoint {
+            let now = pan.location(in: window)
+            let moved = pan.translation(in: window)
+            return CGPoint(x: now.x - moved.x, y: now.y - moved.y)
         }
 
         /// Whether the touch began in a scroll view wider than its frame,
         /// between the touched view and the message.
-        private func startsInSideScroller(_ pan: UIPanGestureRecognizer) -> Bool {
-            guard let window = pan.view?.window else { return false }
-            let now = pan.location(in: window)
-            let moved = pan.translation(in: window)
-            let start = CGPoint(x: now.x - moved.x, y: now.y - moved.y)
+        private func startsInSideScroller(
+            _ pan: UIPanGestureRecognizer, at start: CGPoint, in window: UIWindow
+        ) -> Bool {
             var view = window.hitTest(start, with: nil)
             while let current = view, current !== pan.view {
                 if let scroll = current as? UIScrollView,
@@ -148,6 +157,7 @@ private struct ReplyPan: UIGestureRecognizerRepresentable {
 }
 
 /// iOS 17: a SwiftUI drag that settles its direction on the first points.
+/// A drag from the screen's edge is the history drawer's, never a reply.
 private struct ReplyDrag: ViewModifier {
     let onChange: (CGFloat) -> Void
     let onEnd: (Bool) -> Void
@@ -161,12 +171,13 @@ private struct ReplyDrag: ViewModifier {
     }
 
     private var drag: some Gesture {
-        DragGesture(minimumDistance: 12)
+        DragGesture(minimumDistance: 12, coordinateSpace: .global)
             .onChanged { value in
                 let x = value.translation.width
                 let y = value.translation.height
                 if horizontal == nil {
                     horizontal = x > abs(y) * 1.5
+                        && value.startLocation.x >= sideDrawerEdge
                 }
                 if horizontal == true {
                     onChange(x)

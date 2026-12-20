@@ -1,5 +1,10 @@
 import SwiftUI
 
+/// How far from the leading edge a swipe has to start to open the drawer.
+/// Swipe-to-reply ignores pulls that start here, so one swipe never both
+/// opens history and quotes a message.
+let sideDrawerEdge: CGFloat = 24
+
 extension View {
     /// Slides `drawer` in from the leading edge, over this view.
     func sideDrawer(
@@ -19,9 +24,6 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
     @State private var screenWidth: CGFloat = 390
     @GestureState(resetTransaction: Transaction(animation: .snappy))
     private var drag: CGFloat = 0
-
-    /// How far from the edge a swipe has to start to open the drawer.
-    private let edge: CGFloat = 24
 
     private var width: CGFloat {
         min(screenWidth * 0.85, 340)
@@ -84,6 +86,6 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
         if isOpen {
             return min(0, dx)
         }
-        return value.startLocation.x < edge ? max(0, dx) : nil
+        return value.startLocation.x < sideDrawerEdge ? max(0, dx) : nil
     }
 }
