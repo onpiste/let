@@ -36,7 +36,7 @@ import { ResearchList } from "./research-list";
 import { useAttachments } from "./use-attachments";
 import { useFind } from "./use-find";
 import { useFollowScroll } from "./use-follow-scroll";
-import { useMessageJump } from "./use-message-jump";
+import { useMessageJump, type MessageJump } from "./use-message-jump";
 import { useMessageOps } from "./use-message-ops";
 import { useReconnectOnResume } from "./use-reconnect";
 import { useSendQueue } from "./use-send-queue";
@@ -75,8 +75,8 @@ export function ChatPane({
   onOpenChat: (id: string) => void;
   /** Each new object opens the find bar, with `query` in it. */
   findRequest: { query: string } | null;
-  /** A message to scroll to once loaded (a tapped notification's). */
-  jumpTo: string | null;
+  /** A message to scroll to once loaded (a notification's or its toast's). */
+  jumpTo: MessageJump;
   research: ResearchJob[];
   toolLabels: Record<string, string>;
   onNotice: (notice: Notice) => void;

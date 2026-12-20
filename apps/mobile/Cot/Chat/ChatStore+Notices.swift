@@ -8,12 +8,12 @@ extension ChatStore {
         switch frame["type"]?.string {
         case "reminder":
             if let text = frame["description"]?.string {
-                present(Notice(icon: "⏰", title: "Reminder", text: text), path: frame["path"]?.string)
+                present(Notice(icon: "⏰", title: "Reminder", text: text, path: frame["path"]?.string))
             }
         case "research":
             if let topic = frame["topic"]?.string {
                 let title = frame["ok"]?.bool == true ? "Research ready" : "Research failed"
-                present(Notice(icon: "🔎", title: title, text: topic), path: frame["path"]?.string)
+                present(Notice(icon: "🔎", title: title, text: topic, path: frame["path"]?.string))
             }
         case "research-jobs":
             handleResearchJobs(frame)
@@ -40,9 +40,7 @@ extension ChatStore {
         }
     }
 
-    /// `path` is what tapping the system notification opens (`Push.open`);
-    /// an email's comes from its id.
-    private func present(_ notice: Notice, path: String? = nil) {
+    private func present(_ notice: Notice) {
         self.notice = notice
         // In the foreground the banner in the app is enough; in the
         // background the server's push already shows it, if it sends one.
@@ -50,7 +48,7 @@ extension ChatStore {
             Reminders.notify(
                 title: notice.title,
                 body: notice.text,
-                path: path ?? notice.emailID.map { "/inbox/\($0)" }
+                path: notice.path ?? notice.emailID.map { "/inbox/\($0)" }
             )
         }
     }

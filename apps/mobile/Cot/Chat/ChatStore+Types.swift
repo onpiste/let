@@ -12,6 +12,9 @@ extension ChatStore {
         let text: String
         /// A new email's id: tapping the banner opens it in the inbox.
         var emailID: Int?
+        /// What tapping it opens otherwise (`Push.open`), e.g. a task's
+        /// result at `/chats/<id>/<message>`; nil just dismisses it.
+        var path: String?
     }
 
     /// A message written while the assistant was still answering; sent when

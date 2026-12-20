@@ -105,6 +105,9 @@ struct ChatView: View {
                         store.notice = nil
                         if let id = notice.emailID {
                             openInbox(at: id)
+                        } else if let path = notice.path {
+                            // The same way in as tapping the system alert.
+                            Push.open(path: path)
                         }
                     }
                 }
