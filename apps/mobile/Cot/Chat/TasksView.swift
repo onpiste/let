@@ -20,11 +20,12 @@ struct TasksView: View {
                 }
                 ForEach(tasks ?? []) { task in
                     Button {
-                        onEdit("Change the task \"\(task.description)\" (id \(task.id)): ")
+                        onEdit("Change the task \"\(task.title)\" (id \(task.id)): ")
                         dismiss()
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(task.description)
+                            // The title only, as on the web (tasks-page.tsx).
+                            Text(task.title).lineLimit(1)
                             Text(task.statusText).font(.caption).foregroundStyle(.secondary)
                         }
                         .opacity(task.paused ? 0.6 : 1)

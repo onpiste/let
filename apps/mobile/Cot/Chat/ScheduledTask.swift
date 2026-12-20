@@ -10,6 +10,8 @@ struct ScheduledTask: Decodable, Identifiable, Equatable {
     }
 
     let id: String
+    /// A few words naming the task; shown instead of the instruction.
+    let title: String
     let description: String
     let schedule: Schedule
     let nextRun: String?

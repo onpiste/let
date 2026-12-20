@@ -13,6 +13,7 @@ import { EmailFeature } from "../../integrations/email/feature";
 import { OwnerPush } from "../../integrations/push";
 import { TelegramChannel } from "../../integrations/telegram/channel";
 import { log } from "../../log/logger";
+import { readTaskPayload, type TaskPayload } from "../common/reminders";
 import { deleteAccount, exportAccount, type AccountHost } from "./account";
 import { AssistantProfile } from "./assistant-profile";
 import { Chat } from "./chat";
@@ -404,7 +405,8 @@ export class Assistant extends AssistantProfile implements AssistantRpc {
    * owner the result when the turn ends (ChatServices.taskDone). If the turn
    * can't even be queued, the owner still gets the bare reminder.
    */
-  async executeTask(description: string) {
+  async executeTask(payload: TaskPayload | string) {
+    const { description } = readTaskPayload(payload);
     try {
       await this.chats.runTask(description);
     } catch (error) {

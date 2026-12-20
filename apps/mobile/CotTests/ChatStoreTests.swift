@@ -152,7 +152,7 @@ final class ChatSummaryTests: XCTestCase {
 final class ScheduledTaskTests: XCTestCase {
     func testDecodesAPausedRepeatingTask() throws {
         let json = JSONValue.parse(
-            #"[{"id":"t","description":"Report","schedule":{"kind":"cron","cron":"0 9 * * 1"},"nextRun":null,"paused":true}]"#
+            #"[{"id":"t","title":"Report","description":"Report","schedule":{"kind":"cron","cron":"0 9 * * 1"},"nextRun":null,"paused":true}]"#
         )
         let tasks = try XCTUnwrap(json).decoded(as: [ScheduledTask].self)
 
