@@ -40,11 +40,11 @@ struct ScheduledTask: Decodable, Identifiable, Equatable {
         }
     }
 
-    var statusText: String {
+    /// What a folded row shows beside the title: when it next runs.
+    var timeText: String {
         if paused {
-            return scheduleText + " · Paused"
+            return "Paused"
         }
-        guard let next = Self.date(nextRun) else { return scheduleText }
-        return scheduleText + " · Next " + Self.format(next)
+        return Self.date(nextRun).map(Self.format) ?? ""
     }
 }

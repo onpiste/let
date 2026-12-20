@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// Every scheduled task. Swipe to pause, resume or delete; tap one to change
-/// it in words (the chat opens with a draft).
+/// Every scheduled task by title and time. Tap one for what it does, how it
+/// repeats and its buttons (Edit opens the chat with a draft); swipe to
+/// pause, resume or delete. Mirrors `tasks-page.tsx`.
 struct TasksView: View {
     let store: ChatStore
     let onEdit: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var tasks: [ScheduledTask]?
     @State private var error: String?
+    /// The task whose details are showing.
+    @State private var expanded: String?
 
     var body: some View {
         NavigationStack {
@@ -19,32 +22,43 @@ struct TasksView: View {
                     Text("No tasks yet.").foregroundStyle(.secondary)
                 }
                 ForEach(tasks ?? []) { task in
-                    Button {
-                        onEdit("Change the task \"\(task.title)\" (id \(task.id)): ")
-                        dismiss()
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            // The title only, as on the web (tasks-page.tsx).
-                            Text(task.title).lineLimit(1)
-                            Text(task.statusText).font(.caption).foregroundStyle(.secondary)
+                    // Folded to title and time; tap for the details and
+                    // buttons, as on the web (task-card.tsx).
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(task.title).fontWeight(.semibold).lineLimit(1)
+                            Spacer()
+                            Text(task.timeText).font(.caption).foregroundStyle(.secondary)
                         }
                         .opacity(task.paused ? 0.6 : 1)
-                    }
-                    .foregroundStyle(.primary)
-                    .swipeActions {
-                        Button("Delete", role: .destructive) {
-                            Task { await run { try await store.deleteTask(task.id) } }
-                        }
-                        Button(task.paused ? "Resume" : "Pause") {
-                            Task {
-                                await run {
-                                    task.paused
-                                        ? try await store.resumeTask(task.id)
-                                        : try await store.pauseTask(task.id)
-                                }
+                        if expanded == task.id {
+                            // Dimmed when paused, but not the Resume button.
+                            Group {
+                                Text(task.description).font(.subheadline)
+                                Text(task.scheduleText).font(.caption).foregroundStyle(.secondary)
                             }
+                            .opacity(task.paused ? 0.6 : 1)
+                            HStack(spacing: 20) {
+                                Button("Edit") {
+                                    onEdit("Change the task \"\(task.title)\" (id \(task.id)): ")
+                                    dismiss()
+                                }
+                                Button(task.paused ? "Resume" : "Pause") { toggle(task) }
+                                Button("Delete", role: .destructive) { delete(task) }
+                            }
+                            .font(.subheadline)
+                            .buttonStyle(.borderless)
+                            .padding(.top, 2)
                         }
-                        .tint(.orange)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        withAnimation(.snappy) { expanded = expanded == task.id ? nil : task.id }
+                    }
+                    .swipeActions {
+                        Button("Delete", role: .destructive) { delete(task) }
+                        Button(task.paused ? "Resume" : "Pause") { toggle(task) }
+                            .tint(.orange)
                     }
                 }
             }
@@ -58,6 +72,20 @@ struct TasksView: View {
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
             .task { await run { try await store.tasks() } }
         }
+    }
+
+    private func toggle(_ task: ScheduledTask) {
+        Task {
+            await run {
+                task.paused
+                    ? try await store.resumeTask(task.id)
+                    : try await store.pauseTask(task.id)
+            }
+        }
+    }
+
+    private func delete(_ task: ScheduledTask) {
+        Task { await run { try await store.deleteTask(task.id) } }
     }
 
     private func run(_ action: () async throws -> [ScheduledTask]) async {

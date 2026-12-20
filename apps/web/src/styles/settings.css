@@ -192,13 +192,39 @@
   }
 }
 
-.task {
+/* A task folds to its title and time (task-card.tsx). */
+.task > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.task > summary::-webkit-details-marker {
+  display: none;
+}
+.task > summary strong {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task > summary .muted {
+  flex-shrink: 0;
+}
+.task-detail {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin-top: 8px;
+}
+.task-text {
+  white-space: pre-wrap;
 }
 /* Dim what a paused task says, not the Resume button. */
-.task.paused > :not(.actions) {
+.task.paused > summary,
+.task.paused .task-detail > :not(.actions) {
   opacity: 0.6;
 }
 .task .actions {
