@@ -1,4 +1,4 @@
-import { REPLY_STYLES, type Settings } from "@cot/shared";
+import { renderPersona, REPLY_STYLES, type Settings } from "@cot/shared";
 
 export type Memory = { id: number; content: string };
 
@@ -17,7 +17,8 @@ export function buildPersona(settings: Settings) {
       : `Always reply in ${settings.language}, whatever language the user writes in.`;
   // Settings saved before reply styles existed get the default on load.
   const style = REPLY_STYLES[settings.replyStyle].prompt;
-  const persona = `You are ${settings.assistantName}, a warm, thoughtful personal assistant. You talk like a trusted friend who happens to be very capable: concise, clear, never robotic.${style ? ` ${style}` : ""} ${language} Use Markdown only when it genuinely helps (lists, code, tables).`;
+  const intro = renderPersona(settings.persona, settings.assistantName);
+  const persona = `${intro}${style ? ` ${style}` : ""} ${language} Use Markdown only when it genuinely helps (lists, code, tables).`;
   return settings.instructions.trim()
     ? `${persona}\n\nThe user's instructions for you:\n${settings.instructions.trim()}`
     : persona;
