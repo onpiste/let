@@ -960,7 +960,9 @@
       "rotated": "Secreto cambiado",
       "activity": "Actividad reciente",
       "noActivity": "Aún no hay llamadas a herramientas.",
-      "working": "Procesando…"
+      "working": "Procesando…",
+      "allowPicot": "Dejar que Cot controle Picot",
+      "allowPicotHelp": "Cot puede iniciar sesiones de Pi en tus proyectos, leerlas, enviarles mensajes y detenerlas. Se abren en una ventana de Picot."
     }
   },
   "cost": {

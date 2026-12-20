@@ -28,4 +28,6 @@ export type LinkState = {
   tunnelHost: string;
   hasTunnelToken: boolean;
   platform: string;
+  /** The host is Picot and offers the picot_* tools (see policy.allowPicot). */
+  picotControl: boolean;
 };

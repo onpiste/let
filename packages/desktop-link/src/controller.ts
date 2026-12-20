@@ -1,3 +1,4 @@
+import { PicotClient, type PicotEndpoint } from "./bridge/picot/client";
 import type { Policy } from "./bridge/policy";
 import { startBridge, type Bridge } from "./bridge/server";
 import type { Activity } from "./bridge/tools/define";
@@ -26,6 +27,8 @@ export type ControllerDeps = {
   openBrowser: (url: string) => void;
   cloudflared: () => Promise<string>;
   onChange: (state: LinkState) => void;
+  /** Set when the host is Picot, so Cot can drive it (picot_* tools). */
+  picot?: PicotEndpoint;
 };
 
 const ACTIVITY_MAX = 100;
@@ -54,6 +57,7 @@ export class Controller {
     this.bridge = await startBridge({
       policy: this.deps.policy,
       secret: () => this.deps.vault.get().mcpSecret,
+      picot: this.deps.picot ? new PicotClient(this.deps.picot) : undefined,
       onActivity: (entry) => {
         this.activity = [entry, ...this.activity].slice(0, ACTIVITY_MAX);
         this.emit();
@@ -81,7 +85,8 @@ export class Controller {
       activity: this.activity,
       tunnelHost: prefs.get().tunnelHost,
       hasTunnelToken: Boolean(data.tunnelToken),
-      platform: process.platform
+      platform: process.platform,
+      picotControl: Boolean(this.deps.picot)
     };
   }
 

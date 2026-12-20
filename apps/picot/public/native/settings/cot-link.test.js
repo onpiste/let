@@ -75,7 +75,8 @@ describe("Settings > Cot", () => {
     expect(document.body.textContent).toContain("/Users/me/code");
     expect(document.body.textContent).toContain("list_dir");
 
-    document.querySelector(".settings-toggle").click();
+    expect(document.querySelector('[data-policy="allowPicot"]')).toBeNull();
+    document.querySelector('[data-policy="allowShell"]').click();
     await settle();
     expect(fetchImpl).toHaveBeenLastCalledWith("/v2/cot-link/setPolicy", {
       cache: "no-store",
@@ -83,7 +84,24 @@ describe("Settings > Cot", () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ allowShell: false }),
     });
-    expect(document.querySelector(".settings-toggle").classList.contains("on")).toBe(false);
+    expect(document.querySelector('[data-policy="allowShell"]').classList.contains("on")).toBe(
+      false,
+    );
+  });
+
+  it("offers the Picot control switch when the host is Picot", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(
+        respond({ ...linked, picotControl: true, policy: { ...linked.policy, allowPicot: true } }),
+      )
+      .mockResolvedValue(respond({ result: null }));
+    panel = setupCotLinkPanel({ fetchImpl });
+    await panel.load();
+    document.querySelector('[data-policy="allowPicot"]').click();
+    await settle();
+    const [, init] = fetchImpl.mock.calls.at(-1);
+    expect(JSON.parse(init.body)).toEqual({ allowPicot: false });
   });
 
   it("adds a picked folder and shows a refused command as an error", async () => {

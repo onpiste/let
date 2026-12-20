@@ -5,6 +5,8 @@ import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 
 import { registerCalendarTools } from "./calendar";
+import type { PicotClient } from "./picot/client";
+import { registerPicotTools } from "./picot/tools";
 import type { PolicyStore } from "./policy";
 import { registerAgentTools } from "./tools/agents";
 import type { Activity, ToolContext } from "./tools/define";
@@ -18,12 +20,14 @@ export type BridgeOptions = {
   /** The secret in the URL path; read per request so it can be rotated. */
   secret: () => string;
   onActivity: (entry: Activity) => void;
+  /** Set when the host is Picot: adds the picot_* tools. */
+  picot?: PicotClient;
 };
 
 export type Bridge = { port: number; close: () => Promise<void> };
 
 /** A fresh server per request, so a policy change applies to the next call. */
-async function buildServer({ policy, onActivity }: BridgeOptions) {
+async function buildServer({ policy, onActivity, picot }: BridgeOptions) {
   const server = new McpServer(
     { name: "cot-desktop", version: "0.0.0" },
     { capabilities: { logging: {} } }
@@ -35,6 +39,7 @@ async function buildServer({ policy, onActivity }: BridgeOptions) {
   registerAgentTools(server, ctx);
   registerToolsList(server, ctx);
   await registerCalendarTools(server, ctx);
+  if (picot && ctx.policy.allowPicot) registerPicotTools(server, ctx, picot);
   return server;
 }
 

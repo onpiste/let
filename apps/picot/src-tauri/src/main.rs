@@ -20,6 +20,7 @@ mod pi_launch;
 mod pi_rpc_bridge;
 mod pi_tls;
 mod remote_auth;
+mod remote_control;
 mod remote_workspace;
 mod runtime_coordinator;
 mod session_ui_profile_store;
@@ -176,7 +177,7 @@ async fn open_new_session_in_workspace(
     if !cwd.is_dir() {
         return Err(format!("Project folder no longer exists: {project_path}"));
     }
-    open_fresh_session_at_path(&app, Some(&window), &cwd)
+    open_fresh_session_at_path(&app, Some(&window), &cwd).map(|_| ())
 }
 
 /// Switch the focused Picot window to `projectPath` and resume the given saved
@@ -310,11 +311,13 @@ fn spawn_fresh_runtime(
     Ok(target)
 }
 
+/// Spawns a fresh session for `cwd` and shows it: in `source_window`, in the
+/// project's open window, or in a new one. Returns the session it opened.
 fn open_fresh_session_at_path(
     app: &AppHandle,
     source_window: Option<&WebviewWindow>,
     cwd: &Path,
-) -> Result<(), String> {
+) -> Result<RuntimeTarget, String> {
     let launcher = app
         .try_state::<WorkspaceLauncher>()
         .ok_or_else(|| "Workspace launcher is not ready".to_string())?;
@@ -335,17 +338,28 @@ fn open_fresh_session_at_path(
     if let Some(window) =
         source_window.filter(|window| window.label().starts_with("native-workspace-"))
     {
-        return navigate_workspace_window(app, window, host.origin(), &target, true);
+        return navigate_workspace_window(app, window, host.origin(), &target, true)
+            .map(|()| target);
     }
     let label = format!("native-workspace-{workspace_id}");
     if let Some(existing) = app.get_webview_window(&label) {
-        return navigate_workspace_window(app, &existing, host.origin(), &target, true);
+        return navigate_workspace_window(app, &existing, host.origin(), &target, true)
+            .map(|()| target);
     }
     if let Err(error) = open_native_workspace_window(app, host.origin(), &target) {
         let _ = runtimes.stop(&target);
         return Err(error);
     }
-    Ok(())
+    Ok(target)
+}
+
+/// Opens a fresh session for a task sent from Cot through the Cot link (see
+/// the `/v2/remote-control` routes): a window shows it like any other session.
+pub(crate) fn open_remote_task_session(
+    app: &AppHandle,
+    cwd: &Path,
+) -> Result<RuntimeTarget, String> {
+    open_fresh_session_at_path(app, None, cwd)
 }
 
 fn open_workspace_at_path(
@@ -521,7 +535,7 @@ fn open_fresh_session_for_focused_workspace(app: &AppHandle) -> Result<(), Strin
         .try_state::<HostServer>()
         .ok_or_else(|| "Host server is not ready".to_string())?;
     let cwd = host.workspace_root_path(&workspace_id)?;
-    open_fresh_session_at_path(app, Some(&focused_window), &cwd)
+    open_fresh_session_at_path(app, Some(&focused_window), &cwd).map(|_| ())
 }
 
 // With a native menu bar installed, macOS wires WKWebView's text-input
@@ -936,9 +950,15 @@ fn setup_native_runtime(app: &AppHandle, static_dir: PathBuf) -> Result<(), Stri
         host.origin()
     );
     app.manage(runtimes);
-    app.manage(host);
+    let control_token = remote_control::RemoteControlToken::generate();
+    let control = cot_link::PicotControl {
+        origin: host.origin().to_string(),
+        token: control_token.0.clone(),
+    };
+    app.manage(control_token);
     app.manage(cot_link::CotLink::start(cot_link::CotLinkConfig {
         binary: cot_link::find_binary(app.path().resource_dir().ok()),
+        control: Some(control),
         data_dir: metadata_path
             .parent()
             .map(|dir| dir.join("cot-link"))
@@ -948,6 +968,7 @@ fn setup_native_runtime(app: &AppHandle, static_dir: PathBuf) -> Result<(), Stri
             .unwrap_or("https://runlet.us")
             .to_string(),
     }));
+    app.manage(host);
     app.manage(WorkspaceLauncher {
         metadata,
         launch: launch_resolver,

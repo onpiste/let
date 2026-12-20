@@ -960,7 +960,9 @@
       "rotated": "密钥已更换",
       "activity": "最近的调用",
       "noActivity": "还没有工具调用。",
-      "working": "处理中…"
+      "working": "处理中…",
+      "allowPicot": "允许 Cot 控制 Picot",
+      "allowPicotHelp": "Cot 可以在你的项目里开 Pi 会话、查看进度、发送消息和停止。会话会在 Picot 窗口里打开。"
     }
   },
   "cost": {

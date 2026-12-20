@@ -151,6 +151,17 @@ export function setupCotLinkPanel({
     ]);
   }
 
+  /** An on/off switch for one boolean policy field. */
+  function policyToggle(field) {
+    const on = Boolean(state.policy?.[field]);
+    const toggle = el("button", {
+      className: `settings-toggle${on ? " on" : ""}`,
+      attrs: { type: "button", "aria-pressed": String(on), "data-policy": field },
+    });
+    toggle.addEventListener("click", () => void run("setPolicy", { [field]: !on }));
+    return toggle;
+  }
+
   function accessSection() {
     const roots = state.policy?.roots ?? [];
     const list = el(
@@ -168,14 +179,16 @@ export function setupCotLinkPanel({
         ]),
       ),
     );
-    const shell = el("button", {
-      className: `settings-toggle${state.policy?.allowShell ? " on" : ""}`,
-      attrs: { type: "button", "aria-pressed": String(Boolean(state.policy?.allowShell)) },
-    });
-    shell.addEventListener(
-      "click",
-      () => void run("setPolicy", { allowShell: !state.policy?.allowShell }),
-    );
+    const shell = policyToggle("allowShell");
+    const picot = state.picotControl
+      ? el("div", { className: "settings-row" }, [
+          el("span", { className: "settings-label settings-label-stack" }, [
+            el("span", { className: "settings-label-main", text: t("settings.cot.allowPicot") }),
+            el("span", { className: "settings-label-sub", text: t("settings.cot.allowPicotHelp") }),
+          ]),
+          policyToggle("allowPicot"),
+        ])
+      : el("span");
     return el("div", { className: "settings-section" }, [
       el("div", { className: "settings-section-title", text: t("settings.cot.access") }),
       el("p", { className: "settings-help", text: t("settings.cot.foldersHelp") }),
@@ -191,6 +204,7 @@ export function setupCotLinkPanel({
         ]),
         shell,
       ]),
+      picot,
       el("div", { className: "settings-row cot-link-row" }, [
         el("span", { className: "settings-label settings-label-stack" }, [
           el("span", { className: "settings-label-main", text: t("settings.cot.secret") }),

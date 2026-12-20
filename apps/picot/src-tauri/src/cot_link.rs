@@ -43,12 +43,21 @@ const MAX_RESTARTS: u32 = 5;
 
 type Pending = HashMap<u64, oneshot::Sender<Result<Value, String>>>;
 
+/// Where the sidecar's picot_* tools reach this Picot (see remote_control.rs).
+#[derive(Clone)]
+pub struct PicotControl {
+    pub origin: String,
+    pub token: String,
+}
+
 pub struct CotLinkConfig {
     /// The compiled sidecar; `None` when this build doesn't ship one.
     pub binary: Option<PathBuf>,
     pub data_dir: PathBuf,
     /// Default Cot deployment; the settings page can change it.
     pub origin: String,
+    /// Lets Cot drive this Picot; `None` leaves the picot_* tools out.
+    pub control: Option<PicotControl>,
 }
 
 #[derive(Clone)]
@@ -87,19 +96,24 @@ impl CotLink {
             ));
             return link;
         };
-        let key = match vault_key() {
-            Ok(key) => key,
-            Err(error) => {
-                log::warn!("[cot-link] no keychain: {error}");
-                link.set_state(unavailable(&format!(
-                    "This system has no secure storage for the Cot sign-in token: {error}"
-                )));
-                return link;
-            }
-        };
         let supervised = link.clone();
         tauri::async_runtime::spawn(async move {
-            supervised.supervise(binary, config, key).await;
+            // The keychain can block on a macOS access prompt; never let that
+            // hold up Picot's startup.
+            let data_dir = config.data_dir.clone();
+            let key = tokio::task::spawn_blocking(move || vault_key(&data_dir))
+                .await
+                .map_err(|error| error.to_string())
+                .and_then(|result| result);
+            match key {
+                Ok(key) => supervised.supervise(binary, config, key).await,
+                Err(error) => {
+                    log::warn!("[cot-link] no secure storage: {error}");
+                    supervised.set_state(unavailable(&format!(
+                        "This system has no secure storage for the Cot sign-in token: {error}"
+                    )));
+                }
+            }
         });
         link
     }
@@ -208,7 +222,7 @@ impl CotLink {
             .map_err(|error| format!("Could not start the Cot link: {error}"))?;
         let mut stdin = child.stdin.take().ok_or("The Cot link has no stdin.")?;
         let stdout = child.stdout.take().ok_or("The Cot link has no stdout.")?;
-        let init = format!("{}\n", json!({ "type": "init", "key": key }));
+        let init = format!("{}\n", init_frame(key, config.control.as_ref()));
         stdin
             .write_all(init.as_bytes())
             .await
@@ -292,16 +306,30 @@ fn apply_frame(frame: &Value) -> Frame {
     }
 }
 
-/// The vault key from the OS keychain, created on first use (64 hex chars).
-fn vault_key() -> Result<String, String> {
+/// The first frame: the vault key and, if any, how to reach this Picot. Both
+/// travel on stdin so they never show up in `ps` or on disk.
+fn init_frame(key: &str, control: Option<&PicotControl>) -> Value {
+    let mut frame = json!({ "type": "init", "key": key });
+    if let Some(control) = control {
+        frame["picot"] = json!({ "origin": control.origin, "token": control.token });
+    }
+    frame
+}
+
+/// The vault key (64 hex chars), created on first use. Release builds keep
+/// it in the OS keychain. Debug builds keep it in a 0600 file in the data
+/// directory instead: every rebuild changes an unsigned binary's identity, and
+/// macOS would ask for keychain access again on each `tauri dev`.
+fn vault_key(data_dir: &std::path::Path) -> Result<String, String> {
+    if cfg!(debug_assertions) {
+        return file_key(&data_dir.join("dev-vault.key"));
+    }
     let entry = keyring::Entry::new(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT)
         .map_err(|error| error.to_string())?;
     match entry.get_password() {
         Ok(key) if is_hex_key(&key) => Ok(key),
         Ok(_) | Err(keyring::Error::NoEntry) => {
-            let mut bytes = [0u8; 32];
-            rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut bytes);
-            let key = hex::encode(bytes);
+            let key = new_key();
             entry
                 .set_password(&key)
                 .map_err(|error| error.to_string())?;
@@ -309,6 +337,34 @@ fn vault_key() -> Result<String, String> {
         }
         Err(error) => Err(error.to_string()),
     }
+}
+
+fn new_key() -> String {
+    let mut bytes = [0u8; 32];
+    rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut bytes);
+    hex::encode(bytes)
+}
+
+fn file_key(path: &std::path::Path) -> Result<String, String> {
+    if let Ok(key) = std::fs::read_to_string(path) {
+        if is_hex_key(key.trim()) {
+            return Ok(key.trim().to_string());
+        }
+    }
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|error| error.to_string())?;
+    }
+    let key = new_key();
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    use std::io::Write as _;
+    options
+        .open(path)
+        .and_then(|mut file| file.write_all(key.as_bytes()))
+        .map_err(|error| error.to_string())?;
+    Ok(key)
 }
 
 fn is_hex_key(key: &str) -> bool {
@@ -359,6 +415,30 @@ mod tests {
     }
 
     #[test]
+    fn sends_the_control_address_only_when_given() {
+        assert!(init_frame("k", None).get("picot").is_none());
+        let control = PicotControl {
+            origin: "http://127.0.0.1:57620".into(),
+            token: "t".into(),
+        };
+        assert_eq!(
+            init_frame("k", Some(&control))["picot"],
+            json!({ "origin": "http://127.0.0.1:57620", "token": "t" })
+        );
+    }
+
+    #[test]
+    fn keeps_a_dev_key_file_stable() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("nested").join("dev-vault.key");
+        let first = file_key(&path).unwrap();
+        assert!(is_hex_key(&first));
+        assert_eq!(file_key(&path).unwrap(), first);
+        std::fs::write(&path, "garbage").unwrap();
+        assert_ne!(file_key(&path).unwrap(), first);
+    }
+
+    #[test]
     fn checks_the_keychain_value_shape() {
         assert!(is_hex_key(&"ab".repeat(32)));
         assert!(!is_hex_key("short"));
@@ -371,6 +451,7 @@ mod tests {
             binary: None,
             data_dir: PathBuf::from("/nonexistent"),
             origin: "https://example.com".into(),
+            control: None,
         });
         assert_eq!(link.state()["available"], json!(false));
         assert_eq!(

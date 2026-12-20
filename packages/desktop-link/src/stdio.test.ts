@@ -3,7 +3,7 @@ import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 
 import type { LinkState } from "./state";
-import { serveStdio, type StdioLink } from "./stdio";
+import { initExtras, serveStdio, type StdioLink } from "./stdio";
 
 const KEY = "ab".repeat(32);
 
@@ -75,5 +75,24 @@ describe("serveStdio", () => {
     await h.done;
     expect(h.stop).toHaveBeenCalledOnce();
     expect(h.frames).toHaveLength(2);
+  });
+});
+
+describe("initExtras", () => {
+  it("accepts a loopback Picot address with a token", () => {
+    const picot = { origin: "http://127.0.0.1:57620", token: "abc" };
+    expect(initExtras({ type: "init", picot })).toEqual({ picot });
+  });
+
+  it("drops anything not on loopback or without a token", () => {
+    for (const picot of [
+      { origin: "https://evil.example", token: "abc" },
+      { origin: "http://127.0.0.1:57620", token: "" },
+      { origin: "http://127.0.0.1.evil.example:80", token: "abc" },
+      "nope"
+    ]) {
+      expect(initExtras({ picot })).toEqual({});
+    }
+    expect(initExtras(null)).toEqual({});
   });
 });

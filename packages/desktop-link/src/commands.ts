@@ -20,6 +20,7 @@ export function sanitizePolicy(input: unknown): Partial<Policy> {
     patch.roots = raw.roots as string[];
   }
   if (typeof raw.allowShell === "boolean") patch.allowShell = raw.allowShell;
+  if (typeof raw.allowPicot === "boolean") patch.allowPicot = raw.allowPicot;
   if (typeof raw.calendar === "string" && CALENDARS.has(raw.calendar)) {
     patch.calendar = raw.calendar as Policy["calendar"];
   }

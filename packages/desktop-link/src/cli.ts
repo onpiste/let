@@ -49,7 +49,7 @@ mkdirSync(dir, { recursive: true });
 await serveStdio({
   input: process.stdin,
   output: process.stdout,
-  start: async (key, emit) => {
+  start: async (key, emit, { picot }) => {
     const controller = new Controller({
       vault: new Vault(join(dir, "vault.bin"), aesGcmCrypto(key)),
       policy: new JsonStore(join(dir, "policy.json"), defaultPolicy()),
@@ -61,7 +61,8 @@ await serveStdio({
       appName: values["app-name"] ?? "Picot",
       openBrowser,
       cloudflared: () => ensureCloudflared(join(dir, "bin")),
-      onChange: emit
+      onChange: emit,
+      picot
     });
     await controller.start();
     return {

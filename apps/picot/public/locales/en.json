@@ -960,7 +960,9 @@
       "rotated": "Secret rotated",
       "activity": "Recent activity",
       "noActivity": "No tool calls yet.",
-      "working": "Working…"
+      "working": "Working…",
+      "allowPicot": "Let Cot control Picot",
+      "allowPicotHelp": "Cot can start Pi sessions in your projects, read them, send them messages and stop them. They open in a Picot window."
     }
   },
   "cost": {

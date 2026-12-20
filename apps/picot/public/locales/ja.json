@@ -960,7 +960,9 @@
       "rotated": "シークレットを更新しました",
       "activity": "最近のアクティビティ",
       "noActivity": "ツール呼び出しはまだありません。",
-      "working": "処理中…"
+      "working": "処理中…",
+      "allowPicot": "Cot に Picot の操作を許可",
+      "allowPicotHelp": "Cot がプロジェクトで Pi セッションを開始し、内容を読み、メッセージを送り、停止できます。セッションは Picot のウィンドウで開きます。"
     }
   },
   "cost": {
