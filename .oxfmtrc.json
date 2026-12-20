@@ -22,6 +22,7 @@
     "package-lock.json",
     "**/.astro/**",
     "apps/extension/packages/hmr/build/**",
+    "apps/picot/**",
     ".agents/skills/*/**",
     "!.agents/skills/dev-logs/**",
     "!.agents/skills/release-loop/**",

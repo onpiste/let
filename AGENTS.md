@@ -50,6 +50,7 @@ apps/
   desktop/    @cot/desktop Electron tray app: local MCP bridge (calendar, files, CLIs) reached through Cloudflare Tunnel
   mobile/     (Swift)      Native SwiftUI iOS app; talks to the Worker over HTTP/WebSocket, not a Bun workspace
   extension/  @cot/extension Chrome extension: lets Cot drive the user's browser (BrowserLink) and puts Cot's chat in the side panel; see its AGENTS.md
+  picot/      @cot/picot   Tauri desktop app with an embedded Pi coding agent (imported; own Biome/Vitest checks, not yet linked to Cot)
 packages/
   shared/     @cot/shared  Runtime-agnostic contract: types, route constants, RPC interface, pure logic
   chat/       @cot/chat    Cot's chat UI, rendered by apps/web and the extension's side panel
