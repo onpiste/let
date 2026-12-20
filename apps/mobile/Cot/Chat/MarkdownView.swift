@@ -39,6 +39,8 @@ struct MarkdownView: View {
             table(header: header, rows: rows)
         case .rule:
             Divider()
+        case let .image(alt, url):
+            MarkdownImage(alt: alt, url: url)
         }
     }
 

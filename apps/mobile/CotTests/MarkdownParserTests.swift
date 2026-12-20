@@ -69,4 +69,25 @@ final class MarkdownParserTests: XCTestCase {
             [.code(language: nil, text: "let x")]
         )
     }
+
+    func testStandaloneImageLine() {
+        let blocks = MarkdownParser.parse(
+            """
+            Look:
+
+            ![A cat](https://example.com/cat.png "Cat")
+            ![](/files/a.png)
+            Text with ![inline](x.png) image.
+            """
+        )
+        XCTAssertEqual(
+            blocks,
+            [
+                .paragraph("Look:"),
+                .image(alt: "A cat", url: "https://example.com/cat.png"),
+                .image(alt: "", url: "/files/a.png"),
+                .paragraph("Text with ![inline](x.png) image."),
+            ]
+        )
+    }
 }

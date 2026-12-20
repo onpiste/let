@@ -9,6 +9,7 @@ enum MarkdownBlock: Equatable {
     case quote(String)
     case table(header: [String], rows: [[String]])
     case rule
+    case image(alt: String, url: String)
 }
 
 /// A small block-level Markdown reader for assistant replies. Inline syntax
@@ -81,6 +82,9 @@ enum MarkdownParser {
                     rows.append(cells)
                 }
                 blocks.append(.table(header: header, rows: rows))
+            } else if let image = imageLine(trimmed) {
+                flush()
+                blocks.append(.image(alt: image.alt, url: image.url))
             } else if ["---", "***", "___"].contains(trimmed) {
                 flush()
                 blocks.append(.rule)
@@ -142,6 +146,25 @@ enum MarkdownParser {
             let dashes = cell.trimmingCharacters(in: CharacterSet(charactersIn: ":"))
             return !dashes.isEmpty && dashes.allSatisfy { $0 == "-" }
         }
+    }
+
+    /// `![alt](url)` or `![alt](url "title")` alone on its line. Inline
+    /// images inside a sentence stay text: `AttributedString` can't hold them.
+    private static func imageLine(_ line: String) -> (alt: String, url: String)? {
+        guard line.hasPrefix("!["), line.hasSuffix(")"),
+              let close = line.range(of: "](")
+        else { return nil }
+        let alt = String(line[line.index(line.startIndex, offsetBy: 2) ..< close.lowerBound])
+        var target = line[close.upperBound ..< line.index(before: line.endIndex)]
+            .trimmingCharacters(in: .whitespaces)
+        if let space = target.firstIndex(of: " ") {
+            target = String(target[..<space])
+        }
+        if target.hasPrefix("<"), target.hasSuffix(">") {
+            target = String(target.dropFirst().dropLast())
+        }
+        guard !target.isEmpty, !alt.contains("]") else { return nil }
+        return (alt: alt, url: target)
     }
 
     private static func bulletItem(_ line: String) -> String? {
