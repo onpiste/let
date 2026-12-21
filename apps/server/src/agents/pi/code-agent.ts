@@ -7,7 +7,7 @@ import { workersAiModel } from "./model";
 /** Bound on tool-call rounds for one coding task. */
 const MAX_STEPS = 25;
 
-const SYSTEM_PROMPT = `You are a coding agent working in a Linux sandbox (Node.js 24 on Debian, internet access, working directory /workspace). Complete the task by writing and running code with your tools. Verify your work by running it. When done, reply with a short summary: what you built or changed, the file paths, and how to run it. Do not ask questions; make reasonable assumptions.`;
+const SYSTEM_PROMPT = `You are a coding agent working in a Linux sandbox (Node.js 24 on Debian slim, internet access, working directory /workspace). curl, wget and Python are not installed: make HTTP requests with Node's fetch(), or install what you need with apt-get update && apt-get install -y. Complete the task by writing and running code with your tools. Verify your work by running it. When done, reply with a short summary: what you built or changed, the file paths, and how to run it. Do not ask questions; make reasonable assumptions.`;
 
 function text(value: string) {
   return { content: [{ type: "text" as const, text: value }], details: {} };

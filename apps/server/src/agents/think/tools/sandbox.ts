@@ -13,7 +13,7 @@ export function sandboxTools(
   return {
     runCommand: tool({
       description:
-        "Run a shell command (sh) in the Linux sandbox, starting in /workspace. Files and installed packages persist across turns while the sandbox is running. Returns the exit code, stdout and stderr.",
+        "Run a shell command (sh) in the Linux sandbox, starting in /workspace. Files and installed packages persist across turns while the sandbox is running. The image is Debian slim with Node.js 24: curl, wget and Python are not installed, so make HTTP requests with node -e and fetch(), or run apt-get update && apt-get install -y <package> first. Returns the exit code, stdout and stderr.",
       inputSchema: z.object({
         command: z.string().describe("The shell command to run"),
         timeoutSeconds: z
