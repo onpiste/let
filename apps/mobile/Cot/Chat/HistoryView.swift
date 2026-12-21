@@ -68,16 +68,6 @@ struct HistoryView: View {
                     title: model.showingArchive ? "Archive" : "History",
                     onBack: model.showingArchive ? { model.showingArchive = false } : nil,
                     onSelect: model.all.isEmpty ? nil : { model.picked = [] },
-                    onNew: {
-                        Task {
-                            do {
-                                try await store.newChat()
-                                onClose()
-                            } catch {
-                                model.error = error.localizedDescription
-                            }
-                        }
-                    },
                     onClose: onClose
                 )
             }

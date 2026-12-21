@@ -296,7 +296,6 @@ export function ChatPage({
           currentId={chatId}
           startSearching={historyOpen === "search"}
           onOpen={openChat}
-          onNew={startNewChat}
           onTasks={onOpenTasks}
           onSettings={onOpenSettings}
           onClose={() => setHistoryOpen(false)}

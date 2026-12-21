@@ -15,7 +15,6 @@ struct HistoryHeader: View {
     var onBack: (() -> Void)?
     /// Starts picking several chats; nil when there is nothing to pick.
     var onSelect: (() -> Void)?
-    let onNew: () -> Void
     let onClose: () -> Void
 
     @FocusState private var focused: Bool
@@ -50,7 +49,6 @@ struct HistoryHeader: View {
             if let onSelect {
                 Button("Select", action: onSelect).font(.subheadline)
             }
-            round("square.and.pencil", label: "New chat", action: onNew)
             searchButton
             round("xmark", label: "Close", action: onClose)
         }

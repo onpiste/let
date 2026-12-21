@@ -12,7 +12,6 @@ import {
   Archive,
   Calendar,
   ChevronLeft,
-  Compose,
   Gear,
   Search,
   X
@@ -27,8 +26,8 @@ import { useHistoryActions } from "./use-history-actions";
 
 /**
  * Conversations in a drawer from the left: search them, open one, pin,
- * rename, archive, export or delete it (several at once in Select), or
- * start a new one. Pinned chats come first; archived ones wait in the
+ * rename, archive, export or delete it (several at once in Select).
+ * New chat lives in the top bar only. Pinned chats come first; archived ones wait in the
  * archive at the bottom. A chat whose reply is still running says so;
  * switching away never stops it. Scheduled tasks open from a row above the
  * chats, like the ChatGPT app's drawer; Settings sits at the foot.
@@ -39,7 +38,6 @@ export function HistoryPanel({
   currentId,
   startSearching,
   onOpen,
-  onNew,
   onTasks,
   onSettings,
   onClose
@@ -51,7 +49,6 @@ export function HistoryPanel({
   startSearching: boolean;
   /** `query`: the search that found it, to find again in the chat. */
   onOpen: (id: string, query?: string) => void;
-  onNew: () => void;
   onTasks: () => void;
   onSettings: () => void;
   onClose: () => void;
@@ -197,17 +194,6 @@ export function HistoryPanel({
               onClick={() => setPicked(new Set())}
             >
               Select
-            </button>
-            <button
-              className="icon-btn"
-              aria-label="New chat"
-              title="New chat"
-              onClick={() => {
-                onNew();
-                close();
-              }}
-            >
-              <Compose />
             </button>
             {!searchOpen && (
               <button
