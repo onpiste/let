@@ -6,7 +6,7 @@ import {
   type Attachment
 } from "../lib/attachments";
 import { errorText } from "../lib/errors";
-import type { Notice } from "./notice-toast";
+import { warning, type Notice } from "./notice-toast";
 import { useFileDrop } from "./use-file-drop";
 
 /**
@@ -29,7 +29,7 @@ export function useAttachments(onNotice: (notice: Notice) => void) {
       checkTotalSize(next);
       setAttachments(next);
     } catch (e) {
-      onNotice({ icon: "⚠️", title: "Can't attach", text: errorText(e) });
+      onNotice(warning("Can't attach", errorText(e)));
     }
   };
   // The drop listener stays put; it calls whichever attach is current.

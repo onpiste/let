@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type AgentHandle } from "../lib/assistant-rpc";
 import { errorText } from "../lib/errors";
 import type { ChatHost, OutgoingMessage } from "../lib/host";
-import type { Notice } from "./notice-toast";
+import { warning, type Notice } from "./notice-toast";
 
 /**
  * The chat switches a host asks for (ChatHost.openChat, and `newChat` on
@@ -48,11 +48,7 @@ export function useHostChat(
         setReady(outgoing);
       })
       .catch((e: unknown) =>
-        onNotice({
-          icon: "⚠️",
-          title: "Can't start a new chat",
-          text: errorText(e)
-        })
+        onNotice(warning("Can't start a new chat", errorText(e)))
       );
   }, [outgoing, agent, openNewChat, onNotice]);
 

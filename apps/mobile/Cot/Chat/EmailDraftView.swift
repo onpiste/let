@@ -11,17 +11,16 @@ struct EmailDraftView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             (Text("To ").foregroundStyle(.secondary) + Text(verbatim: text("to")))
             (Text("Subject ").foregroundStyle(.secondary) + Text(verbatim: text("subject")))
             // Model output, shown as plain text.
             Text(verbatim: text("body"))
-                .padding(.top, 6)
+                .padding(.top, Space.sm)
                 .textSelection(.enabled)
         }
         .font(.subheadline)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.systemGray4), lineWidth: 1))
     }

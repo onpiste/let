@@ -6,7 +6,7 @@ struct SignInView: View {
     @State private var working = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.md) {
             Spacer()
             Text(greeting()).font(.largeTitle.bold())
             Text("I'm Cot, your personal assistant. Sign in to continue.")
@@ -21,7 +21,7 @@ struct SignInView: View {
                     working = false
                 }
             } label: {
-                HStack {
+                HStack(spacing: Space.sm) {
                     if working {
                         ProgressView().tint(.white)
                     }
@@ -32,9 +32,9 @@ struct SignInView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .disabled(working)
-            .padding(.top, 12)
+            .padding(.top, Space.md)
             Spacer()
         }
-        .padding(24)
+        .padding(Space.xl)
     }
 }

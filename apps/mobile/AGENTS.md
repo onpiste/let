@@ -23,7 +23,8 @@ swiftlint`). Run `swiftformat .` then `swiftlint lint --strict` in this
   and `Cot/Core/User.swift` mirror it by hand, as does `DevLog.Entry` in `Cot/Core/DevLog.swift` (`LogEntry` in `logs.ts`). When you change `packages/shared` (a route, an
   `AssistantRpc` method, a settings field), update them in the same change.
 - **Layout.** `Core/` is networking and auth (no SwiftUI), `Chat/` the chat
-  protocol, reducer and views, `Settings/` the settings sheet. Views stay
+  protocol, reducer and views, `Settings/` the settings sheet, `Design/` the spacing scale and symbol
+  sizes ([docs/spacing.md](../../docs/spacing.md)). Views stay
   thin: protocol and state logic goes in a store/model that tests can drive.
 - **Chat messages stay raw JSON** (`JSONValue`) so the whole history can be
   sent back unchanged; read them through the accessors on `ChatMessage`.

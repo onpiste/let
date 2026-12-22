@@ -45,14 +45,14 @@ struct EmptyStateView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Spacer(minLength: 24)
-            VStack(spacing: 8) {
+            Spacer(minLength: Space.xl)
+            VStack(spacing: Space.sm) {
                 mark
                     .scaleEffect(shown || reduceMotion ? 1 : 0.3)
                     .rotationEffect(.degrees(shown || reduceMotion ? 0 : -120))
                     .opacity(shown ? 1 : 0)
                     .animation(entrance(0.9, delay: 0.15), value: shown)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, Space.lg)
                 Text(greeting(for: user.firstName))
                     .font(.system(.largeTitle, design: .serif, weight: .medium))
                     .modifier(FocusIn(shown: shown, still: reduceMotion))
@@ -64,11 +64,11 @@ struct EmptyStateView: View {
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            Spacer(minLength: 32)
-            VStack(alignment: .leading, spacing: 2) {
+            Spacer(minLength: Space.xxl)
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { i, item in
                     Button(action: item.action) {
-                        HStack(spacing: 14) {
+                        HStack(spacing: Space.md) {
                             Image(systemName: item.icon)
                                 .foregroundStyle(.secondary)
                                 .frame(width: 22)
@@ -77,8 +77,8 @@ struct EmptyStateView: View {
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                         }
-                        .padding(.vertical, 12)
-                        .padding(.horizontal, 10)
+                        .padding(.vertical, Space.md)
+                        .padding(.horizontal, Space.md)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -87,11 +87,11 @@ struct EmptyStateView: View {
                     .animation(entrance(0.5, delay: 0.42 + Double(i) * 0.06), value: shown)
                 }
             }
-            .padding(.bottom, 8)
+            .padding(.bottom, Space.sm)
         }
         // Fill the visible scroller so the prompts sit at its foot; less the
         // list's vertical padding, so an empty chat doesn't scroll.
-        .containerRelativeFrame(.vertical) { height, _ in height - 24 }
+        .containerRelativeFrame(.vertical) { height, _ in height - 2 * Space.md }
         .onAppear { shown = true }
     }
 

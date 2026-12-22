@@ -1,6 +1,7 @@
 import { useAgent } from "agents/react";
 import { useCallback, useEffect, useState } from "react";
 
+import { ChevronLeft } from "@cot/chat/components/icons";
 import { api } from "@cot/chat/lib/assistant-rpc";
 import { errorText } from "@cot/chat/lib/errors";
 import { ASSISTANT, type ScheduledTask } from "@cot/shared";
@@ -50,7 +51,7 @@ export function TasksPage({
       <header className="topbar">
         <div className="flex items-center gap-2">
           <button className="back-btn" onClick={onBack}>
-            ← Back
+            <ChevronLeft /> Back
           </button>
           <span className="font-semibold tracking-tight">Tasks</span>
         </div>

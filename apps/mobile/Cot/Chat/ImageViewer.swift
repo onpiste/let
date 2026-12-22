@@ -17,7 +17,7 @@ struct ImageViewer: View {
                 .scaledToFit()
                 .scaleEffect(scale * pinch)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(16)
+                .padding(Space.lg)
                 .accessibilityLabel(name)
                 .gesture(
                     MagnifyGesture()
@@ -30,12 +30,12 @@ struct ImageViewer: View {
                 .onTapGesture { dismiss() }
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.symbol)
                     .foregroundStyle(.white)
                     .frame(width: 36, height: 36)
                     .background(.white.opacity(0.15), in: Circle())
             }
-            .padding(16)
+            .padding(Space.lg)
             .accessibilityLabel("Close")
         }
         .statusBarHidden()

@@ -42,7 +42,7 @@ struct AskUserCardView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.md) {
             // Model output, shown as plain text.
             Text(verbatim: question.question)
                 .font(.subheadline.weight(.medium))
@@ -55,7 +55,7 @@ struct AskUserCardView: View {
                     optionButton(option)
                 }
                 if open {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Space.sm) {
                         TextField(question.options.isEmpty ? "Your answer" : "Something else…", text: $other)
                             .textFieldStyle(.roundedBorder)
                             .onSubmit { if ready { send(picked, other) } }
@@ -67,7 +67,7 @@ struct AskUserCardView: View {
                 }
             }
         }
-        .padding(12)
+        .padding(Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.systemGray4), lineWidth: 1))
     }
@@ -75,7 +75,7 @@ struct AskUserCardView: View {
     private func optionButton(_ option: AskUserQuestion.Option) -> some View {
         let isPicked = picked.contains(option.label)
         return Button { choose(option.label) } label: {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(verbatim: option.label)
                     .foregroundStyle(.primary)
                 if let description = option.description {
@@ -84,8 +84,8 @@ struct AskUserCardView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.horizontal, Space.md)
+            .padding(.vertical, Space.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 10))
             .overlay(

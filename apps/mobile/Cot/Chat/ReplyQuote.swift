@@ -65,7 +65,7 @@ struct QuotedMessageView: View {
     let onTap: () -> Void
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 4) {
+        VStack(alignment: .trailing, spacing: Space.xs) {
             Label(
                 quote.isAssistant ? "You replied to Cot" : "You replied",
                 systemImage: "arrowshape.turn.up.left.fill"
@@ -78,10 +78,10 @@ struct QuotedMessageView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 14)
-                    .padding(.top, 8)
+                    .padding(.horizontal, Space.lg)
+                    .padding(.top, Space.sm)
                     // Room for the bubble that overlaps the bottom.
-                    .padding(.bottom, 22)
+                    .padding(.bottom, Space.xl)
                     .background(
                         Color(.secondarySystemBackground).opacity(0.6),
                         in: RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -100,11 +100,11 @@ struct ReplyPreview: View {
     let onCancel: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: Space.sm) {
             RoundedRectangle(cornerRadius: 1.5)
                 .fill(Color.accentColor)
                 .frame(width: 3)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(quote.isAssistant ? "Replying to Cot" : "Replying to you")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
@@ -118,13 +118,13 @@ struct ReplyPreview: View {
                 Image(systemName: "xmark")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .frame(width: 26, height: 26)
+                    .frame(width: 28, height: 28)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Cancel reply")
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(8)
+        .padding(Space.sm)
         .background(
             Color(.secondarySystemBackground),
             in: RoundedRectangle(cornerRadius: 10, style: .continuous)

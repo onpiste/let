@@ -12,7 +12,7 @@ struct CodeBlockView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            HStack(spacing: Space.sm) {
                 Text(language?.isEmpty == false ? language ?? "" : "code")
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
@@ -28,14 +28,14 @@ struct CodeBlockView: View {
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(copied ? "Copied" : "Copy code")
             }
-            .padding(.leading, 12)
-            .padding(.trailing, 4)
-            .padding(.top, 4)
+            .padding(.leading, Space.md)
+            .padding(.trailing, Space.xs)
+            .padding(.top, Space.xs)
             ScrollView(.horizontal, showsIndicators: false) {
                 Text(text)
                     .font(.system(.footnote, design: .monospaced))
-                    .padding([.horizontal, .bottom], 12)
-                    .padding(.top, 2)
+                    .padding([.horizontal, .bottom], Space.md)
+                    .padding(.top, Space.xxs)
             }
         }
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))

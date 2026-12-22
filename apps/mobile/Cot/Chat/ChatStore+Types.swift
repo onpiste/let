@@ -6,8 +6,23 @@ extension ChatStore {
     enum Status { case ready, submitted, streaming }
 
     struct Notice: Identifiable, Equatable {
+        /// What it is about, which picks its icon (`NOTICE_ICONS` in
+        /// notice-toast.tsx).
+        enum Kind {
+            case reminder, research, email, warning
+
+            var symbol: String {
+                switch self {
+                case .reminder: "clock"
+                case .research: "magnifyingglass"
+                case .email: "envelope"
+                case .warning: "exclamationmark.triangle"
+                }
+            }
+        }
+
         let id = UUID()
-        let icon: String
+        let kind: Kind
         let title: String
         let text: String
         /// A new email's id: tapping the banner opens it in the inbox.

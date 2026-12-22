@@ -42,13 +42,13 @@ struct ComposerView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.sm) {
             if let replyTo {
                 ReplyPreview(quote: replyTo, onCancel: onCancelReply)
             }
             if !attachments.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Space.sm) {
                         ForEach(attachments) { attachment in
                             AttachmentTileView(
                                 name: attachment.name,
@@ -62,8 +62,8 @@ struct ComposerView: View {
                         }
                     }
                     // Room for the remove buttons that overhang each tile.
-                    .padding(.top, 6)
-                    .padding(.trailing, 6)
+                    .padding(.top, Space.sm)
+                    .padding(.trailing, Space.sm)
                 }
             }
             if voice.state != .idle {
@@ -73,7 +73,7 @@ struct ComposerView: View {
             } else {
                 // The plus lives inside the field, as in Muse; the padding
                 // keeps a single line comfortably tall.
-                HStack(alignment: .bottom, spacing: 8) {
+                HStack(alignment: .bottom, spacing: Space.sm) {
                     Menu {
                         // Screenshots and copied images attach from here
                         // (the web takes them as a paste into the box).
@@ -87,7 +87,7 @@ struct ComposerView: View {
                         }
                     } label: {
                         Image(systemName: "plus")
-                            .font(.system(size: 17, weight: .medium))
+                            .font(.symbol)
                             // A plain grey: `.secondary` in a button derives
                             // from the tint and came out blue.
                             .foregroundStyle(Color.secondary)
@@ -99,7 +99,8 @@ struct ComposerView: View {
                     TextField("Message Cot…", text: $text, axis: .vertical)
                         .lineLimit(1 ... 6)
                         .focused($focused)
-                        .padding(.vertical, 5)
+                        // One line sits centred on the 32pt buttons.
+                        .padding(.vertical, 5) // spacing-ok: (32pt button - 22pt line) / 2
                         .onKeyPress(.upArrow) {
                             text.isEmpty && onEditLast() ? .handled : .ignored
                         }
@@ -112,22 +113,21 @@ struct ComposerView: View {
 
                     trailingButton
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 10)
+                .padding(Space.md)
                 // Filled with a hairline outline, as in iMessage.
                 .background(
                     Color(.secondarySystemBackground),
-                    in: RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    in: RoundedRectangle(cornerRadius: 28, style: .continuous)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
                         .strokeBorder(Color(.systemGray4), lineWidth: 1)
                 )
             }
         }
         // Same inset as the message list (ChatView.swift).
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, Space.page)
+        .padding(.vertical, Space.sm)
         // No bar behind the controls, like iMessage: the page background
         // shows through, so the keyboard's rounded corners reveal the same colour.
         .fileImporter(
@@ -188,7 +188,7 @@ struct ComposerView: View {
                 }
             } label: {
                 Image(systemName: stopping ? "stop.circle.fill" : "arrow.up.circle.fill")
-                    .font(.system(size: 32))
+                    .font(.symbolButton)
                     .symbolRenderingMode(.hierarchical)
                     .frame(width: 32, height: 32)
             }
@@ -198,7 +198,7 @@ struct ComposerView: View {
                 voice.start(onError: onError)
             } label: {
                 Image(systemName: "mic")
-                    .font(.system(size: 16))
+                    .font(.symbol)
                     .foregroundStyle(Color.secondary)
                     .frame(width: 32, height: 32)
                     // Filled like the web's `.mic-btn`.

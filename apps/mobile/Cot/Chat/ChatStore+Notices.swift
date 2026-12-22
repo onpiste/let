@@ -8,12 +8,12 @@ extension ChatStore {
         switch frame["type"]?.string {
         case "reminder":
             if let text = frame["description"]?.string {
-                present(Notice(icon: "⏰", title: "Reminder", text: text, path: frame["path"]?.string))
+                present(Notice(kind: .reminder, title: "Reminder", text: text, path: frame["path"]?.string))
             }
         case "research":
             if let topic = frame["topic"]?.string {
                 let title = frame["ok"]?.bool == true ? "Research ready" : "Research failed"
-                present(Notice(icon: "🔎", title: title, text: topic, path: frame["path"]?.string))
+                present(Notice(kind: .research, title: title, text: topic, path: frame["path"]?.string))
             }
         case "research-jobs":
             handleResearchJobs(frame)
@@ -29,7 +29,7 @@ extension ChatStore {
                 let detail = frame["summary"]?.string ?? subject
                 let action = category == "action"
                 present(Notice(
-                    icon: action ? "⚠️" : "📧",
+                    kind: action ? .warning : .email,
                     title: action ? "Email needs action" : "New email",
                     text: "\(sender): \(detail)",
                     emailID: frame["id"]?.number.map { Int($0) }

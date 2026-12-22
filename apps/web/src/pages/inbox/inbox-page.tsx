@@ -1,6 +1,7 @@
 import { useAgent } from "agents/react";
 import { useCallback, useEffect, useState } from "react";
 
+import { ChevronLeft } from "@cot/chat/components/icons";
 import { api } from "@cot/chat/lib/assistant-rpc";
 import { errorText } from "@cot/chat/lib/errors";
 import { parseEvent, unreadOf } from "@cot/chat/lib/inbox";
@@ -125,7 +126,7 @@ export function InboxPage({
             className="back-btn"
             onClick={() => (emailId === null ? onBack() : onOpen(null))}
           >
-            ← {emailId === null ? "Back" : "Inbox"}
+            <ChevronLeft /> {emailId === null ? "Back" : "Inbox"}
           </button>
           <span className="font-semibold tracking-tight">
             {emailId === null ? "Inbox" : ""}

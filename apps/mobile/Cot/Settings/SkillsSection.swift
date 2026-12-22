@@ -13,7 +13,7 @@ struct SkillsSection: View {
                 Text("No skills yet.").foregroundStyle(.secondary)
             }
             ForEach(model.skills) { skill in
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(skill.name).font(.body.weight(.medium))
                     Text(skill.description).font(.footnote).foregroundStyle(.secondary)
                 }

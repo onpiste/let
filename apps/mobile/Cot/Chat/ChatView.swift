@@ -91,10 +91,10 @@ struct ChatView: View {
                                 ],
                                 startPoint: .top, endPoint: .bottom
                             )
-                            .frame(height: 20)
+                            .frame(height: Space.xl)
                             Color(.systemBackground)
                         }
-                        .padding(.top, -20)
+                        .padding(.top, -Space.xl)
                         .ignoresSafeArea(edges: .bottom)
                     }
                 }
@@ -216,8 +216,8 @@ struct ChatView: View {
                 onSuggestion: send,
                 onContinue: { store.openChat($0) }
             )
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.horizontal, Space.page)
+            .padding(.vertical, Space.md)
         }
         .scrollDismissesKeyboard(.interactively)
         .background { HomeGlow().ignoresSafeArea() }
@@ -230,9 +230,9 @@ struct ChatView: View {
             // of rows it hasn't drawn, and every scroll to the end (a send,
             // the typing dots, a reply starting) landed by that guess, past
             // the content in a long chat, blank until the rows were measured.
-            VStack(alignment: .leading, spacing: 32) {
+            VStack(alignment: .leading, spacing: Space.turn) {
                 ForEach(ChatRow.rows(store.messages), id: \.message.id) { row in
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: Space.lg) {
                         if let sent = row.message.createdAt, let before = row.previous,
                            sent.timeIntervalSince(before) >= 15 * 60
                         {
@@ -263,8 +263,8 @@ struct ChatView: View {
                     }
                     .onDisappear { endVisible = false }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.horizontal, Space.page)
+            .padding(.vertical, Space.md)
             // Artifact cards step through other versions in the chat.
             .environment(\.artifactHistory, Artifact.history(in: store.messages))
         }
@@ -330,7 +330,7 @@ struct ChatView: View {
                         scrollToEnd(animated: true)
                     } label: {
                         Image(systemName: "arrow.down")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.symbol)
                             .frame(width: 36, height: 36)
                             .background(.regularMaterial, in: Circle())
                             .overlay(Circle().strokeBorder(
@@ -339,7 +339,7 @@ struct ChatView: View {
                             ))
                     }
                     .buttonStyle(.plain)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, Space.sm)
                     .transition(.scale.combined(with: .opacity))
                     .accessibilityLabel("Scroll to latest")
                 }
@@ -355,7 +355,7 @@ struct ChatView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.sm) {
                 Button("History", systemImage: "clock") { showHistory = true }
                     .labelStyle(.iconOnly)
                     .keyboardShortcut("k", modifiers: .command)

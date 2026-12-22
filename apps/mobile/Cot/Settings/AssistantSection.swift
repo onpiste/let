@@ -20,7 +20,7 @@ struct AssistantSection: View {
     var body: some View {
         // The same rows, in the same order, as persona-fields.tsx.
         Section {
-            HStack(spacing: 12) {
+            HStack(spacing: Space.md) {
                 TextField("✦", text: $avatar)
                     .font(.title2)
                     .multilineTextAlignment(.center)
@@ -41,8 +41,8 @@ struct AssistantSection: View {
             TextField("Language (auto mirrors yours)", text: $language)
                 .textInputAutocapitalization(.never)
             // Mirrors the Persona field in assistant-settings.tsx.
-            VStack(alignment: .leading) {
-                HStack {
+            VStack(alignment: .leading, spacing: Space.sm) {
+                HStack(spacing: Space.sm) {
                     Text("Persona").font(.footnote).foregroundStyle(.secondary)
                     Spacer()
                     if persona.trimmingCharacters(in: .whitespacesAndNewlines) != Persona.defaultText {
@@ -59,7 +59,7 @@ struct AssistantSection: View {
                         }
                     }
             }
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: Space.sm) {
                 Text("Instructions").font(.footnote).foregroundStyle(.secondary)
                 TextEditor(text: $instructions).frame(minHeight: 90)
             }
@@ -106,7 +106,7 @@ struct AssistantSection: View {
                     .autocorrectionDisabled()
             }
             ForEach(Providers.all.filter(\.needsKey)) { info in
-                HStack {
+                HStack(spacing: Space.sm) {
                     Text("\(info.label) key")
                     SecureField(
                         settings.apiKeys[info.id].map { "••••\($0.last4)" } ?? "Not set",

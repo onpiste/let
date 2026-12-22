@@ -29,7 +29,7 @@ import { EmptyState } from "./empty-state";
 import { FindBar } from "./find-bar";
 import { MessageList } from "./message-list";
 import { hasVisibleContent } from "./message-text";
-import type { Notice } from "./notice-toast";
+import { warning, type Notice } from "./notice-toast";
 import { QueuedList } from "./queued-list";
 import { ReplyError } from "./reply-error";
 import { ResearchList } from "./research-list";
@@ -235,7 +235,7 @@ export function ChatPane({
       .then((out) => dispatch(out, quote))
       .catch((e: unknown) => {
         setInput(t);
-        onNotice({ icon: "⚠️", title: "Can't send", text: errorText(e) });
+        onNotice(warning("Can't send", errorText(e)));
       });
   };
 
@@ -330,7 +330,7 @@ export function ChatPane({
         onChange={setInput}
         onAttach={(files) => void attach(files)}
         onPhoto={(file) => void attach([file], shrinkPhoto)}
-        onError={(text) => onNotice({ icon: "⚠️", title: "Voice input", text })}
+        onError={(text) => onNotice(warning("Voice input", text))}
         onRemoveAttachment={(i) =>
           setAttachments(attachments.filter((_, j) => j !== i))
         }

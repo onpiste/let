@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Plus } from "../components/icons";
+import { Camera, FileIcon, Plus } from "../components/icons";
 
 const ACCEPT =
   "text/*,image/*,application/pdf,.md,.csv,.json,.yaml,.yml,.log,.py,.js,.ts,.tsx,.go,.rs,.java,.sql";
@@ -87,14 +87,14 @@ export function AttachMenu({
             role="menuitem"
             onClick={() => pick(fileRef.current)}
           >
-            📄 Choose file
+            <FileIcon /> Choose file
           </button>
           <button
             type="button"
             role="menuitem"
             onClick={() => pick(cameraRef.current)}
           >
-            📷 Take photo
+            <Camera /> Take photo
           </button>
         </div>
       )}

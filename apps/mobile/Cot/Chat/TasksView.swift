@@ -24,8 +24,8 @@ struct TasksView: View {
                 ForEach(tasks ?? []) { task in
                     // Folded to title and time; tap for the details and
                     // buttons, as on the web (task-card.tsx).
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: Space.sm) {
+                        HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                             Text(task.title).fontWeight(.semibold).lineLimit(1)
                             Spacer()
                             Text(task.timeText).font(.caption).foregroundStyle(.secondary)
@@ -38,7 +38,7 @@ struct TasksView: View {
                                 Text(task.scheduleText).font(.caption).foregroundStyle(.secondary)
                             }
                             .opacity(task.paused ? 0.6 : 1)
-                            HStack(spacing: 20) {
+                            HStack(spacing: Space.lg) {
                                 Button("Edit") {
                                     onEdit("Change the task \"\(task.title)\" (id \(task.id)): ")
                                     dismiss()
@@ -48,7 +48,7 @@ struct TasksView: View {
                             }
                             .font(.subheadline)
                             .buttonStyle(.borderless)
-                            .padding(.top, 2)
+                            .padding(.top, Space.xxs)
                         }
                     }
                     .contentShape(Rectangle())

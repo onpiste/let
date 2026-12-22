@@ -36,7 +36,7 @@ struct SettingsView: View {
                     EmailSection(model: model)
                 } else {
                     Section {
-                        HStack {
+                        HStack(spacing: Space.sm) {
                             ProgressView()
                             Text(model.connected ? "Loading…" : "Connecting…")
                                 .foregroundStyle(.secondary)

@@ -18,7 +18,7 @@ struct McpSection: View {
                 Text("No servers yet.").foregroundStyle(.secondary)
             }
             ForEach(servers, id: \.key) { id, server in
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(server.name).font(.body.weight(.medium))
                     Text(server.serverURL).font(.footnote).foregroundStyle(.secondary)
                     Text(status(server, id: id))

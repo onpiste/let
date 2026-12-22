@@ -5,7 +5,7 @@ struct MarkdownView: View {
     let source: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.block) {
             ForEach(Array(MarkdownParser.parse(source).enumerated()), id: \.offset) { _, block in
                 view(for: block)
             }
@@ -21,7 +21,7 @@ struct MarkdownView: View {
         case let .heading(level, text):
             Text(inline(text))
                 .font(level == 1 ? .title2.bold() : level == 2 ? .title3.bold() : .headline)
-                .padding(.top, 4)
+                .padding(.top, Space.xs)
         case let .code(language, text):
             CodeBlockView(language: language, text: text)
         case let .bullets(items):
@@ -31,7 +31,7 @@ struct MarkdownView: View {
         case let .quote(text):
             Text(inline(text))
                 .foregroundStyle(.secondary)
-                .padding(.leading, 10)
+                .padding(.leading, Space.md)
                 .overlay(alignment: .leading) {
                     Rectangle().fill(Color(.separator)).frame(width: 3)
                 }
@@ -47,7 +47,7 @@ struct MarkdownView: View {
     private func table(header: [String], rows: [[String]]) -> some View {
         let columns = header.count
         return ScrollView(.horizontal, showsIndicators: false) {
-            Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
+            Grid(alignment: .leading, horizontalSpacing: Space.lg, verticalSpacing: Space.sm) {
                 GridRow {
                     ForEach(0 ..< columns, id: \.self) { column in
                         Text(inline(header[column])).bold()
@@ -63,15 +63,15 @@ struct MarkdownView: View {
                     }
                 }
             }
-            .padding(12)
+            .padding(Space.md)
         }
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
     }
 
     private func list(_ items: [String], marker: @escaping (Int) -> String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                     Text(marker(index)).foregroundStyle(.secondary)
                     Text(inline(item))
                 }

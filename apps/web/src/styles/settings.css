@@ -2,7 +2,10 @@
    (also used by tool approvals in the chat). */
 
 .back-btn {
-  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
   border-radius: 10px;
   color: var(--muted);
 }
@@ -15,14 +18,14 @@
 .settings {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-bottom: 48px;
+  gap: var(--space-lg);
+  padding-bottom: var(--space-3xl);
 }
 .card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px;
+  gap: var(--space-md);
+  padding: var(--space-lg);
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
@@ -34,19 +37,19 @@
 }
 /* A second heading starts a new section of the card: rule it off. */
 .card h2:not(:first-child) {
-  margin-top: 8px;
-  padding-top: 20px;
+  margin-top: var(--space-sm);
+  padding-top: var(--space-lg);
   border-top: 1px solid var(--line);
 }
 .card h3 {
-  margin-top: 4px;
+  margin-top: var(--space-xs);
   font-weight: 600;
   font-size: 14px;
 }
 .card label {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
   font-size: 14px;
 }
 .card label > span,
@@ -58,7 +61,7 @@
 .card select,
 .card textarea {
   width: 100%;
-  padding: 9px 12px;
+  padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
@@ -84,7 +87,7 @@
   display: grid;
   grid-template-columns: 96px 1fr auto;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-md);
   font-size: 14px;
 }
 .key-row input {
@@ -94,10 +97,10 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: var(--space-md);
 }
 .primary-btn {
-  padding: 8px 16px;
+  padding: var(--space-sm) var(--space-lg);
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-text);
@@ -134,14 +137,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
   border-top: 1px solid var(--line);
   min-width: 0;
 }
 /* Lines go between rows, not between a heading and its first row. */
 .list li:first-child {
-  padding-top: 4px;
+  padding-top: var(--space-xs);
   border-top: 0;
 }
 .list li > div:first-child {
@@ -150,7 +153,7 @@
 }
 .pill {
   display: inline-block;
-  padding: 1px 8px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 999px;
   background: var(--user-bubble);
   color: var(--muted);
@@ -166,12 +169,12 @@
 }
 .stack-form {
   display: grid;
-  gap: 8px;
+  gap: var(--space-sm);
 }
 .inline-form {
   display: grid;
   grid-template-columns: auto 1fr 2fr auto;
-  gap: 8px;
+  gap: var(--space-sm);
 }
 .inline-form.two {
   grid-template-columns: 1fr auto;
@@ -184,7 +187,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-md);
 }
 @media (max-width: 560px) {
   .inline-form {
@@ -197,7 +200,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-md);
   cursor: pointer;
   list-style: none;
 }
@@ -216,8 +219,8 @@
 .task-detail {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
 }
 .task-text {
   white-space: pre-wrap;
@@ -228,12 +231,12 @@
   opacity: 0.6;
 }
 .task .actions {
-  margin-top: 4px;
+  margin-top: var(--space-xs);
 }
 
 /* A highlighted note inside a card, e.g. an email from an unknown sender. */
 .callout {
-  padding: 10px 12px;
+  padding: var(--space-md);
   border-radius: 10px;
   font-size: 14px;
 }
@@ -245,7 +248,7 @@
 /* Avatar and name side by side; the avatar box fits one emoji or initials. */
 .persona-row {
   display: flex;
-  gap: 12px;
+  gap: var(--space-md);
 }
 .persona-row .grow {
   flex: 1;

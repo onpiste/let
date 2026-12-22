@@ -9,12 +9,11 @@ struct LinkPreviewList: View {
 
     var body: some View {
         if !links.isEmpty {
-            VStack(alignment: alignment, spacing: 6) {
+            VStack(alignment: alignment, spacing: Space.sm) {
                 ForEach(links, id: \.self) { link in
                     LinkPreviewLoaderView(link: link)
                 }
             }
-            .padding(.top, 2)
         }
     }
 }
@@ -74,8 +73,8 @@ private struct LinkPreviewCard: View {
                         }
                         .clipped()
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    HStack(spacing: Space.sm) {
                         if let icon = preview.icon.flatMap(URL.init(string:)) {
                             AsyncImage(url: icon) { phase in
                                 phase.image?.resizable().scaledToFit()
@@ -101,8 +100,7 @@ private struct LinkPreviewCard: View {
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
+                .padding(Space.md)
             }
             .frame(maxWidth: 320)
             .background(Color(.systemBackground))

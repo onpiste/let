@@ -10,8 +10,8 @@ struct ArtifactBody: View {
         if artifact.kind == .markdown {
             ScrollView {
                 MarkdownView(source: artifact.content)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, Space.lg)
+                    .padding(.vertical, Space.sm)
             }
         } else {
             ArtifactWebView(artifact: artifact)

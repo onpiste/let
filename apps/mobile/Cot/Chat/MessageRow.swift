@@ -49,7 +49,7 @@ struct MessageRow: View {
     var body: some View {
         content
             .swipeToReply(editing || quote == nil ? nil : reply)
-            .padding(found ? 6 : 0)
+            .padding(found ? Space.sm : 0)
             .overlay {
                 if found {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -72,13 +72,13 @@ struct MessageRow: View {
                 onCancel: { editing = false }
             )
             .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.leading, 48)
+            .padding(.leading, Space.xxxl)
         } else if message.isUser {
-            VStack(alignment: .trailing, spacing: 4) {
+            VStack(alignment: .trailing, spacing: Space.xs) {
                 if let replyTo = message.replyTo {
                     // The bubble below overlaps the quote's bottom edge.
                     QuotedMessageView(quote: replyTo) { onShowMessage(replyTo.id) }
-                        .padding(.bottom, -18)
+                        .padding(.bottom, -(Space.xs + Space.lg))
                 }
                 ForEach(Array(message.attachmentPreviews.enumerated()), id: \.offset) { _, file in
                     AttachmentTileView(
@@ -92,8 +92,8 @@ struct MessageRow: View {
                 }
                 if !message.plainText.isEmpty {
                     Text(message.plainText)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
+                        .padding(.horizontal, Space.lg)
+                        .padding(.vertical, Space.sm)
                         .foregroundStyle(.primary)
                         .background(
                             Color.userBubble,
@@ -113,9 +113,9 @@ struct MessageRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.leading, 48)
+            .padding(.leading, Space.xxxl)
         } else {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.block) {
                 ForEach(message.items) { item in
                     switch item {
                     case let .text(_, text):
@@ -155,8 +155,8 @@ struct MessageRow: View {
                         Label("Continue", systemImage: "chevron.right")
                             .labelStyle(.titleAndIcon)
                             .font(.footnote.weight(.medium))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
+                            .padding(.horizontal, Space.md)
+                            .padding(.vertical, Space.xs)
                             .overlay(Capsule().strokeBorder(Color(.systemGray4), lineWidth: 1))
                     }
                     .buttonStyle(.plain)
@@ -220,14 +220,14 @@ private struct ReasoningView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 4)
+                .padding(.top, Space.sm)
         } label: {
             // Text only, matching the web `thinking.tsx` summary.
             Text(streaming ? "Thinking…" : "Thought")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 // Lines up with the tool chips' labels, past their 8pt dot.
-                .padding(.leading, 16)
+                .padding(.leading, Space.lg)
         }
         // Grey label and chevron, not the accent (web: `thinking.tsx`).
         .tint(Color.secondary)
@@ -262,10 +262,10 @@ private struct MessageEditView: View {
     }
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 8) {
+        VStack(alignment: .trailing, spacing: Space.sm) {
             if !kept.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Space.sm) {
                         ForEach(kept, id: \.self) { index in
                             AttachmentTileView(
                                 name: files[index], image: nil,
@@ -273,14 +273,14 @@ private struct MessageEditView: View {
                             )
                         }
                     }
-                    .padding(.top, 6)
-                    .padding(.trailing, 6)
+                    .padding(.top, Space.sm)
+                    .padding(.trailing, Space.sm)
                 }
             }
             TextField("Edit message", text: $value, axis: .vertical)
                 .lineLimit(2 ... 8)
                 .focused($focused)
-            HStack(spacing: 12) {
+            HStack(spacing: Space.md) {
                 Button("Cancel", action: onCancel)
                 Button("Send") {
                     onSave(value, kept.count == files.count ? nil : kept)
@@ -290,8 +290,7 @@ private struct MessageEditView: View {
             }
             .font(.subheadline)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(Space.md)
         .background(
             Color(.secondarySystemBackground),
             in: RoundedRectangle(cornerRadius: 18, style: .continuous)

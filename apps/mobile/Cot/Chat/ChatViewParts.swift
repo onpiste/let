@@ -43,7 +43,7 @@ struct TimeDivider: View {
 /// Three dots while waiting for the assistant's first token.
 struct TypingDots: View {
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: Space.xs) {
             ForEach(0 ..< 3, id: \.self) { index in
                 Circle()
                     .fill(.secondary)
@@ -55,7 +55,7 @@ struct TypingDots: View {
                     }
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, Space.sm)
     }
 }
 
@@ -67,18 +67,21 @@ struct NoticeBanner: View {
     let onTap: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text(notice.icon)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .top, spacing: Space.md) {
+            Image(systemName: notice.kind.symbol)
+                .font(.subheadline)
+                .foregroundStyle(notice.kind == .warning ? Color.orange : .secondary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(notice.title).font(.subheadline.weight(.semibold))
                 Text(notice.text).font(.footnote).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
-        .padding(12)
+        .padding(Space.md)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .padding(.horizontal, 16)
-        .padding(.top, 4)
+        .padding(.horizontal, Space.page)
+        .padding(.top, Space.xs)
         .transition(.move(edge: .top).combined(with: .opacity))
         .onTapGesture(perform: onTap)
         .task(id: notice.id) {
@@ -176,7 +179,7 @@ struct ReplyErrorView: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
             (Text("The reply failed. ").bold() + Text(text))
                 .font(.footnote)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -193,7 +196,7 @@ struct ReplyErrorView: View {
             .foregroundStyle(.secondary)
             .accessibilityLabel("Dismiss")
         }
-        .padding(12)
+        .padding(Space.md)
         .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)

@@ -22,7 +22,7 @@ import { setUpWebPush } from "../lib/web-push";
 import { ChatLoading } from "./chat-loading";
 import { ChatPane } from "./chat-pane";
 import { HistoryPanel } from "./history-panel";
-import { NoticeToast, type Notice } from "./notice-toast";
+import { NoticeToast, warning, type Notice } from "./notice-toast";
 import { mcpToolLabels } from "./tool-chip";
 import { TopBar } from "./topbar";
 import { useBrowserStatus } from "./use-browser-status";
@@ -84,7 +84,7 @@ export function ChatPage({
   // Every warning the user sees is also a log line, so a report like "it
   // said X" can be found later.
   useEffect(() => {
-    if (toast?.icon === "⚠️") {
+    if (toast?.kind === "warning") {
       devLog.warn("notice", toast.title, { text: toast.text });
     }
   }, [toast]);
@@ -138,7 +138,7 @@ export function ChatPage({
               : undefined;
           if (data.type === "reminder" && data.description) {
             setToast({
-              icon: "⏰",
+              kind: "reminder",
               title: "Reminder",
               text: data.description,
               chat
@@ -147,7 +147,7 @@ export function ChatPage({
           }
           if (data.type === "research" && data.topic) {
             const title = data.ok ? "Research ready" : "Research failed";
-            setToast({ icon: "🔎", title, text: data.topic, chat });
+            setToast({ kind: "research", title, text: data.topic, chat });
             notify(`Cot: ${title.toLowerCase()}`, data.topic);
           }
           // Spam the assistant sorted out stays in the inbox without a toast.
@@ -162,7 +162,7 @@ export function ChatPage({
             const text = `${sender}: ${data.summary ?? data.subject}`;
             const action = data.category === "action";
             setToast({
-              icon: action ? "⚠️" : "📧",
+              kind: action ? "warning" : "email",
               title: action ? "Email needs action" : "New email",
               text,
               emailId: typeof data.id === "number" ? data.id : undefined
@@ -214,7 +214,7 @@ export function ChatPage({
       .currentChat()
       .then(setChatId)
       .catch((e: unknown) =>
-        setToast({ icon: "⚠️", title: "Can't open chat", text: errorText(e) })
+        setToast(warning("Can't open chat", errorText(e)))
       );
   }, [agent]);
   useEffect(() => {
@@ -239,11 +239,7 @@ export function ChatPage({
       .newChat()
       .then(openNewChat)
       .catch((e: unknown) =>
-        setToast({
-          icon: "⚠️",
-          title: "Can't start a new chat",
-          text: errorText(e)
-        })
+        setToast(warning("Can't start a new chat", errorText(e)))
       );
 
   /** A chat from the history; from a search, its words are found in it. */

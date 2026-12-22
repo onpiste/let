@@ -16,20 +16,20 @@ struct VoiceBarView: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.sm) {
             Button {
                 voice.cancel()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .semibold))
-                    .frame(width: 34, height: 40)
+                    .font(.symbol)
+                    .frame(width: 36, height: 40)
             }
             .disabled(!recording)
             .accessibilityLabel("Cancel recording")
 
-            HStack(spacing: 10) {
+            HStack(spacing: Space.md) {
                 if recording {
-                    HStack(spacing: 3) {
+                    HStack(spacing: Space.xxs) {
                         ForEach(voice.levels.indices, id: \.self) { index in
                             Capsule()
                                 .fill(Color.accentColor)
@@ -48,7 +48,7 @@ struct VoiceBarView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, Space.md)
             .frame(minHeight: 40)
             .background(
                 Color(.secondarySystemBackground),
@@ -57,7 +57,7 @@ struct VoiceBarView: View {
 
             Button(action: onConfirm) {
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 34))
+                    .font(.symbolButton)
                     .symbolRenderingMode(.hierarchical)
             }
             .disabled(!recording)

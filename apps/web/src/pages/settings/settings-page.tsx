@@ -2,6 +2,7 @@ import type { MCPServersState } from "agents";
 import { useAgent } from "agents/react";
 import { useCallback, useState } from "react";
 
+import { ChevronLeft } from "@cot/chat/components/icons";
 import { ASSISTANT, type User } from "@cot/shared";
 
 import { AccountSettings } from "./account-settings";
@@ -40,7 +41,7 @@ export function SettingsPage({
       <header className="topbar">
         <div className="flex items-center gap-2">
           <button className="back-btn" onClick={onBack}>
-            ← Back
+            <ChevronLeft /> Back
           </button>
           <span className="font-semibold tracking-tight">Settings</span>
         </div>

@@ -24,14 +24,14 @@ struct HistoryRowView: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 10) {
+            HStack(spacing: Space.md) {
                 if let picked {
                     Image(systemName: picked ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(picked ? Color.accentColor : .secondary)
                 }
                 // Title and time on one line, the title giving way.
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                         if unread {
                             Circle()
                                 .fill(Color.accentColor)
@@ -40,7 +40,13 @@ struct HistoryRowView: View {
                                 .accessibilityLabel("Unread")
                         }
                         // Where scheduled tasks run, apart from the user's chats.
-                        Text(chat.tasks ? "⏰ \(chat.title)" : chat.title)
+                        if chat.tasks {
+                            Image(systemName: "calendar")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .accessibilityLabel("Scheduled tasks")
+                        }
+                        Text(chat.title)
                             .font(.subheadline)
                             .fontWeight(current || unread ? .semibold : .regular)
                             .lineLimit(1)
@@ -60,8 +66,8 @@ struct HistoryRowView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
+            .padding(.horizontal, Space.page)
+            .padding(.vertical, Space.md)
             .contentShape(Rectangle())
         }
         .foregroundStyle(.primary)

@@ -14,7 +14,7 @@ struct EmailSection: View {
                 if let address = status.address {
                     LabeledContent("Address", value: address)
                 }
-                HStack {
+                HStack(spacing: Space.sm) {
                     TextField("Address name", text: $alias)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -23,7 +23,7 @@ struct EmailSection: View {
                         .disabled(alias.isEmpty || alias == status.alias || model.busy)
                 }
                 Toggle("Accept mail from anyone", isOn: $acceptFromAnyone)
-                VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: Space.sm) {
                     Text("Trusted senders").font(.footnote).foregroundStyle(.secondary)
                     TextEditor(text: $senders)
                         .frame(minHeight: 70)

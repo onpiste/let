@@ -11,15 +11,14 @@ struct ToolDetailView: View {
     let call: ToolCall
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.sm) {
             content
             if let error = call.errorText, !error.isEmpty {
                 block(Text(verbatim: error).foregroundStyle(.red))
             }
         }
         .font(.caption)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.systemGray4), lineWidth: 1))
     }
@@ -86,8 +85,8 @@ struct ToolDetailView: View {
                 .font(.caption.monospaced())
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Space.md)
+                .padding(.vertical, Space.sm)
         }
         .frame(maxHeight: 320)
         .fixedSize(horizontal: false, vertical: true)
