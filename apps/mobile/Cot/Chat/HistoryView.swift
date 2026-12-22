@@ -5,7 +5,7 @@ import SwiftUI
 /// in Select), or start a new one. Pinned chats come first; archived ones
 /// wait in the archive at the bottom. A chat whose reply is still running
 /// says so; switching away never stops it, and the chat scheduled tasks run
-/// in has a ⏰. Scheduled tasks open from a row above the chats; Settings
+/// in has a calendar icon. Scheduled tasks open from a row above the chats; Settings
 /// sits at the foot of the drawer. Mirrors `history-panel.tsx`.
 struct HistoryView: View {
     let store: ChatStore
@@ -73,16 +73,16 @@ struct HistoryView: View {
             }
             list
             if let text = model.undoText {
-                HStack {
+                HStack(spacing: Space.sm) {
                     Text(text)
                     Spacer()
                     Button("Undo", action: model.undo).fontWeight(.semibold)
                 }
                 .font(.subheadline)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .padding(.horizontal, Space.page)
+                .padding(.vertical, Space.md)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .padding(12)
+                .padding(Space.md)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             footer
@@ -135,7 +135,7 @@ struct HistoryView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.vertical, 6)
+                .padding(.vertical, Space.sm)
                 .listRowSeparator(.hidden)
             }
             if let error = model.error {
@@ -247,8 +247,8 @@ struct HistoryView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.horizontal, Space.page)
+            .padding(.vertical, Space.md)
         }
     }
 
@@ -261,7 +261,7 @@ struct HistoryView: View {
     /// The header while selecting (history-select-bar.tsx).
     private func selectBar(_ picked: Set<String>) -> some View {
         let chosen = model.all.filter { picked.contains($0.id) }
-        return HStack(spacing: 16) {
+        return HStack(spacing: Space.lg) {
             Text(chosen.isEmpty ? "Select chats" : "\(chosen.count) selected").font(.headline)
             Spacer()
             Button(model.showingArchive ? "Unarchive" : "Archive") {
@@ -277,8 +277,8 @@ struct HistoryView: View {
             Button("Done") { model.picked = nil }.fontWeight(.semibold)
         }
         .font(.subheadline)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
+        .padding(.horizontal, Space.page)
+        .padding(.vertical, Space.md)
     }
 
     private func openSearch() {

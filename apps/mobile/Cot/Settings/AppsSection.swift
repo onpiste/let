@@ -36,8 +36,8 @@ private struct AppRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Space.md) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(app.name).font(.body.weight(.medium))
                 if app.connected {
                     Label("connected", systemImage: "checkmark.circle.fill")

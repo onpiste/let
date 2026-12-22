@@ -25,7 +25,7 @@ struct AccountSection: View {
             Button {
                 Task { await download() }
             } label: {
-                HStack {
+                HStack(spacing: Space.sm) {
                     Text("Download my data")
                     if exporting {
                         Spacer()

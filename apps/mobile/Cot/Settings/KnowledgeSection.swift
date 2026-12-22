@@ -67,9 +67,9 @@ struct KnowledgeSection: View {
     }
 
     private func row(_ doc: KnowledgeDoc) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             Text(doc.name).font(.body.weight(.medium))
-            HStack(spacing: 6) {
+            HStack(spacing: Space.sm) {
                 StatusPill(status: doc.status)
                 if let size = doc.size {
                     Text(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
@@ -106,8 +106,8 @@ private struct StatusPill: View {
         }
         Text(label)
             .font(.caption)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 1)
+            .padding(.horizontal, Space.sm)
+            .padding(.vertical, Space.xxs)
             .foregroundStyle(color)
             .background(color.opacity(0.15), in: Capsule())
     }

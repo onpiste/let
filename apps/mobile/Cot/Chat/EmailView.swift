@@ -14,7 +14,7 @@ struct EmailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.md) {
                 if let error {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
@@ -22,7 +22,7 @@ struct EmailView: View {
                     content(email)
                 }
             }
-            .padding(16)
+            .padding(Space.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .overlay {
@@ -45,17 +45,17 @@ struct EmailView: View {
                 .font(.footnote).foregroundStyle(.red)
         }
         if let summary = email.summary {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.sm) {
                 if let label = email.categoryLabel {
                     CategoryPill(label: label, action: email.category == "action")
                 }
                 Text(summary).font(.subheadline)
             }
-            .padding(10)
+            .padding(Space.md)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
         }
-        HStack(spacing: 16) {
+        HStack(spacing: Space.lg) {
             Button(email.archived ? "Move to inbox" : "Archive") {
                 Task { await archive(email) }
             }

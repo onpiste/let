@@ -21,14 +21,14 @@
   display: flex;
   justify-content: center;
   min-height: 36px;
-  padding: 4px 12px 0;
+  padding: var(--space-xs) var(--space-md) 0;
 }
 .find-bar {
   display: flex;
   width: min(100%, 520px);
   align-items: center;
-  gap: 4px;
-  padding: 2px 4px 2px 12px;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-md);
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
@@ -98,7 +98,7 @@
 }
 .history-rename {
   width: 100%;
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--accent);
   border-radius: 10px;
   background: var(--surface);
@@ -106,7 +106,7 @@
   font-size: 14px;
 }
 .history-check {
-  margin-right: 8px;
+  margin-right: var(--space-sm);
   pointer-events: none;
 }
 .history li.picked {
@@ -114,16 +114,16 @@
 }
 .history-pin {
   display: inline-flex;
-  margin-right: 4px;
+  margin-right: var(--space-xs);
   color: var(--muted);
   vertical-align: -1px;
 }
 .history-archive-link {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 8px 10px;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
   border-radius: 10px;
   color: var(--muted);
   font-size: 14px;
@@ -136,17 +136,17 @@
 }
 /* Settings at the foot of the drawer (HistoryView.swift's footer). */
 .history-foot {
-  margin-top: 8px;
-  padding-top: 8px;
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
   border-top: 1px solid var(--line);
 }
 /* A destination row: Scheduled tasks above the chats, Settings below. */
 .history-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
   width: 100%;
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   border-radius: 10px;
   color: var(--text);
   font-size: 14px;
@@ -162,9 +162,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  padding: 10px 14px;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
   border-radius: 12px;
   background: var(--text);
   color: var(--bg);
@@ -180,9 +180,9 @@
 .reply-error {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 10px 12px;
+  gap: var(--space-sm);
+  margin-top: var(--space-turn);
+  padding: var(--space-md);
   border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
   border-radius: 12px;
   background: color-mix(in srgb, var(--danger) 8%, transparent);
@@ -192,8 +192,8 @@
 .continue-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px 12px;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
@@ -202,7 +202,7 @@
   font-weight: 500;
 }
 .continue-btn {
-  margin-top: 6px;
+  align-self: flex-start;
 }
 
 /* A native select laid over the chevron, so the menu is the system's. */

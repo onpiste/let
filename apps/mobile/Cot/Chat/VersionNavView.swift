@@ -8,7 +8,7 @@ struct VersionNavView: View {
     let onStep: (Int) -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Space.sm) {
             Button {
                 onStep(-1)
             } label: {

@@ -18,7 +18,7 @@
    scrollbar; the auto margins centre it when there is room. */
 .home-intro {
   margin: auto 0;
-  padding: 16px 0;
+  padding: var(--space-lg) 0;
   text-align: center;
 }
 
@@ -68,7 +68,7 @@
 
 .home-mark {
   display: block;
-  margin: 0 auto 20px;
+  margin: 0 auto var(--space-xl);
   animation: spark-in 0.9s var(--ease-out) 0.15s both;
 }
 
@@ -80,7 +80,7 @@
   animation: focus-in 0.7s var(--ease-out) 0.3s both;
 }
 .home-sub {
-  margin-top: 8px;
+  margin-top: var(--space-sm);
   color: var(--muted);
   animation: focus-in 0.7s var(--ease-out) 0.38s both;
 }
@@ -89,9 +89,9 @@
 .home-suggestions {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-2xs);
   margin: 0;
-  padding: 0 0 8px;
+  padding: 0 0 var(--space-sm);
   list-style: none;
 }
 .home-suggestions li {
@@ -101,8 +101,8 @@
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 14px;
-  padding: 12px 10px;
+  gap: var(--space-md);
+  padding: var(--space-md);
   border: none;
   border-radius: 14px;
   background: transparent;
@@ -130,10 +130,10 @@
 /* Short windows: tighter prompts, so the screen still fits. */
 @media (max-height: 640px) {
   .home-mark {
-    margin-bottom: 12px;
+    margin-bottom: var(--space-md);
   }
   .home-suggestions .suggestion {
-    padding-block: 8px;
+    padding-block: var(--space-sm);
   }
 }
 

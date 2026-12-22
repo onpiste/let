@@ -8,21 +8,21 @@ struct ResearchView: View {
     var body: some View {
         if !jobs.isEmpty {
             TimelineView(.periodic(from: .now, by: 15)) { context in
-                VStack(spacing: 6) {
+                VStack(spacing: Space.sm) {
                     ForEach(jobs) { job in
                         row(job, now: context.date)
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.top, 6)
+                .padding(.horizontal, Space.page)
+                .padding(.top, Space.sm)
             }
             .background(.bar)
         }
     }
 
     private func row(_ job: ResearchJob, now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            HStack(spacing: Space.sm) {
                 Circle()
                     .fill(job.problem == nil ? Color.accentColor : .orange)
                     .frame(width: 8, height: 8)
@@ -32,7 +32,7 @@ struct ResearchView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                Spacer(minLength: 4)
+                Spacer(minLength: Space.xs)
                 Text(job.elapsed(at: now))
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -44,8 +44,8 @@ struct ResearchView: View {
                 note(progress).foregroundStyle(.secondary)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
+        .padding(.horizontal, Space.md)
+        .padding(.vertical, Space.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
         .accessibilityElement(children: .combine)

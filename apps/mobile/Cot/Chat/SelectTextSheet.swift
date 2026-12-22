@@ -39,7 +39,9 @@ private struct SelectableText: UIViewRepresentable {
         view.adjustsFontForContentSizeCategory = true
         view.textColor = .label
         view.backgroundColor = .systemBackground
-        view.textContainerInset = UIEdgeInsets(top: 16, left: 16, bottom: 32, right: 16)
+        view.textContainerInset = UIEdgeInsets(
+            top: Space.lg, left: Space.page, bottom: Space.xxl, right: Space.page
+        )
         view.dataDetectorTypes = [.link]
         return view
     }

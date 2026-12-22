@@ -92,11 +92,11 @@ struct ToolChipView: View {
     }
 
     private var chip: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.sm) {
             Button {
                 withAnimation(.easeOut(duration: 0.15)) { open = !shown }
             } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: Space.sm) {
                     Circle()
                         .fill(call.isFailed ? .red : call.isDone ? .green : .orange)
                         .frame(width: 8, height: 8)
@@ -119,7 +119,7 @@ struct ToolChipView: View {
                     }
                 }
                 // A plain row, not a pill, as on the web (tool-chip.tsx).
-                .padding(.vertical, 2)
+                .padding(.vertical, Space.xxs)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -145,7 +145,7 @@ struct ToolChipView: View {
             }
 
             if call.awaitsApproval, let id = call.approvalID {
-                HStack(spacing: 12) {
+                HStack(spacing: Space.md) {
                     Button("Approve") { onApproval(id, true) }
                         .buttonStyle(.borderedProminent)
                     Button("Reject", role: .destructive) { onApproval(id, false) }

@@ -21,6 +21,22 @@
   --glow-3: #8a6fd6;
   /* Dark needs more of it to read as light. */
   --glow-alpha: 1;
+  /* Spacing: the only gaps, paddings and margins a style may use (checked by
+     scripts/check-spacing.ts; docs/spacing.md says which one goes where).
+     `Space` in Space.swift holds the same steps for iOS. */
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  /* The message list's rhythm: the screen's side inset, between messages,
+     and between the paragraphs, tools and cards inside one reply. */
+  --space-page: var(--space-lg);
+  --space-turn: var(--space-2xl);
+  --space-block: var(--space-md);
   /* Strong ease-out: motion starts at once, so presses feel immediate. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   /* iOS-like sheet curve for drawers that slide across the screen. */

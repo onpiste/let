@@ -139,7 +139,7 @@ export function Message({
       className={`${className} assistant relative`}
     >
       {quote && <SwipeIcon />}
-      <div ref={body}>
+      <div ref={body} className="reply-body">
         {m.parts.map((part, j) => {
           if (part.type === "reasoning") {
             return (

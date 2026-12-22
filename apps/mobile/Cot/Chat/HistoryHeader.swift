@@ -32,15 +32,14 @@ struct HistoryHeader: View {
                 bar
             }
         }
-        .padding(.leading, searching ? 12 : 20)
-        .padding(.trailing, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, Space.page)
+        .padding(.vertical, Space.sm)
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: armed)
         .sensoryFeedback(.impact(weight: .light), trigger: armed) { _, new in new }
     }
 
     private var bar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Space.md) {
             if let onBack {
                 round("chevron.left", label: "Back to chats", action: onBack)
             }
@@ -84,8 +83,8 @@ struct HistoryHeader: View {
     }
 
     private var field: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 6) {
+        HStack(spacing: Space.md) {
+            HStack(spacing: Space.sm) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("Search chats", text: $query)
                     .focused($focused)
@@ -94,7 +93,7 @@ struct HistoryHeader: View {
                     .textInputAutocapitalization(.never)
             }
             .font(.subheadline)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Space.md)
             .frame(height: 36)
             .background {
                 Capsule()

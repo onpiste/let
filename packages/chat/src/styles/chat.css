@@ -27,13 +27,13 @@
   letter-spacing: -0.02em;
 }
 .hero-sub {
-  margin-top: 8px;
+  margin-top: var(--space-sm);
   color: var(--muted);
 }
 .signin-btn {
   display: inline-block;
-  margin-top: 28px;
-  padding: 12px 22px;
+  margin-top: var(--space-xl);
+  padding: var(--space-md) var(--space-xl);
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-text);
@@ -45,14 +45,14 @@
   }
 }
 .suggestions {
-  margin-top: 32px;
+  margin-top: var(--space-2xl);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 10px;
+  gap: var(--space-md);
   text-align: left;
 }
 .suggestion {
-  padding: 14px 16px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 14px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -69,13 +69,13 @@
 .messages {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  padding-top: 16px;
+  gap: var(--space-turn);
+  padding-top: var(--space-lg);
 }
 
 .bubble-user {
   max-width: 80%;
-  padding: 10px 16px;
+  padding: var(--space-sm) var(--space-lg);
   border-radius: 20px 20px 6px 20px;
   background: var(--user-bubble);
   white-space: pre-wrap;
@@ -83,10 +83,18 @@
   line-height: 1.6;
 }
 
-.assistant {
+/* A reply, and the thinking, text, tools and cards in its body, stack with
+   one gap (the VStack in MessageRow.swift). */
+.assistant,
+.reply-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-block);
+}
+.reply-body {
+  min-width: 0;
+}
+.assistant {
   line-height: 1.75;
   font-size: 15.5px;
 }
@@ -100,10 +108,13 @@
 
 .msg-actions {
   display: flex;
-  gap: 2px;
-  margin-top: -4px;
+  gap: var(--space-2xs);
   opacity: 0;
   transition: opacity 0.15s;
+}
+/* The buttons' own padding already adds to the gap above the icons. */
+.assistant > .msg-actions {
+  margin-top: calc(-1 * var(--space-xs));
 }
 .message:hover .msg-actions,
 .message:last-child .msg-actions,
@@ -131,13 +142,26 @@
   }
 }
 
-.prose-cot p {
-  margin: 0.5em 0;
+/* One gap between blocks in place of Streamdown's own, a little more above a
+   heading, and list items close together (MarkdownView.swift). */
+.prose-cot > *,
+.prose-cot :is(p, ul, ol) {
+  margin-block: var(--space-block);
 }
-.prose-cot ul,
-.prose-cot ol {
-  padding-left: 1.4em;
-  margin: 0.5em 0;
+.prose-cot > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: var(--space-lg);
+}
+.prose-cot > :first-child {
+  margin-top: 0;
+}
+.prose-cot > :last-child {
+  margin-bottom: 0;
+}
+.prose-cot li {
+  padding-block: var(--space-2xs);
+}
+.prose-cot :is(ul, ol) {
+  padding-left: var(--space-xl);
 }
 .prose-cot ul {
   list-style: disc;
@@ -160,11 +184,11 @@
   display: inline-flex;
   align-self: flex-start;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
   max-width: 100%;
   /* A plain row, not a pill: tool calls stay quiet next to the reply
      (ToolChipView.swift). */
-  padding: 2px 0;
+  padding: var(--space-2xs) 0;
   font-size: 13px;
   color: var(--muted);
 }
@@ -195,7 +219,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: var(--space-sm);
   max-width: 100%;
 }
 .tool-screenshot {
@@ -233,9 +257,9 @@ button.tool-chip:disabled {
 .tool-detail {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
   width: 100%;
-  padding: 10px 12px;
+  padding: var(--space-md);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -249,7 +273,7 @@ button.tool-chip:disabled {
 .tool-detail-pre {
   max-height: 320px;
   margin: 0;
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   overflow: auto;
   border-radius: 8px;
   background: var(--bg);
@@ -280,11 +304,11 @@ button.tool-chip:disabled {
 .approval-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-left: 12px;
+  gap: var(--space-md);
+  padding-left: var(--space-md);
 }
 .approval-actions .primary-btn {
-  padding: 4px 12px;
+  padding: var(--space-xs) var(--space-md);
   font-size: 13px;
 }
 
@@ -298,8 +322,8 @@ button.tool-chip:disabled {
 .thinking summary {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 2px 0 2px 14px;
+  gap: var(--space-sm);
+  padding: var(--space-2xs) 0 var(--space-2xs) calc(6px + var(--space-sm));
   cursor: pointer;
   list-style: none;
   user-select: none;
@@ -320,8 +344,8 @@ button.tool-chip:disabled {
   }
 }
 .thinking div {
-  margin: 6px 0 0 2px;
-  padding-left: 12px;
+  margin: var(--space-sm) 0 0 var(--space-2xs);
+  padding-left: var(--space-md);
   border-left: 2px solid var(--line);
   max-height: 240px;
   overflow: auto;
@@ -329,8 +353,8 @@ button.tool-chip:disabled {
 
 .typing {
   display: flex;
-  gap: 5px;
-  padding: 8px 0;
+  gap: var(--space-xs);
+  padding: var(--space-sm) 0;
 }
 .typing span {
   width: 7px;
@@ -348,25 +372,26 @@ button.tool-chip:disabled {
 
 .composer-wrap {
   /* Lifted off the window's bottom edge, as in Muse. */
-  padding: 8px 16px max(24px, env(safe-area-inset-bottom));
+  padding: var(--space-sm) var(--space-page)
+    max(var(--space-xl), env(safe-area-inset-bottom));
 }
 /* Mirrors the iOS ComposerView: one tall pill holding the plus, the text and
-   one trailing action (10 + 32 + 10 + 2 = 54px on one line). */
+   one trailing action (12 + 32 + 12 + 2 = 58px on one line). */
 .composer {
   max-width: 720px;
   margin: 0 auto;
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: var(--space-sm);
 }
 .composer-box {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: flex-end;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 27px;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: 29px;
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -383,7 +408,7 @@ button.tool-chip:disabled {
   font-size: 15.5px;
   /* 24 + 8 padding = 32, the buttons' height, so one line sits centred. */
   line-height: 24px;
-  padding: 4px 0;
+  padding: var(--space-xs) 0;
   max-height: 200px;
 }
 .composer textarea::placeholder {
@@ -417,8 +442,8 @@ button.tool-chip:disabled {
 }
 .voice-bar {
   align-items: center;
-  padding: 10px;
-  border-radius: 27px;
+  padding: var(--space-md);
+  border-radius: 29px;
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -428,7 +453,7 @@ button.tool-chip:disabled {
   height: 28px;
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-2xs);
   min-width: 0;
 }
 .voice-wave span {
@@ -452,7 +477,7 @@ button.tool-chip:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--space-md);
   font-size: 14px;
   color: var(--muted);
   animation: pulse 1.4s ease-in-out infinite;
@@ -493,9 +518,9 @@ button.tool-chip:disabled {
   /* translate, not transform, so the drop-in animation below can move it. */
   translate: -50% 0;
   display: flex;
-  gap: 12px;
+  gap: var(--space-md);
   align-items: center;
-  padding: 12px 18px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -503,6 +528,13 @@ button.tool-chip:disabled {
   cursor: pointer;
   animation: drop 0.3s var(--ease-out);
   max-width: calc(100vw - 32px);
+}
+.toast-icon {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.toast-icon.warning {
+  color: var(--warn);
 }
 /* The toast sits at the top, so it arrives from above. */
 @keyframes drop {
@@ -561,14 +593,14 @@ button.tool-chip:disabled {
 }
 .attach-popover {
   position: absolute;
-  /* Clears the pill's top edge (10px padding + border). */
-  bottom: calc(100% + 17px);
-  left: -6px;
+  /* Clears the pill's top edge: its padding and border, then a gap. */
+  bottom: calc(100% + var(--space-md) + 1px + var(--space-sm));
+  left: calc(-1 * var(--space-sm));
   z-index: 10;
   display: flex;
   min-width: 160px;
   flex-direction: column;
-  padding: 4px;
+  padding: var(--space-xs);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -584,7 +616,10 @@ button.tool-chip:disabled {
   }
 }
 .attach-popover button {
-  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
   border-radius: 8px;
   color: var(--text);
   text-align: left;
@@ -596,18 +631,18 @@ button.tool-chip:disabled {
 }
 .attachments {
   max-width: 720px;
-  margin: 0 auto 6px;
-  padding-top: 6px;
+  margin: 0 auto var(--space-sm);
+  padding-top: var(--space-sm);
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 .chip-file {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
   max-width: 220px;
-  padding: 3px 10px;
+  padding: var(--space-xs) var(--space-md);
   border-radius: 999px;
   background: var(--user-bubble);
   font-size: 13px;
@@ -615,14 +650,21 @@ button.tool-chip:disabled {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The remove icon is 12px; padding grows its target to 24px and the negative
+/* The remove icon is 12px; padding grows its target to 28px and the negative
    margin keeps the chip the same size. */
 .chip-file button {
   display: grid;
   place-items: center;
-  margin: -6px -6px -6px 0;
-  padding: 6px;
+  margin: calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm))
+    calc(-1 * var(--space-sm)) 0;
+  padding: var(--space-sm);
   color: var(--muted);
+}
+
+/* In a message the bubble's column sets the gap. */
+.message .attachments {
+  margin: 0;
+  padding: 0;
 }
 
 /* An attached file (attachment-tile.tsx ↔ AttachmentTileView.swift): a
@@ -666,10 +708,10 @@ button.tool-chip:disabled {
 .tile-card {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-md);
   width: 100%;
   height: 100%;
-  padding: 0 12px 0 10px;
+  padding: 0 var(--space-md) 0 var(--space-md);
   border-radius: inherit;
   text-align: left;
 }
@@ -725,7 +767,7 @@ button.tile-card {
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: 24px;
+  padding: var(--space-xl);
   border: 0;
   background: transparent;
   cursor: zoom-out;
@@ -759,10 +801,10 @@ button.tile-card {
 .queued {
   max-width: 720px;
   margin: 0 auto;
-  padding: 0 16px 6px;
+  padding: 0 var(--space-page) var(--space-sm);
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-sm);
   opacity: 0.75;
 }
 
@@ -770,13 +812,13 @@ button.tile-card {
 .research {
   max-width: 720px;
   margin: 0 auto;
-  padding: 0 16px 6px;
+  padding: 0 var(--space-page) var(--space-sm);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 .research-job {
-  padding: 6px 12px;
+  padding: var(--space-sm) var(--space-md);
   border-radius: 14px;
   font-size: 12px;
   border: 1px solid var(--line);
@@ -786,7 +828,7 @@ button.tile-card {
 .research-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
   min-width: 0;
 }
 .research-time {
@@ -795,8 +837,9 @@ button.tile-card {
   font-variant-numeric: tabular-nums;
 }
 .research-note {
-  margin-top: 2px;
-  padding-left: 14px;
+  margin-top: var(--space-2xs);
+  /* Lines up with the topic, past the 6px dot and the gap. */
+  padding-left: calc(6px + var(--space-sm));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -806,6 +849,8 @@ button.tile-card {
 }
 
 .time-divider {
+  /* Closer to the message it dates than to the one before. */
+  margin-bottom: calc(var(--space-lg) - var(--space-turn));
   text-align: center;
   font-size: 12px;
   color: var(--muted);
@@ -815,9 +860,9 @@ button.tile-card {
 .email-draft {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-xs);
   max-width: 100%;
-  padding: 10px 12px;
+  padding: var(--space-md);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -827,14 +872,14 @@ button.tile-card {
 /* break-spaces keeps trailing spaces in the box, and the shading shows
    where the subject starts and ends. */
 .email-draft-subject {
-  padding: 0 2px;
+  padding: 0 var(--space-2xs);
   border-radius: 4px;
   background: var(--bg);
   white-space: break-spaces;
 }
 
 .email-draft-body {
-  margin-top: 6px;
+  margin-top: var(--space-sm);
   white-space: pre-wrap;
 }
 
@@ -842,9 +887,9 @@ button.tile-card {
 .ask-user {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-md);
   width: min(100%, 560px);
-  padding: 12px;
+  padding: var(--space-md);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -864,14 +909,14 @@ button.tile-card {
 .ask-user-options {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 .ask-user-option {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  padding: 8px 12px;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
@@ -895,18 +940,19 @@ button.tile-card {
 }
 .ask-user-other {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: var(--space-sm);
 }
 .ask-user-other input {
   flex: 1;
   min-width: 0;
-  padding: 6px 12px;
+  padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--bg);
 }
 .ask-user-other .primary-btn {
-  padding: 4px 12px;
+  padding: var(--space-xs) var(--space-md);
   font-size: 13px;
 }
 
@@ -915,8 +961,8 @@ button.tile-card {
   width: min(100%, 560px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: var(--space-sm);
+  padding: var(--space-md);
   border-radius: 20px;
   background: var(--user-bubble);
 }
@@ -934,13 +980,13 @@ button.tile-card {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-md);
 }
 
 /* The slash menu (slash-menu.tsx), just above the message box. */
 .slash-menu {
   max-width: 720px;
-  margin: 0 auto 6px;
+  margin: 0 auto var(--space-sm);
   display: flex;
   flex-direction: column;
   max-height: 240px;
@@ -949,13 +995,13 @@ button.tile-card {
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
-  padding: 4px;
+  padding: var(--space-xs);
 }
 .slash-item {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  padding: 7px 10px;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
   border-radius: 8px;
   text-align: left;
   color: var(--text);
@@ -986,8 +1032,7 @@ button.tile-card {
 .link-previews {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 6px;
+  gap: var(--space-sm);
 }
 .link-card {
   display: flex;
@@ -1013,13 +1058,13 @@ button.tile-card {
 .link-card-body {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
+  gap: var(--space-2xs);
+  padding: var(--space-md);
 }
 .link-card-site {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
   color: var(--muted);
   font-size: 12px;
 }
@@ -1050,7 +1095,7 @@ button.tile-card {
 /* markdown-image.tsx ↔ MarkdownImage.swift: a reply's image, click to zoom. */
 .markdown-image {
   display: block;
-  margin: 0.75rem 0;
+  margin: var(--space-block) 0;
   max-width: 100%;
   cursor: zoom-in;
 }

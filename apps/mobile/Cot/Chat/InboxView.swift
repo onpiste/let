@@ -20,7 +20,7 @@ struct InboxView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                HStack {
+                HStack(spacing: Space.sm) {
                     Picker("Mailbox", selection: $archived) {
                         Text("Inbox").tag(false)
                         Text("Archived").tag(true)
@@ -113,8 +113,8 @@ private struct EmailRow: View {
     let email: InboxEmail
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            HStack(spacing: Space.sm) {
                 Text(email.senderText)
                     .font(.footnote)
                     .foregroundStyle(email.read ? .secondary : .primary)
@@ -131,7 +131,7 @@ private struct EmailRow: View {
                 CategoryPill(label: label, action: email.category == "action")
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, Space.xxs)
     }
 }
 
@@ -143,8 +143,8 @@ struct CategoryPill: View {
     var body: some View {
         Text(label)
             .font(.caption)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 1)
+            .padding(.horizontal, Space.sm)
+            .padding(.vertical, Space.xxs)
             .foregroundStyle(action ? Color.orange : Color.secondary)
             .background(
                 action ? Color.orange.opacity(0.15) : Color(.systemGray5),

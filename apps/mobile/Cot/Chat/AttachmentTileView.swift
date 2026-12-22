@@ -34,7 +34,7 @@ struct AttachmentTileView: View {
                 if let onRemove {
                     Button(action: onRemove) {
                         Image(systemName: "xmark")
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.symbolBadge)
                             .foregroundStyle(Color(.systemBackground))
                             .frame(width: 22, height: 22)
                             .background(Color.primary, in: Circle())
@@ -65,13 +65,13 @@ struct AttachmentTileView: View {
     }
 
     private var card: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Space.md) {
             Image(systemName: "doc")
-                .font(.system(size: 16, weight: .medium))
+                .font(.symbol)
                 .foregroundStyle(.white)
                 .frame(width: 36, height: 36)
                 .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(name)
                     .font(.footnote)
                     .lineLimit(1)
@@ -81,8 +81,7 @@ struct AttachmentTileView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.leading, 10)
-        .padding(.trailing, 12)
+        .padding(.horizontal, Space.md)
         .frame(width: 200, height: 64, alignment: .leading)
         .background(Color(.secondarySystemBackground), in: shape)
         .contentShape(shape)

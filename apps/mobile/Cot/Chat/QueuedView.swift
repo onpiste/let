@@ -8,23 +8,23 @@ struct QueuedView: View {
     var body: some View {
         if !queue.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack {
+                HStack(spacing: Space.sm) {
                     ForEach(queue) { message in
                         Button { onRemove(message.id) } label: {
                             Label(summary(message), systemImage: "xmark.circle.fill")
                                 .font(.footnote)
                                 .lineLimit(1)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 4)
+                                .padding(.horizontal, Space.md)
+                                .padding(.vertical, Space.xs)
                                 .background(Color(.secondarySystemBackground), in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Remove queued message")
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, Space.page)
             }
-            .padding(.top, 6)
+            .padding(.top, Space.sm)
             .background(.bar)
             .opacity(0.8)
         }

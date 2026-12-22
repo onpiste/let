@@ -223,6 +223,20 @@ export const ChevronDown = (p: IconProps) => (
   </Svg>
 );
 
+/** SF Symbols' exclamationmark.triangle. */
+export const Warning = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M10.3 4 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0zM12 9v4M12 16.5v.01" />
+  </Svg>
+);
+
+export const Camera = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" />
+    <circle cx="12" cy="13" r="3.5" />
+  </Svg>
+);
+
 export const Expand = (p: IconProps) => (
   <Svg {...p}>
     <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />

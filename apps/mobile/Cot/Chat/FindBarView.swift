@@ -10,7 +10,7 @@ struct FindBarView: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Space.md) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             TextField("Find in chat", text: $find.query)
                 .focused($focused)
@@ -43,10 +43,10 @@ struct FindBarView: View {
             .accessibilityLabel("Close find")
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
+        .padding(.horizontal, Space.md)
+        .padding(.vertical, Space.sm)
         .background(.regularMaterial, in: Capsule())
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Space.page)
         .onAppear { focused = true }
     }
 }

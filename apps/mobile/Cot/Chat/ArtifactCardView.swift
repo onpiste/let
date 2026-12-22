@@ -32,12 +32,12 @@ struct ArtifactCardView: View {
     var body: some View {
         let current = shown
         VStack(spacing: 0) {
-            HStack(spacing: 4) {
+            HStack(spacing: Space.xs) {
                 Text(current.kind.label)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 1)
+                    .padding(.horizontal, Space.sm)
+                    .padding(.vertical, Space.xxs)
                     .background(Color(.systemBackground), in: Capsule())
                 Text(verbatim: current.title)
                     .font(.subheadline.weight(.semibold))
@@ -50,14 +50,14 @@ struct ArtifactCardView: View {
                 }
                 Button { showsViewer = true } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .frame(width: 34, height: 34)
+                        .frame(width: 36, height: 36)
                 }
                 .accessibilityLabel("Open full screen")
                 ArtifactShareButton(artifact: current)
             }
             .foregroundStyle(.primary)
-            .padding(.leading, 12)
-            .padding(.trailing, 4)
+            .padding(.leading, Space.md)
+            .padding(.trailing, Space.xs)
             .frame(minHeight: 40)
             Divider()
             ArtifactBody(artifact: current)
@@ -66,7 +66,6 @@ struct ArtifactCardView: View {
         .background(Color(.secondarySystemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.systemGray4), lineWidth: 1))
-        .padding(.vertical, 6)
         .fullScreenCover(isPresented: $showsViewer) {
             ArtifactViewer(artifact: current)
         }
@@ -102,7 +101,7 @@ private struct ArtifactShareButton: View {
     var body: some View {
         ShareLink(item: ArtifactFile(artifact: artifact), preview: SharePreview(artifact.title)) {
             Image(systemName: "square.and.arrow.down")
-                .frame(width: 34, height: 34)
+                .frame(width: 36, height: 36)
         }
         .accessibilityLabel("Download")
     }

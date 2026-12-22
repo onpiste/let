@@ -1,3 +1,5 @@
+import { FileIcon, X } from "@cot/chat/components/icons";
+
 import { TabPicker } from "./tab-picker";
 import type { PageAsk } from "./use-page-ask";
 
@@ -12,7 +14,7 @@ export function PageBar({ ask }: { ask: PageAsk }) {
         <div className="page-bar-error" role="alert">
           {ask.error}
           <button type="button" aria-label="Dismiss" onClick={ask.clearError}>
-            ×
+            <X size={12} />
           </button>
         </div>
       )}
@@ -24,7 +26,7 @@ export function PageBar({ ask }: { ask: PageAsk }) {
           title="Answer from the open page, in one reply, without browsing"
           onClick={() => ask.setAskMode(!ask.askMode)}
         >
-          <PageIcon />
+          <FileIcon size={12} />
           Ask this page
         </button>
         {ask.askMode && (
@@ -67,32 +69,12 @@ export function PageBar({ ask }: { ask: PageAsk }) {
                   ask.setPicked(ask.picked.filter((p) => p.id !== t.id))
                 }
               >
-                ×
+                <X size={12} />
               </button>
             </span>
           ))}
         </div>
       )}
     </div>
-  );
-}
-
-/** A page with a folded corner, in the chat's icon style (16px, 1.5 stroke). */
-function PageIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-      <path d="M14 3v5h5M9 13h6M9 17h4" />
-    </svg>
   );
 }

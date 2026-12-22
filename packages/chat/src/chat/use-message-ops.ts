@@ -8,7 +8,7 @@ import { devLog } from "../lib/dev-log";
 import { errorText } from "../lib/errors";
 import type { MessageOps } from "./message";
 import { modelChoices } from "./model-choices";
-import type { Notice } from "./notice-toast";
+import { warning, type Notice } from "./notice-toast";
 
 /**
  * What the messages ask of a chat beyond sending: edit, regenerate (any
@@ -61,7 +61,7 @@ export function useMessageOps({
   const beforeRegenerate = useRef<UIMessage[] | null>(null);
 
   const fail = (title: string) => (e: unknown) =>
-    onNotice({ icon: "⚠️", title, text: errorText(e) });
+    onNotice(warning(title, errorText(e)));
 
   // Which messages have other versions, asked again whenever the settled
   // transcript changes.

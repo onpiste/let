@@ -35,7 +35,7 @@ struct MessageActions: View {
     }
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: Space.lg) {
             if let version, let onVersion {
                 VersionNavView(version: version, onStep: onVersion)
             }
