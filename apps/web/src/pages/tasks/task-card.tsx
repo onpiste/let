@@ -1,19 +1,11 @@
+import { ChevronRight } from "@cot/chat/components/icons";
 import type { ScheduledTask } from "@cot/shared";
 
-import { describeSchedule } from "../../lib/tasks";
-
-/** "Dec 8, 2026, 9:00 AM": no seconds, like `ScheduledTask.swift`. */
-function nextRunText(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short"
-  });
-}
+import { taskSubtitle } from "../../lib/tasks";
 
 /**
- * One task, folded to its title and when it next runs; opening it shows
- * what it does, how it repeats and its buttons. Mirrors the rows of
- * `TasksView.swift`.
+ * One task: its title over its time and repeat. Opening it shows what it
+ * does and its buttons. Mirrors `TaskRow.swift`.
  */
 export function TaskCard({
   task,
@@ -30,18 +22,14 @@ export function TaskCard({
   return (
     <details className={`card task ${task.paused ? "paused" : ""}`}>
       <summary>
-        <strong>{task.title}</strong>
-        <span className="muted">
-          {task.paused
-            ? "Paused"
-            : task.nextRun
-              ? nextRunText(task.nextRun)
-              : ""}
+        <span className="task-heading">
+          <strong>{task.title}</strong>
+          <span className="muted small">{taskSubtitle(task)}</span>
         </span>
+        <ChevronRight size={12} />
       </summary>
       <div className="task-detail">
         <p className="task-text">{task.description}</p>
-        <span className="muted small">{describeSchedule(task.schedule)}</span>
         <div className="actions">
           <button className="link-btn" onClick={onEdit}>
             Edit

@@ -156,7 +156,55 @@ final class ScheduledTaskTests: XCTestCase {
         )
         let tasks = try XCTUnwrap(json).decoded(as: [ScheduledTask].self)
 
-        XCTAssertEqual(tasks[0].timeText, "Paused")
-        XCTAssertEqual(tasks[0].scheduleText, "Repeats (0 9 * * 1)")
+        XCTAssertEqual(tasks[0].dayText, "Paused")
+        XCTAssertTrue(tasks[0].subtitle.contains(" · Every "))
+    }
+
+    func testGroupsTasksByDay() {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        func task(_ id: String, _ date: Date?) -> ScheduledTask {
+            ScheduledTask(
+                id: id,
+                title: id,
+                description: id,
+                schedule: .init(kind: "interval", at: nil, cron: nil, seconds: 1800),
+                nextRun: date.map { formatter.string(from: $0) },
+                paused: date == nil
+            )
+        }
+        let now = Date()
+        let days = TaskDay.group([
+            task("a", now),
+            task("b", now),
+            task("c", Calendar.current.date(byAdding: .day, value: 1, to: now)),
+            task("d", nil)
+        ])
+
+        XCTAssertEqual(days.map(\.title), ["Today", "Tomorrow", "Paused"])
+        XCTAssertEqual(days[0].tasks.map(\.id), ["a", "b"])
+    }
+}
+
+/// Keep in step with `cronRepeat` in packages/shared/src/tasks.test.ts.
+final class TaskRepeatTests: XCTestCase {
+    private func text(_ cron: String, offset: Int = 0) -> String? {
+        TaskRepeat(cron: cron, utcOffsetMinutes: offset)?.text
+    }
+
+    func testDescribesCommonCrons() {
+        let daily = TaskRepeat(cron: "30 14 * * *", utcOffsetMinutes: -480)
+        XCTAssertEqual(daily?.text, "Every day")
+        XCTAssertEqual(daily?.minutes, 390)
+        XCTAssertEqual(text("0 3 * * 2-6", offset: -480), "Weekdays")
+        XCTAssertEqual(text("0 20 * * 0", offset: 480), "Every Monday")
+        XCTAssertEqual(text("0 9 * * MON,wed,5"), "Mon, Wed, Fri")
+        XCTAssertEqual(text("0 9 1 * *"), "Every month")
+    }
+
+    func testGivesUpOnOtherCrons() {
+        for cron in ["*/5 * * * *", "0 9,18 * * *", "0 9 1 1 *", "0 9 1 * 1", "0 9 * * 1-5/2", ""] {
+            XCTAssertNil(text(cron), cron)
+        }
     }
 }
