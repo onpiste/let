@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Every scheduled task by title and time. Tap one for what it does, how it
-/// repeats and its buttons (Edit opens the chat with a draft); swipe to
+/// Every scheduled task under the day it next runs. Tap one for what it does
+/// and its buttons (Edit opens the chat with a draft); swipe to
 /// pause, resume or delete. Mirrors `tasks-page.tsx`.
 struct TasksView: View {
     let store: ChatStore
@@ -21,44 +21,11 @@ struct TasksView: View {
                 if tasks?.isEmpty == true {
                     Text("No tasks yet.").foregroundStyle(.secondary)
                 }
-                ForEach(tasks ?? []) { task in
-                    // Folded to title and time; tap for the details and
-                    // buttons, as on the web (task-card.tsx).
-                    VStack(alignment: .leading, spacing: Space.sm) {
-                        HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-                            Text(task.title).fontWeight(.semibold).lineLimit(1)
-                            Spacer()
-                            Text(task.timeText).font(.caption).foregroundStyle(.secondary)
-                        }
-                        .opacity(task.paused ? 0.6 : 1)
-                        if expanded == task.id {
-                            // Dimmed when paused, but not the Resume button.
-                            Group {
-                                Text(task.description).font(.subheadline)
-                                Text(task.scheduleText).font(.caption).foregroundStyle(.secondary)
-                            }
-                            .opacity(task.paused ? 0.6 : 1)
-                            HStack(spacing: Space.lg) {
-                                Button("Edit") {
-                                    onEdit("Change the task \"\(task.title)\" (id \(task.id)): ")
-                                    dismiss()
-                                }
-                                Button(task.paused ? "Resume" : "Pause") { toggle(task) }
-                                Button("Delete", role: .destructive) { delete(task) }
-                            }
-                            .font(.subheadline)
-                            .buttonStyle(.borderless)
-                            .padding(.top, Space.xxs)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        withAnimation(.snappy) { expanded = expanded == task.id ? nil : task.id }
-                    }
-                    .swipeActions {
-                        Button("Delete", role: .destructive) { delete(task) }
-                        Button(task.paused ? "Resume" : "Pause") { toggle(task) }
-                            .tint(.orange)
+                ForEach(TaskDay.group(tasks ?? [])) { day in
+                    Section {
+                        ForEach(day.tasks) { row($0) }
+                    } header: {
+                        Text(day.title).textCase(nil)
                     }
                 }
             }
@@ -71,6 +38,27 @@ struct TasksView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
             .task { await run { try await store.tasks() } }
+        }
+    }
+
+    private func row(_ task: ScheduledTask) -> some View {
+        TaskRow(
+            task: task,
+            expanded: expanded == task.id,
+            onTap: {
+                withAnimation(.snappy) { expanded = expanded == task.id ? nil : task.id }
+            },
+            onEdit: {
+                onEdit("Change the task \"\(task.title)\" (id \(task.id)): ")
+                dismiss()
+            },
+            onToggle: { toggle(task) },
+            onDelete: { delete(task) }
+        )
+        .swipeActions {
+            Button("Delete", role: .destructive) { delete(task) }
+            Button(task.paused ? "Resume" : "Pause") { toggle(task) }
+                .tint(.orange)
         }
     }
 

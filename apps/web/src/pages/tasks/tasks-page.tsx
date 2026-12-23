@@ -6,10 +6,11 @@ import { api } from "@cot/chat/lib/assistant-rpc";
 import { errorText } from "@cot/chat/lib/errors";
 import { ASSISTANT, type ScheduledTask } from "@cot/shared";
 
+import { groupTasks } from "../../lib/tasks";
 import { TaskCard } from "./task-card";
 
 /**
- * Every scheduled task by title and time; open one for its details and
+ * Every scheduled task under the day it next runs; open one for its details and
  * pause / resume / delete buttons. Changing a task's text or time is done
  * in words: "Edit" opens the chat with a draft.
  */
@@ -65,28 +66,33 @@ export function TasksPage({
           {error && <p className="error">{error}</p>}
           {!tasks && !error && <p className="muted">Loading…</p>}
           {tasks?.length === 0 && <p className="muted">No tasks yet.</p>}
-          {tasks?.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              onEdit={() =>
-                onEditInChat(
-                  `Change the task "${task.title}" (id ${task.id}): `
-                )
-              }
-              onToggle={() =>
-                void run(
-                  task.paused
-                    ? api(agent).resumeTask(task.id)
-                    : api(agent).pauseTask(task.id)
-                )
-              }
-              onDelete={() => {
-                if (confirm("Delete this task?")) {
-                  void run(api(agent).deleteTask(task.id));
-                }
-              }}
-            />
+          {groupTasks(tasks ?? []).map(({ title, items }) => (
+            <section key={title} className="task-group">
+              <h2>{title}</h2>
+              {items.map((task) => (
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  onEdit={() =>
+                    onEditInChat(
+                      `Change the task "${task.title}" (id ${task.id}): `
+                    )
+                  }
+                  onToggle={() =>
+                    void run(
+                      task.paused
+                        ? api(agent).resumeTask(task.id)
+                        : api(agent).pauseTask(task.id)
+                    )
+                  }
+                  onDelete={() => {
+                    if (confirm("Delete this task?")) {
+                      void run(api(agent).deleteTask(task.id));
+                    }
+                  }}
+                />
+              ))}
+            </section>
           ))}
         </div>
       </main>
