@@ -12,7 +12,7 @@ struct RootView: View {
             case let .signedOut(message):
                 SignInView(message: message) { await auth.signIn() }
             case let .signedIn(user):
-                ChatView(user: user, auth: auth)
+                ChatScreen(user: user, auth: auth)
             }
         }
         .animation(.default, value: auth.state)

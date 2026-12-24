@@ -44,6 +44,11 @@ enum JSONValue: Codable, Equatable {
         try? JSONDecoder().decode(JSONValue.self, from: Data(text.utf8))
     }
 
+    /// For a whole conversation, which would freeze the screen.
+    static func parseInBackground(_ text: String) async -> JSONValue? {
+        await Task.detached(priority: .userInitiated) { parse(text) }.value
+    }
+
     /// Encodes any `Encodable` (e.g. a settings patch) as a JSON value.
     static func encoding(_ value: some Encodable) throws -> JSONValue {
         try JSONDecoder().decode(JSONValue.self, from: JSONEncoder().encode(value))

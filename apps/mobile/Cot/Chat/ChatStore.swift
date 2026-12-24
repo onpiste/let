@@ -77,6 +77,7 @@ final class ChatStore {
     private var withdrawing = 0
     /// A reply was withdrawn; what's shown of it goes once its turn has ended.
     private var dropReply = false
+    private var suspendedAt: Date?
     private var lastAuthCheck = Date.distantPast
 
     var busy: Bool {
@@ -109,9 +110,19 @@ final class ChatStore {
         chatSocket?.stop()
     }
 
+    /// The app went to the background, where iOS soon suspends it and its
+    /// sockets die unnoticed.
+    func suspend() {
+        suspendedAt = Date()
+    }
+
     func resume() {
-        socket.reconnectIfNeeded()
-        chatSocket?.reconnectIfNeeded()
+        let away = suspendedAt.map { Date().timeIntervalSince($0) } ?? 0
+        suspendedAt = nil
+        let stale = away > 10
+        DevLog.info("chat", "Resumed", ["away": String(Int(away)), "stale": String(stale)])
+        socket.reconnectIfNeeded(stale: stale)
+        chatSocket?.reconnectIfNeeded(stale: stale)
     }
 
     /// Shows another conversation. The old one's reply, if any, goes on.
@@ -490,7 +501,8 @@ final class ChatStore {
             do {
                 let (data, response) = try await URLSession.shared.data(for: request)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else { return }
-                let json = try JSONDecoder().decode(JSONValue.self, from: data)
+                let text = String(decoding: data, as: UTF8.self)
+                guard let json = await JSONValue.parseInBackground(text) else { return }
                 // A socket frame that arrived meanwhile is newer; keep it.
                 guard id == chatID, !loaded else { return }
                 replaceMessages(with: json.array ?? [])
@@ -512,7 +524,10 @@ final class ChatStore {
                 incoming.append(local)
             }
         }
-        messages = incoming
+        // After a reconnect it is mostly what's shown already.
+        if messages != incoming {
+            messages = incoming
+        }
         cache()
         if status == .ready {
             loadVersions()
