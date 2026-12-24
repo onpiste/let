@@ -1,7 +1,7 @@
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 
 import type { UIMessage } from "ai";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ChatHistory } from "./history";
 
@@ -79,11 +79,14 @@ describe("pinning chats", () => {
     chats.pin("a", true);
     const page = chats.page(null, false);
     expect(page.chats.map((c) => c.id)).toEqual(["b"]);
-    expect(page.pinned).toMatchObject([{ id: "a", pinned: true }]);
+    expect(page.pinned).toMatchObject([
+      { main: true },
+      { id: "a", pinned: true }
+    ]);
     expect(chats.page(null, true).pinned).toBeUndefined();
 
     chats.pin("a", false);
-    expect(chats.page(null, false).pinned).toEqual([]);
+    expect(chats.page(null, false).pinned).toMatchObject([{ main: true }]);
   });
 
   it("unpins a chat it archives", () => {
@@ -92,7 +95,7 @@ describe("pinning chats", () => {
     chats.pin("a", true);
     chats.archive("a", true);
     chats.archive("a", false);
-    expect(chats.page(null, false).pinned).toEqual([]);
+    expect(chats.page(null, false).pinned).toMatchObject([{ main: true }]);
     expect(chats.list()[0]?.pinned).toBeUndefined();
   });
 });
@@ -109,5 +112,71 @@ describe("unread chats", () => {
 
     chats.setUnread("a", false);
     expect(chats.list()[0]?.unread).toBeUndefined();
+  });
+});
+
+describe("the main chat", () => {
+  afterEach(() => void vi.useRealTimers());
+
+  it("leads the list, once, before and after its first message", () => {
+    const chats = history();
+    const main = chats.mainId();
+    expect(chats.page(null, false).pinned).toMatchObject([
+      { id: main, title: "Main chat", main: true }
+    ]);
+
+    chats.record(main, said("hello"), false);
+    chats.setUnread(main, true);
+    const page = chats.page(null, false);
+    expect(page.chats).toEqual([]);
+    expect(page.pinned).toMatchObject([
+      { id: main, title: "Main chat", main: true, unread: true }
+    ]);
+  });
+
+  it("opens on start unless another chat was just in use", () => {
+    vi.useFakeTimers();
+    const chats = history();
+    expect(chats.startId()).toBe(chats.mainId());
+
+    chats.setActive("a");
+    expect(chats.startId()).toBe("a");
+    vi.advanceTimersByTime(61 * 60 * 1000);
+    expect(chats.startId()).toBe(chats.mainId());
+  });
+
+  it("takes over from a chat that is archived or deleted", () => {
+    const chats = history();
+    chats.record("a", said("hello"), false);
+    chats.setActive("a");
+    chats.archive("a", true);
+    expect(chats.activeId()).toBe(chats.mainId());
+
+    chats.setActive("a");
+    chats.remove("a");
+    expect(chats.activeId()).toBe(chats.mainId());
+  });
+
+  it("can't be archived, and is replaced when deleted", () => {
+    const chats = history();
+    const main = chats.mainId();
+    chats.record(main, said("hello"), false);
+    chats.setActive(main);
+    expect(() => chats.archive(main, true)).toThrow(/can't be archived/);
+
+    chats.remove(main);
+    expect(chats.mainId()).not.toBe(main);
+    expect(chats.activeId()).toBe(chats.mainId());
+  });
+
+  it("finds its own older messages; other chats leave theirs out", () => {
+    const chats = history();
+    const main = chats.mainId();
+    chats.record(main, said("tomato soup"), false);
+    chats.record("a", said("tomato salad"), false);
+    const found = (from: string) =>
+      new Set(chats.search("tomato", from).map((hit) => hit.chatId));
+    expect(found(main)).toEqual(new Set([main, "a"]));
+    expect(found("a")).toEqual(new Set([main]));
   });
 });

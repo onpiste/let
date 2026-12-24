@@ -6,7 +6,7 @@ import {
   type ChatSummary
 } from "@cot/shared";
 
-import { Calendar, More, Pin } from "../components/icons";
+import { Calendar, Home, More, Pin } from "../components/icons";
 import { HistoryRowMenu, type RowAction } from "./history-row-menu";
 import { formatTime } from "./time-divider";
 
@@ -42,7 +42,7 @@ function rowTime(at: number, group: ChatGroup | null) {
  * shows. Rename edits the title in place. While selecting, a checkbox
  * takes the place of opening. The chat scheduled tasks run in has a
  * calendar icon
- * before its title, a pinned one a pin. A reply that came while the chat
+ * before its title, the main chat a house, a pinned one a pin. A reply that came while the chat
  * wasn't open puts a dot before the title and makes it bold. Mirrors the row in
  * `HistoryView.swift`, whose swipe actions and menu hold the same.
  */
@@ -141,7 +141,12 @@ export function HistoryRow({
                 <Calendar size={12} />
               </span>
             )}
-            {chat.pinned && (
+            {chat.main && (
+              <span className="history-pin">
+                <Home size={12} />
+              </span>
+            )}
+            {chat.pinned && !chat.main && (
               <span className="history-pin" aria-label="Pinned">
                 <Pin size={12} />
               </span>
@@ -172,6 +177,7 @@ export function HistoryRow({
       {anchor && (
         <HistoryRowMenu
           anchor={anchor}
+          main={chat.main === true}
           pinned={chat.pinned === true}
           archived={chat.archived}
           onClose={close}

@@ -54,6 +54,7 @@ export function ChatPane({
   host,
   settings,
   recent,
+  mainId,
   onOpenChat,
   findRequest,
   jumpTo,
@@ -72,6 +73,8 @@ export function ChatPane({
   settings: PublicSettings | null;
   /** The chat the empty state offers to continue. */
   recent: ChatSummary | null;
+  /** The main chat, once known; the empty screen words others differently. */
+  mainId: string | null;
   onOpenChat: (id: string) => void;
   /** Each new object opens the find bar, with `query` in it. */
   findRequest: { query: string } | null;
@@ -257,6 +260,7 @@ export function ChatPane({
               name={settings?.assistantName ?? "Cot"}
               avatar={settings?.assistantAvatar ?? ""}
               recent={recent}
+              topic={mainId !== null && chatId !== mainId}
               onSuggestion={send}
               onContinue={onOpenChat}
             />

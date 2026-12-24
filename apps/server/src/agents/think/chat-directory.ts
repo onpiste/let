@@ -84,7 +84,15 @@ export class ChatDirectory {
 
   async current() {
     await this.ready();
-    const id = this.history().activeId();
+    const id = this.history().startId();
+    await this.chat(id);
+    return id;
+  }
+
+  /** The main chat, made if needed. */
+  async main() {
+    await this.ready();
+    const id = this.history().mainId();
     await this.chat(id);
     return id;
   }
@@ -141,11 +149,11 @@ export class ChatDirectory {
   }
 
   /**
-   * Adds a message to a chat (null or gone: the one in use), no turn.
+   * Adds a message to a chat (null or gone: the main one), no turn.
    * Returns the chat it went to.
    */
   async post(chatId: string | null, message: UIMessage) {
-    const id = chatId && this.exists(chatId) ? chatId : await this.current();
+    const id = chatId && this.exists(chatId) ? chatId : await this.main();
     await (await this.chat(id)).addReport(message);
     return id;
   }
@@ -203,10 +211,11 @@ export class ChatDirectory {
     );
   }
 
-  /** Chats opened but never written in, except the one in use. */
+  /** Chats opened but never written in, except the one in use and the main. */
   private async dropEmpty() {
     const used = this.history().ids();
     const active = this.history().activeId();
+    const main = this.history().mainId();
     const tasks = this.history().existingTasksId();
     const stale = this.host.dynamicAgents
       .list(Chat)
@@ -215,6 +224,7 @@ export class ChatDirectory {
           Date.now() - chat.createdAt > EMPTY_CHAT_MS &&
           !used.has(chat.name) &&
           chat.name !== active &&
+          chat.name !== main &&
           chat.name !== tasks
       );
     await Promise.all(

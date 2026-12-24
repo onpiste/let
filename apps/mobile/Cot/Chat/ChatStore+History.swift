@@ -15,11 +15,14 @@ extension ChatStore {
     }
 
     /// The chat the empty state offers to continue (use-recent-chat.ts);
-    /// nil when there is none or the list can't be read.
+    /// nil when there is none or the list can't be read. Learns which chat
+    /// is the main one from the same list.
     func loadRecentChat() async -> ChatSummary? {
         let open = chatID
         do {
-            return try await chats().chatToContinue(openID: open)
+            let page = try await chats()
+            mainChatID = page.mainChatID
+            return page.chatToContinue(openID: open)
         } catch {
             DevLog.warn("chat", "Loading the recent chat failed: \(error.localizedDescription)")
             return nil
@@ -54,7 +57,7 @@ extension ChatStore {
         }
     }
 
-    /// The chat to open on start: the one last used, or a new empty one.
+    /// The chat to open on start: the main one, or one used within the hour.
     func currentChat() async throws -> String {
         try await socket.call("currentChat").decoded(as: String.self)
     }

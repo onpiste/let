@@ -216,6 +216,7 @@ struct ChatView: View {
                 name: store.settings?.assistantName ?? "Cot",
                 avatar: store.settings?.assistantAvatar ?? "",
                 recent: recent,
+                topic: store.mainChatID != nil && store.chatID != store.mainChatID,
                 onSuggestion: send,
                 onContinue: { store.openChat($0) }
             )
@@ -368,6 +369,11 @@ struct ChatView: View {
                 Button("History", systemImage: "clock") { showHistory = true }
                     .labelStyle(.iconOnly)
                     .keyboardShortcut("k", modifiers: .command)
+                // The way back from any other chat (topbar.tsx `onMain`).
+                if let main = store.mainChatID, store.chatID != main {
+                    Button("Main chat", systemImage: "house") { store.openChat(main) }
+                        .labelStyle(.iconOnly)
+                }
                 Circle()
                     .fill(store.connected ? Color.green : Color.gray)
                     .frame(width: 8, height: 8)

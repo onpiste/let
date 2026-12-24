@@ -5,13 +5,15 @@ import { Archive, Download, Pencil, Pin, Trash } from "../components/icons";
 export type RowAction = "pin" | "rename" | "archive" | "export" | "delete";
 
 /**
- * Pin, Rename, Archive, Export and Delete for one chat, opened from its "⋯"
+ * Pin, Rename, Archive, Export and Delete for one chat (only Export for
+ * the main one, which always stays), opened from its "⋯"
  * button. Fixed to the viewport so the scrolling list can't clip it, and
  * flipped above the button near the bottom. The web stand-in for the row's
  * swipe actions and context menu in `HistoryView.swift`.
  */
 export function HistoryRowMenu({
   anchor,
+  main,
   pinned,
   archived,
   onAction,
@@ -19,6 +21,7 @@ export function HistoryRowMenu({
 }: {
   /** The button that opened the menu; pressing it again closes it. */
   anchor: HTMLElement;
+  main: boolean;
   pinned: boolean;
   archived: boolean;
   onAction: (action: RowAction) => void;
@@ -81,11 +84,12 @@ export function HistoryRowMenu({
       role="menu"
       style={style}
     >
-      {!archived && item("pin", <Pin />, pinned ? "Unpin" : "Pin")}
-      {item("rename", <Pencil />, "Rename")}
-      {item("archive", <Archive />, archived ? "Unarchive" : "Archive")}
+      {!main && !archived && item("pin", <Pin />, pinned ? "Unpin" : "Pin")}
+      {!main && item("rename", <Pencil />, "Rename")}
+      {!main &&
+        item("archive", <Archive />, archived ? "Unarchive" : "Archive")}
       {item("export", <Download />, "Export")}
-      {item("delete", <Trash />, "Delete", true)}
+      {!main && item("delete", <Trash />, "Delete", true)}
     </div>
   );
 }

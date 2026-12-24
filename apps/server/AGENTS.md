@@ -26,7 +26,9 @@ src/
       chat-migration.ts     One-time move of conversations from before chats were separate agents
       tasks.ts              Scheduled tasks: list, pause (park + cancel), resume, update, delete
       research-jobs.ts      Gemini Deep Research runs: start, poll on a schedule, post the report to its chat
-      history.ts            Chat catalog: titles, dates, running flag, the chat in use
+      history.ts            Chat catalog: titles, dates, running flag
+      chat-state.ts         Which chat is the main one, in use, or for tasks
+      recent-messages.ts    The part of the never-ending main chat the model sees
       chat-index.ts         FTS5 index over all chats, for the searchChats / readChat tools
       store.ts              Its SQLite tables (settings, owner, Telegram and email config, memories)
       model.ts              Settings → model (Workers AI / OpenAI / Anthropic / Google / DeepSeek)

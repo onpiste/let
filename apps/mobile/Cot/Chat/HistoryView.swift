@@ -2,10 +2,10 @@ import SwiftUI
 
 /// Conversations in the side drawer: search them, tap to open one, swipe or
 /// long-press to pin, rename, archive, export or delete one (several at once
-/// in Select), or start a new one. Pinned chats come first; archived ones
-/// wait in the archive at the bottom. A chat whose reply is still running
-/// says so; switching away never stops it, and the chat scheduled tasks run
-/// in has a calendar icon. Scheduled tasks open from a row above the chats; Settings
+/// in Select), or start a new one. The main chat leads the list, then
+/// pinned chats; archived ones wait in the archive at the bottom. A chat
+/// whose reply is still running says so; switching away never stops it, and
+/// the chat scheduled tasks run in has a calendar icon. Scheduled tasks open from a row above the chats; Settings
 /// sits at the foot of the drawer. Mirrors `history-panel.tsx`.
 struct HistoryView: View {
     let store: ChatStore
@@ -150,13 +150,17 @@ struct HistoryView: View {
             }
             if !needle.isEmpty || model.showingArchive {
                 // Search results stay in relevance order, without headers.
-                ForEach(model.chats ?? []) { chat in
+                ForEach(model.picked == nil ? model.chats ?? [] : model.all) { chat in
                     row(chat, time: chat.updatedAt.formatted(date: .abbreviated, time: .shortened))
                 }
             } else {
-                if !model.pinned.isEmpty {
+                if model.picked == nil, let main = model.pinned.first(where: \.main) {
+                    row(main, time: main.updatedAt.formatted(date: .abbreviated, time: .omitted))
+                }
+                let pins = model.pinned.filter { !$0.main }
+                if !pins.isEmpty {
                     Section {
-                        ForEach(model.pinned) { chat in
+                        ForEach(pins) { chat in
                             row(chat, time: chat.updatedAt.formatted(date: .abbreviated, time: .omitted))
                         }
                     } header: {

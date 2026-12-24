@@ -9,8 +9,13 @@ export type ChatSummary = {
   title: string;
   /** ISO timestamp of the last change. */
   updatedAt: string;
-  /** The chat last written in from any client; Telegram talks into it. */
+  /** The chat last written in from any client. */
   active: boolean;
+  /**
+   * The main chat: the one conversation every account always has, for
+   * anything and everything. Telegram talks into it; it can't be archived.
+   */
+  main?: boolean;
   /** The chat scheduled tasks run in, apart from the user's own chats. */
   tasks: boolean;
   /** Moved out of the history list with `archiveChat`. */
@@ -29,7 +34,8 @@ export type ChatSummary = {
  * One page of the history list (`listChatPage`). Pass `next` back to get the
  * page after it; null means this was the last one. Pinned chats come apart,
  * all of them, with the first page only; `chats` never holds them, nor
- * archived ones.
+ * archived ones. The main chat leads `pinned`, even before its first
+ * message, so clients from before it still list it.
  */
 export type ChatPage = {
   chats: ChatSummary[];
@@ -56,8 +62,8 @@ export function checkChatChanges(value: unknown): ChatChanges {
 
 /**
  * The conversation a new chat offers to pick up again: the newest one with
- * something in it, other than the open chat and the scheduled-tasks chat.
- * Pinned chats count too, by their date.
+ * something in it, other than the open chat, the scheduled-tasks chat and
+ * the main chat (always one tap away). Pinned chats count too, by their date.
  */
 export function chatToContinue(
   page: ChatPage,
@@ -65,10 +71,16 @@ export function chatToContinue(
 ): ChatSummary | null {
   let best: ChatSummary | null = null;
   for (const chat of [...(page.pinned ?? []), ...page.chats]) {
-    if (chat.id === openId || chat.tasks || !chat.title.trim()) continue;
+    if (chat.id === openId || chat.tasks || chat.main) continue;
+    if (!chat.title.trim()) continue;
     if (!best || chat.updatedAt > best.updatedAt) best = chat;
   }
   return best;
+}
+
+/** The main chat's id, from the first page of the history list. */
+export function mainChatId(page: ChatPage): string | null {
+  return page.pinned?.find((chat) => chat.main)?.id ?? null;
 }
 
 /** How many chats `listChatPage` returns at a time. */

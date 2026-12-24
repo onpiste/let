@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { ChatHit } from "../chat-index";
 
 export type ChatReader = {
-  /** Hits outside the chat the model is in. */
+  /** Hits outside the chat the model is in (the main chat: in it too). */
   searchChats(query: string): Promise<ChatHit[]>;
   readChat(id: string, seq: number): Promise<string>;
 };
@@ -14,7 +14,7 @@ export function chatTools(chats: ChatReader) {
   return {
     searchChats: tool({
       description:
-        "Search the user's earlier conversations (not the current one) for messages containing the given keywords. Returns snippets with each chat's title, date, chatId and the message's seq. Use it when the user refers to something discussed before that is neither in this chat nor in your memory.",
+        "Search the user's earlier conversations (from the main chat, also its own older messages; otherwise not the current one) for messages containing the given keywords. Returns snippets with each chat's title, date, chatId and the message's seq. Use it when the user refers to something discussed before that is neither in this chat nor in your memory.",
       inputSchema: z.object({
         query: z
           .string()

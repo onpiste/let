@@ -37,6 +37,8 @@ struct EmptyStateView: View {
     let avatar: String
     /// The conversation to offer to continue, if any.
     let recent: ChatSummary?
+    /// A chat of its own for one subject, not the main chat.
+    let topic: Bool
     let onSuggestion: (String) -> Void
     let onContinue: (String) -> Void
 
@@ -57,7 +59,10 @@ struct EmptyStateView: View {
                     .font(.system(.largeTitle, design: .serif, weight: .medium))
                     .modifier(FocusIn(shown: shown, still: reduceMotion))
                     .animation(entrance(0.7, delay: 0.3), value: shown)
-                Text("I'm \(name), your personal assistant. What's on your mind?")
+                Text(
+                    topic ? "A separate chat for one thing. What are we working on?"
+                        : "I'm \(name), your personal assistant. What's on your mind?"
+                )
                     .foregroundStyle(.secondary)
                     .modifier(FocusIn(shown: shown, still: reduceMotion))
                     .animation(entrance(0.7, delay: 0.38), value: shown)

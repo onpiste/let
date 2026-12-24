@@ -46,6 +46,12 @@ struct HistoryRowView: View {
                                 .foregroundStyle(.secondary)
                                 .accessibilityLabel("Scheduled tasks")
                         }
+                        if chat.main {
+                            Image(systemName: "house")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
                         Text(chat.title)
                             .font(.subheadline)
                             .fontWeight(current || unread ? .semibold : .regular)
@@ -75,34 +81,42 @@ struct HistoryRowView: View {
         .listRowInsets(EdgeInsets())
         .listRowSeparator(.hidden)
         .listRowBackground(current ? Color(.secondarySystemBackground) : nil)
-        // Delete stays first, so a full swipe still deletes.
+        // Delete stays first, so a full swipe still deletes. The main chat
+        // always stays, so it offers only Export.
         .swipeActions(edge: .trailing) {
-            Button("Delete", role: .destructive) { onAction(.delete) }
-            Button(chat.archived ? "Unarchive" : "Archive", systemImage: "archivebox") {
-                onAction(.archive)
+            if !chat.main {
+                Button("Delete", role: .destructive) { onAction(.delete) }
+                Button(chat.archived ? "Unarchive" : "Archive", systemImage: "archivebox") {
+                    onAction(.archive)
+                }
+                .tint(.indigo)
             }
-            .tint(.indigo)
         }
         .swipeActions(edge: .leading) {
-            if !chat.archived {
-                Button(chat.pinned ? "Unpin" : "Pin", systemImage: chat.pinned ? "pin.slash" : "pin") {
-                    onAction(.pin)
-                }
-                .tint(.orange)
+            if !chat.main, !chat.archived {
+                pinButton.tint(.orange)
             }
         }
         .contextMenu {
-            if !chat.archived {
-                Button(chat.pinned ? "Unpin" : "Pin", systemImage: chat.pinned ? "pin.slash" : "pin") {
-                    onAction(.pin)
+            if !chat.main {
+                if !chat.archived {
+                    pinButton
+                }
+                Button("Rename", systemImage: "pencil") { onAction(.rename) }
+                Button(chat.archived ? "Unarchive" : "Archive", systemImage: "archivebox") {
+                    onAction(.archive)
                 }
             }
-            Button("Rename", systemImage: "pencil") { onAction(.rename) }
-            Button(chat.archived ? "Unarchive" : "Archive", systemImage: "archivebox") {
-                onAction(.archive)
-            }
             Button("Export", systemImage: "square.and.arrow.up") { onAction(.export) }
-            Button("Delete", systemImage: "trash", role: .destructive) { onAction(.delete) }
+            if !chat.main {
+                Button("Delete", systemImage: "trash", role: .destructive) { onAction(.delete) }
+            }
+        }
+    }
+
+    private var pinButton: some View {
+        Button(chat.pinned ? "Unpin" : "Pin", systemImage: chat.pinned ? "pin.slash" : "pin") {
+            onAction(.pin)
         }
     }
 }

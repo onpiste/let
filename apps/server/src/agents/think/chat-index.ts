@@ -99,8 +99,8 @@ export class ChatIndex {
     this.host.sql`DELETE FROM chat_search WHERE chat_id = ${chatId}`;
   }
 
-  /** The best matches for `query` outside the chat `exceptId`. */
-  search(query: string, exceptId: string): ChatHit[] {
+  /** The best matches for `query` outside the chat `exceptId`, if any. */
+  search(query: string, exceptId: string | null): ChatHit[] {
     const terms = [
       ...new Set(query.replace(/"/g, " ").split(/\s+/).filter(Boolean))
     ].slice(0, MAX_TERMS);

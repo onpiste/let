@@ -23,6 +23,7 @@ export function EmptyState({
   name,
   avatar,
   recent,
+  topic,
   onSuggestion,
   onContinue
 }: {
@@ -32,6 +33,8 @@ export function EmptyState({
   avatar: string;
   /** The conversation to offer to continue, if any. */
   recent: ChatSummary | null;
+  /** A chat of its own for one subject, not the main chat. */
+  topic: boolean;
   onSuggestion: (text: string) => void;
   onContinue: (id: string) => void;
 }) {
@@ -68,7 +71,9 @@ export function EmptyState({
           {greetingFor(user.name.split(" ")[0] ?? "")}
         </h1>
         <p className="home-sub">
-          I'm {name}, your personal assistant. What's on your mind?
+          {topic
+            ? "A separate chat for one thing. What are we working on?"
+            : `I'm ${name}, your personal assistant. What's on your mind?`}
         </p>
       </div>
       <ul className="home-suggestions">

@@ -14,7 +14,7 @@ extension ChatStore {
         else { return }
         Self.sendingShared = true
         defer { Self.sendingShared = false }
-        // On a cold launch the chat last used opens first; a new chat made
+        // On a cold launch the server's choice of chat opens first; a new chat made
         // before that would be switched away from.
         guard await waitUntilChatReady() else { return }
         for share in SharedInbox.takeAll(from: root) {

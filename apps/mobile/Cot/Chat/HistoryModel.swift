@@ -31,9 +31,10 @@ final class HistoryModel {
         self.store = store
     }
 
-    /// Every chat shown, pinned ones first.
+    /// Every chat shown that can be selected, pinned ones first: not the
+    /// main chat, which always stays.
     var all: [ChatSummary] {
-        pinned + (chats ?? [])
+        (pinned + (chats ?? [])).filter { !$0.main }
     }
 
     // MARK: Loading
