@@ -45,6 +45,8 @@ Sign-in is the native flow from `NATIVE_AUTH_PARAMS` in `@cot/shared`:
 `cot://auth/callback?code=…` → `POST /auth/token`, which returns a bearer
 token. The token is kept in the Keychain and sent as `Authorization: Bearer`
 on `/auth/me` and on the WebSocket upgrade to `/chat`.
+The user is kept beside it, so a launch opens on the cached chat at once and
+`/auth/me` only confirms the session in the background.
 
 Chat uses the Agents SDK frames (`cf_agent_use_chat_request`, `…_response`,
 `…_chat_messages`, tool approval, stream resume); the settings page calls the

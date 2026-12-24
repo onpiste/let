@@ -73,6 +73,9 @@ const CHECKS: Check[] = [
     );
   }),
   expectStatus("/settings", 200, undefined, isHtml),
+  // A built file that is gone is a 404, never the app shell: browsers keep
+  // whatever /assets/ answers.
+  expectStatus("/assets/gone.js", 404),
   // The public pages from apps/site.
   expectStatus("/blogs/", 200, undefined, contains("The latest from")),
   // The Chrome Web Store listing links the privacy policy.

@@ -1,9 +1,20 @@
 import { clearChatCache } from "@cot/chat/lib/chat-cache";
 import { tracedFetch } from "@cot/chat/lib/dev-log";
-import { AUTH_ROUTES, type User } from "@cot/shared";
+import { AUTH_ROUTES, PAGE_USER_ID, type User } from "@cot/shared";
 
 // The Worker routes /chat and /pi to the signed-in user's own assistant
 // instance, so the session cookie is the only identity the client holds.
+
+/**
+ * The user the server put in the page (`/` only), so the app opens without
+ * a request; undefined on another path. Mirrors the user AuthModel.swift
+ * keeps in the Keychain.
+ */
+export function pageUser(): User | undefined {
+  const json = document.getElementById(PAGE_USER_ID)?.textContent;
+  // Trust boundary: written by our own server (pageUserTag).
+  return json ? (JSON.parse(json) as User) : undefined;
+}
 
 export async function fetchCurrentUser(): Promise<User | null> {
   const res = await tracedFetch(AUTH_ROUTES.me, {

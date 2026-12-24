@@ -8,7 +8,11 @@ import {
   type User
 } from "@cot/shared";
 
-import { fetchCurrentUser, signOut as requestSignOut } from "./lib/auth";
+import {
+  fetchCurrentUser,
+  pageUser,
+  signOut as requestSignOut
+} from "./lib/auth";
 import { InboxPage } from "./pages/inbox/inbox-page";
 import { SettingsPage } from "./pages/settings/settings-page";
 import { SignInPage } from "./pages/sign-in-page";
@@ -33,7 +37,7 @@ function currentPage(): Page {
 /** Session state and page switching; each page owns its own agent socket. */
 export default function App() {
   // undefined = still checking, null = signed out
-  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [user, setUser] = useState<User | null | undefined>(pageUser);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(currentPage);
   const [emailId, setEmailId] = useState(() =>
@@ -80,14 +84,19 @@ export default function App() {
       .catch((e: unknown) => setError(String(e)));
   }, []);
 
-  useEffect(refresh, [refresh]);
+  // The page usually says who is signed in; only ask when it doesn't.
+  const unknown = user === undefined;
+  useEffect(() => {
+    if (unknown) refresh();
+  }, [unknown, refresh]);
 
   const signOut = async () => {
     await requestSignOut();
     setUser(null);
   };
 
-  if (error) return <SignInPage message={error} />;
+  // A failed re-check (e.g. offline) keeps a signed-in user in, as on iOS.
+  if (error && !user) return <SignInPage message={error} />;
   if (user === undefined) return <div className="app" />;
   if (user === null) return <SignInPage />;
   if (page === "settings") {
