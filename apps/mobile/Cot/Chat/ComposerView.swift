@@ -25,11 +25,12 @@ struct ComposerView: View {
     @State private var takingPhoto = false
     @State private var photo: PhotosPickerItem?
     @State private var voice = VoiceRecorder()
-    /// Until when the box ignores text after a send. Clearing the binding
-    /// while the keyboard still holds uncommitted text (pinyin marked text, a
-    /// pending autocorrection) lets UIKit commit it right after, writing the
-    /// sent message back into the box.
-    @State private var sent: Date?
+    /// What was just sent. Clearing the binding while the keyboard still holds
+    /// uncommitted text (pinyin marked text, a pending autocorrection, running
+    /// dictation) lets UIKit write the sent message back into the box.
+    @State private var sent: SendEcho?
+    /// Identifies the text field; a new one replaces it to end dictation.
+    @State private var field = 0
 
     private var canSend: Bool {
         !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty
@@ -96,7 +97,8 @@ struct ComposerView: View {
                     }
                     .accessibilityLabel("Attach files")
 
-                    TextField("Message Cot…", text: $text, axis: .vertical)
+                    TextField("Message Cot…", text: fieldText(field), axis: .vertical)
+                        .id(field)
                         .lineLimit(1 ... 6)
                         .focused($focused)
                         // One line sits centred on the 32pt buttons.
@@ -140,7 +142,7 @@ struct ComposerView: View {
             case let .failure(error): onError(error.localizedDescription)
             }
         }
-        .onChange(of: text) { dropEcho() }
+        .onChange(of: text) { previous, _ in dropEcho(previous: previous) }
         // Files dragged in (iPad, or from another app) attach like picked ones.
         .onDrop(of: [.item], isTargeted: nil) { providers in
             drop(providers)
@@ -180,7 +182,7 @@ struct ComposerView: View {
             Button {
                 if canSend {
                     if !text.isEmpty {
-                        sent = Date().addingTimeInterval(0.5)
+                        sent = SendEcho(text: text, at: Date())
                     }
                     onSend()
                 } else {
@@ -208,20 +210,39 @@ struct ComposerView: View {
         }
     }
 
+    /// The box's text as one field sees it. A replaced field may still be
+    /// handed dictation's last words; they go nowhere.
+    private func fieldText(_ id: Int) -> Binding<String> {
+        Binding {
+            text
+        } set: {
+            if id == field {
+                text = $0
+            }
+        }
+    }
+
     /// Clears the box again when the keyboard writes the sent message back.
-    /// The echo needn't match what was sent (pinyin becomes hanzi as it
-    /// commits), so anything arriving within half a second of a send counts;
-    /// nobody types that fast after tapping send.
-    private func dropEcho() {
+    /// Dictation does so repeatedly until it ends, so once it shows, a fresh
+    /// field takes over. Only then: replacing it on every send would make the
+    /// keyboard jump. The web's counterpart is `edit` in composer.tsx.
+    private func dropEcho(previous: String) {
         guard let sent, !text.isEmpty else { return }
-        self.sent = nil
-        if Date() < sent {
+        if sent.isCommit() {
             text = ""
+        } else if sent.repeats(previous: previous, next: text) {
+            text = ""
+            let refocus = focused
+            field += 1
+            // The new field exists only after this update.
+            Task { focused = refocus }
         }
     }
 
     /// The transcript arrives after an upload; append to whatever is typed now.
     private func append(_ spoken: String) {
+        // Saying the same thing again is no echo.
+        sent = nil
         text = text.isEmpty ? spoken : "\(text) \(spoken)"
     }
 

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-import type { ReplyQuote } from "@cot/shared";
+import { isSendEcho, type ReplyQuote, type SentText } from "@cot/shared";
 
 import { ArrowUp, Mic, Square } from "../components/icons";
 import type { Attachment } from "../lib/attachments";
@@ -104,10 +104,25 @@ export function Composer({
 
   const canSend = value.trim() !== "" || attachments.length > 0;
 
+  const sentRef = useRef<SentText | null>(null);
+
   const send = () => {
     if (!canSend) return;
+    sentRef.current = { text: value, at: Date.now() };
     onSend();
     requestAnimationFrame(() => textareaRef.current?.focus());
+  };
+
+  /** Takes an edit, unless it is dictation writing the sent message back. */
+  const edit = (el: HTMLTextAreaElement, pasted: boolean) => {
+    if (!pasted && isSendEcho(sentRef.current, value, el.value, Date.now())) {
+      // Skipping onChange makes React restore the empty box. Leaving the box
+      // for a moment ends the dictation, or it would write again.
+      el.blur();
+      requestAnimationFrame(() => textareaRef.current?.focus());
+      return;
+    }
+    onChange(el.value);
   };
 
   return (
@@ -159,7 +174,12 @@ export function Composer({
                 (commands?.length ? "Message Cot or type /" : "Message Cot…")
               }
               onChange={(e) => {
-                onChange(e.target.value);
+                const { nativeEvent } = e;
+                edit(
+                  e.target,
+                  nativeEvent instanceof InputEvent &&
+                    nativeEvent.inputType === "insertFromPaste"
+                );
               }}
               // Pasted screenshots and files attach instead of vanishing.
               onPaste={(e) => {
