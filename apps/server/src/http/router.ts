@@ -26,6 +26,7 @@ import {
   handleDevIngest,
   handleDevStatus
 } from "../log/routes";
+import { BUILT_ASSETS_PATH, handleBuiltAsset } from "./built-assets";
 import { handleRoot } from "./landing";
 import { handleLinkPreview } from "./link-preview";
 import { jsonResponse } from "./responses";
@@ -41,6 +42,9 @@ export const router = {
 
     try {
       if (url.pathname === "/") return await handleRoot(request, env);
+      if (url.pathname.startsWith(BUILT_ASSETS_PATH)) {
+        return await handleBuiltAsset(request, env);
+      }
       if (url.pathname === AUTH_ROUTES.login) return handleLogin(request, env);
       if (url.pathname === AUTH_ROUTES.callback) {
         return await handleCallback(request, env);

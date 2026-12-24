@@ -22,10 +22,14 @@ final class AuthModel {
 
     private let tokenItem = KeychainItem(account: "session-token")
     private let expiryItem = KeychainItem(account: "session-expiry")
+    /// Who the token belongs to, so a launch needn't ask the server first.
+    private let userItem = KeychainItem(account: "session-user")
     private var webSession: ASWebAuthenticationSession?
     private let presenter = SheetPresenter()
 
-    /// Loads the stored token and checks it is still accepted.
+    /// Opens on the stored session at once, so the cached chat shows while the
+    /// server checks the token is still accepted. The web app gets its user in
+    /// the page instead (`pageUser` in auth.ts).
     func restore() async {
         guard let stored = tokenItem.read(),
               let expiry = expiryItem.read().flatMap(Double.init),
@@ -35,6 +39,11 @@ final class AuthModel {
             return
         }
         token = stored
+        if let json = userItem.read(),
+           let user = try? JSONDecoder().decode(User.self, from: Data(json.utf8))
+        {
+            state = .signedIn(user)
+        }
         await validate()
     }
 
@@ -52,6 +61,7 @@ final class AuthModel {
                 DevLog.warn("auth", "Session expired")
                 clear(message: "Your session expired. Sign in again.")
             } else if status == 200, let user = try? JSONDecoder().decode(User.self, from: data) {
+                remember(user)
                 state = .signedIn(user)
             } else if case .loading = state {
                 DevLog.warn("auth", "Session check failed", ["status": String(status)])
@@ -103,6 +113,7 @@ final class AuthModel {
             let result = try JSONDecoder().decode(NativeTokenResponse.self, from: data)
             tokenItem.write(result.token)
             expiryItem.write(String(result.expiresAt))
+            remember(result.user)
             token = result.token
             state = .signedIn(result.user)
         } catch AuthError.cancelled {
@@ -122,9 +133,15 @@ final class AuthModel {
         clear()
     }
 
+    private func remember(_ user: User) {
+        guard let json = try? JSONEncoder().encode(user) else { return }
+        userItem.write(String(decoding: json, as: UTF8.self))
+    }
+
     private func clear(message: String? = nil) {
         tokenItem.delete()
         expiryItem.delete()
+        userItem.delete()
         token = nil
         ChatCache.clear()
         Push.stop()

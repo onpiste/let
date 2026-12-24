@@ -17,6 +17,7 @@ export * from "./logs";
 export * from "./memory";
 export * from "./messages";
 export * from "./page-ask";
+export * from "./page-user";
 export * from "./persona";
 export * from "./push";
 export * from "./reply";
