@@ -77,6 +77,7 @@ final class ChatStore {
     private var withdrawing = 0
     /// A reply was withdrawn; what's shown of it goes once its turn has ended.
     private var dropReply = false
+    private var suspendedAt: Date?
     private var lastAuthCheck = Date.distantPast
 
     var busy: Bool {
@@ -109,9 +110,19 @@ final class ChatStore {
         chatSocket?.stop()
     }
 
+    /// The app went to the background, where iOS soon suspends it and its
+    /// sockets die unnoticed.
+    func suspend() {
+        suspendedAt = Date()
+    }
+
     func resume() {
-        socket.reconnectIfNeeded()
-        chatSocket?.reconnectIfNeeded()
+        let away = suspendedAt.map { Date().timeIntervalSince($0) } ?? 0
+        suspendedAt = nil
+        let stale = away > 10
+        DevLog.info("chat", "Resumed", ["away": String(Int(away)), "stale": String(stale)])
+        socket.reconnectIfNeeded(stale: stale)
+        chatSocket?.reconnectIfNeeded(stale: stale)
     }
 
     /// Shows another conversation. The old one's reply, if any, goes on.
@@ -172,8 +183,8 @@ final class ChatStore {
     }
 
     /// Asks the server to take back the reply in progress, which ends the
-    /// turn at once if it had said nothing yet, so messages sent in quick
-    /// succession get one answer (`ChatRpc.withdrawReply`; web:
+    /// turn at once if it had said nothing yet, or after the tools it is
+    /// running, so messages sent in quick succession get one answer (`ChatRpc.withdrawReply`; web:
     /// use-send-queue.ts).
     private func withdrawReply() {
         guard let chatSocket else { return }
@@ -213,6 +224,15 @@ final class ChatStore {
 
     func removeQueued(_ id: Queued.ID) {
         queue.removeAll { $0.id == id }
+        guard queue.isEmpty, let chatSocket else { return }
+        // The reply was to stop for these messages; now it needn't.
+        Task {
+            do {
+                _ = try await chatSocket.call("finishReply")
+            } catch {
+                DevLog.warn("chat", "Resuming the reply failed: \(String(describing: error))")
+            }
+        }
     }
 
     private func dispatch(_ waiting: [Queued]) {
@@ -481,7 +501,8 @@ final class ChatStore {
             do {
                 let (data, response) = try await URLSession.shared.data(for: request)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else { return }
-                let json = try JSONDecoder().decode(JSONValue.self, from: data)
+                let text = String(decoding: data, as: UTF8.self)
+                guard let json = await JSONValue.parseInBackground(text) else { return }
                 // A socket frame that arrived meanwhile is newer; keep it.
                 guard id == chatID, !loaded else { return }
                 replaceMessages(with: json.array ?? [])
@@ -503,7 +524,10 @@ final class ChatStore {
                 incoming.append(local)
             }
         }
-        messages = incoming
+        // After a reconnect it is mostly what's shown already.
+        if messages != incoming {
+            messages = incoming
+        }
         cache()
         if status == .ready {
             loadVersions()

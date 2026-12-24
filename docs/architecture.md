@@ -145,8 +145,9 @@ client ── /chat ──────────────► Assistant   ca
   assistant is busy wait in the client and go out in one request when the
   turn ends (`takeBatch` in `@cot/shared`). Each also calls
   `ChatRpc.withdrawReply`, which ends the turn at once if the reply has
-  neither said anything nor used a tool. The server decides that
-  (`reply-withdrawal.ts`), as a client learns of a tool run too late.
+  neither said anything nor used a tool, and otherwise after the tools it
+  is running, so the messages go on from their results. The server decides
+  that (`reply-withdrawal.ts`), as a client learns of a tool run too late.
 - Telegram, reminders and Deep Research stay on the assistant. Telegram
   writes into the chat last written in; a research report goes to the chat
   that started it.

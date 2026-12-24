@@ -62,7 +62,10 @@ final class AuthModel {
                 clear(message: "Your session expired. Sign in again.")
             } else if status == 200, let user = try? JSONDecoder().decode(User.self, from: data) {
                 remember(user)
-                state = .signedIn(user)
+                // Setting it, even to the same, redraws the whole app.
+                if state != .signedIn(user) {
+                    state = .signedIn(user)
+                }
             } else if case .loading = state {
                 DevLog.warn("auth", "Session check failed", ["status": String(status)])
                 state = .signedOut(message: "Couldn't reach the server (\(status)).")
