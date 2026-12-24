@@ -44,6 +44,13 @@ enum JSONValue: Codable, Equatable {
         try? JSONDecoder().decode(JSONValue.self, from: Data(text.utf8))
     }
 
+    /// Parses off the main thread when the text is large: a chat's whole
+    /// transcript, sent on every connect, would hold up the screen.
+    static func parseLarge(_ text: String) async -> JSONValue? {
+        guard text.utf8.count > 32 * 1024 else { return parse(text) }
+        return await Task.detached(priority: .userInitiated) { parse(text) }.value
+    }
+
     /// Encodes any `Encodable` (e.g. a settings patch) as a JSON value.
     static func encoding(_ value: some Encodable) throws -> JSONValue {
         try JSONDecoder().decode(JSONValue.self, from: JSONEncoder().encode(value))

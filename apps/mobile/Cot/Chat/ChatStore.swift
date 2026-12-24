@@ -46,6 +46,9 @@ final class ChatStore {
     /// The model this chat runs on instead of Settings', if any.
     var chatModel: ChatModel?
 
+    /// How many of the oldest messages to leave out; ChatStore+Window.swift.
+    var hiddenFront = 0
+
     let socket: AgentSocket
     /// The open conversation (ChatSummary.id); nil until the server names one.
     private(set) var chatID: String?
@@ -78,6 +81,8 @@ final class ChatStore {
     /// A reply was withdrawn; what's shown of it goes once its turn has ended.
     private var dropReply = false
     private var lastAuthCheck = Date.distantPast
+    /// When the app went to the background; nil while it is in front.
+    private var backgroundedAt: Date?
 
     var busy: Bool {
         status != .ready
@@ -89,6 +94,7 @@ final class ChatStore {
         if let userID, let cached = ChatCache.load(userID: userID) {
             chatID = cached.chatID
             messages = cached.messages
+            showNewest()
         }
         socket = AgentSocket(url: Config.socketURL(basePath: "chat"), token: token)
         socket.onFrame = { [weak self] in self?.handleAssistant($0) }
@@ -109,9 +115,32 @@ final class ChatStore {
         chatSocket?.stop()
     }
 
+    func suspend() {
+        backgroundedAt = Date()
+    }
+
     func resume() {
-        socket.reconnectIfNeeded()
-        chatSocket?.reconnectIfNeeded()
+        let away = backgroundedAt.map { Date().timeIntervalSince($0) } ?? 0
+        if backgroundedAt != nil {
+            backgroundedAt = nil
+            logResume(away: away)
+        }
+        // iOS suspends the app within seconds, and its connections die with
+        // it: start new ones instead of waiting to find that out.
+        let stale = away > 20
+        socket.reconnectIfNeeded(stale: stale)
+        chatSocket?.reconnectIfNeeded(stale: stale)
+    }
+
+    /// How long the main thread was busy on the way back, for the dev logs.
+    private func logResume(away: TimeInterval) {
+        let start = Date()
+        DispatchQueue.main.async {
+            DevLog.info("app", "App resumed", [
+                "awaySeconds": String(Int(away)),
+                "busyMs": String(Int(Date().timeIntervalSince(start) * 1000))
+            ])
+        }
     }
 
     /// Shows another conversation. The old one's reply, if any, goes on.
@@ -481,7 +510,8 @@ final class ChatStore {
             do {
                 let (data, response) = try await URLSession.shared.data(for: request)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else { return }
-                let json = try JSONDecoder().decode(JSONValue.self, from: data)
+                let text = String(decoding: data, as: UTF8.self)
+                guard let json = await JSONValue.parseLarge(text) else { return }
                 // A socket frame that arrived meanwhile is newer; keep it.
                 guard id == chatID, !loaded else { return }
                 replaceMessages(with: json.array ?? [])
@@ -503,8 +533,18 @@ final class ChatStore {
                 incoming.append(local)
             }
         }
-        messages = incoming
-        cache()
+        // Every reconnect sends the list again, mostly unchanged: don't redraw
+        // and save it for nothing.
+        let first = messages.isEmpty
+        if incoming != messages {
+            messages = incoming
+            cache()
+        } else if !loaded {
+            cache()
+        }
+        if first {
+            showNewest()
+        }
         if status == .ready {
             loadVersions()
         }

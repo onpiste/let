@@ -9,6 +9,10 @@ enum ChatCache {
         URL.cachesDirectory.appending(path: "last-chat.json")
     }
 
+    /// Writes happen here, in order, not on the main thread: a long chat with
+    /// pictures is megabytes.
+    private static let queue = DispatchQueue(label: "chat-cache", qos: .utility)
+
     struct Entry {
         let chatID: String
         let messages: [ChatMessage]
@@ -25,15 +29,20 @@ enum ChatCache {
     }
 
     static func save(_ messages: [ChatMessage], chatID: String, userID: String) {
-        let root = JSONValue.object([
-            "user": .string(userID),
-            "chatId": .string(chatID),
-            "messages": .array(messages.map(\.json))
-        ])
-        try? Data(root.serialized().utf8).write(to: url, options: .atomic)
+        queue.async {
+            let root = JSONValue.object([
+                "user": .string(userID),
+                "chatId": .string(chatID),
+                "messages": .array(messages.map(\.json))
+            ])
+            try? Data(root.serialized().utf8).write(to: url, options: .atomic)
+        }
     }
 
+    /// Waits for a save still being written, so none lands after the wipe.
     static func clear() {
-        try? FileManager.default.removeItem(at: url)
+        queue.sync {
+            try? FileManager.default.removeItem(at: url)
+        }
     }
 }

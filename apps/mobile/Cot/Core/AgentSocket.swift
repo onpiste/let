@@ -62,11 +62,12 @@ final class AgentSocket {
 
     /// Reconnects now if the socket is down (e.g. after the app resumed). A
     /// socket that still looks open is pinged: after a network change it is
-    /// often dead without having noticed.
-    func reconnectIfNeeded() {
+    /// often dead without having noticed. `stale` skips the ping for one that
+    /// surely is.
+    func reconnectIfNeeded(stale: Bool = false) {
         guard wantsConnection else { return }
-        if isOpen, let task {
-            ping(task)
+        if !stale, isOpen, let task {
+            ping(task, timeout: 3)
             return
         }
         retry?.cancel()
@@ -142,10 +143,17 @@ final class AgentSocket {
                 do {
                     let message = try await socket.receive()
                     guard let self, task === socket else { return }
+                    let text: String
                     switch message {
-                    case let .string(text): handle(text)
-                    case let .data(data): handle(String(decoding: data, as: UTF8.self))
-                    @unknown default: break
+                    case let .string(string): text = string
+                    case let .data(data): text = String(decoding: data, as: UTF8.self)
+                    @unknown default: continue
+                    }
+                    // Awaited here, so frames keep their order.
+                    let frame = await JSONValue.parseLarge(text)
+                    guard task === socket else { return }
+                    if let frame {
+                        handle(frame)
                     }
                 } catch {
                     self?.closed(socket)
@@ -155,8 +163,7 @@ final class AgentSocket {
         }
     }
 
-    private func handle(_ text: String) {
-        guard let frame = JSONValue.parse(text) else { return }
+    private func handle(_ frame: JSONValue) {
         if frame["type"]?.string == "rpc", let id = frame["id"]?.string,
            let continuation = pending[id]
         {
@@ -227,10 +234,10 @@ final class AgentSocket {
         }
     }
 
-    private func ping(_ socket: URLSessionWebSocketTask) {
+    private func ping(_ socket: URLSessionWebSocketTask, timeout seconds: Double = 8) {
         // A dead connection may never call the pong handler at all.
         let timeout = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(8))
+            try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
             self?.closed(socket)
         }
