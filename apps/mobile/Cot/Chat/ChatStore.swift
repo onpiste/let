@@ -94,13 +94,13 @@ final class ChatStore {
         if let userID, let cached = ChatCache.load(userID: userID) {
             chatID = cached.chatID
             messages = cached.messages
-            showNewest()
         }
         socket = AgentSocket(url: Config.socketURL(basePath: "chat"), token: token)
         socket.onFrame = { [weak self] in self?.handleAssistant($0) }
         socket.onOpen = { [weak self] in self?.assistantOpened() }
         socket.onClose = { [weak self] in self?.closed() }
         Push.onToken = { [weak self] _ in self?.registerPush() }
+        showNewest()
     }
 
     func start() {
