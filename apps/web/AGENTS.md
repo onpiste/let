@@ -15,6 +15,7 @@ src/
     sign-in-page.tsx
     chat/                 chat-page (state + agent socket), message-list, composer,
                           empty-state, tool-chip, thinking, notice-toast
+    feed/                 feed-page (the Feed tab), feed-card, feed-topics, use-feed (its socket and state)
     settings/             settings-page + one file per card (assistant, mcp, integrations, email)
   lib/                    Non-UI code: auth, assistant RPC, attachments, notifications
   styles/                 index.css imports tokens, base, topbar, layout, chat, settings in order

@@ -242,3 +242,27 @@ export const Expand = (p: IconProps) => (
     <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
   </Svg>
 );
+
+/** SF Symbol `slider.horizontal.3`: the feed's topics. */
+export const Sliders = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 6h8M17 6h4M3 12h2M11 12h10M3 18h10M19 18h2" />
+    <circle cx="14" cy="6" r="2.5" />
+    <circle cx="8" cy="12" r="2.5" />
+    <circle cx="16" cy="18" r="2.5" />
+  </Svg>
+);
+
+/** SF Symbol `hand.thumbsup`. */
+export const ThumbUp = ({ filled, ...p }: IconProps & { filled?: boolean }) => (
+  <Svg {...p} filled={filled}>
+    <path d="M7 21H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3zM7 11l4-8a3 3 0 0 1 3 3v3h5.5a2 2 0 0 1 2 2.3l-1.3 8a2 2 0 0 1-2 1.7H7" />
+  </Svg>
+);
+
+/** SF Symbol `newspaper`: a story without a picture. */
+export const Newspaper = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 4h13v14a2 2 0 0 0 2 2H5a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM17 9h4v9a2 2 0 0 1-4 0M7 8h6M7 12h6M7 16h4" />
+  </Svg>
+);

@@ -4,6 +4,7 @@ import {
   type AppsStatus
 } from "@cot/shared";
 
+import { feedState } from "../../feed/state";
 import { addresses } from "../../integrations/email/addresses";
 import { findPersonal, personalInstanceId } from "../../knowledge/instances";
 import { log } from "../../log/logger";
@@ -29,6 +30,7 @@ export type AccountHost = {
 export async function exportAccount(host: AccountHost): Promise<AccountExport> {
   const { store } = host;
   const email = store.getOwnerEmail();
+  const feed = feedState(store);
   return {
     format: "cot-export",
     version: 1,
@@ -37,6 +39,7 @@ export async function exportAccount(host: AccountHost): Promise<AccountExport> {
     settings: toPublicSettings(store.getSettings()),
     memories: store.memoryItems(),
     skills: store.listSkills(),
+    feed: { topics: feed.topics, guidance: feed.guidance },
     chats: await host.chats.exportAll()
   };
 }

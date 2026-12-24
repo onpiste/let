@@ -152,6 +152,15 @@ client ── /chat ──────────────► Assistant   ca
   writes into the chat last written in; a research report goes to the chat
   that started it.
 
+## Feed
+
+The Feed tab (`apps/server/src/feed`) runs on the assistant, not in a chat:
+a schedule fires `runFeed`, which waits for a moment without chatting,
+searches the followed topics, has the user's model pick and sum up, and
+stores the stories in the assistant's SQLite. Clients page through them with
+`listFeed` and follow `feed` events. Details in its
+[README](../apps/server/src/feed/README.md).
+
 ## Adding server capabilities
 
 See [apps/server/AGENTS.md](../apps/server/AGENTS.md): tools go in
