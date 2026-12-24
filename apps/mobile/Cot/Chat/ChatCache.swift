@@ -5,13 +5,13 @@ import Foundation
 /// replaces this one as soon as it arrives. Tagged with the user so another
 /// account never sees it, and wiped on sign-out.
 enum ChatCache {
+    /// Long chats take a while to encode and write, so that happens off the
+    /// main thread, one after the other so the newest save (or `clear`) wins.
+    private static let queue = DispatchQueue(label: "chat-cache", qos: .utility)
+
     private static var url: URL {
         URL.cachesDirectory.appending(path: "last-chat.json")
     }
-
-    /// Writes happen here, in order, not on the main thread: a long chat with
-    /// pictures is megabytes.
-    private static let queue = DispatchQueue(label: "chat-cache", qos: .utility)
 
     struct Entry {
         let chatID: String
@@ -19,7 +19,7 @@ enum ChatCache {
     }
 
     static func load(userID: String) -> Entry? {
-        guard let data = try? Data(contentsOf: url),
+        guard let data = queue.sync(execute: { try? Data(contentsOf: url) }),
               let root = JSONValue.parse(String(decoding: data, as: UTF8.self)),
               root["user"]?.string == userID,
               let chatID = root["chatId"]?.string
@@ -39,10 +39,7 @@ enum ChatCache {
         }
     }
 
-    /// Waits for a save still being written, so none lands after the wipe.
     static func clear() {
-        queue.sync {
-            try? FileManager.default.removeItem(at: url)
-        }
+        queue.async { try? FileManager.default.removeItem(at: url) }
     }
 }

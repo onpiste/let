@@ -1,23 +1,11 @@
 import SwiftUI
 
-/// Keeps the chat's store for as long as the screen lives. As plain `@State`
-/// a new one, which reads the cached chat from disk, was made and thrown away
-/// each time RootView redrew: twice on every return from the background.
-@MainActor
-private final class StoreOwner: ObservableObject {
-    let store: ChatStore
-
-    init(user: User, auth: AuthModel) {
-        store = ChatStore(userID: user.id, token: { auth.token })
-    }
-}
-
 /// The chat screen.
 struct ChatView: View {
     let user: User
     let auth: AuthModel
+    let store: ChatStore
 
-    @StateObject private var owner: StoreOwner
     @State private var input = ""
     @State private var attachments: [Attachment] = []
     /// The message the next one replies to, quoted above the composer.
@@ -44,16 +32,6 @@ struct ChatView: View {
     /// Bumped to scroll to the newest message (`scrollsToEnd(on:proxy:)`).
     @State private var endRequest = EndScrollRequest()
     @Environment(\.scenePhase) private var scenePhase
-
-    init(user: User, auth: AuthModel) {
-        self.user = user
-        self.auth = auth
-        _owner = StateObject(wrappedValue: StoreOwner(user: user, auth: auth))
-    }
-
-    private var store: ChatStore {
-        owner.store
-    }
 
     /// The new-chat screen shows in place of messages.
     private var showsEmptyState: Bool {
@@ -212,11 +190,14 @@ struct ChatView: View {
             }
         }
         .onChange(of: scenePhase) {
-            if scenePhase == .active {
+            switch scenePhase {
+            case .active:
                 store.resume()
                 Task { await store.sendShared() }
-            } else if scenePhase == .background {
+            case .background:
                 store.suspend()
+            default:
+                break
             }
         }
         // The share extension opens the app this way (SharedInbox).

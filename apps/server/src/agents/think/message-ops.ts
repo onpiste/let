@@ -161,7 +161,10 @@ export async function withdrawReply(
   }
 ) {
   const requestId = withdrawal.withdraw();
-  if (requestId === null) return false;
+  if (requestId === null) {
+    withdrawal.waitFor(turn.caller);
+    return false;
+  }
   turn.cancel(requestId);
   if (!(await turn.settled(SETTLE_TIMEOUT_MS))) {
     log

@@ -23,12 +23,16 @@ export class ReplyWithdrawal {
   private admitted: string | null = null;
   private inARow = 0;
   private prepaid = false;
+  /** The connection whose messages wait for a reply that has to stay. */
+  private waiting: string | null = null;
 
   /**
    * A turn starts; `withdrawable` when a client's message began it. Returns
    * whether it replaces a withdrawn turn that was already counted.
    */
   begin(requestId: string | undefined, withdrawable: boolean): boolean {
+    // Whoever waited for the last turn sends its messages as this one.
+    this.waiting = null;
     this.open = withdrawable ? (requestId ?? null) : null;
     const prepaid = withdrawable && this.prepaid;
     if (withdrawable) this.prepaid = false;
@@ -70,6 +74,25 @@ export class ReplyWithdrawal {
     this.open = null;
     this.inARow++;
     return this.withdrawn;
+  }
+
+  /** Too late to withdraw: the reply is to stop after its next tool. */
+  waitFor(connectionId: string | undefined) {
+    this.waiting = connectionId ?? null;
+  }
+
+  /** The messages were taken back, so the reply carries on. */
+  stopWaiting(connectionId: string | undefined) {
+    if (connectionId === this.waiting) this.waiting = null;
+  }
+
+  /**
+   * Whether to end the turn between two steps, so the messages waiting go
+   * on from the tools' results. Not for a client that has gone: it would
+   * never send them, and the task would be left half done.
+   */
+  yields(connected: (connectionId: string) => boolean) {
+    return this.waiting !== null && connected(this.waiting);
   }
 
   isWithdrawn(requestId: string | undefined) {

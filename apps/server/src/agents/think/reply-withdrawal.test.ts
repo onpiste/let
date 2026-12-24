@@ -62,6 +62,27 @@ describe("ReplyWithdrawal", () => {
     expect(reply.begin("b", true)).toBe(false);
   });
 
+  it("yields between steps to a connected client that waits", () => {
+    const reply = started();
+    const connected = (id: string) => id === "phone";
+    expect(reply.yields(connected)).toBe(false);
+    reply.waitFor("phone");
+    expect(reply.yields(connected)).toBe(true);
+    expect(reply.yields(() => false)).toBe(false);
+    // Another client's messages are not this one's to take back.
+    reply.stopWaiting("laptop");
+    expect(reply.yields(connected)).toBe(true);
+    reply.stopWaiting("phone");
+    expect(reply.yields(connected)).toBe(false);
+  });
+
+  it("doesn't yield in the turn that answers what waited", () => {
+    const reply = started();
+    reply.waitFor("phone");
+    reply.begin("b", true);
+    expect(reply.yields(() => true)).toBe(false);
+  });
+
   it("stops after a run of withdrawals until a reply gets through", () => {
     const reply = new ReplyWithdrawal();
     for (let i = 0; i < MAX_WITHDRAWN_IN_A_ROW; i++) {
