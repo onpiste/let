@@ -172,8 +172,8 @@ final class ChatStore {
     }
 
     /// Asks the server to take back the reply in progress, which ends the
-    /// turn at once if it had said nothing yet, so messages sent in quick
-    /// succession get one answer (`ChatRpc.withdrawReply`; web:
+    /// turn at once if it had said nothing yet, or after the tools it is
+    /// running, so messages sent in quick succession get one answer (`ChatRpc.withdrawReply`; web:
     /// use-send-queue.ts).
     private func withdrawReply() {
         guard let chatSocket else { return }
@@ -213,6 +213,15 @@ final class ChatStore {
 
     func removeQueued(_ id: Queued.ID) {
         queue.removeAll { $0.id == id }
+        guard queue.isEmpty, let chatSocket else { return }
+        // The reply was to stop for these messages; now it needn't.
+        Task {
+            do {
+                _ = try await chatSocket.call("finishReply")
+            } catch {
+                DevLog.warn("chat", "Resuming the reply failed: \(String(describing: error))")
+            }
+        }
     }
 
     private func dispatch(_ waiting: [Queued]) {

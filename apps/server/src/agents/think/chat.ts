@@ -16,7 +16,6 @@ import {
 import type { LanguageModel, ToolSet, UIMessage } from "ai";
 
 import {
-  CONTINUE_HINT,
   DEFAULT_SETTINGS,
   pageAskOf,
   replyTruncated,
@@ -43,11 +42,8 @@ import { modelFor, withWorkersAIFallback } from "./model";
 import { PAGE_ASK_HINT } from "./page-ask";
 import { withReplyContext } from "./reply-context";
 import { ReplyWithdrawal } from "./reply-withdrawal";
-import {
-  replyText,
-  SCHEDULED_TURN_HINT,
-  scheduledTaskOf
-} from "./scheduled-turn";
+import { replyText, scheduledTaskOf } from "./scheduled-turn";
+import { turnInstructions } from "./system-prompt";
 import { localTools } from "./tools";
 import { unansweredQuestion } from "./tools/ask-user";
 import { turnFailure } from "./turn-errors";
@@ -197,13 +193,15 @@ export class Chat extends Think<Env> implements ChatRpc {
     });
     return {
       model: modelFor(setup.settings),
-      instructions: scheduled
-        ? `${setup.instructions}\n\n${SCHEDULED_TURN_HINT}`
-        : request.continueReply && ctx.continuation
-          ? `${setup.instructions}\n\n${CONTINUE_HINT}`
-          : setup.instructions,
+      instructions: turnInstructions(setup.instructions, {
+        scheduled,
+        continuing: request.continueReply && ctx.continuation
+      }),
       tools,
       activeTools,
+      // Never a scheduled task or Telegram: they'd report half a result.
+      stopWhen: () =>
+        !unattended && this.withdrawal.yields((id) => !!this.getConnection(id)),
       messages: withReplyContext(this.messages, ctx.messages)
     };
   }
@@ -349,6 +347,11 @@ export class Chat extends Think<Env> implements ChatRpc {
       await this.report(true);
     }
     return withdrawn;
+  }
+
+  @callable()
+  async finishReply() {
+    this.withdrawal.stopWaiting(getCurrentAgent().connection?.id);
   }
 
   /** This chat for message-ops.ts, with Think's protected methods it uses. */

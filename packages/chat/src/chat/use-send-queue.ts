@@ -1,5 +1,5 @@
 import type { UIMessage } from "ai";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   sentAlone,
@@ -39,8 +39,9 @@ function userMessage({ parts, replyTo, metadata }: PendingMessage) {
  * Sends messages. Those written while the assistant is still answering wait
  * and go out together, for one reply, when the turn ends. Each asks the
  * server to withdraw the reply in progress, which ends the turn at once if
- * it had said nothing yet (`ChatRpc.withdrawReply`), so messages sent in
- * quick succession are answered as one. Mirrors `ChatStore.swift` send,
+ * it had said nothing yet, or after the tools it is running
+ * (`ChatRpc.withdrawReply`), so messages sent in quick succession are
+ * answered as one. Mirrors `ChatStore.swift` send,
  * `withdrawReply` and `sendQueue`.
  */
 export function useSendQueue({
@@ -94,9 +95,17 @@ export function useSendQueue({
       .finally(() => setWithdrawing((n) => n - 1));
   };
 
-  const remove = useCallback((id: number) => {
-    setQueue((q) => q.filter((m) => m.id !== id));
-  }, []);
+  const remove = (id: number) => {
+    const left = queue.filter((m) => m.id !== id);
+    setQueue(left);
+    if (left.length) return;
+    // The reply was to stop for these messages; now it needn't.
+    chatApi(agent)
+      .finishReply()
+      .catch((e: unknown) =>
+        devLog.warn("chat", "Resuming the reply failed", { error: String(e) })
+      );
+  };
 
   // Sending only on the blocked -> free edge: `busy` lags behind `sendAll`,
   // so reacting to the queue itself would send the rest right after.
