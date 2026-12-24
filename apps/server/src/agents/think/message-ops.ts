@@ -1,9 +1,14 @@
 import type { Think } from "@cloudflare/think";
 import type { UIMessage } from "ai";
 
-import { versionStep, type MessageVersions } from "@cot/shared";
+import {
+  versionStep,
+  withoutWithdrawn,
+  type MessageVersions
+} from "@cot/shared";
 
 import { log } from "../../log/logger";
+import type { ReplyWithdrawal } from "./reply-withdrawal";
 
 /**
  * What these operations use of a chat: Think's message tree and socket,
@@ -18,7 +23,7 @@ export type MessageOpsHost = {
     "sessionId" | "getMessage" | "deleteMessages"
   >;
   addMessages: Think<Env>["addMessages"];
-  broadcast(message: string): void;
+  broadcast(message: string, except?: string[]): void;
   syncMessagesFromStorage(): Promise<UIMessage[]>;
 };
 
@@ -64,12 +69,15 @@ function siblingsOf(rows: Row[], row: Row) {
   );
 }
 
-/** Sends clients the conversation as it now stands. */
-async function broadcastMessages(host: Host) {
+/** Sends clients, but for `except`, the conversation as it now stands. */
+async function broadcastMessages(host: Host, except?: string) {
   const messages = await host.syncMessagesFromStorage();
   // The chat protocol's MSG_CHAT_MESSAGES frame, which Think's own
   // broadcaster (private) sends after its writes.
-  host.broadcast(JSON.stringify({ type: "cf_agent_chat_messages", messages }));
+  host.broadcast(
+    JSON.stringify({ type: "cf_agent_chat_messages", messages }),
+    except ? [except] : undefined
+  );
 }
 
 /** `listVersions`: the shown messages that have siblings. */
@@ -130,6 +138,43 @@ export async function showVersion(
     });
   }
   await broadcastMessages(host);
+}
+
+/** The longest a client waits for a withdrawn reply to stop. */
+const SETTLE_TIMEOUT_MS = 5000;
+
+/**
+ * `withdrawReply`: stops the reply in progress if it can still be taken
+ * back, and drops what Think kept of it (only reasoning, by then). Returns
+ * whether it did. Other clients are sent the transcript even when nothing
+ * was kept, as they already show an empty reply.
+ */
+export async function withdrawReply(
+  host: Host,
+  withdrawal: ReplyWithdrawal,
+  turn: {
+    /** The connection that asked; the transcript isn't sent to it. */
+    caller: string | undefined;
+    cancel(requestId: string): void;
+    /** Resolves once no turn runs; false when that takes too long. */
+    settled(timeoutMs: number): Promise<boolean>;
+  }
+) {
+  const requestId = withdrawal.withdraw();
+  if (requestId === null) return false;
+  turn.cancel(requestId);
+  if (!(await turn.settled(SETTLE_TIMEOUT_MS))) {
+    log
+      .with({ chatId: host.name })
+      .warn("chat", "A withdrawn reply was slow to stop");
+  }
+  withdrawal.settled();
+  const dropped = host.messages.slice(withoutWithdrawn(host.messages).length);
+  if (dropped.length) {
+    await host.session.deleteMessages(dropped.map((m) => m.id));
+  }
+  await broadcastMessages(host, turn.caller);
+  return true;
 }
 
 /** `root` and everything under it, oldest first (parents before children). */

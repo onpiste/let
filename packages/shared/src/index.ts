@@ -24,6 +24,7 @@ export * from "./reply";
 export * from "./research";
 export * from "./routes";
 export * from "./rpc";
+export * from "./send-queue";
 export * from "./settings";
 export * from "./skills";
 export * from "./tasks";

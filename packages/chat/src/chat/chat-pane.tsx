@@ -1,7 +1,7 @@
 import { useAgentChat } from "@cloudflare/think/react";
 import { useAgent } from "agents/react";
 import type { UIMessage } from "ai";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   ASK_USER_TOOL,
@@ -170,24 +170,7 @@ export function ChatPane({
   // before the model's first token arrives.
   const waiting =
     busy && (!last || last.role === "user" || !hasVisibleContent(last));
-  const submit = useCallback(
-    (
-      parts: UIMessage["parts"],
-      quote: ReplyQuote | null,
-      extra?: Record<string, unknown>
-    ) =>
-      void sendMessage({
-        role: "user",
-        parts,
-        metadata: {
-          ...extra,
-          createdAt: Date.now(),
-          ...(quote && { replyTo: quote })
-        }
-      }),
-    [sendMessage]
-  );
-  const queued = useSendQueue(busy, submit);
+  const queued = useSendQueue({ agent, busy, setMessages, sendMessage });
   const find = useFind(messages, findRequest?.query ?? null);
   const { show: showFind, setQuery: setFindQuery } = find;
   useEffect(() => {
@@ -198,8 +181,11 @@ export function ChatPane({
 
   const dispatch = (out: OutgoingMessage, quote: ReplyQuote | null) => {
     follow();
-    if (busy) queued.enqueue(out.parts, quote, out.metadata);
-    else submit(out.parts, quote, out.metadata);
+    queued.send({
+      parts: out.parts,
+      replyTo: quote,
+      metadata: out.metadata
+    });
   };
 
   /** A host shortcut runs instead of being sent; attachments stay. */

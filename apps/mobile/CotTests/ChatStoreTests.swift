@@ -78,6 +78,38 @@ final class ChatStoreTests: XCTestCase {
         XCTAssertEqual(store.messages[1].parts[0]["text"]?.string, "Hi")
     }
 
+    /// Everything sent while the assistant was busy goes out together, for
+    /// one reply (use-send-queue.ts).
+    func testMessagesSentDuringAReplyGoOutTogether() {
+        let store = ChatStore(token: { nil })
+        store.send("one")
+        store.send("two")
+        store.send("three")
+        XCTAssertEqual(store.messages.map(\.plainText), ["one"])
+        XCTAssertEqual(store.queue.map(\.text), ["two", "three"])
+
+        store.handle(response(id: "r", chunk: #"{"type":"start","messageId":"a"}"#))
+        store.handle(response(id: "r", chunk: "", done: true))
+
+        XCTAssertTrue(store.queue.isEmpty)
+        XCTAssertEqual(store.messages.filter(\.isUser).map(\.plainText), ["one", "two", "three"])
+        XCTAssertEqual(store.status, .submitted)
+    }
+
+    /// Keep in step with `withoutWithdrawn` in send-queue.test.ts.
+    func testOnlyTextOrAToolCallAnswers() {
+        func reply(_ parts: String) -> Bool? {
+            JSONValue.parse(#"{"id":"a","role":"assistant","parts":[\#(parts)]}"#)
+                .flatMap(ChatMessage.init(json:))?.hasAnswered
+        }
+        XCTAssertEqual(reply(""), false)
+        XCTAssertEqual(reply(#"{"type":"reasoning","text":"Hmm"}"#), false)
+        XCTAssertEqual(reply(#"{"type":"text","text":"Hi"}"#), true)
+        XCTAssertEqual(
+            reply(#"{"type":"tool-runCode","toolCallId":"c","state":"input-available"}"#), true
+        )
+    }
+
     /// The socket dropped mid-reply and the reply finished meanwhile: on
     /// reconnect the server sends the transcript and says no stream is left.
     func testReplyThatEndedWhileDisconnectedFinishesTheTurn() {

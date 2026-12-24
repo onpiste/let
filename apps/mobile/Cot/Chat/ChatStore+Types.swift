@@ -32,8 +32,8 @@ extension ChatStore {
         var path: String?
     }
 
-    /// A message written while the assistant was still answering; sent when
-    /// the turn ends.
+    /// A message on its way out. One written while the assistant was still
+    /// answering waits, and goes out with the others when the turn ends.
     struct Queued: Identifiable, Equatable {
         let id = UUID()
         let text: String

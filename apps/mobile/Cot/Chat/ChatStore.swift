@@ -73,6 +73,10 @@ final class ChatStore {
     private var serverMessages: [ChatMessage] = []
     /// The turn in flight when the last resume probe went out.
     private var turnAtProbe: String?
+    /// `withdrawReply` calls the server hasn't answered yet.
+    private var withdrawing = 0
+    /// A reply was withdrawn; what's shown of it goes once its turn has ended.
+    private var dropReply = false
     private var lastAuthCheck = Date.distantPast
 
     var busy: Bool {
@@ -161,20 +165,61 @@ final class ChatStore {
     func send(_ text: String, attachments: [Attachment] = [], replyTo: ReplyQuote? = nil) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty || !attachments.isEmpty else { return }
-        if busy {
-            queue.append(Queued(text: trimmed, attachments: attachments, replyTo: replyTo))
-            return
+        let message = Queued(text: trimmed, attachments: attachments, replyTo: replyTo)
+        guard busy || withdrawing > 0 else { return dispatch([message]) }
+        queue.append(message)
+        withdrawReply()
+    }
+
+    /// Asks the server to take back the reply in progress, which ends the
+    /// turn at once if it had said nothing yet, so messages sent in quick
+    /// succession get one answer (`ChatRpc.withdrawReply`; web:
+    /// use-send-queue.ts).
+    private func withdrawReply() {
+        guard let chatSocket else { return }
+        withdrawing += 1
+        Task {
+            do {
+                let withdrawn = try await chatSocket.call("withdrawReply").bool == true
+                if withdrawn, self.chatSocket === chatSocket {
+                    dropReply = true
+                }
+            } catch {
+                // The messages wait for the reply to end, as they would anyway.
+                DevLog.warn("chat", "Withdrawing the reply failed: \(String(describing: error))")
+            }
+            // A chat switched to meanwhile has its own queue and count.
+            guard self.chatSocket === chatSocket else { return }
+            withdrawing -= 1
+            sendQueue()
         }
-        dispatch(trimmed, attachments, replyTo)
+    }
+
+    /// Sends everything waiting in one request, which gets one reply. Not
+    /// while a reply is being withdrawn: the server drops it a little after
+    /// its turn ends, and the request has to come after that.
+    private func sendQueue() {
+        guard !busy, withdrawing == 0 else { return }
+        // `withoutWithdrawn` in send-queue.ts.
+        if dropReply, let last = messages.last, !last.isUser, !last.hasAnswered {
+            messages.removeLast()
+        }
+        dropReply = false
+        guard !queue.isEmpty else { return }
+        let waiting = queue
+        queue = []
+        dispatch(waiting)
     }
 
     func removeQueued(_ id: Queued.ID) {
         queue.removeAll { $0.id == id }
     }
 
-    private func dispatch(_ trimmed: String, _ attachments: [Attachment], _ replyTo: ReplyQuote?) {
+    private func dispatch(_ waiting: [Queued]) {
         errorText = nil
-        messages.append(.user(text: trimmed, attachments: attachments, replyTo: replyTo))
+        messages += waiting.map {
+            .user(text: $0.text, attachments: $0.attachments, replyTo: $0.replyTo)
+        }
         startTurn(trigger: "submit-message")
     }
 
@@ -521,6 +566,8 @@ final class ChatStore {
     private func resetTurn() {
         status = .ready
         serverMessages = []
+        withdrawing = 0
+        dropReply = false
         turnAtProbe = nil
         requestID = nil
         beforeRegenerate = nil
@@ -552,9 +599,6 @@ final class ChatStore {
         stream.end()
         requestID = nil
         beforeRegenerate = nil
-        if !queue.isEmpty {
-            let next = queue.removeFirst()
-            dispatch(next.text, next.attachments, next.replyTo)
-        }
+        sendQueue()
     }
 }
