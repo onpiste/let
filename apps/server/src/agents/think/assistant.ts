@@ -14,7 +14,7 @@ import { OwnerPush } from "../../integrations/push";
 import { TelegramChannel } from "../../integrations/telegram/channel";
 import { log } from "../../log/logger";
 import { readTaskPayload, type TaskPayload } from "../common/reminders";
-import { deleteAccount, exportAccount, type AccountHost } from "./account";
+import { deleteAccount, exportText, type AccountHost } from "./account";
 import { AssistantProfile } from "./assistant-profile";
 import { Chat } from "./chat";
 import { ChatDirectory } from "./chat-directory";
@@ -230,12 +230,12 @@ export class Assistant extends AssistantProfile implements AssistantRpc {
   }
 
   /**
-   * Everything the account holds, as JSON, for the Worker's export
-   * download. A string: messages aren't typed for DO RPC.
+   * Everything the account holds as JSON, or every chat as Markdown, for
+   * the Worker's downloads. A string: messages aren't typed for DO RPC.
    */
-  async exportData() {
+  async exportData(what: "account" | "chats") {
     this.store.ensureTables();
-    return JSON.stringify(await exportAccount(this.account));
+    return exportText(this.account, what);
   }
 
   @callable()

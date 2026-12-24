@@ -31,3 +31,8 @@ export type AccountExport = {
 export function exportFileName(date: Date) {
   return `cot-export-${date.toISOString().slice(0, 10)}.json`;
 }
+
+/** The Markdown download of every chat: `cot-chats-2026-12-11.md`. */
+export function chatsExportFileName(date: Date) {
+  return `cot-chats-${date.toISOString().slice(0, 10)}.md`;
+}

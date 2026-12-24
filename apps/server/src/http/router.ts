@@ -5,6 +5,8 @@ import {
   ASSISTANT,
   AUTH_ROUTES,
   BROWSER_LINK_ROUTE,
+  CHATS_EXPORT_PATH,
+  chatsExportFileName,
   DEV_LOG_ROUTES,
   exportFileName,
   KNOWLEDGE_ROUTE,
@@ -29,7 +31,7 @@ import {
 import { BUILT_ASSETS_PATH, handleBuiltAsset } from "./built-assets";
 import { handleRoot } from "./landing";
 import { handleLinkPreview } from "./link-preview";
-import { jsonResponse } from "./responses";
+import { downloadResponse, jsonResponse } from "./responses";
 import { handleTranscribe } from "./transcribe";
 
 /**
@@ -141,13 +143,18 @@ export const router = {
           });
         }
         if (url.pathname === ACCOUNT_EXPORT_PATH) {
-          return new Response(await agent.exportData(), {
-            headers: {
-              "Content-Type": "application/json; charset=utf-8",
-              "Content-Disposition": `attachment; filename="${exportFileName(new Date())}"`,
-              "Cache-Control": "no-store"
-            }
-          });
+          return downloadResponse(
+            await agent.exportData("account"),
+            exportFileName(new Date()),
+            "application/json"
+          );
+        }
+        if (url.pathname === CHATS_EXPORT_PATH) {
+          return downloadResponse(
+            await agent.exportData("chats"),
+            chatsExportFileName(new Date()),
+            "text/markdown"
+          );
         }
         if (request.headers.get("Upgrade") === "websocket") {
           await agent.setOwner(user.email, user.name);

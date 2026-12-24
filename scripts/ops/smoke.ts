@@ -2,6 +2,7 @@ import {
   ACCOUNT_EXPORT_PATH,
   AUTH_ROUTES,
   BROWSER_LINK_ROUTE,
+  CHATS_EXPORT_PATH,
   type DevHealth,
   DEV_LOG_ROUTES,
   LINK_PREVIEW_ROUTE,
@@ -102,8 +103,9 @@ const CHECKS: Check[] = [
   expectStatus(AUTH_ROUTES.logout, 405),
   // The assistant is never reachable without a session.
   expectStatus("/chat", 401),
-  // Nor is the account export.
+  // Nor are the exports.
   expectStatus(ACCOUNT_EXPORT_PATH, 401),
+  expectStatus(CHATS_EXPORT_PATH, 401),
   // Socket tickets need a signed-in user.
   expectStatus(AUTH_ROUTES.ticket, 401, { method: "POST" }),
   // Link previews fetch pages for signed-in users only.
