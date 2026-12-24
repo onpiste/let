@@ -18,15 +18,7 @@ the callables and the schedule callback.
 - **RSS feeds** (`rss.ts`) are RSS or Atom, up to 20. The user can type a
   site's address: its page names the feed. Every hop of a redirect must be a
   public address.
-- **Sites** (`posts.ts`): X and Xiaohongshu show posts only to someone signed
-  in, so the `readPosts` operation of the browser link reads them in the
-  user's own Chrome: what the accounts they follow post (X) or the home page
-  (Xiaohongshu), and a search for up to three of the topics, which take turns.
-  Off until turned on, one tab at a time, reading only. Links are accepted
-  only when they are posts on the site itself; the time comes from the post's
-  id. A new site needs an entry in `FEED_SITES`, here and in the extension's
-  `post-pages.ts`, and in `FeedSite` on iOS.
-- **What couldn't be read** (Chrome closed, signed out, a feed gone) is listed
+- **What couldn't be read** (a feed gone or down) is listed
   under the status line (`FeedStatus.skipped`); the rest goes on.
 - **What gets in** (`gather.ts`, `pick.ts`). At most 120 candidates, an even
   share from each source. The user's own model picks up to 12 stories and sums them

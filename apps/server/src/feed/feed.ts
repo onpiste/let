@@ -25,7 +25,6 @@ import type { Finder } from "./find";
 import { evenly, gather } from "./gather";
 import { FeedItems } from "./items";
 import { pickStories, type TopicCandidate } from "./pick";
-import { stableUrl, type FeedBrowser } from "./posts";
 import { findRss } from "./rss";
 import { feedState, type FeedState, type FeedStateStore } from "./state";
 import { suggestTopics } from "./suggest";
@@ -67,8 +66,6 @@ type FeedHost = {
   store: FeedStateStore &
     WebUsageStore & { getSettings(): Settings; memoryItems(): MemoryItem[] };
   model: () => LanguageModel;
-  /** The user's own browser, for sites that need them signed in. */
-  browser: () => FeedBrowser;
   /** Whether a chat is answering or was written in this recently. */
   chatting: (quietMs: number) => boolean;
   chatTitles: () => string[];
@@ -84,9 +81,9 @@ function checkId(id: unknown): number {
 }
 
 /** What one state follows that the other doesn't; labels can be shared. */
-function added(before: FeedState, { topics, sites, rss }: FeedState) {
-  const old = new Set([...before.topics, ...before.sites, ...before.rss]);
-  return [...topics, ...sites, ...rss].some((key) => !old.has(key));
+function added(before: FeedState, { topics, rss }: FeedState) {
+  const old = new Set([...before.topics, ...before.rss]);
+  return [...topics, ...rss].some((key) => !old.has(key));
 }
 
 /** New addresses checked, and swapped for the feed a web page names. */
@@ -106,7 +103,7 @@ async function checkRss(rss: string[], known: string[]) {
 }
 
 /**
- * Follows topics, sites and RSS feeds for the user: every few hours, at a moment nobody is
+ * Follows topics and RSS feeds for the user: every few hours, at a moment nobody is
  * chatting and with searches to spare, it looks for what is new, has the
  * model pick what suits them, and files it for the Feed tab. See README.md.
  */
@@ -138,7 +135,6 @@ export class Feed {
     const state = this.state;
     return {
       topics: state.topics,
-      sites: state.sites,
       rss: state.rss,
       guidance: state.guidance,
       refreshing: this.running(state),
@@ -303,7 +299,6 @@ export class Feed {
       this.set({ refreshedAt: Date.now(), problem: null, skipped });
       log.info("feed", "Refreshed", {
         topics: state.topics.length,
-        sites: state.sites.length,
         rss: state.rss.length,
         added: count
       });
@@ -321,14 +316,10 @@ export class Feed {
   /** Reads everything followed and files what the model picks. */
   private async refresh(state: FeedState, asked: boolean) {
     const items = this.items;
-    const { stories, skipped } = await gather(
-      this.finder(asked),
-      this.host.browser(),
-      state
-    );
+    const { stories, skipped } = await gather(this.finder(asked), state);
     const fresh = new Map<string, TopicCandidate>();
     for (const story of stories) {
-      if (!items.has(story.url)) fresh.set(stableUrl(story.url), story);
+      if (!items.has(story.url)) fresh.set(story.url, story);
     }
     if (fresh.size === 0) return { count: 0, skipped };
     const candidates = evenly([...fresh.values()], MAX_CANDIDATES);

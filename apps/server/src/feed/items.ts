@@ -7,8 +7,6 @@ import {
   type FeedRating
 } from "@cot/shared";
 
-import { stableUrl } from "./posts";
-
 type Row = {
   id: number;
   topic: string;
@@ -76,12 +74,9 @@ export class FeedItems {
     return row?.url ?? null;
   }
 
-  /** Whether it was filed before, under this link or with another token. */
   has(url: string) {
-    const stable = stableUrl(url);
     const [row] = this.db.sql<{ id: number }>`
-      SELECT id FROM feed_items WHERE url = ${url}
-      OR (${stable === url ? 0 : 1} AND url LIKE ${`${stable}%`}) LIMIT 1`;
+      SELECT id FROM feed_items WHERE url = ${url}`;
     return row !== undefined;
   }
 
@@ -105,7 +100,7 @@ export class FeedItems {
     this.db.sql`UPDATE feed_items SET rating = ${rating} WHERE id = ${id}`;
   }
 
-  /** Forgets the stories of topics and places no longer followed. */
+  /** Forgets the stories of topics no longer followed. */
   keepTopics(topics: string[]) {
     const rows = this.db.sql<{ topic: string }>`
       SELECT DISTINCT topic FROM feed_items`;

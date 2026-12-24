@@ -81,16 +81,6 @@
   color: var(--accent);
 }
 
-/* A checkbox and its name on one line, unlike the cards' other labels. */
-.card .feed-site {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-sm);
-}
-.feed-site input {
-  accent-color: var(--accent);
-}
-
 .feed-chips {
   display: flex;
   flex-wrap: wrap;

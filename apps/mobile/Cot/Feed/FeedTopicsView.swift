@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What the feed follows: topics to add and remove, a few the assistant
-/// suggests, other sources, and guidance in the user's own words. Mirrors
+/// suggests, RSS feeds, and guidance in the user's own words. Mirrors
 /// `feed-topics.tsx`.
 struct FeedTopicsView: View {
     let store: ChatStore
@@ -64,7 +64,7 @@ struct FeedTopicsView: View {
                 Text("Suggested for you").font(.subheadline.weight(.semibold))
                 ChipFlow { ForEach(offers, id: \.self, content: offer) }
             }
-            FeedSourcesView(store: store)
+            FeedRssView(store: store)
             Text("Guidance (optional)").font(.subheadline.weight(.medium))
             TextField(
                 "More product launches and research, no gossip or stock prices",

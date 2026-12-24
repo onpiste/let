@@ -24,7 +24,6 @@
     "@vitest/coverage-v8": "^2.0.5",
     "cross-env": "^7.0.3",
     "deepmerge": "^4.3.1",
-    "jsdom": "^26.1.0",
     "vitest": "^2.0.5"
   },
   "overrides": {

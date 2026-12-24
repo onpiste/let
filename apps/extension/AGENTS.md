@@ -64,10 +64,6 @@ unpacked).
   reconnects with backoff; `operations.ts` runs each `BROWSER_LINK_OPS`
   operation with the page primitives the extension's agent uses;
   `table.ts` wraps the table scraper (`public/scraper-inject.js`).
-  `posts.ts` serves the Feed tab, not a chat: it opens X or Xiaohongshu in a
-  background tab, reads the posts with the site's collector in
-  `post-pages.ts`, and closes the tab. A site that changes its pages is
-  fixed in its collector.
 - **Side panel** (`pages/side-panel/src/`): `cot-connection.ts` points
   `@cot/chat` at the deployment, with the bearer token on HTTP and a fresh
   `SocketTicket` on each socket connect (an extension page can't send

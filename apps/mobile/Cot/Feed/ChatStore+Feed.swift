@@ -10,11 +10,11 @@ extension ChatStore {
 
     /// What is left out stays.
     func updateFeed(
-        topics: [String]? = nil, sites: [String]? = nil, rss: [String]? = nil,
+        topics: [String]? = nil, rss: [String]? = nil,
         guidance: String? = nil
     ) async throws {
         var patch: [String: JSONValue] = [:]
-        for (key, list) in [("topics", topics), ("sites", sites), ("rss", rss)] {
+        for (key, list) in [("topics", topics), ("rss", rss)] {
             if let list {
                 patch[key] = .array(list.map { .string($0) })
             }

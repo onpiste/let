@@ -51,7 +51,7 @@ export function useFeed() {
   }, [agent, epoch]);
 
   // Reload when the stories may have changed: a refresh that ended, or a
-  // topic or source dropped with its stories.
+  // topic or RSS feed dropped with its stories.
   const version =
     status && `${status.refreshedAt} ${feedLabels(status).join()}`;
   useEffect(() => {

@@ -41,7 +41,6 @@ export async function exportAccount(host: AccountHost): Promise<AccountExport> {
     skills: store.listSkills(),
     feed: {
       topics: feed.topics,
-      sites: feed.sites,
       rss: feed.rss,
       guidance: feed.guidance
     },

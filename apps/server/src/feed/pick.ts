@@ -8,7 +8,7 @@ export type TopicCandidate = Candidate & { topic: string };
 
 export type Taste = {
   topics: string[];
-  /** Sites and RSS feeds, by the names their stories carry. */
+  /** RSS feeds, by the names their stories carry. */
   subscriptions: string[];
   guidance: string;
   /** Reply language from Settings, or "auto". */
@@ -27,7 +27,7 @@ const SUMMARY_LIMIT = 500;
 const INSTRUCTIONS = `You pick stories for one person's news feed. From the numbered candidates choose at most ${MAX_PICKS} that this person would be glad to have seen, the best first.
 
 - Each candidate starts with where it comes from in [brackets]. From a followed topic, take only stories really about it; searches return many that merely mention a word of it.
-- From a subscription (a site or RSS feed the person reads) a story needn't concern a topic, but it must be worth their time: news, insight or something useful, not chatter, engagement bait or adverts.
+- From a subscription (an RSS feed the person reads) a story needn't concern a topic, but it must be worth their time: news, insight or something useful, not chatter, engagement bait or adverts.
 - Concrete news over opinion, listicles, adverts and stock-price filler.
 - One story per event: when several cover it, take the best source. Skip events in any of the lists of titles below: the person has seen those.
 - Mix the topics and subscriptions rather than grouping them, and give none more than half the places.

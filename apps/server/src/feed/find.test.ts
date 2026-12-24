@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { evenly, topicsInTurn } from "./gather";
-import { postStories } from "./posts";
+import { evenly } from "./gather";
 import { findRss, parseRss } from "./rss";
 import { groundedStories } from "./web";
 
@@ -99,7 +98,7 @@ describe("subscribed feeds", () => {
           headers: { Location: "https://www.a.example/" }
         }),
         "https://www.a.example/": new Response(
-          `<html><head><link rel="alternate" type="application/rss+xml" href="/feed"></head></html>`
+          `<!DOCTYPE html><html><head><!-- <rdf:RDF ></rdf:RDF> --><link rel="alternate" type="application/rss+xml" href="/feed"></head></html>`
         )
       });
       expect(await findRss("https://a.example/")).toBe(
@@ -121,59 +120,7 @@ describe("subscribed feeds", () => {
   });
 });
 
-describe("posts from the user's browser", () => {
-  /** A post id on X for a time: its first bits are the milliseconds. */
-  const tweet = (time: number) =>
-    `https://x.com/ada/status/${(BigInt(time - 1_288_834_974_657) << 22n).toString()}`;
-
-  it("takes the time from the id, and drops old posts", () => {
-    const stories = postStories(
-      "x",
-      [
-        {
-          url: `${tweet(NOW - 60_000)}?s=20`,
-          author: "Ada @ada",
-          text: "Hi\n there"
-        },
-        { url: tweet(NOW - 9 * 86_400_000), author: "Ada", text: "Old" }
-      ],
-      NOW
-    );
-    expect(stories).toEqual([
-      {
-        title: "Hi there",
-        summary: "Hi there",
-        url: tweet(NOW - 60_000),
-        source: "X · Ada @ada",
-        image: null,
-        publishedAt: "2026-12-23T23:59:00.000Z"
-      }
-    ]);
-  });
-
-  it("keeps nothing that isn't a post on the site", () => {
-    const bad = [
-      null,
-      { url: "https://x.com.evil.example/ada/status/1234567890123", text: "a" },
-      { url: "javascript:alert(1)", text: "a" },
-      { url: "https://x.com/ada", text: "a" },
-      { url: tweet(NOW), text: 5 }
-    ];
-    expect(postStories("x", bad, NOW)).toEqual([]);
-    expect(postStories("x", "nonsense", NOW)).toEqual([]);
-  });
-});
-
 describe("sharing out a refresh", () => {
-  it("searches the sites for every topic in turn", () => {
-    const topics = ["a", "b", "c", "d", "e"];
-    const turns = [0, 1, 2, 3, 4].flatMap((n) =>
-      topicsInTurn(topics, n * 6 * 60 * 60 * 1000)
-    );
-    expect(new Set(turns)).toEqual(new Set(topics));
-    expect(turns).toHaveLength(15);
-  });
-
   it("gives every source a share", () => {
     const from = (topic: string, n: number) =>
       Array.from({ length: n }, (_, i) => ({

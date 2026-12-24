@@ -1,5 +1,3 @@
-import type { FeedSite } from "./feed";
-
 /**
  * Lets the assistant use the user's own browser through the Cot browser
  * extension (apps/extension). The extension keeps one WebSocket open to
@@ -71,27 +69,11 @@ export const BROWSER_LINK_OPS = {
   scroll: "scroll",
   back: "back",
   /** A JPEG of the current tab's visible part, as a `BrowserScreenshot`. */
-  screenshot: "screenshot",
-  /**
-   * For the feed, not a chat tool: the posts a site shows this user, read in
-   * a background tab that closes again. Takes `ReadPostsParams`.
-   */
-  readPosts: "read_posts"
+  screenshot: "screenshot"
 } as const;
 
 export type BrowserLinkOp =
   (typeof BROWSER_LINK_OPS)[keyof typeof BROWSER_LINK_OPS];
-
-/** `query` null: the posts of the accounts they follow, or the home page. */
-export type ReadPostsParams = { site: FeedSite; query: string | null };
-
-/** One post, as the extension found it on the page. */
-export type SitePost = {
-  url: string;
-  author: string;
-  text: string;
-  image: string | null;
-};
 
 /** The chat tool that shows the model (and the chat) the user's tab. */
 export const BROWSER_SCREENSHOT_TOOL = "browserScreenshot";

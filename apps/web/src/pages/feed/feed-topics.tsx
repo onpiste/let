@@ -9,11 +9,11 @@ import {
   type FeedStatus
 } from "@cot/shared";
 
-import { FeedSources } from "./feed-sources";
+import { FeedRss } from "./feed-rss";
 
 /**
  * What the feed follows: topics to add and remove, a few the assistant
- * suggests, other sources, and guidance in the user's own words. Mirrors
+ * suggests, RSS feeds, and guidance in the user's own words. Mirrors
  * `FeedTopicsView.swift`.
  */
 export function FeedTopics({
@@ -123,7 +123,7 @@ export function FeedTopics({
           </ul>
         </>
       )}
-      <FeedSources status={status} onUpdate={onUpdate} trySave={trySave} />
+      <FeedRss status={status} onUpdate={onUpdate} trySave={trySave} />
       <label>
         <span>Guidance (optional)</span>
         <textarea

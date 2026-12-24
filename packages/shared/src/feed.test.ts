@@ -55,19 +55,13 @@ describe("feed subscriptions", () => {
     expect(() => cleanFeedRss(many)).toThrow("up to");
   });
 
-  it("only knows its own sites", () => {
-    expect(checkFeedPatch({ sites: ["x", "x"] })).toEqual({ sites: ["x"] });
-    expect(() => checkFeedPatch({ sites: ["toString"] })).toThrow("Unknown");
-  });
-
   it("names everything followed", () => {
     expect(
       feedLabels({
         topics: ["AI"],
-        sites: ["x"],
         rss: ["https://www.a.example/feed/?n=1"]
       })
-    ).toEqual(["AI", "X", "a.example/feed"]);
+    ).toEqual(["AI", "a.example/feed"]);
   });
 });
 

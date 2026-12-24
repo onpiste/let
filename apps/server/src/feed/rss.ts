@@ -101,7 +101,11 @@ function sections(xml: string) {
 
 /** Whether this is an RSS or Atom document rather than, say, a web page. */
 function isRss(text: string) {
-  return /<(?:rss|feed|rdf:RDF)[\s>]/i.test(text.slice(0, 5000));
+  // The first element decides: pages carry RDF and the like further in.
+  const first = /<([a-z][\w:]*)[\s>]/i.exec(
+    text.slice(0, 20_000).replace(/<!--[\s\S]*?-->/g, "")
+  );
+  return /^(?:rss|feed|rdf:RDF)$/i.test(first?.[1] ?? "");
 }
 
 /**

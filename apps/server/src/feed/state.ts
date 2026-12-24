@@ -23,7 +23,6 @@ export type FeedStateStore = {
 export function feedState(store: FeedStateStore): FeedState {
   return {
     topics: [],
-    sites: [],
     rss: [],
     guidance: "",
     startedAt: null,

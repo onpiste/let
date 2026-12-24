@@ -1,17 +1,12 @@
 import SwiftUI
 
-/// Where else the feed looks: sites read through the browser extension, and
-/// RSS feeds. Mirrors `feed-sources.tsx`.
-struct FeedSourcesView: View {
+/// The RSS feeds the user subscribed to. Mirrors `feed-rss.tsx`.
+struct FeedRssView: View {
     let store: ChatStore
 
     @State private var address = ""
     @State private var adding = false
     @State private var error: String?
-
-    private var sites: [String] {
-        store.feed?.sites ?? []
-    }
 
     private var rss: [String] {
         store.feed?.rss ?? []
@@ -27,15 +22,6 @@ struct FeedSourcesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Text("Sites you're signed in to").font(.subheadline.weight(.semibold))
-            Text(
-                "The Cot extension opens them in a background tab of your Chrome a few times a day, reads what they show you and your topics, and closes the tab. It never posts or likes. Sites may limit accounts they think are automated."
-            )
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            ForEach(FeedSite.all) { site in
-                Toggle(site.name, isOn: follows(site))
-            }
             Text("RSS feeds").font(.subheadline.weight(.semibold))
             if !rss.isEmpty {
                 ChipFlow {
@@ -77,15 +63,6 @@ struct FeedSourcesView: View {
         return site + (path.hasSuffix("/") ? String(path.dropLast()) : path)
     }
 
-    private func follows(_ site: FeedSite) -> Binding<Bool> {
-        Binding {
-            sites.contains(site.id)
-        } set: { on in
-            let rest = sites.filter { $0 != site.id }
-            Task { await save(sites: on ? rest + [site.id] : rest) }
-        }
-    }
-
     private func add() {
         guard !trimmed.isEmpty, !full, !adding else { return }
         adding = true
@@ -100,9 +77,9 @@ struct FeedSourcesView: View {
 
     /// Whether it was saved.
     @discardableResult
-    private func save(sites: [String]? = nil, rss: [String]? = nil) async -> Bool {
+    private func save(rss: [String]) async -> Bool {
         do {
-            try await store.updateFeed(sites: sites, rss: rss)
+            try await store.updateFeed(rss: rss)
             error = nil
             return true
         } catch {

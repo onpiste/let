@@ -1,6 +1,6 @@
 /**
  * The feed: a stream of recent stories about the topics the user follows and
- * from the places they subscribed to, found and picked by the assistant while
+ * from the RSS feeds they subscribed to, found and picked by the assistant while
  * nobody is chatting. Its own tab beside the chat on the web and iOS.
  */
 
@@ -15,24 +15,16 @@ export const FEED_PAGE_SIZE = 20;
 export const FEED_RSS_COUNT = 20;
 export const FEED_RSS_LENGTH = 500;
 
-/**
- * Sites read in the user's own browser, through the extension, because they
- * only show posts to someone signed in. The value is the name shown.
- */
-export const FEED_SITES = { x: "X", xiaohongshu: "Xiaohongshu" } as const;
-export type FeedSite = keyof typeof FEED_SITES;
-
 /** What the feed follows. */
 export type FeedFollows = {
   topics: string[];
-  sites: FeedSite[];
   /** Addresses of RSS or Atom feeds. */
   rss: string[];
 };
 
 export type FeedItem = {
   id: number;
-  /** The followed topic it was found for, or its site or RSS feed's name. */
+  /** The followed topic it was found for, or its RSS feed's name. */
   topic: string;
   title: string;
   summary: string;
@@ -59,7 +51,7 @@ export type FeedStatus = FeedFollows & {
   refreshedAt: string | null;
   /** Why the last refresh failed; null when it worked. */
   problem: string | null;
-  /** Sites and RSS feeds the last refresh couldn't read, each with why. */
+  /** RSS feeds the last refresh couldn't read, each with why. */
   skipped: string[];
   /** Stories found since the feed was last opened, for the tab's dot. */
   unseen: number;
@@ -95,20 +87,6 @@ export function cleanFeedTopics(value: unknown): string[] {
   return topics;
 }
 
-export function isFeedSite(value: unknown): value is FeedSite {
-  return typeof value === "string" && Object.hasOwn(FEED_SITES, value);
-}
-
-function cleanFeedSites(value: unknown): FeedSite[] {
-  if (!Array.isArray(value)) throw new Error("Sites must be a list.");
-  const sites = new Set<FeedSite>();
-  for (const site of value as unknown[]) {
-    if (!isFeedSite(site)) throw new Error("Unknown site.");
-    sites.add(site);
-  }
-  return [...sites];
-}
-
 /** A web address with a site name in it; the server checks it properly. */
 const WEB_ADDRESS = /^https?:\/\/[^\s/?#@]+\.[^\s/?#@]+(?:[/?#]\S*)?$/i;
 
@@ -142,8 +120,8 @@ export function rssName(url: string) {
 }
 
 /** Everything followed, by the names stories carry as their `topic`. */
-export function feedLabels({ topics, sites, rss }: FeedFollows): string[] {
-  return [...topics, ...sites.map((s) => FEED_SITES[s]), ...rss.map(rssName)];
+export function feedLabels({ topics, rss }: FeedFollows): string[] {
+  return [...topics, ...rss.map(rssName)];
 }
 
 /** `topics` without `topic`, whatever its capitals. */
@@ -157,10 +135,9 @@ export function checkFeedPatch(value: unknown): FeedPatch {
     throw new Error("Bad feed settings.");
   }
   // Untrusted shape: each field is checked below.
-  const { topics, sites, rss, guidance } = value as Record<string, unknown>;
+  const { topics, rss, guidance } = value as Record<string, unknown>;
   const patch: FeedPatch = {};
   if (topics !== undefined) patch.topics = cleanFeedTopics(topics);
-  if (sites !== undefined) patch.sites = cleanFeedSites(sites);
   if (rss !== undefined) patch.rss = cleanFeedRss(rss);
   if (guidance !== undefined) {
     if (typeof guidance !== "string") {

@@ -47,7 +47,7 @@ struct FeedView: View {
         }
         .sheet(isPresented: $showTopics) { topicsSheet }
         // Reload when the stories may have changed: a refresh that ended, or
-        // a topic or source dropped with its stories.
+        // a topic or RSS feed dropped with its stories.
         .task(id: Version(status: store.feed)) {
             if store.feed == nil {
                 store.loadFeedStatus()

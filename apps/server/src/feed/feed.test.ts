@@ -34,13 +34,7 @@ function setUp() {
   const db = new DatabaseSync(":memory:");
   let state: Partial<FeedState> = {};
   let planned: { id: string; callback: string; at: Date; run: FeedRun }[] = [];
-  const world = { chatting: false, reply: "[]", online: true };
-  const browser = {
-    status: async () => ({ connected: world.online }),
-    call: vi.fn(
-      async (_operation: string, _params: object): Promise<unknown> => []
-    )
-  };
+  const world = { chatting: false, reply: "[]" };
   const startChat = vi.fn(async () => "chat");
   const model = new MockLanguageModelV4({
     doGenerate: async () => ({
@@ -84,7 +78,6 @@ function setUp() {
       saveWebUsage: vi.fn()
     },
     model: () => model,
-    browser: () => browser,
     chatting: () => world.chatting,
     chatTitles: () => [],
     startChat
@@ -108,7 +101,6 @@ function setUp() {
   return {
     feed,
     world,
-    browser,
     model,
     next,
     fire,
@@ -223,55 +215,20 @@ describe("refreshing the feed", () => {
   });
 });
 
-describe("sites and RSS feeds", () => {
-  const NOTE = `https://www.xiaohongshu.com/explore/${(START / 1000 - 3600).toString(16)}0000000000000000`;
-
-  it("reads a site in the user's browser and files a note once", async () => {
-    const { feed, world, browser, model, fire } = setUp();
-    let token = "a";
-    browser.call.mockImplementation(async () => [
-      { url: `${NOTE}?xsec_token=${token}`, author: "Li", text: "A note" },
-      { url: "https://evil.example/explore/1", author: "Li", text: "Click" }
-    ]);
-    world.reply = `[{"n":1},{"n":2}]`;
-    await feed.update({ sites: ["xiaohongshu"] });
-    await fire();
-    expect(feed.page(null).items).toMatchObject([
-      { topic: "Xiaohongshu", source: "Xiaohongshu · Li", title: "A note" }
-    ]);
-
-    token = "b";
-    vi.setSystemTime(Date.now() + HOUR);
-    await feed.request();
-    await fire();
-    expect(model.doGenerateCalls).toHaveLength(1);
-
-    await feed.update({ sites: [] });
-    expect(feed.page(null).items).toEqual([]);
-  });
-
-  it("says why a site was skipped and still files the rest", async () => {
-    const { feed, world, browser, fire } = setUp();
-    vi.mocked(findStories).mockResolvedValue([story("https://a.example/")]);
+describe("RSS feeds", () => {
+  it("says which feed was skipped and still files the rest", async () => {
+    const { feed, world, fire } = setUp();
+    vi.mocked(findRss).mockResolvedValue("https://a.example/feed");
+    vi.mocked(readRss).mockRejectedValue(new Error("the site answered 404"));
+    vi.mocked(findStories).mockResolvedValue([story("https://b.example/")]);
     world.reply = `[{"n":1}]`;
-    browser.call.mockRejectedValue(new Error("sign in to X in Chrome"));
-    await feed.update({ topics: ["AI"], sites: ["x"] });
+    await feed.update({ topics: ["AI"], rss: ["a.example"] });
     await fire();
-    expect(browser.call).toHaveBeenCalledTimes(1);
     expect(feed.status()).toMatchObject({
       problem: null,
-      skipped: ["X: sign in to X in Chrome"]
+      skipped: ["a.example/feed: the site answered 404"]
     });
     expect(feed.page(null).items).toHaveLength(1);
-
-    world.online = false;
-    vi.setSystemTime(Date.now() + HOUR);
-    await feed.request();
-    await fire();
-    expect(feed.status().skipped).toEqual([
-      "X: open Chrome with the Cot extension signed in"
-    ]);
-    expect(browser.call).toHaveBeenCalledTimes(1);
   });
 
   it("subscribes to the feed a site names, and to nothing that has none", async () => {

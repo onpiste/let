@@ -4,21 +4,14 @@ import { X } from "@cot/chat/components/icons";
 import {
   FEED_RSS_COUNT,
   FEED_RSS_LENGTH,
-  FEED_SITES,
-  isFeedSite,
   rssName,
   type FeedPatch,
   type FeedStatus
 } from "@cot/shared";
 
-const SITES = Object.keys(FEED_SITES).filter(isFeedSite);
-
-/**
- * Where else the feed looks: sites read through the browser extension, and
- * RSS feeds. Mirrors `FeedSourcesView.swift`.
- */
-export function FeedSources({
-  status: { sites, rss },
+/** The RSS feeds the user subscribed to. Mirrors `FeedRssView.swift`. */
+export function FeedRss({
+  status: { rss },
   onUpdate,
   trySave
 }: {
@@ -43,29 +36,6 @@ export function FeedSources({
 
   return (
     <>
-      <h3>Sites you're signed in to</h3>
-      <p className="muted small">
-        The Cot extension opens them in a background tab of your Chrome a few
-        times a day, reads what they show you and your topics, and closes the
-        tab. It never posts or likes. Sites may limit accounts they think are
-        automated.
-      </p>
-      {SITES.map((site) => (
-        <label key={site} className="feed-site">
-          <input
-            type="checkbox"
-            checked={sites.includes(site)}
-            onChange={(e) =>
-              onUpdate({
-                sites: e.target.checked
-                  ? [...sites, site]
-                  : sites.filter((s) => s !== site)
-              })
-            }
-          />
-          <span>{FEED_SITES[site]}</span>
-        </label>
-      ))}
       <h3>RSS feeds</h3>
       {rss.length > 0 && (
         <ul className="feed-chips" aria-label="RSS feeds">
