@@ -8,9 +8,13 @@ extension View {
         _ target: Binding<String?>,
         in messages: [ChatMessage],
         proxy: ScrollViewProxy,
-        following: Binding<Bool>
+        following: Binding<Bool>,
+        reveal: @escaping (String) -> Void
     ) -> some View {
-        modifier(MessageJump(target: target, messages: messages, proxy: proxy, following: following))
+        modifier(MessageJump(
+            target: target, messages: messages, proxy: proxy,
+            following: following, reveal: reveal
+        ))
     }
 }
 
@@ -19,6 +23,8 @@ private struct MessageJump: ViewModifier {
     let messages: [ChatMessage]
     let proxy: ScrollViewProxy
     @Binding var following: Bool
+    /// Brings a message left out at the top into the list.
+    let reveal: (String) -> Void
 
     func body(content: Content) -> some View {
         content
@@ -31,6 +37,7 @@ private struct MessageJump: ViewModifier {
         guard let id = target, messages.contains(where: { $0.id == id }) else { return }
         target = nil
         following = false
+        reveal(id)
         // A run-loop turn later: a chat just shown first settles at its end.
         DispatchQueue.main.async {
             withAnimation { proxy.scrollTo(id, anchor: .top) }

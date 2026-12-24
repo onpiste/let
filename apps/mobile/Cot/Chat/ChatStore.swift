@@ -48,6 +48,9 @@ final class ChatStore {
     /// The model this chat runs on instead of Settings', if any.
     var chatModel: ChatModel?
 
+    /// How many of the oldest messages to leave out; ChatStore+Window.swift.
+    var hiddenFront = 0
+
     let socket: AgentSocket
     /// The open conversation (ChatSummary.id); nil until the server names one.
     private(set) var chatID: String?
@@ -98,6 +101,7 @@ final class ChatStore {
         socket.onOpen = { [weak self] in self?.assistantOpened() }
         socket.onClose = { [weak self] in self?.closed() }
         Push.onToken = { [weak self] _ in self?.registerPush() }
+        showNewest()
     }
 
     func start() {
@@ -122,7 +126,14 @@ final class ChatStore {
         let away = suspendedAt.map { Date().timeIntervalSince($0) } ?? 0
         suspendedAt = nil
         let stale = away > 10
-        DevLog.info("chat", "Resumed", ["away": String(Int(away)), "stale": String(stale)])
+        let start = Date()
+        // Logged once the main thread is free again: how long it was busy.
+        DispatchQueue.main.async {
+            DevLog.info("chat", "Resumed", [
+                "away": String(Int(away)), "stale": String(stale),
+                "busyMs": String(Int(Date().timeIntervalSince(start) * 1000))
+            ])
+        }
         socket.reconnectIfNeeded(stale: stale)
         chatSocket?.reconnectIfNeeded(stale: stale)
     }
@@ -528,8 +539,12 @@ final class ChatStore {
             }
         }
         // After a reconnect it is mostly what's shown already.
+        let first = messages.isEmpty
         if messages != incoming {
             messages = incoming
+        }
+        if first {
+            showNewest()
         }
         cache()
         if status == .ready {
