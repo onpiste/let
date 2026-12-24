@@ -30,6 +30,10 @@ Share to Cot has no web counterpart yet: a browser page can only receive
 shares as an installed PWA (the Web Share Target API), and the web app has
 no manifest.
 
+A long chat opens on its newest messages, with **Show earlier messages** at
+the top (`ChatStore+Window.swift`): laying all of it out kept the screen black
+at launch. The web shows the whole chat.
+
 Small platform differences from the web: Copy puts the reply's Markdown on
 the pasteboard (the web adds rich text beside it); images are pasted from
 the attach menu's **Paste image** rather than into the text field; and the

@@ -21,6 +21,8 @@ final class DevLog {
     }
 
     static let shared = DevLog()
+    /// First read as the app starts (CotApp), to time the launch from.
+    static let launchedAt = Date()
 
     /// The signed-in bearer token; RootView sets it.
     var token: () -> String? = { nil }

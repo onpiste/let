@@ -151,6 +151,10 @@ struct ChatView: View {
             SettingsView(user: user, auth: auth)
         }
         .task {
+            DevLog.info("app", "Chat shown", [
+                "ms": String(Int(Date().timeIntervalSince(DevLog.launchedAt) * 1000)),
+                "messages": String(store.messages.count)
+            ])
             if let chat = store.chatID {
                 input = DraftStore.load(userID: user.id, chatID: chat)
             }
@@ -222,6 +226,10 @@ struct ChatView: View {
         .background { HomeGlow().ignoresSafeArea() }
     }
 
+    private var shownRows: [ChatRow] {
+        Array(ChatRow.rows(store.messages).dropFirst(store.hiddenCount))
+    }
+
     /// The messages, following the newest while `following`.
     private func messageList(_ proxy: ScrollViewProxy) -> some View {
         ScrollView {
@@ -230,7 +238,10 @@ struct ChatView: View {
             // the typing dots, a reply starting) landed by that guess, past
             // the content in a long chat, blank until the rows were measured.
             VStack(alignment: .leading, spacing: Space.turn) {
-                ForEach(ChatRow.rows(store.messages), id: \.message.id) { row in
+                if store.hiddenCount > 0 {
+                    earlierButton(proxy)
+                }
+                ForEach(shownRows, id: \.message.id) { row in
                     VStack(alignment: .leading, spacing: Space.lg) {
                         if let sent = row.message.createdAt, let before = row.previous,
                            sent.timeIntervalSince(before) >= 15 * 60
@@ -311,12 +322,11 @@ struct ChatView: View {
                 followNewContent()
             }
         }
-        .jumpsToMessage($jumpTo, in: store.messages, proxy: proxy, following: $following)
+        .jumpsToMessage($jumpTo, in: store.messages, proxy: proxy, following: $following, reveal: store.reveal)
         // The find bar's current match comes into view.
         .onChange(of: foundID) {
             if let foundID {
-                following = false
-                withAnimation { proxy.scrollTo(foundID, anchor: .center) }
+                show(foundID, proxy)
             }
         }
         // The animation is scoped to the button: on the scroll view it
@@ -465,8 +475,7 @@ struct ChatView: View {
             // Replying to the message already quoted takes the quote back.
             onReply: { replyTo = replyTo?.id == $0.id ? nil : $0 },
             onShowMessage: { id in
-                following = false
-                withAnimation { proxy.scrollTo(id, anchor: .center) }
+                show(id, proxy)
             },
             onEdit: onEdit,
             onRegenerate: onRegenerate,
@@ -481,6 +490,30 @@ struct ChatView: View {
                 set: { editingID = $0 ? message.id : nil }
             )
         )
+    }
+
+    /// Brings back older messages, keeping the ones on screen in place.
+    private func earlierButton(_ proxy: ScrollViewProxy) -> some View {
+        Button("Show earlier messages") {
+            let top = store.messages[store.hiddenCount].id
+            following = false
+            store.showEarlier()
+            // A run-loop turn later, once the new rows are laid out.
+            DispatchQueue.main.async {
+                proxy.scrollTo(top, anchor: .top)
+            }
+        }
+        .font(.footnote.weight(.medium))
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Scrolls to a message, which may be one left out at the top.
+    private func show(_ id: String, _ proxy: ScrollViewProxy) {
+        following = false
+        store.reveal(id)
+        DispatchQueue.main.async {
+            withAnimation { proxy.scrollTo(id, anchor: .center) }
+        }
     }
 
     private func send(_ text: String) {
