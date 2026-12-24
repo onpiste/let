@@ -156,7 +156,8 @@ client ── /chat ──────────────► Assistant   ca
 
 The Feed tab (`apps/server/src/feed`) runs on the assistant, not in a chat:
 a schedule fires `runFeed`, which waits for a moment without chatting,
-searches the followed topics, has the user's model pick and sum up, and
+searches the followed topics, reads the RSS feeds and (through the browser
+extension) the sites the user added, has the user's model pick and sum up, and
 stores the stories in the assistant's SQLite. Clients page through them with
 `listFeed` and follow `feed` events. Details in its
 [README](../apps/server/src/feed/README.md).

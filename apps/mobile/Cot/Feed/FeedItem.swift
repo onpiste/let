@@ -31,13 +31,25 @@ struct FeedStatus: Decodable, Equatable {
     static let maxTopics = 10
     static let maxTopicLength = 60
     static let maxGuidanceLength = 500
+    static let maxRss = 20
 
     let topics: [String]
+    /// `FeedSite` keys, see `FeedSite.all`.
+    let sites: [String]
+    /// Addresses of RSS or Atom feeds.
+    let rss: [String]
     let guidance: String
     let refreshing: Bool
     let refreshedAt: String?
     let problem: String?
+    /// Sites and RSS feeds the last refresh couldn't read, each with why.
+    let skipped: [String]
     let unseen: Int
+
+    /// Everything followed (`feedLabels` in @cot/shared).
+    var follows: [String] {
+        topics + sites + rss
+    }
 
     /// What the line above the stories says (feed-page.tsx `statusText`).
     var text: String {
@@ -49,6 +61,17 @@ struct FeedStatus: Decodable, Equatable {
         }
         return refreshedAt.map { "Updated \(FeedTime.ago($0))" } ?? ""
     }
+}
+
+/// A site read through the browser extension (`FEED_SITES` in @cot/shared).
+struct FeedSite: Identifiable {
+    let id: String
+    let name: String
+
+    static let all = [
+        FeedSite(id: "x", name: "X"),
+        FeedSite(id: "xiaohongshu", name: "Xiaohongshu")
+    ]
 }
 
 /// `timeAgo` in the web's lib/time-ago.ts.

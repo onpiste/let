@@ -39,7 +39,12 @@ export async function exportAccount(host: AccountHost): Promise<AccountExport> {
     settings: toPublicSettings(store.getSettings()),
     memories: store.memoryItems(),
     skills: store.listSkills(),
-    feed: { topics: feed.topics, guidance: feed.guidance },
+    feed: {
+      topics: feed.topics,
+      sites: feed.sites,
+      rss: feed.rss,
+      guidance: feed.guidance
+    },
     chats: await host.chats.exportAll()
   };
 }

@@ -6,6 +6,7 @@ import {
 
 import type BrowserContext from "../browser/context";
 import { readPageContent } from "../page-content";
+import { readPosts } from "./posts";
 import { extractTable } from "./table";
 
 /** What the operations need from the service worker. */
@@ -145,6 +146,8 @@ export async function runOperation(
       return "Went back.";
     case BROWSER_LINK_OPS.screenshot:
       return await screenshot(deps);
+    case BROWSER_LINK_OPS.readPosts:
+      return await readPosts(params, browserContext.getConfig());
     default:
       throw new Error(`Unknown browser operation: ${String(operation)}`);
   }

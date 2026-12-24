@@ -1,4 +1,4 @@
-import { isPublicUrl } from "../http/page-meta";
+import { isPublicUrl } from "../http/public-fetch";
 import type { GeminiKey } from "../tools/gemini";
 import { groundedAnswer, type GroundedAnswer } from "../tools/web-search";
 import type { Candidate } from "./find";

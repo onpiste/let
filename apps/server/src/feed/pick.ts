@@ -8,6 +8,8 @@ export type TopicCandidate = Candidate & { topic: string };
 
 export type Taste = {
   topics: string[];
+  /** Sites and RSS feeds, by the names their stories carry. */
+  subscriptions: string[];
   guidance: string;
   /** Reply language from Settings, or "auto". */
   language: string;
@@ -24,10 +26,11 @@ const SUMMARY_LIMIT = 500;
 
 const INSTRUCTIONS = `You pick stories for one person's news feed. From the numbered candidates choose at most ${MAX_PICKS} that this person would be glad to have seen, the best first.
 
-- Only stories really about a followed topic; searches return many that merely mention a word of it.
+- Each candidate starts with where it comes from in [brackets]. From a followed topic, take only stories really about it; searches return many that merely mention a word of it.
+- From a subscription (a site or RSS feed the person reads) a story needn't concern a topic, but it must be worth their time: news, insight or something useful, not chatter, engagement bait or adverts.
 - Concrete news over opinion, listicles, adverts and stock-price filler.
 - One story per event: when several cover it, take the best source. Skip events in any of the lists of titles below: the person has seen those.
-- Mix the topics rather than grouping them, and give none more than half the places.
+- Mix the topics and subscriptions rather than grouping them, and give none more than half the places.
 - Follow the person's guidance, and learn from what they liked and hid.
 - Pick fewer, or none, rather than fill up with weak stories.
 
@@ -44,7 +47,7 @@ function titleList(label: string, titles: string[]) {
 function prompt(candidates: TopicCandidate[], taste: Taste) {
   const language =
     taste.language === "auto"
-      ? "Write each title and summary in the language its topic is written in."
+      ? "Write each title and summary in the language its topic is written in, or, from a subscription, in the story's own."
       : `Write every title and summary in ${taste.language}.`;
   const list = candidates
     .map((c, i) => {
@@ -52,7 +55,8 @@ function prompt(candidates: TopicCandidate[], taste: Taste) {
       return `${i + 1}. [${c.topic}] ${c.title} (${c.source}${when})\n${c.summary.slice(0, EXCERPT_LIMIT)}`;
     })
     .join("\n");
-  return `Followed topics: ${taste.topics.join(", ")}
+  return `Followed topics: ${taste.topics.join(", ") || "none"}
+Subscriptions: ${taste.subscriptions.join(", ") || "none"}
 ${taste.guidance ? `Guidance: ${taste.guidance}\n` : ""}${titleList("Liked", taste.liked)}${titleList("Hid as not interesting", taste.hidden)}${titleList("Already seen", taste.shown)}
 ${language}
 

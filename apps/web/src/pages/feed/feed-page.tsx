@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { MainTabs } from "@cot/chat/chat/main-tabs";
 import { Retry, Sliders } from "@cot/chat/components/icons";
-import type { FeedStatus } from "@cot/shared";
+import { feedLabels, type FeedStatus } from "@cot/shared";
 
 import { timeAgo } from "../../lib/time-ago";
 import { FeedCard } from "./feed-card";
@@ -25,7 +25,7 @@ export function FeedPage({ onChat }: { onChat: () => void }) {
   const feed = useFeed();
   const { status, items, error } = feed;
   const [topicsOpen, setTopicsOpen] = useState(false);
-  const following = status !== null && status.topics.length > 0;
+  const following = status !== null && feedLabels(status).length > 0;
 
   return (
     <div className="app">
@@ -61,11 +61,16 @@ export function FeedPage({ onChat }: { onChat: () => void }) {
               status={status}
               suggest={feed.suggest}
               onUpdate={feed.update}
+              trySave={feed.trySave}
             />
           )}
           {following && (
             <output className="muted small feed-status">
               {statusText(status)}
+              {!status.refreshing &&
+                status.skipped.map((why) => (
+                  <span key={why}>Not read: {why}</span>
+                ))}
             </output>
           )}
           {following && items?.length === 0 && !status.refreshing && (

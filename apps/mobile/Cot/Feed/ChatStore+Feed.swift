@@ -8,11 +8,16 @@ extension ChatStore {
         return try await socket.call("listFeed", [cursor]).decoded(as: FeedPage.self)
     }
 
-    /// Topics or guidance; the one left out stays.
-    func updateFeed(topics: [String]? = nil, guidance: String? = nil) async throws {
+    /// What is left out stays.
+    func updateFeed(
+        topics: [String]? = nil, sites: [String]? = nil, rss: [String]? = nil,
+        guidance: String? = nil
+    ) async throws {
         var patch: [String: JSONValue] = [:]
-        if let topics {
-            patch["topics"] = .array(topics.map { .string($0) })
+        for (key, list) in [("topics", topics), ("sites", sites), ("rss", rss)] {
+            if let list {
+                patch[key] = .array(list.map { .string($0) })
+            }
         }
         if let guidance {
             patch["guidance"] = .string(guidance)

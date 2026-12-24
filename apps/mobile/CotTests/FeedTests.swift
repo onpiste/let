@@ -18,11 +18,20 @@ final class FeedTests: XCTestCase {
     func testFeedEventsUpdateTheStatus() {
         let store = ChatStore(token: { nil })
         store.handleNotice(JSONValue.parse(
-            #"{"type":"feed","status":{"topics":["AI"],"guidance":"","refreshing":true,"refreshedAt":null,"problem":null,"unseen":3}}"#
+            #"{"type":"feed","status":{"topics":["AI"],"sites":["x"],"rss":["https://a.example/feed"],"guidance":"","refreshing":true,"refreshedAt":null,"problem":null,"skipped":["X: sign in"],"unseen":3}}"#
         ) ?? .null)
         XCTAssertEqual(store.feed?.unseen, 3)
         XCTAssertEqual(store.feed?.text, "Looking for new stories…")
+        XCTAssertEqual(store.feed?.follows, ["AI", "x", "https://a.example/feed"])
+        XCTAssertEqual(store.feed?.skipped, ["X: sign in"])
         XCTAssertNil(store.notice)
+    }
+
+    func testRssNames() {
+        XCTAssertEqual(
+            FeedSourcesView.name(of: "https://www.a.example/feed/?n=1"), "a.example/feed"
+        )
+        XCTAssertEqual(FeedSourcesView.name(of: "https://a.example/"), "a.example")
     }
 
     func testTimeJustNow() throws {

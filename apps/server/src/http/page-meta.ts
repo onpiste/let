@@ -1,25 +1,12 @@
 import type { LinkPreview } from "@cot/shared";
 
+import { readText } from "./public-fetch";
+
 /** A page's head is near its start; the rest is never read. */
 const MAX_HTML_BYTES = 256_000;
 
 const MAX_TITLE = 200;
 const MAX_DESCRIPTION = 300;
-
-/**
- * Whether the Worker may fetch this URL for a preview: http(s) on a public
- * hostname. Workers can't reach private networks in production, but
- * `bun run dev` can, so literal IPs and local names are refused here too.
- */
-export function isPublicUrl(url: URL) {
-  if (url.protocol !== "https:" && url.protocol !== "http:") return false;
-  if (url.username || url.password) return false;
-  const host = url.hostname.toLowerCase();
-  if (!host.includes(".") || host.startsWith("[")) return false;
-  if (/\.(local|localhost|internal|lan|home|arpa)$/.test(host)) return false;
-  // Any IPv4 literal: a shared link names a site, not an address.
-  return !/^\d+\.\d+\.\d+\.\d+$/.test(host);
-}
 
 /** The few entities titles and descriptions actually use. */
 export function decodeEntities(text: string) {
@@ -66,35 +53,6 @@ function httpsUrl(href: string | undefined, base: URL) {
   }
 }
 
-/** The first `MAX_HTML_BYTES` of a response, decoded with its charset. */
-async function readHead(response: Response) {
-  const reader = response.body?.getReader();
-  if (!reader) return "";
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  while (size < MAX_HTML_BYTES) {
-    // oxlint-disable-next-line no-await-in-loop -- a stream reads in order
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    size += value.length;
-  }
-  void reader.cancel().catch(() => undefined);
-  const bytes = new Uint8Array(size);
-  let at = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, at);
-    at += chunk.length;
-  }
-  const type = response.headers.get("Content-Type") ?? "";
-  const charset = /charset=["']?([\w-]+)/i.exec(type)?.[1] ?? "utf-8";
-  try {
-    return new TextDecoder(charset).decode(bytes);
-  } catch {
-    return new TextDecoder().decode(bytes);
-  }
-}
-
 /**
  * The preview of a fetched page, from its Open Graph and Twitter tags,
  * falling back to <title> and the description meta; null when the page
@@ -118,7 +76,7 @@ export async function pageMeta(
   const meta = new Map<string, string>();
   let title = "";
   let icon: string | undefined;
-  const html = await readHead(response);
+  const html = await readText(response, MAX_HTML_BYTES);
   await new HTMLRewriter()
     .on("meta", {
       element(el) {

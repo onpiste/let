@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What the feed follows: topics to add and remove, a few the assistant
-/// suggests, and guidance in the user's own words. Mirrors
+/// suggests, other sources, and guidance in the user's own words. Mirrors
 /// `feed-topics.tsx`.
 struct FeedTopicsView: View {
     let store: ChatStore
@@ -36,7 +36,13 @@ struct FeedTopicsView: View {
                 Text(error).font(.footnote).foregroundStyle(.red)
             }
             if !topics.isEmpty {
-                ChipFlow { ForEach(topics, id: \.self, content: followed) }
+                ChipFlow {
+                    ForEach(topics, id: \.self) { name in
+                        FollowedChip(name: name, action: "Unfollow") {
+                            save(topics: topics.filter { $0 != name })
+                        }
+                    }
+                }
             }
             HStack(spacing: Space.sm) {
                 TextField(
@@ -58,6 +64,7 @@ struct FeedTopicsView: View {
                 Text("Suggested for you").font(.subheadline.weight(.semibold))
                 ChipFlow { ForEach(offers, id: \.self, content: offer) }
             }
+            FeedSourcesView(store: store)
             Text("Guidance (optional)").font(.subheadline.weight(.medium))
             TextField(
                 "More product launches and research, no gossip or stock prices",
@@ -80,21 +87,6 @@ struct FeedTopicsView: View {
             // A nicety: without it the user types their topics.
             suggested = await (try? store.suggestFeedTopics()) ?? []
         }
-    }
-
-    private func followed(_ name: String) -> some View {
-        HStack(spacing: Space.sm) {
-            Text(name)
-            Button("Unfollow \(name)", systemImage: "xmark") {
-                save(topics: topics.filter { $0 != name })
-            }
-            .labelStyle(.iconOnly)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .buttonStyle(.plain)
-        }
-        .chip()
-        .background(Color(.systemGray5), in: Capsule())
     }
 
     private func offer(_ name: String) -> some View {
@@ -130,54 +122,5 @@ struct FeedTopicsView: View {
                 self.error = error.localizedDescription
             }
         }
-    }
-}
-
-private extension View {
-    /// `.feed-chip` in feed.css.
-    func chip() -> some View {
-        font(.subheadline)
-            .lineLimit(1)
-            .padding(.horizontal, Space.md)
-            .padding(.vertical, Space.xs)
-    }
-}
-
-/// Chips side by side, wrapping onto new lines.
-private struct ChipFlow: Layout {
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
-        arrange(subviews, width: proposal.width ?? .infinity).size
-    }
-
-    func placeSubviews(
-        in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()
-    ) {
-        let frames = arrange(subviews, width: bounds.width).frames
-        for (subview, frame) in zip(subviews, frames) {
-            subview.place(
-                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                proposal: ProposedViewSize(frame.size)
-            )
-        }
-    }
-
-    private func arrange(_ subviews: Subviews, width: CGFloat) -> (size: CGSize, frames: [CGRect]) {
-        var frames: [CGRect] = []
-        var origin = CGPoint.zero
-        var lineHeight: CGFloat = 0
-        var widest: CGFloat = 0
-        for subview in subviews {
-            let ideal = subview.sizeThatFits(.unspecified)
-            let size = CGSize(width: min(ideal.width, width), height: ideal.height)
-            if origin.x > 0, origin.x + size.width > width {
-                origin = CGPoint(x: 0, y: origin.y + lineHeight + Space.sm)
-                lineHeight = 0
-            }
-            frames.append(CGRect(origin: origin, size: size))
-            widest = max(widest, origin.x + size.width)
-            origin.x += size.width + Space.sm
-            lineHeight = max(lineHeight, size.height)
-        }
-        return (CGSize(width: widest, height: origin.y + lineHeight), frames)
     }
 }

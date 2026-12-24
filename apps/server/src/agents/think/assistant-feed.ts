@@ -26,6 +26,7 @@ export abstract class AssistantFeed extends AssistantProfile {
       agent: this,
       store: this.store,
       model: () => languageModelFor(this.store.getSettings(), this.env),
+      browser: () => this.env.BROWSER_LINK.getByName(this.name),
       chatting: (quietMs) => this.history.active(quietMs),
       chatTitles: () => this.history.list().map((chat) => chat.title),
       startChat: (message) => this.chats.startWith(message)

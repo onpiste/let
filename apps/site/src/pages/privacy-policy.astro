@@ -45,7 +45,9 @@ import { SITE } from "../site";
     <li><strong>Google</strong> handles sign-in.</li>
     <li>
       <strong>Search services</strong>: the topics you follow in the Feed are
-      sent as searches to Google or the operator's news search.
+      sent as searches to Google or the operator's news search, and to X or
+      Xiaohongshu when you turn those on. RSS feeds you add are fetched from
+      their sites by this deployment.
     </li>
     <li><strong>Connectors you add</strong> (MCP servers, Telegram) receive what you send them.</li>
   </ul>
@@ -70,6 +72,13 @@ import { SITE } from "../site";
       that page, use a snippet such as Summarize, turn on auto-summary (off by
       default), or ask {SITE.name} to do something in your browser. It is then
       stored with your chats like any other message.
+    </li>
+    <li>
+      <strong>Sites in your Feed</strong> (off by default): when you turn on X
+      or Xiaohongshu in the Feed, the extension opens that site in a background
+      tab a few times a day, signed in as you, sends the posts it shows (text,
+      author, link and picture address) to your assistant, and closes the tab.
+      Those it picks are kept in your Feed. Turn the site off to stop.
     </li>
     <li>
       <strong>Browser actions</strong>: when you ask {SITE.name} to carry out a

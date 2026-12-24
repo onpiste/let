@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   checkFeedPatch,
   checkFeedRating,
+  cleanFeedRss,
   cleanFeedTopics,
   FEED_GUIDANCE_LENGTH,
+  FEED_RSS_COUNT,
   FEED_TOPIC_COUNT,
   FEED_TOPIC_LENGTH,
+  feedLabels,
   withoutFeedTopic
 } from "./feed";
 
@@ -32,6 +35,39 @@ describe("feed topics", () => {
 
   it("removes a topic whatever its capitals", () => {
     expect(withoutFeedTopic(["AI", "F1"], " ai ")).toEqual(["F1"]);
+  });
+});
+
+describe("feed subscriptions", () => {
+  it("completes addresses and drops repeats", () => {
+    expect(
+      cleanFeedRss([" sspai.com/feed ", "https://sspai.com/feed", ""])
+    ).toEqual(["https://sspai.com/feed"]);
+  });
+
+  it("refuses what isn't a web address, and too many", () => {
+    expect(() => cleanFeedRss(["javascript://x"])).toThrow("web address");
+    expect(() => cleanFeedRss(["not an address"])).toThrow("web address");
+    const many = Array.from(
+      { length: FEED_RSS_COUNT + 1 },
+      (_, i) => `https://a.example/${i}`
+    );
+    expect(() => cleanFeedRss(many)).toThrow("up to");
+  });
+
+  it("only knows its own sites", () => {
+    expect(checkFeedPatch({ sites: ["x", "x"] })).toEqual({ sites: ["x"] });
+    expect(() => checkFeedPatch({ sites: ["toString"] })).toThrow("Unknown");
+  });
+
+  it("names everything followed", () => {
+    expect(
+      feedLabels({
+        topics: ["AI"],
+        sites: ["x"],
+        rss: ["https://www.a.example/feed/?n=1"]
+      })
+    ).toEqual(["AI", "X", "a.example/feed"]);
   });
 });
 

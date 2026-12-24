@@ -25,7 +25,7 @@ export type AccountExport = {
   settings: PublicSettings;
   memories: MemoryItem[];
   skills: Skill[];
-  /** The topics the feed follows, and the guidance for it. */
+  /** What the feed follows, and the guidance for it. */
   feed: Required<FeedPatch>;
   chats: ExportedChat[];
 };

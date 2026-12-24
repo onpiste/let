@@ -9,20 +9,25 @@ import {
   type FeedStatus
 } from "@cot/shared";
 
+import { FeedSources } from "./feed-sources";
+
 /**
  * What the feed follows: topics to add and remove, a few the assistant
- * suggests, and guidance in the user's own words. Mirrors
+ * suggests, other sources, and guidance in the user's own words. Mirrors
  * `FeedTopicsView.swift`.
  */
 export function FeedTopics({
   status,
   suggest,
-  onUpdate
+  onUpdate,
+  trySave
 }: {
   status: FeedStatus;
   /** Topics from what the assistant knows of the user. */
   suggest: () => Promise<string[]>;
   onUpdate: (patch: FeedPatch) => void;
+  /** Resolves to what went wrong, or null. */
+  trySave: (patch: FeedPatch) => Promise<string | null>;
 }) {
   const { topics } = status;
   const [topic, setTopic] = useState("");
@@ -118,6 +123,7 @@ export function FeedTopics({
           </ul>
         </>
       )}
+      <FeedSources status={status} onUpdate={onUpdate} trySave={trySave} />
       <label>
         <span>Guidance (optional)</span>
         <textarea

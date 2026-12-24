@@ -17,7 +17,7 @@ struct FeedView: View {
     }
 
     private var following: Bool {
-        store.feed?.topics.isEmpty == false
+        store.feed?.follows.isEmpty == false
     }
 
     var body: some View {
@@ -47,7 +47,7 @@ struct FeedView: View {
         }
         .sheet(isPresented: $showTopics) { topicsSheet }
         // Reload when the stories may have changed: a refresh that ended, or
-        // a topic dropped with its stories.
+        // a topic or source dropped with its stories.
         .task(id: Version(status: store.feed)) {
             if store.feed == nil {
                 store.loadFeedStatus()
@@ -59,7 +59,16 @@ struct FeedView: View {
 
     @ViewBuilder
     private func stories(_ status: FeedStatus) -> some View {
-        Text(status.text).font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(status.text)
+            if !status.refreshing {
+                ForEach(status.skipped, id: \.self) { why in
+                    Text("Not read: \(why)")
+                }
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
         if model.items?.isEmpty == true, !status.refreshing {
             Text("Nothing new yet. Cot keeps looking; broader topics find more.")
                 .font(.subheadline)
@@ -126,12 +135,12 @@ struct FeedView: View {
     private struct Version: Equatable {
         let loaded: Bool
         let refreshedAt: String?
-        let topics: [String]
+        let follows: [String]
 
         init(status: FeedStatus?) {
             loaded = status != nil
             refreshedAt = status?.refreshedAt
-            topics = status?.topics ?? []
+            follows = status?.follows ?? []
         }
     }
 }

@@ -7,6 +7,7 @@ import { feedStatusOf } from "@cot/chat/lib/feed";
 import { parseEvent } from "@cot/chat/lib/inbox";
 import {
   ASSISTANT,
+  feedLabels,
   type FeedItem,
   type FeedPatch,
   type FeedRating,
@@ -50,8 +51,9 @@ export function useFeed() {
   }, [agent, epoch]);
 
   // Reload when the stories may have changed: a refresh that ended, or a
-  // topic dropped with its stories.
-  const version = status && `${status.refreshedAt} ${status.topics.join()}`;
+  // topic or source dropped with its stories.
+  const version =
+    status && `${status.refreshedAt} ${feedLabels(status).join()}`;
   useEffect(() => {
     if (version === null) return;
     api(agent)
@@ -99,6 +101,15 @@ export function useFeed() {
       void run(async () => setStatus(await api(agent).refreshFeed())),
     update: (patch: FeedPatch) =>
       void run(async () => setStatus(await api(agent).updateFeed(patch))),
+    /** For a form that shows the problem itself; null when it was saved. */
+    trySave: async (patch: FeedPatch) => {
+      try {
+        setStatus(await api(agent).updateFeed(patch));
+        return null;
+      } catch (e) {
+        return errorText(e);
+      }
+    },
     /** Starts a chat about a story, then calls `onStarted`. */
     ask: (id: number, onStarted: () => void) =>
       void run(async () => {

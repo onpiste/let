@@ -5,6 +5,7 @@ import {
   checkFeedPatch,
   checkFeedRating,
   cleanFeedTopics,
+  feedLabels,
   withoutFeedTopic,
   type FeedStatus,
   type MemoryItem,
@@ -20,9 +21,12 @@ import {
 } from "../agents/common/web-usage";
 import { log } from "../log/logger";
 import { geminiKey } from "../tools/gemini";
-import { findStories, type Finder } from "./find";
+import type { Finder } from "./find";
+import { evenly, gather } from "./gather";
 import { FeedItems } from "./items";
 import { pickStories, type TopicCandidate } from "./pick";
+import { stableUrl, type FeedBrowser } from "./posts";
+import { findRss } from "./rss";
 import { feedState, type FeedState, type FeedStateStore } from "./state";
 import { suggestTopics } from "./suggest";
 
@@ -42,6 +46,8 @@ const RUN_TIMEOUT_MS = 5 * MINUTE_MS;
 /** Asking again this soon finds nothing new. */
 const JUST_NOW_MS = MINUTE_MS;
 
+/** What the picking model reads at most, so many sources still fit. */
+const MAX_CANDIDATES = 120;
 /** Titles the picking model sees, of each kind. */
 const TASTE_TITLES = 20;
 const SHOWN_TITLES = 60;
@@ -61,6 +67,8 @@ type FeedHost = {
   store: FeedStateStore &
     WebUsageStore & { getSettings(): Settings; memoryItems(): MemoryItem[] };
   model: () => LanguageModel;
+  /** The user's own browser, for sites that need them signed in. */
+  browser: () => FeedBrowser;
   /** Whether a chat is answering or was written in this recently. */
   chatting: (quietMs: number) => boolean;
   chatTitles: () => string[];
@@ -75,8 +83,30 @@ function checkId(id: unknown): number {
   return id;
 }
 
+/** What one state follows that the other doesn't; labels can be shared. */
+function added(before: FeedState, { topics, sites, rss }: FeedState) {
+  const old = new Set([...before.topics, ...before.sites, ...before.rss]);
+  return [...topics, ...sites, ...rss].some((key) => !old.has(key));
+}
+
+/** New addresses checked, and swapped for the feed a web page names. */
+async function checkRss(rss: string[], known: string[]) {
+  const found = await Promise.all(
+    rss.map(async (address) => {
+      if (known.includes(address)) return address;
+      try {
+        return await findRss(address);
+      } catch (error) {
+        const why = error instanceof Error ? error.message : String(error);
+        throw new Error(`Couldn't add ${address}: ${why}.`, { cause: error });
+      }
+    })
+  );
+  return [...new Set(found)];
+}
+
 /**
- * Follows topics for the user: every few hours, at a moment nobody is
+ * Follows topics, sites and RSS feeds for the user: every few hours, at a moment nobody is
  * chatting and with searches to spare, it looks for what is new, has the
  * model pick what suits them, and files it for the Feed tab. See README.md.
  */
@@ -96,6 +126,10 @@ export class Feed {
     this.host.store.saveFeedState({ ...this.state, ...change });
   }
 
+  private get following() {
+    return feedLabels(this.state).length > 0;
+  }
+
   private running({ startedAt }: FeedState) {
     return startedAt !== null && Date.now() - startedAt < RUN_TIMEOUT_MS;
   }
@@ -104,12 +138,15 @@ export class Feed {
     const state = this.state;
     return {
       topics: state.topics,
+      sites: state.sites,
+      rss: state.rss,
       guidance: state.guidance,
       refreshing: this.running(state),
       refreshedAt: state.refreshedAt
         ? new Date(state.refreshedAt).toISOString()
         : null,
       problem: state.problem,
+      skipped: state.skipped,
       unseen: this.items.countAfter(state.seenId)
     };
   }
@@ -130,15 +167,13 @@ export class Feed {
 
   async update(value: unknown) {
     const patch = checkFeedPatch(value);
-    const before = this.state.topics;
+    if (patch.rss) patch.rss = await checkRss(patch.rss, this.state.rss);
+    const before = this.state;
     this.set(patch);
-    if (patch.topics) {
-      this.items.keepTopics(patch.topics);
-      if (patch.topics.length === 0) await this.cancel();
-      else if (patch.topics.some((t) => !before.includes(t))) {
-        await this.start();
-      }
-    }
+    const labels = feedLabels(this.state);
+    this.items.keepTopics(labels);
+    if (labels.length === 0) await this.cancel();
+    else if (added(before, this.state)) await this.start();
     return this.changed();
   }
 
@@ -159,18 +194,18 @@ export class Feed {
 
   /** The Refresh button. */
   async request() {
-    const { topics, refreshedAt, problem } = this.state;
+    const { refreshedAt, problem } = this.state;
     const justNow = Date.now() - (refreshedAt ?? 0) < JUST_NOW_MS && !problem;
-    if (topics.length && !justNow) await this.start();
+    if (this.following && !justNow) await this.start();
     return this.changed();
   }
 
   async seen() {
     const seenId = this.items.newestId();
-    const { topics, refreshedAt, seenId: before } = this.state;
+    const { refreshedAt, seenId: before } = this.state;
     this.set({ viewedAt: Date.now(), seenId });
     // Refreshes stop while nobody reads the feed; opening it resumes them.
-    if (topics.length && this.planned().length === 0) {
+    if (this.following && this.planned().length === 0) {
       await this.plan((refreshedAt ?? 0) + INTERVAL_MS);
     }
     if (seenId !== before) this.changed();
@@ -247,7 +282,7 @@ export class Feed {
   async run({ asked, dueAt }: FeedRun) {
     const now = Date.now();
     const state = this.state;
-    if (state.topics.length === 0) {
+    if (!this.following) {
       this.set({ startedAt: null });
       return;
     }
@@ -264,62 +299,53 @@ export class Feed {
     this.set({ startedAt: now });
     this.changed();
     try {
-      const added = await this.refresh(state, asked);
-      this.set({ refreshedAt: Date.now(), problem: null });
-      log.info("feed", "Refreshed", { topics: state.topics.length, added });
+      const { count, skipped } = await this.refresh(state, asked);
+      this.set({ refreshedAt: Date.now(), problem: null, skipped });
+      log.info("feed", "Refreshed", {
+        topics: state.topics.length,
+        sites: state.sites.length,
+        rss: state.rss.length,
+        added: count
+      });
     } catch (error) {
       this.set({ problem: "Couldn't look for new stories. Will try again." });
       // Search engines and models are down now and then; the next run retries.
       log.warn("feed", "Refresh failed", { error: String(error) });
     }
     this.set({ startedAt: null });
-    // Topics followed meanwhile weren't searched.
-    if (this.state.topics.some((t) => !state.topics.includes(t))) {
-      await this.start();
-    }
+    // What was followed meanwhile wasn't read.
+    if (added(state, this.state)) await this.start();
     this.changed();
   }
 
-  /** Searches every topic and files what the model picks; returns how many. */
-  private async refresh({ topics, guidance }: FeedState, asked: boolean) {
+  /** Reads everything followed and files what the model picks. */
+  private async refresh(state: FeedState, asked: boolean) {
     const items = this.items;
-    const finder = this.finder(asked);
-    const results = await Promise.allSettled(
-      topics.map(async (topic) => ({
-        topic,
-        stories: await findStories(finder, topic)
-      }))
+    const { stories, skipped } = await gather(
+      this.finder(asked),
+      this.host.browser(),
+      state
     );
-    const failed = results.filter((r) => r.status === "rejected");
-    if (failed.length === topics.length) throw failed[0]?.reason;
-    if (failed.length) {
-      log.warn("feed", "Some topics weren't searched", {
-        failed: failed.length,
-        error: String(failed[0]?.reason)
-      });
-    }
     const fresh = new Map<string, TopicCandidate>();
-    for (const result of results) {
-      if (result.status === "rejected") continue;
-      const { topic, stories } = result.value;
-      for (const story of stories) {
-        if (!items.has(story.url)) fresh.set(story.url, { ...story, topic });
-      }
+    for (const story of stories) {
+      if (!items.has(story.url)) fresh.set(stableUrl(story.url), story);
     }
-    if (fresh.size === 0) return 0;
-    const picks = await pickStories(this.host.model(), [...fresh.values()], {
-      topics,
-      guidance,
+    if (fresh.size === 0) return { count: 0, skipped };
+    const candidates = evenly([...fresh.values()], MAX_CANDIDATES);
+    const picks = await pickStories(this.host.model(), candidates, {
+      topics: state.topics,
+      subscriptions: feedLabels({ ...state, topics: [] }),
+      guidance: state.guidance,
       language: this.host.store.getSettings().language,
       liked: items.titles("like", TASTE_TITLES),
       hidden: items.titles("hide", TASTE_TITLES),
       shown: items.titles("none", SHOWN_TITLES)
     });
     // A topic may have been dropped while the model was reading.
-    const current = this.state.topics;
+    const current = feedLabels(this.state);
     const wanted = picks.filter((p) => current.includes(p.topic));
     items.add(wanted);
-    return wanted.length;
+    return { count: wanted.length, skipped };
   }
 
   /** Unasked, the feed only uses searches the user is unlikely to miss. */
