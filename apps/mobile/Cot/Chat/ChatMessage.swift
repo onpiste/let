@@ -199,6 +199,21 @@ struct ChatMessage: Identifiable, Equatable {
         }
     }
 
+    /// Whether a reply has said something or used a tool, so it can't be
+    /// withdrawn any more (`hasAnswered` in send-queue.ts).
+    var hasAnswered: Bool {
+        items.contains { item in
+            switch item {
+            case let .text(_, text):
+                !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            case .reasoning:
+                false
+            case .tool:
+                true
+            }
+        }
+    }
+
         func partIndex(toolCallID: String) -> Int? {
         parts.firstIndex { $0["toolCallId"]?.string == toolCallID }
     }

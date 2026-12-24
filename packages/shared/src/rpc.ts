@@ -185,6 +185,16 @@ export interface ChatRpc {
    * Refused while a reply is running.
    */
   continueReply(): Promise<void>;
+  /**
+   * Takes back the reply in progress if it hasn't said anything or used a
+   * tool yet, so that it and the messages sent since can be answered
+   * together. Otherwise does nothing. Returns whether it did, once the
+   * reply is gone from the transcript. Wait for that and for the turn to
+   * end, drop what's shown of the reply (`withoutWithdrawn`), then send
+   * those messages (`takeBatch`). The caller isn't sent the new transcript:
+   * it could arrive after those messages and undo them.
+   */
+  withdrawReply(): Promise<boolean>;
 }
 
 /** Messages the server pushes to connected clients outside the chat stream. */

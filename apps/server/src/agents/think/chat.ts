@@ -1,10 +1,18 @@
 import {
   Think,
   type ChatResponseResult,
+  type ChunkContext,
+  type ToolCallContext,
+  type ToolCallDecision,
   type TurnConfig,
   type TurnContext
 } from "@cloudflare/think";
-import { callable, type Connection, type ConnectionContext } from "agents";
+import {
+  callable,
+  getCurrentAgent,
+  type Connection,
+  type ConnectionContext
+} from "agents";
 import type { LanguageModel, ToolSet, UIMessage } from "ai";
 
 import {
@@ -17,31 +25,33 @@ import {
   type ChatRpc
 } from "@cot/shared";
 
-import { browserTools } from "../../browser-link/tools";
+import { linkConnected } from "../../browser-link/connected";
 import { log } from "../../log/logger";
 import { cannedReply } from "./canned-reply";
 import { ChatModelStore, withChatModel } from "./chat-model";
 import type { ChatServices, TurnSetup } from "./chat-services";
+import { chatServicesOf, freshServices } from "./chat-services-stub";
 import { editTarget } from "./edit-message";
 import { stampCreatedAt } from "./history";
-import { listVersions, type MessageOpsHost, showVersion } from "./message-ops";
+import {
+  listVersions,
+  type MessageOpsHost,
+  showVersion,
+  withdrawReply
+} from "./message-ops";
 import { modelFor, withWorkersAIFallback } from "./model";
 import { PAGE_ASK_HINT } from "./page-ask";
 import { withReplyContext } from "./reply-context";
+import { ReplyWithdrawal } from "./reply-withdrawal";
 import {
   replyText,
   SCHEDULED_TURN_HINT,
   scheduledTaskOf
 } from "./scheduled-turn";
-import {
-  artifactTools,
-  assistantTools,
-  localTools,
-  NEEDS_APPROVAL
-} from "./tools";
+import { localTools } from "./tools";
 import { unansweredQuestion } from "./tools/ask-user";
-import { mcpTools } from "./tools/mcp";
 import { turnFailure } from "./turn-errors";
+import { turnTools } from "./turn-tools";
 
 /**
  * One conversation. Each chat is its own agent, a facet of the user's
@@ -67,6 +77,8 @@ export class Chat extends Think<Env> implements ChatRpc {
   /** A turn is running; the transcript isn't to be rewritten under it. */
   private turnRunning = false;
 
+  private readonly withdrawal = new ReplyWithdrawal();
+
   private readonly chatModel = new ChatModelStore(this);
 
   /** The owning assistant's name (`google:<sub>`). */
@@ -77,26 +89,7 @@ export class Chat extends Think<Env> implements ChatRpc {
   }
 
   private get services(): ChatServices {
-    const owner = this.env.Assistant.getByName(this.ownerName);
-    // The RPC stub of an RpcTarget behaves like the class itself; TS can't
-    // map its recursive JSON types through Rpc.Stub, so it is typed as one.
-    return (
-      owner as unknown as { chatServices(id: string): ChatServices }
-    ).chatServices(this.name);
-  }
-
-  /**
-   * The services for tools, which run later in the turn: each call takes a
-   * fresh stub, so none depends on one an earlier call may have released.
-   */
-  private get toolServices(): ChatServices {
-    // Every property the tools read is a ChatServices method.
-    return new Proxy({} as ChatServices, {
-      get:
-        (_, method: keyof ChatServices) =>
-        (...args: unknown[]) =>
-          (this.services[method] as (...a: unknown[]) => unknown)(...args)
-    });
+    return chatServicesOf(this.env, this.ownerName, this.name);
   }
 
   private get settings() {
@@ -119,13 +112,7 @@ export class Chat extends Think<Env> implements ChatRpc {
     if (typeof model !== "string" || !model.startsWith("@cf/")) {
       return super.resolveModel(model);
     }
-    return withWorkersAIFallback(model, (id) => {
-      const leg = super.resolveModel(id);
-      if (typeof leg === "string" || leg.specificationVersion !== "v4") {
-        throw new Error(`Unexpected model for ${id}`);
-      }
-      return leg;
-    });
+    return withWorkersAIFallback(model, (id) => super.resolveModel(id));
   }
 
   override getSystemPrompt() {
@@ -156,24 +143,22 @@ export class Chat extends Think<Env> implements ChatRpc {
     // Nobody watches a scheduled task's turn, just as with Telegram.
     const scheduled = scheduledTaskOf(this.messages) !== null;
     const unattended = Boolean(ctx.messenger) || scheduled;
+    // The reply that takes a withdrawn one's place was counted with it.
+    const counted = this.withdrawal.begin(
+      ctx.requestId,
+      newTurn && ctx.trigger === "ws-chat" && !pageAskOf(this.messages)
+    );
+    // Stopped before it streamed anything, a turn reaches no other hook.
+    ctx.abortSignal?.addEventListener("abort", () =>
+      this.withdrawal.ended(ctx.requestId)
+    );
     // The user's own browser counts while the Cot extension is connected.
     // Asked alongside the turn setup: each is a round trip to another
     // Durable Object, and both come before the model's first token.
     const link = this.env.BROWSER_LINK.getByName(this.ownerName);
     const [base, linked] = await Promise.all([
-      this.services.turn(newTurn, unattended, scheduled),
-      link.status().then(
-        (status) => status.connected,
-        (error: unknown) => {
-          // The turn goes on without the browser tools.
-          log
-            .with({ chatId: this.name })
-            .warn("chat", "Browser link status failed", {
-              error: String(error)
-            });
-          return false;
-        }
-      )
+      this.services.turn(newTurn && !counted, unattended, scheduled),
+      linkConnected(link, this.name)
     ]);
     // A model for this answer only ("Regenerate with…"), else the chat's
     // own if the user picked one for it.
@@ -190,6 +175,7 @@ export class Chat extends Think<Env> implements ChatRpc {
     if (setup.refusal) {
       return { model: cannedReply(setup.refusal), activeTools: [] };
     }
+    this.withdrawal.admit(ctx.requestId);
     // A page question (the extension's Ask mode) is answered from the page
     // text it carries, in one reply: no tools, so no steps or approvals.
     if (pageAskOf(this.messages)) {
@@ -200,31 +186,15 @@ export class Chat extends Think<Env> implements ChatRpc {
         messages: withReplyContext(this.messages, ctx.messages)
       };
     }
-    const services = this.toolServices;
-    const browser = linked
-      ? browserTools(link, () => this.settings.approvalMode)
-      : {};
-    const tools = {
-      ...assistantTools(services, setup),
-      ...mcpTools(services, setup.mcp, {
-        approvalMode: () => this.settings.approvalMode,
-        unattended
-      }),
-      // Telegram can't show an artifact, so it gets the file as well.
-      ...artifactTools(
-        ctx.messenger
-          ? (artifact) => services.sendArtifact(artifact)
-          : undefined
-      ),
-      ...browser
-    };
-    // Telegram has no approval buttons and a scheduled turn nobody to press
-    // them, so those tools are withheld there.
-    const activeTools = unattended
-      ? [...Object.keys(ctx.tools), ...Object.keys(tools)].filter(
-          (name) => !NEEDS_APPROVAL.has(name)
-        )
-      : undefined;
+    const { tools, activeTools } = turnTools({
+      services: freshServices(() => this.services),
+      setup,
+      browser: linked ? link : null,
+      messenger: Boolean(ctx.messenger),
+      unattended,
+      approvalMode: () => this.settings.approvalMode,
+      builtIn: Object.keys(ctx.tools)
+    });
     return {
       model: modelFor(setup.settings),
       instructions: scheduled
@@ -238,6 +208,19 @@ export class Chat extends Think<Env> implements ChatRpc {
     };
   }
 
+  override onChunk({ chunk }: ChunkContext) {
+    this.withdrawal.onChunk(chunk);
+  }
+
+  override beforeToolCall(ctx: ToolCallContext): ToolCallDecision | void {
+    // A call that was already on its way when the reply was withdrawn.
+    if (this.withdrawal.isWithdrawn(ctx.requestId)) {
+      return { action: "block", reason: "The reply was withdrawn." };
+    }
+    // The tool may run before its chunk reaches onChunk.
+    this.withdrawal.answered();
+  }
+
   /** Every client opens a chat through its socket, whatever led there. */
   override async onConnect(connection: Connection, ctx: ConnectionContext) {
     await super.onConnect(connection, ctx);
@@ -246,6 +229,9 @@ export class Chat extends Think<Env> implements ChatRpc {
 
   override async onChatResponse(result: ChatResponseResult) {
     this.turnRunning = false;
+    this.withdrawal.ended(result.requestId);
+    // Not a reply to file or title the chat by; withdrawReply cleans up.
+    if (this.withdrawal.isWithdrawn(result.requestId)) return;
     await this.report(true);
     // Errors are told in onChatError, which also sees those with no reply.
     const task = scheduledTaskOf(this.messages);
@@ -351,6 +337,20 @@ export class Chat extends Think<Env> implements ChatRpc {
     );
   }
 
+  @callable()
+  async withdrawReply() {
+    const withdrawn = await withdrawReply(this.ops, this.withdrawal, {
+      caller: getCurrentAgent().connection?.id,
+      cancel: (id) => this.cancelChat(id, "Withdrawn"),
+      settled: (timeout) => this.waitUntilStable({ timeout })
+    });
+    if (withdrawn) {
+      this.turnRunning = false;
+      await this.report(true);
+    }
+    return withdrawn;
+  }
+
   /** This chat for message-ops.ts, with Think's protected methods it uses. */
   private get ops(): MessageOpsHost {
     return {
@@ -359,7 +359,7 @@ export class Chat extends Think<Env> implements ChatRpc {
       sql: this.sql.bind(this),
       session: this.session,
       addMessages: this.addMessages.bind(this),
-      broadcast: (message) => this.broadcast(message),
+      broadcast: (message, except) => this.broadcast(message, except),
       syncMessagesFromStorage: () => this.syncMessagesFromStorage()
     };
   }

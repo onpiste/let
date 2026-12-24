@@ -48,6 +48,8 @@ You also have a Linux sandbox (Node.js 24 on Debian, with internet access; no Py
 
 const ARTIFACTS = `
 
+When the user sent several messages in a row, answer all of them in one reply.
+
 When the user asks for something to look at or use (a page, app, game, chart, diagram or designed document), make it with createArtifact rather than pasting code into the chat. It shows as a card they can open full screen; to change it, call createArtifact again with the whole new version and the same title.`;
 
 const ASK_USER = `

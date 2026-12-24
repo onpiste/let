@@ -141,6 +141,12 @@ client ── /chat ──────────────► Assistant   ca
   prompt, usage-limit verdict and MCP tools (`ChatServices.turn`); after it,
   the chat reports its messages, which update the catalog, the title and the
   search index.
+- Messages sent in quick succession get one reply. Those written while the
+  assistant is busy wait in the client and go out in one request when the
+  turn ends (`takeBatch` in `@cot/shared`). Each also calls
+  `ChatRpc.withdrawReply`, which ends the turn at once if the reply has
+  neither said anything nor used a tool. The server decides that
+  (`reply-withdrawal.ts`), as a client learns of a tool run too late.
 - Telegram, reminders and Deep Research stay on the assistant. Telegram
   writes into the chat last written in; a research report goes to the chat
   that started it.

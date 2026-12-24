@@ -56,11 +56,17 @@ export function languageModelFor(settings: Settings, env: Env): LanguageModel {
  */
 export function withWorkersAIFallback(
   model: string,
-  build: Parameters<typeof withCapacityFallback>[1]
+  build: (model: string) => LanguageModel
 ) {
   return withCapacityFallback(
     fallbackChain(model, WORKERS_AI_FALLBACKS),
-    build,
+    (id) => {
+      const leg = build(id);
+      if (typeof leg === "string" || leg.specificationVersion !== "v4") {
+        throw new Error(`Unexpected model for ${id}`);
+      }
+      return leg;
+    },
     (from, to) => {
       log.warn("model", "Model out of capacity, falling back", {
         model: from,
