@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { MainTabs } from "@cot/chat/chat/main-tabs";
-import { Retry, Sliders } from "@cot/chat/components/icons";
-import { feedLabels, type FeedStatus } from "@cot/shared";
+import { Retry } from "@cot/chat/components/icons";
+import type { FeedStatus } from "@cot/shared";
 
 import { timeAgo } from "../../lib/time-ago";
 import { FeedCard } from "./feed-card";
-import { FeedTopics } from "./feed-topics";
 import { useFeed } from "./use-feed";
 
 /** What the line above the stories says. */
@@ -17,15 +16,13 @@ function statusText({ refreshing, problem, refreshedAt }: FeedStatus) {
 }
 
 /**
- * The Feed tab: stories the assistant found on the topics the user follows,
- * newest finds first. The topics open from the top bar, and by themselves
- * while there are none. Mirrors FeedView.swift.
+ * The Feed tab: stories the assistant went looking for, newest finds first.
+ * It chooses the topics itself, so there is nothing to set up. Mirrors
+ * FeedView.swift.
  */
 export function FeedPage({ onChat }: { onChat: () => void }) {
   const feed = useFeed();
   const { status, items, error } = feed;
-  const [topicsOpen, setTopicsOpen] = useState(false);
-  const following = status !== null && feedLabels(status).length > 0;
 
   return (
     <div className="app">
@@ -35,47 +32,34 @@ export function FeedPage({ onChat }: { onChat: () => void }) {
           className="icon-btn"
           aria-label="Refresh"
           title="Refresh"
-          disabled={!following || status.refreshing}
+          disabled={!status || status.refreshing}
           onClick={feed.refresh}
         >
           <Retry />
         </button>
         <MainTabs page="feed" unseen={0} onSwitch={onChat} />
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="Topics"
-          title="Topics"
-          aria-expanded={topicsOpen}
-          onClick={() => setTopicsOpen(!topicsOpen)}
-        >
-          <Sliders />
-        </button>
       </header>
       <main className="scroll">
         <div className="column settings">
           {error && <p className="error">{error}</p>}
           {!status && !error && <p className="muted">Loading…</p>}
-          {status && (topicsOpen || !following) && (
-            <FeedTopics
-              status={status}
-              suggest={feed.suggest}
-              onUpdate={feed.update}
-              trySave={feed.trySave}
-            />
-          )}
-          {following && (
+          {status && (
             <output className="muted small feed-status">
               {statusText(status)}
+              {status.topics.length > 0 && (
+                <span>Exploring {status.topics.join(", ")}</span>
+              )}
               {!status.refreshing &&
                 status.skipped.map((why) => (
                   <span key={why}>Not read: {why}</span>
                 ))}
             </output>
           )}
-          {following && items?.length === 0 && !status.refreshing && (
+          {status && items?.length === 0 && !status.refreshing && (
             <p className="muted">
-              Nothing new yet. Cot keeps looking; broader topics find more.
+              Nothing yet. Cot chooses what to explore from your chats and
+              memories, and keeps looking. You can also tell it in a chat what
+              to follow.
             </p>
           )}
           {items?.map((item) => (

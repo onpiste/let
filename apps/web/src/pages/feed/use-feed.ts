@@ -9,14 +9,13 @@ import {
   ASSISTANT,
   feedLabels,
   type FeedItem,
-  type FeedPatch,
   type FeedRating,
   type FeedStatus
 } from "@cot/shared";
 
 /**
- * The feed's stories and settings over the page's own socket. `feed` events
- * (a refresh ended, topics changed on another device) reload the list.
+ * The feed's stories over the page's own socket. `feed` events
+ * (a refresh ended, topics changed in a chat) reload the list.
  * Mirrors `FeedModel.swift`.
  */
 export function useFeed() {
@@ -99,23 +98,11 @@ export function useFeed() {
     rate,
     refresh: () =>
       void run(async () => setStatus(await api(agent).refreshFeed())),
-    update: (patch: FeedPatch) =>
-      void run(async () => setStatus(await api(agent).updateFeed(patch))),
-    /** For a form that shows the problem itself; null when it was saved. */
-    trySave: async (patch: FeedPatch) => {
-      try {
-        setStatus(await api(agent).updateFeed(patch));
-        return null;
-      } catch (e) {
-        return errorText(e);
-      }
-    },
     /** Starts a chat about a story, then calls `onStarted`. */
     ask: (id: number, onStarted: () => void) =>
       void run(async () => {
         await api(agent).askAboutFeedItem(id);
         onStarted();
-      }),
-    suggest: useCallback(() => api(agent).suggestFeedTopics(), [agent])
+      })
   };
 }

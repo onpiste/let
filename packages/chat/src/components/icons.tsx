@@ -248,16 +248,6 @@ export const Expand = (p: IconProps) => (
   </Svg>
 );
 
-/** SF Symbol `slider.horizontal.3`: the feed's topics. */
-export const Sliders = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M3 6h8M17 6h4M3 12h2M11 12h10M3 18h10M19 18h2" />
-    <circle cx="14" cy="6" r="2.5" />
-    <circle cx="8" cy="12" r="2.5" />
-    <circle cx="16" cy="18" r="2.5" />
-  </Svg>
-);
-
 /** SF Symbol `hand.thumbsup`. */
 export const ThumbUp = ({ filled, ...p }: IconProps & { filled?: boolean }) => (
   <Svg {...p} filled={filled}>

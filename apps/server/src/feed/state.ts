@@ -1,8 +1,20 @@
-import type { FeedFollows } from "@cot/shared";
+import {
+  FEED_TOPIC_COUNT,
+  withoutFeedTopic,
+  type FeedFollows
+} from "@cot/shared";
 
-/** What the feed keeps besides its stories, as one JSON setting. */
+/**
+ * What the feed keeps besides its stories, as one JSON setting. `topics` and
+ * `rss` are what the user asked for in a chat.
+ */
 export type FeedState = FeedFollows & {
   guidance: string;
+  /** Topics the assistant chose itself, and when (epoch ms). */
+  chosen: string[];
+  chosenAt: number;
+  /** Topics the user turned down, not to be chosen again. */
+  dropped: string[];
   /** When the refresh under way began (epoch ms); null when there is none. */
   startedAt: number | null;
   refreshedAt: number | null;
@@ -25,6 +37,9 @@ export function feedState(store: FeedStateStore): FeedState {
     topics: [],
     rss: [],
     guidance: "",
+    chosen: [],
+    chosenAt: 0,
+    dropped: [],
     startedAt: null,
     refreshedAt: null,
     problem: null,
@@ -33,4 +48,10 @@ export function feedState(store: FeedStateStore): FeedState {
     seenId: 0,
     ...store.getFeedState()
   };
+}
+
+/** All that is searched and read: the user's own first, then the chosen. */
+export function followed({ topics, chosen, rss }: FeedState): FeedFollows {
+  const own = topics.reduce(withoutFeedTopic, chosen);
+  return { topics: [...topics, ...own].slice(0, FEED_TOPIC_COUNT), rss };
 }

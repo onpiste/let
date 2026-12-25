@@ -56,7 +56,7 @@ export type ChatServicesHost = {
   /** The inbox exists once the assistant has an address. */
   email: Pick<EmailFeature, "address" | "inbox" | "send">;
   mcp: MCPClientManager;
-  feed: Pick<Feed, "follow" | "unfollow">;
+  feed: Pick<Feed, "follow" | "unfollow" | "guide">;
   /** Messages the owner on Telegram, outside the chat. */
   notifyMessenger: (text: string) => Promise<void>;
   /** Sends the owner a file on Telegram (an artifact it can't show). */
@@ -279,6 +279,10 @@ export class ChatServices extends RpcTarget implements AssistantServices {
 
   async unfollowTopic(topic: string) {
     return this.host.feed.unfollow(topic);
+  }
+
+  async guideFeed(guidance: string) {
+    return this.host.feed.guide(guidance);
   }
 
   // ── Inbox ───────────────────────────────────────────────────────────

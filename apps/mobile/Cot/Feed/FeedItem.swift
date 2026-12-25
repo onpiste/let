@@ -27,16 +27,9 @@ struct FeedPage: Decodable {
 
 /// FeedStatus in @cot/shared.
 struct FeedStatus: Decodable, Equatable {
-    /// `FEED_TOPIC_COUNT`, `FEED_TOPIC_LENGTH` and `FEED_GUIDANCE_LENGTH`.
-    static let maxTopics = 10
-    static let maxTopicLength = 60
-    static let maxGuidanceLength = 500
-    static let maxRss = 20
-
     let topics: [String]
     /// Addresses of RSS or Atom feeds.
     let rss: [String]
-    let guidance: String
     let refreshing: Bool
     let refreshedAt: String?
     let problem: String?

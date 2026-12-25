@@ -1,12 +1,21 @@
 # Feed
 
-The Feed tab: recent stories on the topics a user follows, found and picked
-by their assistant in the background. State lives in the user's `Assistant`
+The Feed tab: recent stories the user's assistant explores and picks for them
+in the background. There is nothing to set up. State lives in the user's `Assistant`
 (`feed_items` table, `feed` setting); `agents/think/assistant-feed.ts` holds
 the callables and the schedule callback.
 
+- **What about** (`plan.ts`). Once a day the user's own model chooses up to six
+  topics from memories, recent chat titles and the stories the user liked and
+  hid; about a third are new ground. It is told to leave out health, money,
+  religion, politics and other private matters, since topics are sent to a
+  search service. Stories of a topic it moves on from stay.
+- **Steering it** happens in a chat (`agents/think/tools/feed.ts`): "follow
+  Formula 1" or a site's address adds to its choice for good, "no more
+  crypto" drops a topic with its stories and keeps it from being chosen
+  again, and "more research, no gossip" is guidance for the picks.
 - **When** (`feed.ts`). One refresh is planned at a time, six hours after the
-  last. If a chat is answering or was written in during the last ten minutes
+  last, starting when the user first opens the feed. If a chat is answering or was written in during the last ten minutes
   it tries again a quarter of an hour later, for up to three hours. Following
   a new topic or pressing Refresh runs it at once. After a week in which
   nobody opened the feed it stops, until someone does.
@@ -15,7 +24,7 @@ the callables and the schedule callback.
   no Gemini key, it fails or it finds nothing. On the deployment's key a
   planned refresh only uses the first half of `DAILY_SEARCH_LIMIT`, so chats
   keep the rest.
-- **RSS feeds** (`rss.ts`) are RSS or Atom, up to 20. The user can type a
+- **RSS feeds** (`rss.ts`) are RSS or Atom, up to 20. The user can name a
   site's address: its page names the feed. Every hop of a redirect must be a
   public address.
 - **What couldn't be read** (a feed gone or down) is listed
@@ -29,9 +38,6 @@ the callables and the schedule callback.
 - **Asking about a story** starts a chat with its link only. The title and
   summary come from other people's pages and must not read as the user's
   words.
-- **Suggested topics** (`suggest.ts`) come from memories and chat titles, are
-  only offered, and are never followed without a tap.
 
-Clients: `apps/web/src/pages/feed` and `apps/mobile/Cot/Feed`. In the chat the
-user can say "follow Formula 1" (`agents/think/tools/feed.ts`). The browser
+Clients: `apps/web/src/pages/feed` and `apps/mobile/Cot/Feed`. The browser
 extension's side panel has no feed; open it on the web.

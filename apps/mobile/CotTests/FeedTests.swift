@@ -27,13 +27,6 @@ final class FeedTests: XCTestCase {
         XCTAssertNil(store.notice)
     }
 
-    func testRssNames() {
-        XCTAssertEqual(
-            FeedRssView.name(of: "https://www.a.example/feed/?n=1"), "a.example/feed"
-        )
-        XCTAssertEqual(FeedRssView.name(of: "https://a.example/"), "a.example")
-    }
-
     func testTimeJustNow() throws {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

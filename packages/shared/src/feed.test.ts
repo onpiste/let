@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  checkFeedPatch,
   checkFeedRating,
   cleanFeedRss,
   cleanFeedTopics,
-  FEED_GUIDANCE_LENGTH,
   FEED_RSS_COUNT,
   FEED_TOPIC_COUNT,
   FEED_TOPIC_LENGTH,
@@ -65,21 +63,7 @@ describe("feed subscriptions", () => {
   });
 });
 
-describe("feed settings from a client", () => {
-  it("keeps only the fields that were sent", () => {
-    expect(checkFeedPatch({ topics: ["F1"], other: 1 })).toEqual({
-      topics: ["F1"]
-    });
-    expect(checkFeedPatch({ guidance: " no gossip " })).toEqual({
-      guidance: "no gossip"
-    });
-    expect(
-      checkFeedPatch({ guidance: "x".repeat(FEED_GUIDANCE_LENGTH + 5) })
-        .guidance
-    ).toHaveLength(FEED_GUIDANCE_LENGTH);
-    expect(() => checkFeedPatch(null)).toThrow("Bad");
-  });
-
+describe("feed ratings", () => {
   it("knows the ratings", () => {
     expect(checkFeedRating("hide")).toBe("hide");
     expect(() => checkFeedRating("love")).toThrow("Unknown");
