@@ -1,0 +1,107 @@
+/* Feed page (pages/feed). Layout mirrors FeedView.swift / FeedCard.swift. */
+
+.feed-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  /* Keeps its line when empty, so the stories don't jump. */
+  min-height: 1.5em;
+}
+.feed-main {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.feed-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  overflow-wrap: anywhere;
+}
+.feed-source {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The headline isn't a new section of the card: no rule above it. */
+.feed-card .feed-text h2 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+@media (hover: hover) and (pointer: fine) {
+  .feed-card h2 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.feed-summary {
+  margin-top: var(--space-xs);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.feed-picture {
+  display: grid;
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--user-bubble);
+  color: var(--muted);
+}
+.feed-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.feed-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.feed-foot .pill {
+  overflow: hidden;
+  margin-right: auto;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed-foot .link-btn,
+.feed-foot .icon-btn {
+  flex-shrink: 0;
+}
+.feed-foot .icon-btn.liked {
+  color: var(--accent);
+}
+
+.feed-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.feed-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.feed-chip.on {
+  border-color: transparent;
+  background: var(--user-bubble);
+}
+.feed-chip svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}

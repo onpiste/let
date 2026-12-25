@@ -48,12 +48,14 @@ type ExportMessage = { role: string; parts: ExportPart[] };
 
 /**
  * A conversation as Markdown, for "Export": each turn under a heading,
- * attachments by name, tool calls and reasoning left out.
+ * attachments by name, tool calls and reasoning left out. `note` goes in
+ * italics under the title.
  */
 export function chatMarkdown(
   title: string,
   messages: ExportMessage[],
-  names: { user: string; assistant: string }
+  names: { user: string; assistant: string },
+  note?: string
 ): string {
   const turns = messages.flatMap((m) => {
     const lines: string[] = [];
@@ -69,7 +71,8 @@ export function chatMarkdown(
     const who = m.role === "user" ? names.user : names.assistant;
     return [`### ${who}\n\n${lines.join("\n\n")}`];
   });
-  return `# ${title}\n\n${turns.join("\n\n")}\n`;
+  const blocks = [`# ${title}`, ...(note ? [`*${note}*`] : []), ...turns];
+  return `${blocks.join("\n\n")}\n`;
 }
 
 /**

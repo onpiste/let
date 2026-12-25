@@ -2,11 +2,11 @@ import { useState } from "react";
 
 import { api, type AgentHandle } from "@cot/chat/lib/assistant-rpc";
 import { errorText } from "@cot/chat/lib/errors";
-import { ACCOUNT_EXPORT_PATH, type User } from "@cot/shared";
+import { ACCOUNT_EXPORT_PATH, CHATS_EXPORT_PATH, type User } from "@cot/shared";
 
 /**
- * Who is signed in, the way out, and the account's data: download all of
- * it, or delete all of it. Sign-out lives here rather than in the chat's
+ * Who is signed in, the way out, and the account's data: export the chats,
+ * download all of it, or delete all of it. Sign-out lives here rather than in the chat's
  * top bar, as in the Account section of `SettingsView.swift`.
  */
 export function AccountSettings({
@@ -48,6 +48,18 @@ export function AccountSettings({
           <button className="link-btn danger" onClick={onSignOut}>
             Sign out
           </button>
+        </li>
+        <li>
+          <div>
+            <div className="font-medium">Chat history</div>
+            <div className="muted small">
+              Every chat, archived ones too, as one Markdown file to read or
+              keep.
+            </div>
+          </div>
+          <a className="link-btn" href={CHATS_EXPORT_PATH} download>
+            Export
+          </a>
         </li>
         <li>
           <div>

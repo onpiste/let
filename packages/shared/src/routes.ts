@@ -63,5 +63,8 @@ export function chatSocketPath(chatId: string) {
  */
 export const ACCOUNT_EXPORT_PATH = `/${ASSISTANT.basePath}/export`;
 
+/** Every chat, archived ones too, as one readable Markdown download. */
+export const CHATS_EXPORT_PATH = `${ACCOUNT_EXPORT_PATH}/chats`;
+
 /** Where MCP servers send the user back after OAuth; routed like `/chat`. */
 export const MCP_CALLBACK_PATH = `${ASSISTANT.basePath}/mcp-callback`;

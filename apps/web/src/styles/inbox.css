@@ -28,25 +28,6 @@
   gap: var(--space-md);
 }
 
-.segmented {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: var(--space-2xs);
-  border-radius: 999px;
-  background: var(--user-bubble);
-}
-.segmented button {
-  padding: var(--space-xs) var(--space-lg);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.segmented button.on {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
-}
-
 .email-list {
   gap: 0;
   padding: 0;
