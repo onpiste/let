@@ -4,10 +4,12 @@ import {
   type AppsStatus
 } from "@cot/shared";
 
+import { feedState } from "../../feed/state";
 import { addresses } from "../../integrations/email/addresses";
 import { findPersonal, personalInstanceId } from "../../knowledge/instances";
 import { log } from "../../log/logger";
 import type { ChatDirectory } from "./chat-directory";
+import { chatsMarkdown } from "./chats-markdown";
 import type { AssistantStore } from "./store";
 
 /** What exporting and deleting an account reach of the assistant. */
@@ -25,10 +27,20 @@ export type AccountHost = {
   storage: DurableObjectStorage;
 };
 
+/** The text of `ACCOUNT_EXPORT_PATH` or `CHATS_EXPORT_PATH`. */
+export async function exportText(host: AccountHost, what: "account" | "chats") {
+  return what === "chats"
+    ? chatsMarkdown(host.chats.exportAll())
+    : JSON.stringify(await exportAccount(host));
+}
+
 /** Everything the account holds, for `ACCOUNT_EXPORT_PATH`. */
-export async function exportAccount(host: AccountHost): Promise<AccountExport> {
+async function exportAccount(host: AccountHost): Promise<AccountExport> {
   const { store } = host;
   const email = store.getOwnerEmail();
+  const chats: AccountExport["chats"] = [];
+  for await (const chat of host.chats.exportAll()) chats.push(chat);
+  const feed = feedState(store);
   return {
     format: "cot-export",
     version: 1,
@@ -37,7 +49,12 @@ export async function exportAccount(host: AccountHost): Promise<AccountExport> {
     settings: toPublicSettings(store.getSettings()),
     memories: store.memoryItems(),
     skills: store.listSkills(),
-    chats: await host.chats.exportAll()
+    feed: {
+      topics: feed.topics,
+      rss: feed.rss,
+      guidance: feed.guidance
+    },
+    chats
   };
 }
 

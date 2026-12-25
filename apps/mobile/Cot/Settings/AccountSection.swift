@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Who is signed in, the way out, and the account's data: download all of
-/// it, or delete all of it. Mirrors account-settings.tsx.
+/// Who is signed in, the way out, and the account's data: export the chats,
+/// download all of it, or delete all of it. Mirrors account-settings.tsx.
 struct AccountSection: View {
     let user: User
     let model: SettingsModel
@@ -9,7 +9,7 @@ struct AccountSection: View {
     let onSignOut: () -> Void
 
     @State private var exported: ExportedFile?
-    @State private var exporting = false
+    @State private var exporting: Export?
     @State private var confirming = false
     @State private var typed = ""
     @State private var exportError: String?
@@ -22,18 +22,8 @@ struct AccountSection: View {
             Text("Account")
         }
         Section {
-            Button {
-                Task { await download() }
-            } label: {
-                HStack(spacing: Space.sm) {
-                    Text("Download my data")
-                    if exporting {
-                        Spacer()
-                        ProgressView()
-                    }
-                }
-            }
-            .disabled(exporting)
+            exportButton("Export all chats", .chats)
+            exportButton("Download my data", .account)
             if let exportError {
                 Text(exportError).foregroundStyle(.red)
             }
@@ -43,7 +33,7 @@ struct AccountSection: View {
             Text("Your data")
         } footer: {
             Text(
-                "Download: chats, memories, skills and settings as one JSON file (API keys left out). Delete: erases every chat, memory, skill, setting, scheduled task, connector, Telegram bot, email address and uploaded document. It can't be undone."
+                "Export: every chat, archived ones too, as one Markdown file. Download: chats, memories, skills and settings as one JSON file (API keys left out). Delete: erases every chat, memory, skill, setting, scheduled task, connector, Telegram bot, email address and uploaded document. It can't be undone."
             )
         }
         .sheet(item: $exported) { file in
@@ -63,12 +53,27 @@ struct AccountSection: View {
         }
     }
 
-    /// ACCOUNT_EXPORT_PATH in routes.ts, saved to a file to share or keep.
-    private func download() async {
-        exporting = true
+    private func exportButton(_ title: String, _ export: Export) -> some View {
+        Button {
+            Task { await download(export) }
+        } label: {
+            HStack(spacing: Space.sm) {
+                Text(title)
+                if exporting == export {
+                    Spacer()
+                    ProgressView()
+                }
+            }
+        }
+        .disabled(exporting != nil)
+    }
+
+    /// Saves an export to a file to share or keep.
+    private func download(_ export: Export) async {
+        exporting = export
         exportError = nil
-        defer { exporting = false }
-        var request = URLRequest(url: Config.url("chat/export"))
+        defer { exporting = nil }
+        var request = URLRequest(url: Config.url(export.path))
         if let token = token() {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
@@ -78,15 +83,13 @@ struct AccountSection: View {
             guard status == 200 else {
                 throw AgentSocket.RPCError(message: "The download failed (\(status)).")
             }
-            // exportFileName in account.ts.
-            let day = ISO8601DateFormatter().string(from: Date()).prefix(10)
             let url = FileManager.default.temporaryDirectory
-                .appendingPathComponent("cot-export-\(day).json")
+                .appendingPathComponent(export.fileName)
             try data.write(to: url)
             exported = ExportedFile(url: url)
         } catch {
             exportError = error.localizedDescription
-            DevLog.warn("settings", "Account export failed: \(error.localizedDescription)")
+            DevLog.warn("settings", "Export failed: \(error.localizedDescription)")
         }
     }
 
@@ -94,6 +97,27 @@ struct AccountSection: View {
         typed = ""
         if await model.deleteAccount() {
             onSignOut()
+        }
+    }
+
+    private enum Export {
+        case chats, account
+
+        /// CHATS_EXPORT_PATH and ACCOUNT_EXPORT_PATH in routes.ts.
+        var path: String {
+            switch self {
+            case .chats: "chat/export/chats"
+            case .account: "chat/export"
+            }
+        }
+
+        /// chatsExportFileName and exportFileName in account.ts.
+        var fileName: String {
+            let day = ISO8601DateFormatter().string(from: Date()).prefix(10)
+            switch self {
+            case .chats: return "cot-chats-\(day).md"
+            case .account: return "cot-export-\(day).json"
+            }
         }
     }
 }

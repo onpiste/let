@@ -1,10 +1,11 @@
 import type { Agent } from "agents";
 import type { UIMessage } from "ai";
 
-import { checkChatChanges, type ExportedChat } from "@cot/shared";
+import { checkChatChanges } from "@cot/shared";
 
 import { Chat } from "./chat";
 import { migrateChats } from "./chat-migration";
+import type { LoadedChat } from "./chats-markdown";
 import { checkChatId, type ChatHistory } from "./history";
 import { taskMessage } from "./scheduled-turn";
 
@@ -168,19 +169,18 @@ export class ChatDirectory {
     return id;
   }
 
-  /** Every chat with its messages, for the account export. */
-  async exportAll(): Promise<ExportedChat[]> {
+  /** Every chat with its messages, one at a time, for the exports. */
+  async *exportAll(): AsyncGenerator<LoadedChat> {
     await this.ready();
     const history = this.history();
     const listed = history.all();
     const known = new Map(listed.map((chat) => [chat.id, chat]));
-    const chats: ExportedChat[] = [];
     for (const { name } of this.host.dynamicAgents.list(Chat)) {
       const summary = known.get(name);
       // oxlint-disable-next-line no-await-in-loop -- one chat awake at a time
       const messages = await (await this.chat(name)).getMessages();
       if (!summary && messages.length === 0) continue;
-      chats.push({
+      yield {
         id: name,
         title: summary?.title ?? "",
         tasks: summary?.tasks ?? false,
@@ -188,9 +188,8 @@ export class ChatDirectory {
         pinned: summary?.pinned ?? false,
         archived: summary?.archived ?? false,
         messages
-      });
+      };
     }
-    return chats;
   }
 
   /** Deletes every chat agent (and stops any reply), for account deletion. */

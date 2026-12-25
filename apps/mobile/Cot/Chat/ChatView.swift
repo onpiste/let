@@ -5,6 +5,8 @@ struct ChatView: View {
     let user: User
     let auth: AuthModel
     let store: ChatStore
+    /// Chat or Feed; `ChatScreen` shows the feed over this screen.
+    @Binding var tab: MainTab
 
     @State private var input = ""
     @State private var attachments: [Attachment] = []
@@ -203,6 +205,7 @@ struct ChatView: View {
         // The share extension opens the app this way (SharedInbox).
         .onOpenURL { url in
             if SharedInbox.isOpenURL(url) {
+                tab = .chat
                 Task { await store.sendShared() }
             }
         }
@@ -382,6 +385,9 @@ struct ChatView: View {
                 }
             }
         }
+        ToolbarItem(placement: .principal) {
+            MainTabs(tab: $tab, unseen: store.feed?.unseen ?? 0)
+        }
         ToolbarItemGroup(placement: .topBarTrailing) {
             InboxButton(unread: store.unreadEmails) { openInbox(at: nil) }
             Button("New chat", systemImage: "square.and.pencil", action: store.startNewChat)
@@ -399,6 +405,7 @@ struct ChatView: View {
     private func takePendingEmail() {
         guard let id = Push.pendingEmail else { return }
         Push.pendingEmail = nil
+        tab = .chat
         // Reopen so the sheet starts on this email even if it was showing.
         showInbox = false
         Task { @MainActor in
@@ -411,6 +418,7 @@ struct ChatView: View {
     private func takePendingChat() {
         guard let target = Push.pendingChat else { return }
         Push.pendingChat = nil
+        tab = .chat
         showInbox = false
         showTasks = false
         showHistory = false

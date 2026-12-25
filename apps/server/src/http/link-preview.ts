@@ -1,11 +1,11 @@
 import type { LinkPreview } from "@cot/shared";
 
 import { log } from "../log/logger";
-import { isPublicUrl, pageMeta } from "./page-meta";
+import { pageMeta } from "./page-meta";
+import { fetchPublic, isPublicUrl } from "./public-fetch";
 
 /** A slow site must not hold the chat's cards for long. */
 const TIMEOUT_MS = 6_000;
-const MAX_REDIRECTS = 4;
 /** How long a page's preview is reused, by the Worker and the client. */
 const MAX_AGE = 86_400;
 
@@ -18,36 +18,13 @@ const HEADERS = {
 
 type Cached = { preview: LinkPreview | null };
 
-/** Follows redirects by hand, so every hop is checked like the first. */
-async function fetchPage(link: string, signal: AbortSignal) {
-  let url = new URL(link);
-  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    if (!isPublicUrl(url)) return null;
-    // oxlint-disable-next-line no-await-in-loop -- each hop needs the last
-    const response = await fetch(url, {
-      headers: HEADERS,
-      redirect: "manual",
-      signal
-    });
-    const next = response.headers.get("Location");
-    if (response.status >= 300 && response.status < 400 && next) {
-      void response.body?.cancel();
-      url = new URL(next, url);
-      continue;
-    }
-    if (!response.ok) {
-      void response.body?.cancel();
-      return null;
-    }
-    return { response, url };
-  }
-  return null;
-}
-
 async function lookup(link: string): Promise<LinkPreview | null> {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
-  const page = await fetchPage(link, signal);
-  if (!page) return null;
+  const page = await fetchPublic(new URL(link), { headers: HEADERS, signal });
+  if (!page?.response.ok) {
+    void page?.response.body?.cancel();
+    return null;
+  }
   // Card links open what the user shared, not where it redirected.
   const preview = await pageMeta(page.response, page.url);
   return preview && { ...preview, url: link };

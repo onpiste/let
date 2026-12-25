@@ -1,4 +1,5 @@
 import type { ChatSummary } from "./chats";
+import type { FeedPatch } from "./feed";
 import type { MemoryItem } from "./memory";
 import type { PublicSettings } from "./settings";
 import type { Skill } from "./skills";
@@ -24,10 +25,17 @@ export type AccountExport = {
   settings: PublicSettings;
   memories: MemoryItem[];
   skills: Skill[];
+  /** What the feed follows, and the guidance for it. */
+  feed: Required<FeedPatch>;
   chats: ExportedChat[];
 };
 
 /** The download's file name: `cot-export-2026-12-11.json`. */
 export function exportFileName(date: Date) {
   return `cot-export-${date.toISOString().slice(0, 10)}.json`;
+}
+
+/** The Markdown download of every chat: `cot-chats-2026-12-11.md`. */
+export function chatsExportFileName(date: Date) {
+  return `cot-chats-${date.toISOString().slice(0, 10)}.md`;
 }
