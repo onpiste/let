@@ -12,7 +12,6 @@ import {
   type Skill
 } from "@cot/shared";
 
-import type { Feed } from "../../feed/feed";
 import type { EmailFeature } from "../../integrations/email/feature";
 import { log } from "../../log/logger";
 import { searchWeb } from "../../tools/web-search";
@@ -52,7 +51,6 @@ export type ChatServicesHost = {
   /** The inbox exists once the assistant has an address. */
   email: Pick<EmailFeature, "address" | "inbox" | "send">;
   mcp: MCPClientManager;
-  feed: Pick<Feed, "follow" | "unfollow">;
   /** Messages the owner on Telegram, outside the chat. */
   notifyMessenger: (text: string) => Promise<void>;
   /** Sends the owner a file on Telegram (an artifact it can't show). */
@@ -265,16 +263,6 @@ export class ChatServices extends RpcTarget implements AssistantServices {
 
   async deepResearch(topic: string) {
     return this.host.research.start(topic, this.chatId);
-  }
-
-  // ── Feed ────────────────────────────────────────────────────────────
-
-  async followTopic(topic: string) {
-    return this.host.feed.follow(topic);
-  }
-
-  async unfollowTopic(topic: string) {
-    return this.host.feed.unfollow(topic);
   }
 
   // ── Inbox ───────────────────────────────────────────────────────────

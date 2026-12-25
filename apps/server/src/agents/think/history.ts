@@ -281,19 +281,6 @@ export class ChatHistory {
       WHERE id = ${id}`;
   }
 
-  /**
-   * Whether the user is likely chatting now: a chat is answering, or was
-   * written in since `quietMs` ago. Background work waits for it to end.
-   */
-  active(quietMs: number) {
-    const now = Date.now();
-    const since = new Date(now - quietMs).toISOString();
-    const [row] = this.host.sql<{ n: number }>`
-      SELECT COUNT(*) AS n FROM chats WHERE updated_at > ${since}
-        OR running_since > ${now - RUNNING_TIMEOUT_MS}`;
-    return (row?.n ?? 0) > 0;
-  }
-
   /** Every chat not archived, newest first. */
   list(): ChatSummary[] {
     return this.summaries(this.host.sql<ChatRow>`

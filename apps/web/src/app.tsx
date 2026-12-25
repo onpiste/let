@@ -4,7 +4,6 @@ import { ChatPage } from "@cot/chat/chat/chat-page";
 import {
   chatTargetFromPath,
   emailIdFromPath,
-  FEED_PATH,
   inboxPath,
   type User
 } from "@cot/shared";
@@ -14,7 +13,6 @@ import {
   pageUser,
   signOut as requestSignOut
 } from "./lib/auth";
-import { FeedPage } from "./pages/feed/feed-page";
 import { InboxPage } from "./pages/inbox/inbox-page";
 import { SettingsPage } from "./pages/settings/settings-page";
 import { SignInPage } from "./pages/sign-in-page";
@@ -26,13 +24,12 @@ import { TasksPage } from "./pages/tasks/tasks-page";
 // one email; push alerts for new mail link there (sw.js), and those for a
 // task's result or a research report to `/chats/<id>/<message>`.
 
-type Page = "chat" | "settings" | "tasks" | "inbox" | "feed";
+type Page = "chat" | "settings" | "tasks" | "inbox";
 
 function currentPage(): Page {
   const path = location.pathname;
   if (path === "/settings") return "settings";
   if (path === "/tasks") return "tasks";
-  if (path === FEED_PATH) return "feed";
   if (path === inboxPath() || emailIdFromPath(path) !== null) return "inbox";
   return "chat";
 }
@@ -121,7 +118,6 @@ export default function App() {
       />
     );
   }
-  if (page === "feed") return <FeedPage onChat={() => navigate("chat")} />;
   if (page === "tasks") {
     return (
       <TasksPage
@@ -142,7 +138,6 @@ export default function App() {
       onOpenSettings={() => navigate("settings")}
       onOpenTasks={() => navigate("tasks")}
       onOpenEmail={openEmail}
-      onOpenFeed={() => navigate("feed")}
     />
   );
 }

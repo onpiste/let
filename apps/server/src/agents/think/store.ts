@@ -10,7 +10,6 @@ import {
 } from "@cot/shared";
 
 import { isAllowed } from "../../auth/session";
-import type { FeedState } from "../../feed/state";
 import type { AppsRecord } from "../../integrations/composio/apps";
 import type { EmailConfig } from "../../integrations/email/config";
 import type { TelegramConfig } from "../../integrations/telegram/config";
@@ -26,14 +25,12 @@ type SettingsKey =
   | "email"
   | "usage"
   | "web_usage"
-  | "feed"
   | "apps";
 
 /**
  * The Think assistant's own SQLite tables: `memories`, and a key/value
  * `settings` table for the user's settings, owner email, Telegram bot and
- * email address, Composio session, the feed's topics, and message and web
- * search usage.
+ * email address, Composio session, and message and web search usage.
  */
 export class AssistantStore {
   constructor(private readonly db: Pick<Agent<Env>, "sql">) {}
@@ -152,15 +149,6 @@ export class AssistantStore {
   saveAppsRecord(record: AppsRecord | null) {
     if (record) this.write("apps", JSON.stringify(record));
     else this.remove("apps");
-  }
-
-  getFeedState(): Partial<FeedState> {
-    const value = this.read("feed");
-    return value ? (JSON.parse(value) as Partial<FeedState>) : {};
-  }
-
-  saveFeedState(state: FeedState) {
-    this.write("feed", JSON.stringify(state));
   }
 
   // ── Memories ────────────────────────────────────────────────────────

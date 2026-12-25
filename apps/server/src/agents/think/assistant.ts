@@ -15,11 +15,12 @@ import { TelegramChannel } from "../../integrations/telegram/channel";
 import { log } from "../../log/logger";
 import { readTaskPayload, type TaskPayload } from "../common/reminders";
 import { deleteAccount, exportText, type AccountHost } from "./account";
-import { AssistantFeed } from "./assistant-feed";
+import { AssistantProfile } from "./assistant-profile";
 import { Chat } from "./chat";
 import { ChatDirectory } from "./chat-directory";
 import { ChatServices } from "./chat-services";
 import { Connectors } from "./connectors";
+import { ChatHistory } from "./history";
 import { languageModelFor, modelFor } from "./model";
 import { notifyOwner, reminderNotice, researchNotice } from "./notices";
 import { ResearchJobs } from "./research-jobs";
@@ -28,7 +29,7 @@ import { Tasks } from "./tasks";
 /**
  * A personal assistant. Each signed-in Google account gets its own Durable
  * Object instance, which keeps that person's settings, long-term memories,
- * skills (those three in assistant-profile.ts), feed (assistant-feed.ts), scheduled reminders and the catalog of their chats.
+ * skills (those three in assistant-profile.ts), scheduled reminders and the catalog of their chats.
  *
  * Each conversation is a `Chat` agent (chat.ts), a facet of this one, so
  * several can answer at once; they reach back for the user's state through
@@ -39,7 +40,7 @@ import { Tasks } from "./tasks";
  *
  * Only the signed-in owner can reach an instance (see http/router.ts).
  */
-export class Assistant extends AssistantFeed implements AssistantRpc {
+export class Assistant extends AssistantProfile implements AssistantRpc {
   // Getters, not fields: Think calls getMessengers() before field init.
   private get telegram() {
     return new TelegramChannel({
@@ -75,6 +76,10 @@ export class Assistant extends AssistantFeed implements AssistantRpc {
     return new Connectors(this, this.env, this.store);
   }
 
+  private get history() {
+    return new ChatHistory(this);
+  }
+
   private get research() {
     return new ResearchJobs(this, this.env, this.store, (topic, ok, path) =>
       this.notify(researchNotice(topic, ok, path))
@@ -105,10 +110,7 @@ export class Assistant extends AssistantFeed implements AssistantRpc {
   // ── Chats (callables) ───────────────────────────────────────────────
 
   // Holds the one-time migration, so it is a field, not a getter.
-  protected override readonly chats = new ChatDirectory(
-    this,
-    () => this.history
-  );
+  private readonly chats = new ChatDirectory(this, () => this.history);
 
   @callable()
   async listChatPage(cursor?: string | null, archived?: boolean) {
@@ -178,7 +180,6 @@ export class Assistant extends AssistantFeed implements AssistantRpc {
       history: this.history,
       research: this.research,
       email: this.email,
-      feed: this.feed,
       mcp: this.mcp,
       notifyMessenger: (text) => this.telegram.notify(text),
       sendMessengerFile: (file) => this.telegram.sendFile(file),

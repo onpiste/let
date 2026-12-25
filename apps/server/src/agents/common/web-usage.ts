@@ -37,16 +37,6 @@ export function webUseRefusal(env: Env, store: WebUsageStore, use: WebUse) {
   return `Today's limit of ${max} ${LABELS[use]} on the shared Gemini access is used up; it resets at 00:00 UTC. The user can add their own Google key in Settings to keep going.`;
 }
 
-/**
- * Whether work nobody asked for (the feed) may still search: only while
- * less than half of today's shared searches are used, so it never eats what
- * a chat might need.
- */
-export function hasSpareSearches(env: Env, store: WebUsageStore) {
-  const max = limit(env.DAILY_SEARCH_LIMIT);
-  return !max || today(store).search < max / 2;
-}
-
 export function countWebUse(store: WebUsageStore, use: WebUse) {
   const record = today(store);
   store.saveWebUsage({ ...record, [use]: record[use] + 1 });

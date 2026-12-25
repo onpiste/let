@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import {
   ASSISTANT,
+  chatTargetFromPath,
   type ChatTarget,
   type PublicSettings,
   type ServerEvent,
@@ -20,14 +21,12 @@ import { notify, requestNotificationPermission } from "../lib/notifications";
 import { setUpWebPush } from "../lib/web-push";
 import { ChatLoading } from "./chat-loading";
 import { ChatPane } from "./chat-pane";
-import { eventNotice } from "./event-notice";
 import { HistoryPanel } from "./history-panel";
 import { NoticeToast, warning, type Notice } from "./notice-toast";
 import { mcpToolLabels } from "./tool-chip";
 import { TopBar } from "./topbar";
 import { useBrowserStatus } from "./use-browser-status";
 import { useChatJump } from "./use-chat-jump";
-import { useFeedUnseen } from "./use-feed-unseen";
 import { useHostChat } from "./use-host-chat";
 import { useRecentChat } from "./use-recent-chat";
 import { useReconnectOnResume } from "./use-reconnect";
@@ -44,8 +43,7 @@ export function ChatPage({
   onAuthCheck,
   onOpenSettings,
   onOpenTasks,
-  onOpenEmail,
-  onOpenFeed
+  onOpenEmail
 }: {
   user: User;
   /** Text to start the message box with. */
@@ -65,8 +63,6 @@ export function ChatPage({
   onOpenTasks: () => void;
   /** The inbox, with one email open or (null) the list. */
   onOpenEmail: (id: number | null) => void;
-  /** The Feed tab; without it (the side panel) there are no tabs. */
-  onOpenFeed?: () => void;
 }) {
   const [connected, setConnected] = useState(false);
   // The open chat: the cached one at once, then the server's choice.
@@ -97,8 +93,6 @@ export function ChatPage({
   const { onEvent: onResearchEvent, load: loadResearch } = research;
   const emails = useUnreadEmails();
   const { onEvent: onEmailEvent, load: loadUnread } = emails;
-  const feed = useFeedUnseen();
-  const { onEvent: onFeedEvent, load: loadFeed } = feed;
   const browser = useBrowserStatus();
   const { onEvent: onBrowserEvent, load: loadBrowser } = browser;
 
@@ -137,17 +131,49 @@ export function ChatPage({
           onResearchEvent(data);
           onEmailEvent(data);
           onBrowserEvent(data);
-          onFeedEvent(data);
-          const news = eventNotice(data);
-          if (news) {
-            setToast(news.toast);
-            notify(news.alert, news.toast.text);
+          // Clicking a task's or a research run's toast opens its message.
+          const chat =
+            "path" in data && typeof data.path === "string"
+              ? (chatTargetFromPath(data.path) ?? undefined)
+              : undefined;
+          if (data.type === "reminder" && data.description) {
+            setToast({
+              kind: "reminder",
+              title: "Reminder",
+              text: data.description,
+              chat
+            });
+            notify("Cot reminder", data.description);
+          }
+          if (data.type === "research" && data.topic) {
+            const title = data.ok ? "Research ready" : "Research failed";
+            setToast({ kind: "research", title, text: data.topic, chat });
+            notify(`Cot: ${title.toLowerCase()}`, data.topic);
+          }
+          // Spam the assistant sorted out stays in the inbox without a toast.
+          if (
+            data.type === "email" &&
+            data.subject &&
+            data.category !== "ignore"
+          ) {
+            const from = data.from ?? "Someone";
+            const sender =
+              data.trusted === false ? `${from} (unknown sender)` : from;
+            const text = `${sender}: ${data.summary ?? data.subject}`;
+            const action = data.category === "action";
+            setToast({
+              kind: action ? "warning" : "email",
+              title: action ? "Email needs action" : "New email",
+              text,
+              emailId: typeof data.id === "number" ? data.id : undefined
+            });
+            notify(action ? "Cot: email needs action" : "Cot: new email", text);
           }
         } catch {
           // Not JSON — ignore.
         }
       },
-      [onResearchEvent, onEmailEvent, onBrowserEvent, onFeedEvent]
+      [onResearchEvent, onEmailEvent, onBrowserEvent]
     )
   });
 
@@ -166,22 +192,13 @@ export function ChatPage({
     loadResearch(api(agent));
     loadUnread(api(agent));
     loadBrowser(api(agent));
-    loadFeed(api(agent));
     api(agent)
       .getSettings()
       .then(setSettings)
       .catch((e: unknown) =>
         devLog.warn("chat", "Loading settings failed", { error: String(e) })
       );
-  }, [
-    connected,
-    setUpPush,
-    loadResearch,
-    loadUnread,
-    loadBrowser,
-    loadFeed,
-    agent
-  ]);
+  }, [connected, setUpPush, loadResearch, loadUnread, loadBrowser, agent]);
 
   const { jump, openMessage, markInUse } = useChatJump(
     agent,
@@ -262,12 +279,10 @@ export function ChatPage({
         connected={connected}
         browser={browser.browser}
         unread={emails.unread}
-        feedUnseen={feed.unseen}
         signOutLabel={`Sign out ${user.email}`}
         onHistory={() => setHistoryOpen(historyOpen ? false : "list")}
         onNewChat={startNewChat}
         onInbox={() => onOpenEmail(null)}
-        onFeed={onOpenFeed}
         onSignOut={onSignOut}
       />
 

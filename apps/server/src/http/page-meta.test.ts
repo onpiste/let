@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { decodeEntities } from "./page-meta";
-import { isPublicUrl } from "./public-fetch";
+import { decodeEntities, isPublicUrl } from "./page-meta";
 
 describe("isPublicUrl", () => {
   it("allows public http(s) sites", () => {

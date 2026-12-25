@@ -2,8 +2,7 @@ import UIKit
 
 /// The server's `reminder`, `research` and `email` events (ServerEvent in @cot/shared),
 /// shown as the in-app banner, plus `research-jobs`, the running research,
-/// `inbox`, the unread count after mail was read or archived, and `feed`,
-/// the feed's status.
+/// and `inbox`, the unread count after mail was read or archived.
 extension ChatStore {
     func handleNotice(_ frame: JSONValue) {
         switch frame["type"]?.string {
@@ -20,8 +19,6 @@ extension ChatStore {
             handleResearchJobs(frame)
         case "inbox":
             handleUnread(frame)
-        case "feed":
-            handleFeed(frame)
         case "email":
             handleUnread(frame)
             // Spam the assistant sorted out stays in the inbox without a banner.

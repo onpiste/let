@@ -29,6 +29,16 @@ export abstract class AssistantProfile extends Think<Env> {
     return new AssistantStore(this);
   }
 
+  /**
+   * Left over from the Feed, which was removed in December 2026: the refresh
+   * it had planned still fires once, and clears what it kept. Can go once
+   * every deployment has run it.
+   */
+  async runFeed() {
+    this.sql`DROP TABLE IF EXISTS feed_items`;
+    this.sql`DELETE FROM settings WHERE key = 'feed'`;
+  }
+
   // ── Settings (callables) ────────────────────────────────────────────
 
   @callable()

@@ -1,5 +1,4 @@
 import type { ChatSummary } from "./chats";
-import type { FeedPatch } from "./feed";
 import type { MemoryItem } from "./memory";
 import type { PublicSettings } from "./settings";
 import type { Skill } from "./skills";
@@ -25,8 +24,6 @@ export type AccountExport = {
   settings: PublicSettings;
   memories: MemoryItem[];
   skills: Skill[];
-  /** What the feed follows, and the guidance for it. */
-  feed: Required<FeedPatch>;
   chats: ExportedChat[];
 };
 
