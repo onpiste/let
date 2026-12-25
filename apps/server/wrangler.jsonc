@@ -55,11 +55,18 @@
     "DAILY_MESSAGE_LIMIT": "500",
     "MINUTE_MESSAGE_LIMIT": "20",
     "MAX_REMINDERS": "50",
-    // Web search and Deep Research (Gemini), paid by the deployment. Every
+    // Web search in chats: Keenable, which works without a key but then
+    // shares an hourly limit per IP address; the optional KEENABLE_API_KEY
+    // secret lifts it. When it fails, Gemini (below) searches instead. ""
+    // turns it off, leaving search to Gemini alone.
+    "KEENABLE_API_URL": "https://api.keenable.ai",
+    // Deep Research, the feed's searches and the fallback for web search
+    // (Gemini), paid by the deployment. Every Gemini
     // call goes through this Cloudflare AI Gateway, which stores the Google
     // AI Studio key; the CF_AIG_TOKEN secret authenticates to it. A user's
     // own Google key, when set, is sent through the gateway instead and
-    // isn't limited. Daily limits are per account; "0" turns one off. Deep
+    // isn't limited. Daily limits are per account and count Keenable
+    // searches too; "0" means no limit. Deep
     // Research agents are versioned previews; bump GEMINI_RESEARCH_AGENT
     // when Google ships a new one.
     "AI_GATEWAY_ID": "onpiste",

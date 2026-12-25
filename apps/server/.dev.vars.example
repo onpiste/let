@@ -23,10 +23,14 @@ APNS_KEY=
 # public key and WEB_PUSH_SUBJECT are in wrangler.jsonc. Empty: no Web Push.
 WEB_PUSH_PRIVATE_KEY=
 
+# Optional: a Keenable API key (https://app.keenable.ai) for web search. Empty:
+# keyless search, under an hourly limit shared by everyone on the same IP.
+KEENABLE_API_KEY=
+
 # Optional: a token for the AI Gateway named by AI_GATEWAY_ID, which stores
-# the deployment's Google AI Studio key and carries every Gemini call (web
-# search, Deep Research). Empty: those tools only appear for users who add
-# their own Google key.
+# the deployment's Google AI Studio key and carries every Gemini call (Deep
+# Research, the feed, the fallback for web search). Empty: only users who add
+# their own Google key get those.
 CF_AIG_TOKEN=
 
 # Optional: a Composio project API key for one-tap apps (Gmail, Calendar,

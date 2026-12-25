@@ -18,7 +18,7 @@ import { reminderTools, type Reminders } from "./reminders";
 import { researchTools } from "./research";
 import { sandboxTools } from "./sandbox";
 import { skillTools } from "./skills";
-import { webTools, type WebAccess } from "./web";
+import { deepResearchTools, searchTools, type WebAccess } from "./web";
 
 /**
  * Tools that wait for the user to approve or answer them in the chat.
@@ -66,12 +66,17 @@ export type AssistantServices = MemoryWriter &
 
 /**
  * Tools whose state lives in the assistant (memory, reminders, saved chats,
- * Gemini limits, the inbox): each call goes back to it over RPC. The flags
+ * web limits, the inbox): each call goes back to it over RPC. The flags
  * come from the turn's setup, so a tool is only offered when it works.
  */
 export function assistantTools(
   services: AssistantServices,
-  setup: { skills: Skill[]; webSearch: boolean; email: boolean }
+  setup: {
+    skills: Skill[];
+    webSearch: boolean;
+    deepResearch: boolean;
+    email: boolean;
+  }
 ): ToolSet {
   return {
     ...memoryTools(services),
@@ -79,7 +84,8 @@ export function assistantTools(
     ...chatTools(services),
     ...reminderTools(services),
     ...feedTools(services),
-    ...(setup.webSearch ? webTools(services) : {}),
+    ...(setup.webSearch ? searchTools(services) : {}),
+    ...(setup.deepResearch ? deepResearchTools(services) : {}),
     ...(setup.skills.length ? skillTools(setup.skills) : {}),
     ...(setup.email ? emailTools(services) : {})
   };
