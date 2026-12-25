@@ -75,24 +75,24 @@ export class ResearchJobs {
     ) => Promise<void>
   ) {}
 
-  /** The Gemini key to use now; null leaves out web search and research. */
+  /** The Gemini key to use now; null leaves out Deep Research. */
   key() {
     return geminiKey(this.env, this.store.getSettings().apiKeys.google);
   }
 
   /**
-   * Throws when the account is out of today's shared Gemini access; the
-   * user's own key is free and never limited.
+   * Throws when the account is out of today's shared searches or runs;
+   * the user's own key is free and never limited.
    */
-  allow(use: "search" | "research", key: GeminiKey) {
+  allow(use: "search" | "research", key: Pick<GeminiKey, "ownKey">) {
     const refusal = key.ownKey
       ? null
       : webUseRefusal(this.env, this.store, use);
     if (refusal) throw new Error(refusal);
   }
 
-  /** Counts a use Google accepted against the deployment's key. */
-  count(use: "search" | "research", key: GeminiKey) {
+  /** Counts a use that was accepted against the deployment's allowance. */
+  count(use: "search" | "research", key: Pick<GeminiKey, "ownKey">) {
     if (!key.ownKey) countWebUse(this.store, use);
   }
 
