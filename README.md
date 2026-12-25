@@ -95,10 +95,19 @@ Cot is meant to be forked and changed. The usual first steps:
    with `VITE_COT_URL` in `apps/extension/.env.production` set to your
    domain (see `apps/extension/README.md`).
 
-   **Web search and Deep Research.** Every user, whatever model they chat
-   with, gets `searchWeb` (Google Search grounding) and `deepResearch`
-   (Gemini's Deep Research agent, which runs for several minutes and posts
-   a cited report into the chat, with a notification). Both call the
+   **Web search.** Every user, whatever model they chat with, gets
+   `searchWeb`, which sends the query to [Keenable](https://keenable.ai) and
+   gives the model the matching pages. It works with no key, under an hourly
+   limit per IP address that Workers share with other traffic, so for real
+   use create a free key and run `bunx wrangler secret put
+KEENABLE_API_KEY` from `apps/server`. When Keenable fails or finds
+   nothing, Google Search grounding through Gemini (set up below) answers
+   instead, if there is a key for it. Set `KEENABLE_API_URL` to `""` in
+   `apps/server/wrangler.jsonc` to search with Gemini alone.
+
+   **Deep Research.** `deepResearch` starts Gemini's Deep Research agent,
+   which runs for several minutes and posts a cited report into the chat,
+   with a notification. It and the Gemini searches call the
    Gemini REST API with plain `fetch`, always through Cloudflare AI
    Gateway, never straight to Google. The deployment pays:
    1. Create an AI Gateway, store your Google AI Studio key in it (or use
@@ -108,10 +117,11 @@ Cot is meant to be forked and changed. The usual first steps:
 
    `DAILY_SEARCH_LIMIT` (default 100) and `DAILY_RESEARCH_LIMIT` (default 3) cap each account per UTC day. A user who saves their own Google key
    in **Settings** has it sent through the gateway instead, without
-   limits. With no gateway, or no token and no user key, neither tool
-   appears. The model and agent ids are the `GEMINI_SEARCH_MODEL` and
-   `GEMINI_RESEARCH_AGENT` `vars`; bump the agent id when Google ships a
-   new preview.
+   limits. With no gateway, or no token and no user key, `deepResearch`
+   doesn't appear. Keenable searches count towards `DAILY_SEARCH_LIMIT`;
+   past it, a user's own Google key takes over. The model and agent ids are
+   the `GEMINI_SEARCH_MODEL` and `GEMINI_RESEARCH_AGENT` `vars`; bump the
+   agent id when Google ships a new preview.
 
    The feed searches with the same Gemini access, in the background only up
    to half of `DAILY_SEARCH_LIMIT`. Without a key it reads `FEED_NEWS_URL`,

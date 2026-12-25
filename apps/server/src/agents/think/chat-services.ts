@@ -15,7 +15,7 @@ import {
 import type { Feed } from "../../feed/feed";
 import type { EmailFeature } from "../../integrations/email/feature";
 import { log } from "../../log/logger";
-import { searchWeb } from "../../tools/web-search";
+import { keenableEnabled } from "../../tools/keenable";
 import { setReminder, type ReminderAgent } from "../common/reminders";
 import { countTurn } from "../common/usage";
 import type { ChatHistory } from "./history";
@@ -26,6 +26,7 @@ import { buildSystemPrompt } from "./system-prompt";
 import { Tasks, type TaskChange } from "./tasks";
 import type { AssistantServices } from "./tools";
 import type { Json, McpToolInfo } from "./tools/mcp";
+import { findOnWeb } from "./web-search";
 
 /** Everything a chat needs from the assistant to run one turn. */
 export type TurnSetup = {
@@ -35,6 +36,7 @@ export type TurnSetup = {
   refusal: string | null;
   skills: Skill[];
   webSearch: boolean;
+  deepResearch: boolean;
   email: boolean;
   mcp: McpToolInfo[];
 };
@@ -108,7 +110,8 @@ export class ChatServices extends RpcTarget implements AssistantServices {
     if (newTurn && !scheduled) history.setActive(this.chatId);
     history.setRunning(this.chatId, true);
     const skills = store.listSkills();
-    const webSearch = research.key() !== null;
+    const deepResearch = research.key() !== null;
+    const webSearch = deepResearch || keenableEnabled(env);
     await mcp.waitForConnections({ timeout: MCP_WAIT_MS });
     return {
       settings,
@@ -119,10 +122,12 @@ export class ChatServices extends RpcTarget implements AssistantServices {
         commandsAllowed: !unattended,
         emailAddress: this.host.email.address(),
         skills,
-        webSearch
+        webSearch,
+        deepResearch
       }),
       skills,
       webSearch,
+      deepResearch,
       email: this.host.email.address() !== null,
       mcp: mcp.listTools().map((tool) => ({
         serverId: tool.serverId,
@@ -251,16 +256,10 @@ export class ChatServices extends RpcTarget implements AssistantServices {
     return this.tasks.remove(id);
   }
 
-  // ── Gemini ──────────────────────────────────────────────────────────
+  // ── Web ─────────────────────────────────────────────────────────────
 
   async searchWeb(query: string) {
-    const { research, env } = this.host;
-    const key = research.key();
-    if (!key) throw new Error("Web search isn't set up on this deployment.");
-    research.allow("search", key);
-    const answer = await searchWeb(env, key, query);
-    research.count("search", key);
-    return answer;
+    return findOnWeb(this.host.env, this.host.research, query);
   }
 
   async deepResearch(topic: string) {
