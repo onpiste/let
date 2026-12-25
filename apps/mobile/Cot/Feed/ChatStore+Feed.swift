@@ -1,29 +1,11 @@
 import Foundation
 
-/// The feed calls of AssistantRpc (listFeed / updateFeed / …) and its
+/// The feed calls of AssistantRpc (listFeed / refreshFeed / …) and its
 /// status, which the tab's dot shows. Mirrors use-feed-unseen.ts.
 extension ChatStore {
     func feedPage(after cursor: Int?) async throws -> FeedPage {
         let cursor = cursor.map { JSONValue.number(Double($0)) } ?? .null
         return try await socket.call("listFeed", [cursor]).decoded(as: FeedPage.self)
-    }
-
-    /// What is left out stays.
-    func updateFeed(
-        topics: [String]? = nil, rss: [String]? = nil,
-        guidance: String? = nil
-    ) async throws {
-        var patch: [String: JSONValue] = [:]
-        for (key, list) in [("topics", topics), ("rss", rss)] {
-            if let list {
-                patch[key] = .array(list.map { .string($0) })
-            }
-        }
-        if let guidance {
-            patch["guidance"] = .string(guidance)
-        }
-        feed = try await socket.call("updateFeed", [.object(patch)])
-            .decoded(as: FeedStatus.self)
     }
 
     func refreshFeed() async throws {
@@ -44,10 +26,6 @@ extension ChatStore {
         let chat = try await socket.call("askAboutFeedItem", [.number(Double(id))])
             .decoded(as: String.self)
         show(chat: chat)
-    }
-
-    func suggestFeedTopics() async throws -> [String] {
-        try await socket.call("suggestFeedTopics").decoded(as: [String].self)
     }
 
     /// On every (re)connect. A failure only leaves out the dot; the feed

@@ -1,6 +1,6 @@
 import { callable } from "agents";
 
-import type { FeedPatch, FeedRating } from "@cot/shared";
+import type { FeedRating } from "@cot/shared";
 
 import { Feed, type FeedRun } from "../../feed/feed";
 import { AssistantProfile } from "./assistant-profile";
@@ -43,11 +43,6 @@ export abstract class AssistantFeed extends AssistantProfile {
   }
 
   @callable()
-  async updateFeed(patch: FeedPatch) {
-    return this.feed.update(patch);
-  }
-
-  @callable()
   async refreshFeed() {
     return this.feed.request();
   }
@@ -65,11 +60,6 @@ export abstract class AssistantFeed extends AssistantProfile {
   @callable()
   async askAboutFeedItem(id: number) {
     return this.feed.ask(id);
-  }
-
-  @callable()
-  async suggestFeedTopics() {
-    return this.feed.suggest();
   }
 
   /** The feed's schedule fires here. */

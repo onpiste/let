@@ -80,28 +80,3 @@
 .feed-foot .icon-btn.liked {
   color: var(--accent);
 }
-
-.feed-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-.feed-chip {
-  display: inline-flex;
-  max-width: 100%;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-md);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-.feed-chip.on {
-  border-color: transparent;
-  background: var(--user-bubble);
-}
-.feed-chip svg {
-  flex-shrink: 0;
-  color: var(--muted);
-}

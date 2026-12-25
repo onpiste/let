@@ -1,13 +1,13 @@
 /**
- * The feed: a stream of recent stories about the topics the user follows and
- * from the RSS feeds they subscribed to, found and picked by the assistant while
- * nobody is chatting. Its own tab beside the chat on the web and iOS.
+ * The feed: a stream of recent stories the assistant finds and picks while
+ * nobody is chatting. It chooses the topics itself; the user can add or drop
+ * some, and RSS feeds, by asking in a chat. Its own tab beside the chat on the web and iOS.
  */
 
 /** The web path of the feed tab. */
 export const FEED_PATH = "/feed";
 
-/** Most topics one account follows; each costs a search on every refresh. */
+/** Most topics searched for one account; each costs a search on every refresh. */
 export const FEED_TOPIC_COUNT = 10;
 export const FEED_TOPIC_LENGTH = 60;
 export const FEED_GUIDANCE_LENGTH = 500;
@@ -15,7 +15,7 @@ export const FEED_PAGE_SIZE = 20;
 export const FEED_RSS_COUNT = 20;
 export const FEED_RSS_LENGTH = 500;
 
-/** What the feed follows. */
+/** What the feed follows: the assistant's choice and the user's. */
 export type FeedFollows = {
   topics: string[];
   /** Addresses of RSS or Atom feeds. */
@@ -56,9 +56,6 @@ export type FeedStatus = FeedFollows & {
   /** Stories found since the feed was last opened, for the tab's dot. */
   unseen: number;
 };
-
-/** What the feed's settings may change; omitted fields stay. */
-export type FeedPatch = Partial<FeedFollows> & { guidance?: string };
 
 const RATINGS = ["like", "none", "hide"] as const;
 /** "More like this", taking that back, and "Not interested". */
@@ -127,25 +124,6 @@ export function feedLabels({ topics, rss }: FeedFollows): string[] {
 /** `topics` without `topic`, whatever its capitals. */
 export function withoutFeedTopic(topics: string[], topic: string) {
   return topics.filter((t) => !sameTopic(t, topic.trim()));
-}
-
-/** A feed settings change from a client. */
-export function checkFeedPatch(value: unknown): FeedPatch {
-  if (typeof value !== "object" || value === null) {
-    throw new Error("Bad feed settings.");
-  }
-  // Untrusted shape: each field is checked below.
-  const { topics, rss, guidance } = value as Record<string, unknown>;
-  const patch: FeedPatch = {};
-  if (topics !== undefined) patch.topics = cleanFeedTopics(topics);
-  if (rss !== undefined) patch.rss = cleanFeedRss(rss);
-  if (guidance !== undefined) {
-    if (typeof guidance !== "string") {
-      throw new Error("Guidance must be text.");
-    }
-    patch.guidance = guidance.trim().slice(0, FEED_GUIDANCE_LENGTH);
-  }
-  return patch;
 }
 
 export function checkFeedRating(value: unknown): FeedRating {

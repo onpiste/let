@@ -100,14 +100,9 @@ export class FeedItems {
     this.db.sql`UPDATE feed_items SET rating = ${rating} WHERE id = ${id}`;
   }
 
-  /** Forgets the stories of topics no longer followed. */
-  keepTopics(topics: string[]) {
-    const rows = this.db.sql<{ topic: string }>`
-      SELECT DISTINCT topic FROM feed_items`;
-    for (const { topic } of rows) {
-      if (topics.includes(topic)) continue;
-      this.db.sql`DELETE FROM feed_items WHERE topic = ${topic}`;
-    }
+  /** Forgets a topic's stories. */
+  dropTopic(topic: string) {
+    this.db.sql`DELETE FROM feed_items WHERE topic = ${topic}`;
   }
 
   newestId() {

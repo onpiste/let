@@ -1,23 +1,18 @@
 import SwiftUI
 
-/// The Feed tab: stories the assistant found on the topics the user follows,
-/// newest finds first. The topics open from the toolbar, and by themselves
-/// while there are none. Mirrors feed-page.tsx.
+/// The Feed tab: stories the assistant went looking for, newest finds first.
+/// It chooses the topics itself, so there is nothing to set up. Mirrors
+/// feed-page.tsx.
 struct FeedView: View {
     let store: ChatStore
     @Binding var tab: MainTab
 
     @State private var model: FeedModel
-    @State private var showTopics = false
 
     init(store: ChatStore, tab: Binding<MainTab>) {
         self.store = store
         _tab = tab
         _model = State(initialValue: FeedModel(store: store))
-    }
-
-    private var following: Bool {
-        store.feed?.follows.isEmpty == false
     }
 
     var body: some View {
@@ -28,11 +23,7 @@ struct FeedView: View {
                         Text(error).font(.footnote).foregroundStyle(.red)
                     }
                     if let status = store.feed {
-                        if following {
-                            stories(status)
-                        } else {
-                            FeedTopicsView(store: store)
-                        }
+                        stories(status)
                     } else if model.error == nil {
                         ProgressView().frame(maxWidth: .infinity)
                     }
@@ -45,7 +36,6 @@ struct FeedView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
         }
-        .sheet(isPresented: $showTopics) { topicsSheet }
         // Reload when the stories may have changed: a refresh that ended, or
         // a topic or RSS feed dropped with its stories.
         .task(id: Version(status: store.feed)) {
@@ -61,6 +51,9 @@ struct FeedView: View {
     private func stories(_ status: FeedStatus) -> some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             Text(status.text)
+            if !status.topics.isEmpty {
+                Text("Exploring \(status.topics.joined(separator: ", "))")
+            }
             if !status.refreshing {
                 ForEach(status.skipped, id: \.self) { why in
                     Text("Not read: \(why)")
@@ -70,9 +63,11 @@ struct FeedView: View {
         .font(.caption)
         .foregroundStyle(.secondary)
         if model.items?.isEmpty == true, !status.refreshing {
-            Text("Nothing new yet. Cot keeps looking; broader topics find more.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Text(
+                "Nothing yet. Cot chooses what to explore from your chats and memories, and keeps looking. You can also tell it in a chat what to follow."
+            )
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
         }
         ForEach(model.items ?? []) { item in
             FeedCard(
@@ -97,29 +92,10 @@ struct FeedView: View {
             Button("Refresh", systemImage: "arrow.counterclockwise") {
                 Task { await model.run { try await store.refreshFeed() } }
             }
-            .disabled(!following || store.feed?.refreshing == true)
+            .disabled(store.feed?.refreshing != false)
         }
         ToolbarItem(placement: .principal) {
             MainTabs(tab: $tab, unseen: 0)
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("Topics", systemImage: "slider.horizontal.3") { showTopics = true }
-        }
-    }
-
-    private var topicsSheet: some View {
-        NavigationStack {
-            ScrollView {
-                FeedTopicsView(store: store).padding(Space.page)
-            }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("Topics")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { showTopics = false }
-                }
-            }
         }
     }
 
