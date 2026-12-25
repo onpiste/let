@@ -9,6 +9,7 @@ export * from "./chat-path";
 export * from "./chats";
 export * from "./connectors";
 export * from "./email";
+export * from "./feed";
 export * from "./knowledge";
 export * from "./link-preview";
 export * from "./llm";

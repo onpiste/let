@@ -9,6 +9,7 @@ import { chatTools, type ChatReader } from "./chats";
 import { codeTools } from "./code";
 export { artifactTools } from "./artifacts";
 import { emailTools, type InboxReader } from "./email";
+import { feedTools, type FeedTopics } from "./feed";
 import { knowledgeTools } from "./knowledge";
 import type { MemoryWriter } from "./memory";
 import { memoryTools } from "./memory";
@@ -60,6 +61,7 @@ export type AssistantServices = MemoryWriter &
   ChatReader &
   Reminders &
   WebAccess &
+  FeedTopics &
   InboxReader;
 
 /**
@@ -76,6 +78,7 @@ export function assistantTools(
     ...personaTools(services),
     ...chatTools(services),
     ...reminderTools(services),
+    ...feedTools(services),
     ...(setup.webSearch ? webTools(services) : {}),
     ...(setup.skills.length ? skillTools(setup.skills) : {}),
     ...(setup.email ? emailTools(services) : {})

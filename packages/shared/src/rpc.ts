@@ -8,6 +8,7 @@ import type {
   EmailStatus,
   InboxPage
 } from "./email";
+import type { FeedPage, FeedPatch, FeedRating, FeedStatus } from "./feed";
 import type { MemoryItem } from "./memory";
 import type { ChatModel, MessageVersions } from "./messages";
 import type { PushDevice, PushStatus, WebPushSubscription } from "./push";
@@ -128,6 +129,21 @@ export interface AssistantRpc {
    * it is and what to do; returns the chat's id, now the one in use.
    */
   askAboutEmail(id: number): Promise<string>;
+  /** Stories for the followed topics, newest finds first; null: from the top. */
+  listFeed(cursor: number | null): Promise<FeedPage>;
+  getFeedStatus(): Promise<FeedStatus>;
+  /** Changes the followed topics or the guidance; new topics are searched at once. */
+  updateFeed(patch: FeedPatch): Promise<FeedStatus>;
+  /** Looks for new stories now rather than at the next quiet moment. */
+  refreshFeed(): Promise<FeedStatus>;
+  /** The user has the feed open: clears the dot and keeps refreshes coming. */
+  markFeedSeen(): Promise<void>;
+  /** Teaches the feed what to pick; a hidden story is gone from the list. */
+  rateFeedItem(id: number, rating: FeedRating): Promise<void>;
+  /** Starts a new chat about a story; returns the chat's id, now in use. */
+  askAboutFeedItem(id: number): Promise<string>;
+  /** Topics to offer, from what the assistant knows of the user; maybe none. */
+  suggestFeedTopics(): Promise<string[]>;
   /** Saves a phone's APNs token so reminders and mail reach it when the app is closed. */
   registerPushDevice(device: PushDevice): Promise<PushStatus>;
   /** The VAPID public key browsers subscribe with; null when Web Push is off. */
@@ -221,6 +237,8 @@ export type ServerEvent =
   | { type: "browser"; status: BrowserLinkStatus }
   /** Mail was read or (un)archived on some client; the badge's new count. */
   | { type: "inbox"; unread: number }
+  /** The feed started or finished refreshing, was seen or was changed. */
+  | { type: "feed"; status: FeedStatus }
   | {
       type: "email";
       /** Opens it with `openEmail`; `inboxPath(id)` on the web. */
