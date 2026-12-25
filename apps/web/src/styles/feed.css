@@ -3,9 +3,30 @@
 .feed-status {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-sm);
   /* Keeps its line when empty, so the stories don't jump. */
   min-height: 1.5em;
+}
+/* One line that scrolls sideways to the column's edges, however many topics
+   there are. */
+.feed-topics {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0 calc(-1 * var(--space-page));
+  padding: 0 var(--space-page);
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+.feed-topics > * {
+  flex-shrink: 0;
+}
+/* A mouse can't swipe the line, so there it wraps. */
+@media (hover: hover) and (pointer: fine) {
+  .feed-topics {
+    flex-wrap: wrap;
+  }
 }
 .feed-main {
   display: flex;
@@ -41,16 +62,20 @@
     text-underline-offset: 3px;
   }
 }
+/* Softer than the headline, so headlines can be scanned. */
 .feed-summary {
-  margin-top: var(--space-xs);
+  /* The card's gap is for its parts; this belongs to the headline. */
+  margin-top: calc(-1 * var(--space-xs));
+  color: color-mix(in srgb, var(--text) 80%, transparent);
+  overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 1.55;
 }
 .feed-picture {
   display: grid;
   flex-shrink: 0;
-  width: 96px;
-  height: 96px;
+  width: 80px;
+  height: 80px;
   overflow: hidden;
   place-items: center;
   border-radius: 12px;
@@ -77,6 +102,27 @@
 .feed-foot .icon-btn {
   flex-shrink: 0;
 }
+.feed-foot .link-btn {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none;
+}
 .feed-foot .icon-btn.liked {
   color: var(--accent);
+}
+/* For a finger, 44px targets that reach into the card's padding, as on iOS. */
+@media (pointer: coarse) {
+  .feed-foot {
+    gap: 0;
+    margin: calc(-1 * var(--space-sm)) calc(-1 * var(--space-md))
+      calc(-1 * var(--space-sm)) 0;
+  }
+  .feed-foot .link-btn {
+    min-height: 44px;
+    padding: 0 var(--space-sm);
+  }
+  .feed-foot .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
 }

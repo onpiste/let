@@ -49,10 +49,10 @@ struct FeedView: View {
 
     @ViewBuilder
     private func stories(_ status: FeedStatus) -> some View {
-        VStack(alignment: .leading, spacing: Space.xxs) {
+        VStack(alignment: .leading, spacing: Space.sm) {
             Text(status.text)
             if !status.topics.isEmpty {
-                Text("Exploring \(status.topics.joined(separator: ", "))")
+                topics(status.topics)
             }
             if !status.refreshing {
                 ForEach(status.skipped, id: \.self) { why in
@@ -84,6 +84,19 @@ struct FeedView: View {
                 .id("more-\(next)")
                 .onAppear { Task { await model.more() } }
         }
+    }
+
+    /// One line that scrolls sideways to the screen's edges, however many
+    /// topics there are.
+    private func topics(_ names: [String]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Space.sm) {
+                Text("Exploring")
+                ForEach(names, id: \.self) { FeedTopic(name: $0) }
+            }
+        }
+        .contentMargins(.horizontal, Space.page, for: .scrollContent)
+        .padding(.horizontal, -Space.page)
     }
 
     @ToolbarContentBuilder

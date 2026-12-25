@@ -47,7 +47,14 @@ export function FeedPage({ onChat }: { onChat: () => void }) {
             <output className="muted small feed-status">
               {statusText(status)}
               {status.topics.length > 0 && (
-                <span>Exploring {status.topics.join(", ")}</span>
+                <span className="feed-topics">
+                  <span>Exploring</span>
+                  {status.topics.map((topic) => (
+                    <span key={topic} className="pill">
+                      {topic}
+                    </span>
+                  ))}
+                </span>
               )}
               {!status.refreshing &&
                 status.skipped.map((why) => (

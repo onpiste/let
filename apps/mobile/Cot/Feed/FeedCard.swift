@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// One story: where and when, the headline, the assistant's summary and a
-/// picture, which keeps its place while it loads so nothing jumps. A tap
-/// opens the page. Mirrors `feed-card.tsx`.
+/// One story: where and when and the headline beside a picture, which keeps
+/// its place while it loads so nothing jumps, then the assistant's summary
+/// across the whole card. A tap opens the page. Mirrors `feed-card.tsx`.
 struct FeedCard: View {
     let item: FeedItem
     let onAsk: () -> Void
@@ -17,10 +17,18 @@ struct FeedCard: View {
                     openURL(url)
                 }
             } label: {
-                HStack(alignment: .top, spacing: Space.md) {
-                    text
-                    FeedPicture(item: item)
+                VStack(alignment: .leading, spacing: Space.sm) {
+                    HStack(alignment: .top, spacing: Space.md) {
+                        headline
+                        FeedPicture(item: item)
+                    }
+                    // Softer than the headline, so headlines can be scanned.
+                    Text(item.summary)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.primary.opacity(0.8))
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -35,45 +43,68 @@ struct FeedCard: View {
         }
     }
 
-    private var text: some View {
+    private var headline: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             Text(item.byline)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Text(item.title).font(.headline)
-            Text(item.summary)
-                .font(.subheadline)
-                .padding(.top, Space.xs)
         }
-        .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var footer: some View {
-        HStack(spacing: Space.lg) {
-            Text(item.topic)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .padding(.horizontal, Space.sm)
-                .padding(.vertical, Space.xxs)
-                .background(Color(.systemGray5), in: Capsule())
-            Spacer(minLength: 0)
-            Button("Ask Cot", action: onAsk).font(.subheadline)
-            Button(
-                "More like this",
-                systemImage: item.liked ? "hand.thumbsup.fill" : "hand.thumbsup",
-                action: onLike
-            )
-            .labelStyle(.iconOnly)
+        HStack(spacing: 0) {
+            FeedTopic(name: item.topic)
+            Spacer(minLength: Space.sm)
+            Button(action: onAsk) {
+                Text("Ask Cot")
+                    .font(.subheadline.weight(.medium))
+                    .fixedSize()
+                    .padding(.horizontal, Space.sm)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            Button(action: onLike) {
+                icon("More like this", item.liked ? "hand.thumbsup.fill" : "hand.thumbsup")
+            }
             .foregroundStyle(item.liked ? Color.orange : .secondary)
             .accessibilityAddTraits(item.liked ? .isSelected : [])
-            Button("Not interested", systemImage: "xmark", action: onHide)
-                .labelStyle(.iconOnly)
-                .foregroundStyle(.secondary)
+            Button(action: onHide) {
+                icon("Not interested", "xmark")
+            }
+            .foregroundStyle(.secondary)
         }
         .buttonStyle(.borderless)
+        // The buttons' touch areas reach into the card's padding, so the
+        // last icon still lines up with the picture's edge.
+        .padding(.trailing, -Space.md)
+        .padding(.vertical, -Space.sm)
+    }
+
+    /// Large enough to hit one and not its neighbour.
+    private func icon(_ title: String, _ symbol: String) -> some View {
+        Label(title, systemImage: symbol)
+            .labelStyle(.iconOnly)
+            .font(.symbol)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+/// A topic's tag, on its stories and above them. The web's `.pill`.
+struct FeedTopic: View {
+    let name: String
+
+    var body: some View {
+        Text(name)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .padding(.horizontal, Space.sm)
+            .padding(.vertical, Space.xxs)
+            .background(Color(.systemGray5), in: Capsule())
     }
 }
 
@@ -90,7 +121,7 @@ private struct FeedPicture: View {
                 Image(systemName: "newspaper").foregroundStyle(.secondary)
             }
         }
-        .frame(width: 96, height: 96)
+        .frame(width: 80, height: 80)
         .background(Color(.systemGray6))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityHidden(true)

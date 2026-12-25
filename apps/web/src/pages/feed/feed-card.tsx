@@ -7,9 +7,9 @@ import type { FeedItem, FeedRating } from "@cot/shared";
 import { timeAgo } from "../../lib/time-ago";
 
 /**
- * One story: where and when, the headline, the assistant's summary and a
- * picture, which keeps its place while it loads so nothing jumps. The
- * headline opens the page. Mirrors `FeedCard.swift`.
+ * One story: where and when and the headline beside a picture, which keeps
+ * its place while it loads so nothing jumps, then the assistant's summary
+ * across the whole card. The headline opens the page. Mirrors `FeedCard.swift`.
  */
 export function FeedCard({
   item,
@@ -33,7 +33,6 @@ export function FeedCard({
               {item.title}
             </a>
           </h2>
-          <p className="feed-summary">{item.summary}</p>
         </div>
         {item.image ? (
           <Picture src={item.image} />
@@ -41,6 +40,7 @@ export function FeedCard({
           <PreviewPicture url={item.url} />
         )}
       </div>
+      <p className="feed-summary">{item.summary}</p>
       <div className="feed-foot">
         <span className="pill">{item.topic}</span>
         <button type="button" className="link-btn" onClick={onAsk}>
