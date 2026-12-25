@@ -40,7 +40,7 @@ import {
 } from "./message-ops";
 import { modelFor, withWorkersAIFallback } from "./model";
 import { PAGE_ASK_HINT } from "./page-ask";
-import { withReplyContext } from "./reply-context";
+import { turnMessages } from "./recent-messages";
 import { ReplyWithdrawal } from "./reply-withdrawal";
 import { replyText, scheduledTaskOf } from "./scheduled-turn";
 import { turnInstructions } from "./system-prompt";
@@ -179,7 +179,7 @@ export class Chat extends Think<Env> implements ChatRpc {
         model: modelFor(setup.settings),
         instructions: `${setup.instructions}\n\n${PAGE_ASK_HINT}`,
         activeTools: [],
-        messages: withReplyContext(this.messages, ctx.messages)
+        messages: turnMessages(this.messages, ctx.messages, setup.main)
       };
     }
     const { tools, activeTools } = turnTools({
@@ -202,7 +202,7 @@ export class Chat extends Think<Env> implements ChatRpc {
       // Never a scheduled task or Telegram: they'd report half a result.
       stopWhen: () =>
         !unattended && this.withdrawal.yields((id) => !!this.getConnection(id)),
-      messages: withReplyContext(this.messages, ctx.messages)
+      messages: turnMessages(this.messages, ctx.messages, setup.main)
     };
   }
 

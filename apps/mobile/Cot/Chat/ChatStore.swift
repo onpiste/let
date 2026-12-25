@@ -48,6 +48,9 @@ final class ChatStore {
     /// The model this chat runs on instead of Settings', if any.
     var chatModel: ChatModel?
 
+    /// The main chat's id, once known; ChatStore+History.swift.
+    var mainChatID: String?
+
     /// How many of the oldest messages to leave out; ChatStore+Window.swift.
     var hiddenFront = 0
 
@@ -55,7 +58,7 @@ final class ChatStore {
     /// The open conversation (ChatSummary.id); nil until the server names one.
     private(set) var chatID: String?
     private var chatSocket: AgentSocket?
-    /// Set once the launch's chat is chosen: the one last used, or one a
+    /// Set once the launch's chat is chosen: the main one, one used a moment ago, or one a
     /// tapped alert opened first (`openChat`), which the former mustn't undo.
     var askedCurrent = false
     private let token: () -> String?
@@ -418,7 +421,7 @@ final class ChatStore {
         loadUnreadEmails()
         loadBrowser()
         loadFeedStatus()
-        // Once per launch: open the chat last used on any device.
+        // Once per launch: open the main chat, or one used a moment ago.
         guard !askedCurrent else { return }
         askedCurrent = true
         Task {

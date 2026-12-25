@@ -27,9 +27,9 @@ import { useHistoryActions } from "./use-history-actions";
 /**
  * Conversations in a drawer from the left: search them, open one, pin,
  * rename, archive, export or delete it (several at once in Select).
- * New chat lives in the top bar only. Pinned chats come first; archived ones wait in the
- * archive at the bottom. A chat whose reply is still running says so;
- * switching away never stops it. Scheduled tasks open from a row above the
+ * New chat lives in the top bar only. The main chat leads the list, then
+ * pinned chats; archived ones wait in the archive at the bottom. A chat
+ * whose reply is still running says so; switching away never stops it. Scheduled tasks open from a row above the
  * chats, like the ChatGPT app's drawer; Settings sits at the foot.
  * Mirrors `HistoryView.swift`.
  */
@@ -109,7 +109,10 @@ export function HistoryPanel({
     }
   };
 
-  const all = [...pinned, ...(chats ?? [])];
+  // The main chat always stays, so it can't be selected.
+  const all = [...pinned, ...(chats ?? [])].filter((c) => !c.main);
+  const main = pinned.filter((c) => c.main);
+  const pins = pinned.filter((c) => !c.main);
   const selected = all.filter((c) => picked?.has(c.id));
   const toggle = (id: string) =>
     setPicked((old) => {
@@ -134,9 +137,10 @@ export function HistoryPanel({
     chats: c
   });
   const sections: Section[] = searching
-    ? [loose("results", null, chats ?? [])]
+    ? [loose("results", null, picked ? all : (chats ?? []))]
     : [
-        ...(pinned.length ? [loose("pinned", "Pinned", pinned)] : []),
+        ...(picked ? [] : [loose("main", null, main)]),
+        ...(pins.length ? [loose("pinned", "Pinned", pins)] : []),
         ...(archive
           ? [loose("archive", null, chats ?? [])]
           : groupChats(chats ?? [], openedAt).map(({ group, chats: c }) => ({

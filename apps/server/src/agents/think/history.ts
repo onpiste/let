@@ -14,13 +14,12 @@ import {
 import { log } from "../../log/logger";
 import { ChatIndex } from "./chat-index";
 import { chatMatch, checkQuery } from "./chat-search";
+import { ChatState } from "./chat-state";
 import { generateTitle } from "./title";
 
 type Host = Pick<Agent<Env>, "sql">;
 
 const TITLE_LENGTH = 60;
-/** The Tasks chat's title until the user renames it. */
-const TASKS_TITLE = "Scheduled tasks";
 const SEARCH_RESULTS = 50;
 /**
  * A chat still marked as answering after this long lost its turn without
@@ -90,9 +89,10 @@ export function stampCreatedAt({
  * messages here, which updates the title, the history list and the search
  * index (chat-index.ts) the model and the history drawer use.
  */
-export class ChatHistory {
+export class ChatHistory extends ChatState {
   /** Makes sure its tables exist, so every method can rely on them. */
-  constructor(private readonly host: Host) {
+  constructor(host: Host) {
+    super(host);
     this.ensureTables();
   }
 
@@ -135,42 +135,6 @@ export class ChatHistory {
     this.index.ensure();
   }
 
-  /** The chat last written in, which Telegram talks into. */
-  activeId() {
-    const [row] = this.host.sql<{ value: string }>`
-      SELECT value FROM chat_state WHERE key = 'active'`;
-    if (row) return row.value;
-    return this.setActive(crypto.randomUUID());
-  }
-
-  setActive(id: string) {
-    this.host.sql`INSERT OR REPLACE INTO chat_state (key, value)
-      VALUES ('active', ${id})`;
-    return id;
-  }
-
-  /**
-   * The chat scheduled tasks run in, kept apart from the conversations the
-   * user is having so a task never lands in the middle of one. Made on first
-   * use, with a fixed title the model won't rename.
-   */
-  tasksId() {
-    const existing = this.existingTasksId();
-    if (existing) return existing;
-    const id = crypto.randomUUID();
-    this.host.sql`INSERT INTO chat_state (key, value) VALUES ('tasks', ${id})`;
-    this.host.sql`INSERT OR REPLACE INTO chat_state (key, value)
-      VALUES (${`title:${id}`}, ${TASKS_TITLE})`;
-    return id;
-  }
-
-  /** The Tasks chat's id, or null before the first task ran. */
-  existingTasksId() {
-    const [row] = this.host.sql<{ value: string }>`
-      SELECT value FROM chat_state WHERE key = 'tasks'`;
-    return row?.value ?? null;
-  }
-
   /** Ids of the chats that have messages. */
   ids() {
     return new Set(
@@ -180,9 +144,7 @@ export class ChatHistory {
 
   /** A title the model wrote, which wins over the first-message fallback. */
   private namedTitle(id: string) {
-    const [row] = this.host.sql<{ value: string }>`
-      SELECT value FROM chat_state WHERE key = ${`title:${id}`}`;
-    return row?.value ?? null;
+    return this.state(`title:${id}`);
   }
 
   /**
@@ -233,8 +195,7 @@ export class ChatHistory {
     // The chat may have been deleted, or renamed by the user, while the
     // model was thinking.
     if (!title || !this.ids().has(id) || this.namedTitle(id)) return;
-    this.host.sql`INSERT OR REPLACE INTO chat_state (key, value)
-      VALUES (${`title:${id}`}, ${title})`;
+    this.setState(`title:${id}`, title);
     this.host.sql`UPDATE chats SET title = ${title} WHERE id = ${id}`;
   }
 
@@ -245,24 +206,27 @@ export class ChatHistory {
   rename(id: string, title: unknown) {
     const clean = checkChatTitle(title);
     if (!this.ids().has(id)) throw new Error("That chat no longer exists.");
-    this.host.sql`INSERT OR REPLACE INTO chat_state (key, value)
-      VALUES (${`title:${id}`}, ${clean})`;
+    this.setState(`title:${id}`, clean);
     this.host.sql`UPDATE chats SET title = ${clean} WHERE id = ${id}`;
   }
 
   /**
    * Archives a chat, or brings it back: archived chats leave the history
    * list for its Archived view but keep their messages and stay searchable.
-   * An archived chat is no longer the one in use, so Telegram moves on.
+   * An archived chat is no longer the one in use; the main one takes over,
+   * and can't be archived itself.
    */
   archive(id: string, archived: boolean) {
+    if (archived && id === this.mainId()) {
+      throw new Error("The main chat can't be archived.");
+    }
     if (!this.ids().has(id)) throw new Error("That chat no longer exists.");
     // An archived chat leaves the pinned ones too.
     this.host
       .sql`UPDATE chats SET archived_at = ${archived ? Date.now() : null},
       pinned = CASE WHEN ${archived ? 1 : 0} = 1 THEN NULL ELSE pinned END
       WHERE id = ${id}`;
-    if (archived && id === this.activeId()) this.setActive(crypto.randomUUID());
+    if (archived && id === this.activeId()) this.setActive(this.mainId());
   }
 
   /**
@@ -312,11 +276,13 @@ export class ChatHistory {
   /**
    * One page of the history list, or of the archived chats, after `cursor`
    * (the `listChatPage` callable). Pinned chats are left out of the list
-   * and sent apart, all of them, with its first page. Keyset paging: a chat updated meanwhile
-   * moves to the top rather than shifting every later page.
+   * and sent apart, all of them, with its first page, led by the main
+   * chat. Keyset paging: a chat updated meanwhile moves to the top rather
+   * than shifting every later page.
    */
   page(cursor: unknown, archived: boolean): ChatPage {
     const after = parseChatCursor(cursor);
+    const main = this.mainId();
     // One extra row says whether another page follows.
     const limit = CHAT_PAGE_SIZE + 1;
     const flag = archived ? 1 : 0;
@@ -326,6 +292,7 @@ export class ChatHistory {
           SELECT id, title, updated_at, running_since, archived_at, pinned, unread
           FROM chats
           WHERE (archived_at IS NOT NULL) = ${flag} AND pinned IS NULL
+            AND id <> ${main}
             AND (updated_at < ${after.updatedAt}
               OR (updated_at = ${after.updatedAt} AND id < ${after.id}))
           ORDER BY updated_at DESC, id DESC LIMIT ${limit}`
@@ -333,6 +300,7 @@ export class ChatHistory {
           SELECT id, title, updated_at, running_since, archived_at, pinned, unread
           FROM chats
           WHERE (archived_at IS NOT NULL) = ${flag} AND pinned IS NULL
+            AND id <> ${main}
           ORDER BY updated_at DESC, id DESC LIMIT ${limit}`;
     const chats = this.summaries(rows.slice(0, CHAT_PAGE_SIZE));
     const last = chats.at(-1);
@@ -340,13 +308,34 @@ export class ChatHistory {
     if (after || archived) return { chats, next };
     const pinned = this.summaries(this.host.sql<ChatRow>`
       SELECT id, title, updated_at, running_since, archived_at, pinned, unread
-      FROM chats WHERE pinned IS NOT NULL AND archived_at IS NULL
+      FROM chats
+      WHERE pinned IS NOT NULL AND archived_at IS NULL AND id <> ${main}
       ORDER BY updated_at DESC, id DESC`);
-    return { chats, next, pinned };
+    return { chats, next, pinned: [this.mainSummary(main), ...pinned] };
+  }
+
+  /** The main chat's row, which it has even before its first message. */
+  private mainSummary(id: string): ChatSummary {
+    const [saved] = this.summaries(this.host.sql<ChatRow>`
+      SELECT id, title, updated_at, running_since, archived_at, pinned, unread
+      FROM chats WHERE id = ${id}`);
+    return {
+      id,
+      title: this.namedTitle(id) ?? "",
+      updatedAt: new Date().toISOString(),
+      active: id === this.activeId(),
+      tasks: false,
+      archived: false,
+      running: false,
+      main: true,
+      ...saved,
+      pinned: true
+    };
   }
 
   private summaries(rows: ChatRow[]): ChatSummary[] {
     const active = this.activeId();
+    const main = this.mainId();
     const tasks = this.existingTasksId();
     const now = Date.now();
     return rows.map((row) => ({
@@ -359,6 +348,7 @@ export class ChatHistory {
       running:
         row.running_since !== null &&
         now - row.running_since < RUNNING_TIMEOUT_MS,
+      ...(row.id === main && { main: true }),
       ...(row.pinned !== null && { pinned: true }),
       ...(row.unread !== null && { unread: true })
     }));
@@ -367,18 +357,31 @@ export class ChatHistory {
   remove(id: string) {
     this.host.sql`DELETE FROM chat_messages WHERE chat_id = ${id}`;
     this.host.sql`DELETE FROM chats WHERE id = ${id}`;
-    this.host.sql`DELETE FROM chat_state WHERE key = ${`title:${id}`}`;
+    this.dropState(`title:${id}`);
     this.index.drop(id);
-    if (id === this.activeId()) this.setActive(crypto.randomUUID());
+    const active = id === this.activeId();
+    // Clients don't offer to delete the main chat, but one from before it
+    // does: a fresh one takes its place.
+    if (id === this.mainId()) {
+      this.dropState("main");
+    }
+    if (active) this.setActive(this.mainId());
     // The next task starts a new Tasks chat, titled again.
     if (id === this.existingTasksId()) {
-      this.host.sql`DELETE FROM chat_state WHERE key = 'tasks'`;
+      this.dropState("tasks");
     }
   }
 
-  /** Earlier chats matching `query`, outside the chat asking. */
-  search(query: string, exceptId: string) {
-    return this.index.search(query, exceptId);
+  /**
+   * Earlier chats matching `query`, outside the chat asking; the main chat
+   * finds its own messages too, as the model sees only the recent ones
+   * (recent-messages.ts).
+   */
+  search(query: string, askingId: string) {
+    return this.index.search(
+      query,
+      askingId === this.mainId() ? null : askingId
+    );
   }
 
   /**

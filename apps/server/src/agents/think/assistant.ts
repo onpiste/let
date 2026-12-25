@@ -34,7 +34,7 @@ import { Tasks } from "./tasks";
  * several can answer at once; they reach back for the user's state through
  * `chatServices`. This class exposes the callables in AssistantRpc. It
  * extends Think only to host the Telegram messenger, which writes into the
- * chat last used (integrations/telegram). Its own email address files
+ * main chat (integrations/telegram). Its own email address files
  * incoming mail in an inbox (integrations/email).
  *
  * Only the signed-in owner can reach an instance (see http/router.ts).
@@ -98,7 +98,7 @@ export class Assistant extends AssistantFeed implements AssistantRpc {
     return this.telegram.messengers(async () => ({
       target: "subagent",
       agentClass: Chat,
-      name: await this.currentChat()
+      name: await this.chats.main()
     }));
   }
 

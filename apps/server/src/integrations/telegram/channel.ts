@@ -60,7 +60,7 @@ export class TelegramChannel {
 
   /**
    * The messenger Think should run, if a bot is connected. `conversation`
-   * picks the chat each message goes to (the assistant's chat in use).
+   * picks the chat each message goes to (the assistant's main chat).
    */
   messengers(conversation: MessengerConversationResolver): ThinkMessengers {
     const config = this.config;
@@ -173,7 +173,7 @@ export class TelegramChannel {
           env,
           config.token,
           decision.chatId,
-          "Connected ✓ This bot now talks to your assistant — it writes into the chat you last used in the app, with the same memory and reminders."
+          "Connected ✓ This bot now talks to your assistant — it writes into your main chat in the app, with the same memory and reminders."
         );
         return "handled";
       case "reject":

@@ -189,8 +189,8 @@ export function ChatPage({
     setChatId
   );
 
-  // On the first connection, open the chat last used on any device, or
-  // mark the one a notification opened as the chat in use.
+  // On the first connection, open the main chat (or one used a moment ago
+  // on any device), or mark the one a notification opened as the chat in use.
   const askedCurrent = useRef(false);
   const openCurrent = useCallback(() => {
     api(agent)
@@ -248,7 +248,7 @@ export function ChatPage({
     findInChat
   });
 
-  const recent = useRecentChat(agent, connected, chatId);
+  const { recent, mainId } = useRecentChat(agent, connected, chatId);
   const dismissToast = useCallback(() => setToast(null), []);
   const paneHost = useHostChat(agent, host, setChatId, openNewChat, setToast);
   const askForNotifications = useCallback(
@@ -265,6 +265,14 @@ export function ChatPage({
         feedUnseen={feed.unseen}
         signOutLabel={`Sign out ${user.email}`}
         onHistory={() => setHistoryOpen(historyOpen ? false : "list")}
+        onMain={
+          mainId && chatId !== mainId
+            ? () => {
+                openChat(mainId);
+                markInUse(mainId);
+              }
+            : undefined
+        }
         onNewChat={startNewChat}
         onInbox={() => onOpenEmail(null)}
         onFeed={onOpenFeed}
@@ -294,6 +302,7 @@ export function ChatPage({
             host={paneHost}
             settings={settings}
             recent={recent}
+            mainId={mainId}
             onOpenChat={openChat}
             // Only for the chat it was asked in.
             findRequest={findRequest?.chatId === chatId ? findRequest : null}

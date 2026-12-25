@@ -179,6 +179,16 @@ final class ChatSummaryTests: XCTestCase {
         XCTAssertTrue(chats[0].running)
         XCTAssertFalse(chats[1].running)
     }
+
+    func testTheMainChatIsNamedButNotOfferedToContinue() throws {
+        let json = JSONValue.parse(
+            #"{"chats":[{"id":"a","title":"Trip","updatedAt":"2026-10-27T04:41:34.123Z","active":false}],"next":null,"pinned":[{"id":"m","title":"Main chat","updatedAt":"2026-10-28T04:41:34.123Z","active":true,"main":true,"pinned":true}]}"#
+        )
+        let page = try XCTUnwrap(json).decoded(as: ChatPage.self)
+
+        XCTAssertEqual(page.mainChatID, "m")
+        XCTAssertEqual(page.chatToContinue(openID: nil)?.id, "a")
+    }
 }
 
 final class ScheduledTaskTests: XCTestCase {

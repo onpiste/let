@@ -22,7 +22,7 @@ import {
 export type ResearchHost = Agent<Env> & {
   /** The schedule callback that polls a job. */
   checkResearch(id: string): Promise<void>;
-  /** Adds a message to a chat (null: the one in use) without a turn. */
+  /** Adds a message to a chat (null: the main one) without a turn. */
   /** Returns the chat the message went to. */
   postToChat(chatId: string | null, message: UIMessage): Promise<string>;
 };

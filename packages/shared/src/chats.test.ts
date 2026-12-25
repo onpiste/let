@@ -6,6 +6,7 @@ import {
   chatToContinue,
   checkChatTitle,
   editedParts,
+  mainChatId,
   parseChatCursor,
   searchSnippet,
   type ChatSummary
@@ -148,5 +149,14 @@ describe("chatToContinue", () => {
       next: null
     };
     expect(chatToContinue(page, null)).toBeNull();
+  });
+
+  it("skips the main chat, which mainChatId names", () => {
+    const main = { ...chat("main", "2026-11-05T10:00:00.000Z"), main: true };
+    const page = { chats: [chat("a")], pinned: [main], next: null };
+    expect(chatToContinue(page, null)?.id).toBe("a");
+    expect(mainChatId(page)).toBe("main");
+    // A server from before the main chat.
+    expect(mainChatId({ chats: [], next: null })).toBeNull();
   });
 });

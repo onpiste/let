@@ -44,12 +44,18 @@ export interface AssistantRpc {
    * from before paging; new clients use `listChatPage`.
    */
   listChats(): Promise<ChatSummary[]>;
-  /** The chat to open on start: the one last used, or a new empty one. */
+  /**
+   * The chat to open on start: the one last used if that was within the
+   * hour, otherwise the main chat.
+   */
   currentChat(): Promise<string>;
-  /** Creates an empty chat and returns its id, for `chatSocketPath`. */
+  /**
+   * Creates an empty chat, for one subject apart from the main chat, and
+   * returns its id, for `chatSocketPath`.
+   */
   newChat(): Promise<string>;
   /**
-   * Marks a chat as the one in use (Telegram follows it). Returns every
+   * Marks a chat as the one in use (see `currentChat`). Returns every
    * chat, as older iOS builds expect; new clients ignore it.
    */
   openChat(id: string): Promise<ChatSummary[]>;
@@ -61,7 +67,7 @@ export interface AssistantRpc {
   /**
    * Moves a chat to the archive (`archived` true) or back. It keeps its
    * messages; sending in it again brings it back on its own. Archiving the
-   * chat in use makes `currentChat` a new one.
+   * chat in use makes `currentChat` the main one, which can't be archived.
    */
   archiveChat(id: string, archived: boolean): Promise<void>;
   /** Gives a chat the user's own title, which the model then leaves alone. */

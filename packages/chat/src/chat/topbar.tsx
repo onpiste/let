@@ -2,15 +2,16 @@ import type { ReactNode } from "react";
 
 import type { BrowserLinkStatus } from "@cot/shared";
 
-import { Clock, LogOut, Mail, Monitor, Plus } from "../components/icons";
+import { Clock, Home, LogOut, Mail, Monitor, Plus } from "../components/icons";
 import { ThemeToggle } from "../components/theme-toggle";
 import { MainTabs } from "./main-tabs";
 import { shortcutLabel } from "./use-shortcuts";
 
 /**
- * The chat page's top bar: history, connection and (while the extension
- * is linked) the user's browser on the left; the Chat / Feed tabs in the
- * middle (web only: the side panel has no feed); new chat,
+ * The chat page's top bar: history, the way back to the main chat (from
+ * any other), connection and (while the extension is linked) the user's
+ * browser on the left; the Chat / Feed tabs in the middle (web only: the
+ * side panel has no feed); new chat,
  * theme, inbox (and sign-out in the extension) on the right. Scheduled
  * tasks and Settings live in the history drawer. Mirrors the toolbar in
  * `ChatView.swift`.
@@ -22,6 +23,7 @@ export function TopBar({
   feedUnseen,
   signOutLabel,
   onHistory,
+  onMain,
   onNewChat,
   onInbox,
   onFeed,
@@ -34,6 +36,8 @@ export function TopBar({
   feedUnseen: number;
   signOutLabel: string;
   onHistory: () => void;
+  /** Opens the main chat; left out while it is the open one. */
+  onMain?: () => void;
   onNewChat: () => void;
   onInbox: () => void;
   onFeed?: () => void;
@@ -53,6 +57,7 @@ export function TopBar({
     <header className="topbar">
       <div className="flex items-center gap-1">
         {icon(`History (${shortcutLabel("K")})`, <Clock />, onHistory)}
+        {onMain && icon("Main chat", <Home />, onMain)}
         <span
           className={`status ${connected ? "on" : "off"}`}
           title={connected ? "Connected" : "Reconnecting…"}

@@ -38,6 +38,8 @@ export type TurnSetup = {
   webSearch: boolean;
   deepResearch: boolean;
   email: boolean;
+  /** This is the main chat (history.ts `mainId`). */
+  main: boolean;
   mcp: McpToolInfo[];
 };
 
@@ -94,7 +96,7 @@ export class ChatServices extends RpcTarget implements AssistantServices {
    * Called before every turn; `newTurn` is false for continuations,
    * `unattended` true when nobody can run commands (Telegram, a schedule)
    * and `scheduled` true for a task's turn, which leaves the chat in use as
-   * it is (Telegram keeps talking into the user's own chat).
+   * it is.
    */
   async turn(
     newTurn: boolean,
@@ -110,6 +112,7 @@ export class ChatServices extends RpcTarget implements AssistantServices {
     if (newTurn && !scheduled) history.setActive(this.chatId);
     history.setRunning(this.chatId, true);
     const skills = store.listSkills();
+    const main = this.chatId === history.mainId();
     const deepResearch = research.key() !== null;
     const webSearch = deepResearch || keenableEnabled(env);
     await mcp.waitForConnections({ timeout: MCP_WAIT_MS });
@@ -123,12 +126,14 @@ export class ChatServices extends RpcTarget implements AssistantServices {
         emailAddress: this.host.email.address(),
         skills,
         webSearch,
+        main,
         deepResearch
       }),
       skills,
       webSearch,
       deepResearch,
       email: this.host.email.address() !== null,
+      main,
       mcp: mcp.listTools().map((tool) => ({
         serverId: tool.serverId,
         name: tool.name,
