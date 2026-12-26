@@ -2,37 +2,30 @@ import SwiftUI
 
 /// One story: where and when and the headline beside a picture, which keeps
 /// its place while it loads so nothing jumps, then the assistant's summary
-/// across the whole card. A tap opens the page. Mirrors `feed-card.tsx`.
+/// across the whole card. Only the headline and the picture open the page: a
+/// thumb rests on the summary while reading and scrolling. Mirrors
+/// `feed-card.tsx`.
 struct FeedCard: View {
     let item: FeedItem
     let onAsk: () -> Void
     let onLike: () -> Void
     let onHide: () -> Void
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Button {
-                if let url = URL(string: item.url) {
-                    openURL(url)
+            VStack(alignment: .leading, spacing: Space.sm) {
+                HStack(alignment: .top, spacing: Space.md) {
+                    headline
+                    Button(action: open) { FeedPicture(item: item) }
+                        .buttonStyle(.plain)
+                        // The headline is the same link.
+                        .accessibilityHidden(true)
                 }
-            } label: {
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    HStack(alignment: .top, spacing: Space.md) {
-                        headline
-                        FeedPicture(item: item)
-                    }
-                    // Softer than the headline, so headlines can be scanned.
-                    Text(item.summary)
-                        .font(.subheadline)
-                        .foregroundStyle(Color.primary.opacity(0.8))
-                }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+                // Softer than the headline, so headlines can be scanned.
+                Text(item.summary)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.primary.opacity(0.8))
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isLink)
             footer
         }
         .feedCard()
@@ -43,13 +36,24 @@ struct FeedCard: View {
         }
     }
 
+    private func open() {
+        InAppBrowser.open(item.url)
+    }
+
     private var headline: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             Text(item.byline)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-            Text(item.title).font(.headline)
+            Button(action: open) {
+                Text(item.title)
+                    .font(.headline)
+                    .multilineTextAlignment(.leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isLink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -124,7 +128,8 @@ private struct FeedPicture: View {
         .frame(width: 80, height: 80)
         .background(Color(.systemGray6))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .accessibilityHidden(true)
+        // The clip hides a wide picture's overflow but leaves it tappable.
+        .contentShape(Rectangle())
         .task(id: item.id) {
             if item.image == nil {
                 preview = await LinkPreviewLoader.shared.preview(for: item.url)?.image
