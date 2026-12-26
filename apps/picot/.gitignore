@@ -16,6 +16,8 @@ extensions/dist/
 
 # Embedded pi binary tree (produced by scripts/fetch-pi-binary.js)
 src-tauri/resources/pi/
+# Cot link sidecar (produced by scripts/build-cot-link.js)
+src-tauri/resources/cot-link/
 .cache/pi-binaries/
 .cache/terminal-fonts/
 .cache/cjk-fonts/

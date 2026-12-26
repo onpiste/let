@@ -73,7 +73,12 @@ while IFS= read -r -d '' f; do
         codesign --force --options runtime --timestamp --sign "$IDENTITY" "$f"
         signed_any=1
     fi
-done < <(find "$PI_DIR" -type f -print0)
+done < <(
+    # The Cot link sidecar (scripts/build-cot-link.js) is a bun-compiled
+    # Mach-O like pi, so it needs the same signature.
+    COT_LINK_DIR="$PROJECT_ROOT/src-tauri/resources/cot-link"
+    find "$PI_DIR" $( [ -d "$COT_LINK_DIR" ] && printf '%s' "$COT_LINK_DIR" ) -type f -print0
+)
 
 if [ "$signed_any" = "0" ]; then
     echo "[sign-pi-resources] WARN: no Mach-O binaries found under $PI_DIR"

@@ -344,6 +344,22 @@ impl HostServer {
                 post(deny_device_request),
             )
             .route("/v2/remote-access", get(remote_access))
+            .route("/v2/cot-link", get(cot_link_state))
+            .route("/v2/cot-link/{method}", post(cot_link_command))
+            .route("/v2/remote-control/overview", get(remote_overview))
+            .route("/v2/remote-control/tasks", post(remote_start_task))
+            .route(
+                "/v2/remote-control/sessions/{instance_id}",
+                get(remote_read_session),
+            )
+            .route(
+                "/v2/remote-control/sessions/{instance_id}/message",
+                post(remote_message_session),
+            )
+            .route(
+                "/v2/remote-control/sessions/{instance_id}/abort",
+                post(remote_abort_session),
+            )
             .route(
                 "/api/files/content",
                 get(read_file_content).put(write_file_content),
@@ -606,6 +622,289 @@ async fn remote_access(
     let b64 = base64::engine::general_purpose::STANDARD.encode(svg_str.as_bytes());
     let data_url = format!("data:image/svg+xml;base64,{b64}");
     Ok(Json(json!({ "dataUrl": data_url, "url": url })))
+}
+
+/// The Cot link's state for Settings → Cot. Desktop window only: a paired
+/// phone must not see or change what this computer exposes to Cot.
+async fn cot_link_state(
+    State(state): State<Arc<HostState>>,
+    peer: ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    uri: Uri,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    if !trusted_loopback_request(peer, &headers, &uri) {
+        return Err(api_error(StatusCode::FORBIDDEN, "loopback_required"));
+    }
+    let link = cot_link_handle(&state)?;
+    Ok(Json(link.state()))
+}
+
+/// Relays one Settings → Cot command (sign in, folders, …) to the sidecar.
+async fn cot_link_command(
+    State(state): State<Arc<HostState>>,
+    peer: ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    uri: Uri,
+    axum::extract::Path(method): axum::extract::Path<String>,
+    body: Option<Json<Value>>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    if !trusted_loopback_request(peer, &headers, &uri) {
+        return Err(api_error(StatusCode::FORBIDDEN, "loopback_required"));
+    }
+    if !crate::cot_link::ALLOWED_METHODS.contains(&method.as_str()) {
+        return Err(api_error(StatusCode::NOT_FOUND, "unknown_command"));
+    }
+    let link = cot_link_handle(&state)?;
+    let params = body.map(|Json(value)| value).unwrap_or(Value::Null);
+    match link.call(&method, params).await {
+        Ok(result) => Ok(Json(json!({ "result": result, "state": link.state() }))),
+        Err(message) => Err(api_error_with_detail(
+            StatusCode::BAD_REQUEST,
+            "cot_link_failed",
+            &message,
+        )),
+    }
+}
+
+// ── Remote control (Cot → Picot) ─────────────────────────────────────────
+// Called by the Cot link sidecar's picot_* tools; see remote_control.rs for
+// the security boundary.
+
+type ApiError = (StatusCode, Json<Value>);
+
+const REMOTE_RPC_TIMEOUT: Duration = Duration::from_secs(15);
+/// A fresh pi runtime takes a few seconds before it accepts a prompt.
+const REMOTE_START_WAIT: Duration = Duration::from_secs(45);
+
+fn remote_control_app(
+    state: &HostState,
+    peer: ConnectInfo<std::net::SocketAddr>,
+    headers: &HeaderMap,
+    uri: &Uri,
+) -> Result<tauri::AppHandle, ApiError> {
+    use tauri::Manager as _;
+    if !trusted_loopback_request(peer, headers, uri) {
+        return Err(api_error(StatusCode::FORBIDDEN, "loopback_required"));
+    }
+    let app = state.app_handle.clone().ok_or_else(|| {
+        api_error(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "remote_control_unavailable",
+        )
+    })?;
+    let allowed = app
+        .try_state::<crate::remote_control::RemoteControlToken>()
+        .is_some_and(|token| token.accepts(headers));
+    if !allowed {
+        return Err(api_error(
+            StatusCode::UNAUTHORIZED,
+            "remote_control_token_required",
+        ));
+    }
+    Ok(app)
+}
+
+fn live_target(state: &HostState, instance_id: &str) -> Result<RuntimeTarget, ApiError> {
+    state
+        .runtimes
+        .statuses()
+        .map_err(|message| {
+            api_error_with_detail(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "runtime_unavailable",
+                &message,
+            )
+        })?
+        .into_iter()
+        .find(|status| status.target.instance_id == instance_id)
+        .map(|status| status.target)
+        .ok_or_else(|| api_error(StatusCode::NOT_FOUND, "session_not_running"))
+}
+
+async fn remote_rpc(
+    state: &HostState,
+    target: &RuntimeTarget,
+    command: Value,
+) -> Result<Value, ApiError> {
+    let key = uuid::Uuid::new_v4().to_string();
+    state
+        .runtimes
+        .request(target, command, Some(&key), REMOTE_RPC_TIMEOUT)
+        .await
+        .map_err(|message| {
+            api_error_with_detail(StatusCode::BAD_GATEWAY, "runtime_request_failed", &message)
+        })
+}
+
+async fn remote_overview(
+    State(state): State<Arc<HostState>>,
+    peer: ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    uri: Uri,
+) -> Result<Json<Value>, ApiError> {
+    remote_control_app(&state, peer, &headers, &uri)?;
+    let statuses = state.runtimes.statuses().unwrap_or_default();
+    let mut live = Vec::new();
+    for status in statuses {
+        let target = status.target;
+        let info = remote_rpc(&state, &target, json!({ "type": "get_state" }))
+            .await
+            .ok()
+            .and_then(|response| response.get("data").cloned())
+            .unwrap_or(Value::Null);
+        live.push(json!({
+            "instanceId": target.instance_id,
+            "sessionId": target.session_id,
+            "projectPath": state.data.workspace_root_path(&target.workspace_id).ok(),
+            "state": status.state,
+            "isStreaming": info.get("isStreaming"),
+            "name": info.get("sessionName"),
+            "messageCount": info.get("messageCount"),
+        }));
+    }
+    let mut seen = std::collections::HashSet::new();
+    let projects: Vec<Value> = state
+        .data
+        .list_launcher_sessions()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|session| seen.insert(session.project_path.clone()))
+        .take(20)
+        .map(|session| {
+            json!({
+                "path": session.project_path,
+                "name": session.project_name,
+                "lastActiveMs": session.activity_at_ms as u64,
+            })
+        })
+        .collect();
+    Ok(Json(json!({ "live": live, "projects": projects })))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RemoteTaskRequest {
+    project_path: String,
+    prompt: String,
+}
+
+async fn remote_start_task(
+    State(state): State<Arc<HostState>>,
+    peer: ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    uri: Uri,
+    Json(body): Json<RemoteTaskRequest>,
+) -> Result<Json<Value>, ApiError> {
+    let app = remote_control_app(&state, peer, &headers, &uri)?;
+    let cwd = PathBuf::from(&body.project_path);
+    if !cwd.is_dir() || body.prompt.trim().is_empty() {
+        return Err(api_error(StatusCode::BAD_REQUEST, "invalid_task"));
+    }
+    let target = crate::open_remote_task_session(&app, &cwd).map_err(|message| {
+        api_error_with_detail(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "session_open_failed",
+            &message,
+        )
+    })?;
+    // The runtime is still starting: retry the prompt until it is accepted.
+    let started = std::time::Instant::now();
+    let command = crate::remote_control::message_command(&body.prompt, false);
+    loop {
+        match remote_rpc(&state, &target, command.clone()).await {
+            Ok(_) => break,
+            Err(error) if started.elapsed() >= REMOTE_START_WAIT => return Err(error),
+            Err(_) => tokio::time::sleep(Duration::from_millis(500)).await,
+        }
+    }
+    Ok(Json(json!({
+        "instanceId": target.instance_id,
+        "sessionId": target.session_id,
+        "projectPath": body.project_path,
+    })))
+}
+
+#[derive(Deserialize)]
+struct RemoteReadQuery {
+    limit: Option<usize>,
+}
+
+async fn remote_read_session(
+    State(state): State<Arc<HostState>>,
+    peer: ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    uri: Uri,
+    axum::extract::Path(instance_id): axum::extract::Path<String>,
+    Query(query): Query<RemoteReadQuery>,
+) -> Result<Json<Value>, ApiError> {
+    remote_control_app(&state, peer, &headers, &uri)?;
+    let target = live_target(&state, &instance_id)?;
+    let info = remote_rpc(&state, &target, json!({ "type": "get_state" })).await?;
+    let messages = remote_rpc(&state, &target, json!({ "type": "get_messages" })).await?;
+    let limit = query
+        .limit
+        .unwrap_or(crate::remote_control::DEFAULT_MESSAGES);
+    Ok(Json(json!({
+        "instanceId": target.instance_id,
+        "projectPath": state.data.workspace_root_path(&target.workspace_id).ok(),
+        "isStreaming": info.pointer("/data/isStreaming"),
+        "name": info.pointer("/data/sessionName"),
+        "messageCount": info.pointer("/data/messageCount"),
+        "messages": crate::remote_control::recent_messages(&messages, limit),
+    })))
+}
+
+#[derive(Deserialize)]
+struct RemoteMessageRequest {
+    message: String,
+}
+
+async fn remote_message_session(
+    State(state): State<Arc<HostState>>,
+    peer: ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    uri: Uri,
+    axum::extract::Path(instance_id): axum::extract::Path<String>,
+    Json(body): Json<RemoteMessageRequest>,
+) -> Result<Json<Value>, ApiError> {
+    remote_control_app(&state, peer, &headers, &uri)?;
+    if body.message.trim().is_empty() {
+        return Err(api_error(StatusCode::BAD_REQUEST, "empty_message"));
+    }
+    let target = live_target(&state, &instance_id)?;
+    let streaming = remote_rpc(&state, &target, json!({ "type": "get_state" }))
+        .await?
+        .pointer("/data/isStreaming")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let command = crate::remote_control::message_command(&body.message, streaming);
+    remote_rpc(&state, &target, command).await?;
+    Ok(Json(json!({ "queued": streaming })))
+}
+
+async fn remote_abort_session(
+    State(state): State<Arc<HostState>>,
+    peer: ConnectInfo<std::net::SocketAddr>,
+    headers: HeaderMap,
+    uri: Uri,
+    axum::extract::Path(instance_id): axum::extract::Path<String>,
+) -> Result<Json<Value>, ApiError> {
+    remote_control_app(&state, peer, &headers, &uri)?;
+    let target = live_target(&state, &instance_id)?;
+    remote_rpc(&state, &target, json!({ "type": "abort" })).await?;
+    Ok(Json(json!({ "aborted": true })))
+}
+
+fn cot_link_handle(
+    state: &HostState,
+) -> Result<crate::cot_link::CotLink, (StatusCode, Json<Value>)> {
+    use tauri::Manager as _;
+    state
+        .app_handle
+        .as_ref()
+        .and_then(|app| app.try_state::<crate::cot_link::CotLink>())
+        .map(|link| link.inner().clone())
+        .ok_or_else(|| api_error(StatusCode::SERVICE_UNAVAILABLE, "cot_link_unavailable"))
 }
 
 #[derive(Deserialize)]
