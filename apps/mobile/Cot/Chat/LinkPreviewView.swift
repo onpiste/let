@@ -40,7 +40,6 @@ private struct LinkPreviewLoaderView: View {
 /// One card (`.link-card` in chat.css): up to 320 pt wide, 14 pt corners.
 private struct LinkPreviewCard: View {
     let preview: LinkPreview
-    @Environment(\.openURL) private var openURL
     /// A picture that fails to load is dropped, as on the web.
     @State private var imageFailed = false
 
@@ -51,9 +50,7 @@ private struct LinkPreviewCard: View {
 
     var body: some View {
         Button {
-            if let url = URL(string: preview.url) {
-                openURL(url)
-            }
+            InAppBrowser.open(preview.url)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 if let image = preview.image.flatMap(URL.init(string:)), !imageFailed {

@@ -1,30 +1,24 @@
 import SwiftUI
 
 /// One story: where and when, the headline, the assistant's summary and a
-/// picture, which keeps its place while it loads so nothing jumps. A tap
-/// opens the page. Mirrors `feed-card.tsx`.
+/// picture, which keeps its place while it loads so nothing jumps. Only the
+/// headline and the picture open the page: a thumb rests on the summary while
+/// reading and scrolling. Mirrors `feed-card.tsx`.
 struct FeedCard: View {
     let item: FeedItem
     let onAsk: () -> Void
     let onLike: () -> Void
     let onHide: () -> Void
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Button {
-                if let url = URL(string: item.url) {
-                    openURL(url)
-                }
-            } label: {
-                HStack(alignment: .top, spacing: Space.md) {
-                    text
-                    FeedPicture(item: item)
-                }
-                .contentShape(Rectangle())
+            HStack(alignment: .top, spacing: Space.md) {
+                text
+                Button(action: open) { FeedPicture(item: item) }
+                    .buttonStyle(.plain)
+                    // The headline is the same link.
+                    .accessibilityHidden(true)
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isLink)
             footer
         }
         .feedCard()
@@ -35,13 +29,23 @@ struct FeedCard: View {
         }
     }
 
+    private func open() {
+        InAppBrowser.open(item.url)
+    }
+
     private var text: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             Text(item.byline)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-            Text(item.title).font(.headline)
+            Button(action: open) {
+                Text(item.title)
+                    .font(.headline)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isLink)
             Text(item.summary)
                 .font(.subheadline)
                 .padding(.top, Space.xs)
@@ -93,7 +97,8 @@ private struct FeedPicture: View {
         .frame(width: 96, height: 96)
         .background(Color(.systemGray6))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .accessibilityHidden(true)
+        // The clip hides a wide picture's overflow but leaves it tappable.
+        .contentShape(Rectangle())
         .task(id: item.id) {
             if item.image == nil {
                 preview = await LinkPreviewLoader.shared.preview(for: item.url)?.image

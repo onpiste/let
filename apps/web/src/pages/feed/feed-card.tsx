@@ -9,7 +9,8 @@ import { timeAgo } from "../../lib/time-ago";
 /**
  * One story: where and when, the headline, the assistant's summary and a
  * picture, which keeps its place while it loads so nothing jumps. The
- * headline opens the page. Mirrors `FeedCard.swift`.
+ * headline and the picture open the page; the summary is only for reading.
+ * Mirrors `FeedCard.swift`.
  */
 export function FeedCard({
   item,
@@ -36,7 +37,7 @@ export function FeedCard({
           <p className="feed-summary">{item.summary}</p>
         </div>
         {item.image ? (
-          <Picture src={item.image} />
+          <Picture url={item.url} src={item.image} />
         ) : (
           <PreviewPicture url={item.url} />
         )}
@@ -73,13 +74,21 @@ export function FeedCard({
 /** The page's own picture, for stories the search gave none. */
 function PreviewPicture({ url }: { url: string }) {
   const preview = useLinkPreview(url);
-  return <Picture src={preview?.image} />;
+  return <Picture url={url} src={preview?.image} />;
 }
 
-function Picture({ src }: { src: string | undefined }) {
+function Picture({ url, src }: { url: string; src: string | undefined }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className="feed-picture">
+    // The headline is the same link, so keyboards and screen readers skip this.
+    <a
+      className="feed-picture"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-hidden="true"
+      tabIndex={-1}
+    >
       {src && !failed ? (
         <img
           src={src}
@@ -91,6 +100,6 @@ function Picture({ src }: { src: string | undefined }) {
       ) : (
         <Newspaper size={18} />
       )}
-    </div>
+    </a>
   );
 }
