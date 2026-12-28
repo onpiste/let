@@ -1,7 +1,7 @@
 {
-  "name": "@cot/extension-background",
+  "name": "@runlet/extension-background",
   "version": "1.1.7",
-  "description": "The Cot extension's service worker: the Cot link and page reading",
+  "description": "The Runlet extension's service worker: the Runlet link and page reading",
   "type": "module",
   "scripts": {
     "build": "vite build",
@@ -10,17 +10,17 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@cot/extension-logger": "workspace:*",
-    "@cot/extension-storage": "workspace:*",
-    "@cot/shared": "workspace:*",
+    "@runlet/extension-logger": "workspace:*",
+    "@runlet/extension-storage": "workspace:*",
+    "@runlet/shared": "workspace:*",
     "puppeteer-core": "^24.29.0",
     "webextension-polyfill": "^0.12.0"
   },
   "devDependencies": {
-    "@cot/extension-hmr": "workspace:*",
-    "@cot/extension-vite-config": "workspace:*",
-    "@cot/tsconfig": "workspace:*",
     "@laynezh/vite-plugin-lib-assets": "^0.6.1",
+    "@runlet/extension-hmr": "workspace:*",
+    "@runlet/extension-vite-config": "workspace:*",
+    "@runlet/tsconfig": "workspace:*",
     "@vitest/coverage-v8": "^2.0.5",
     "cross-env": "^7.0.3",
     "deepmerge": "^4.3.1",

@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 
 import { defineConfig } from "vitest/config";
 
-import { cotUrl } from "@cot/extension-vite-config/lib/env.mjs";
+import { runletUrl } from "@runlet/extension-vite-config/lib/env.mjs";
 
 export default defineConfig({
   // Same alias as vite.config.ts, so tests import modules the way the
@@ -13,20 +13,20 @@ export default defineConfig({
     alias: [
       { find: "@src", replacement: resolve(__dirname, "src") },
       {
-        find: /^@cot\/extension-storage$/,
+        find: /^@runlet\/extension-storage$/,
         replacement: resolve(__dirname, "../packages/storage/lib/index.ts")
       },
       {
-        find: /^@cot\/extension-shared$/,
+        find: /^@runlet\/extension-shared$/,
         replacement: resolve(__dirname, "../packages/shared/index.ts")
       },
       {
-        find: /^@cot\/extension-i18n$/,
+        find: /^@runlet\/extension-i18n$/,
         replacement: resolve(__dirname, "../packages/i18n/index.ts")
       }
     ]
   },
-  define: { __COT_URL__: JSON.stringify(cotUrl) },
+  define: { __RUNLET_URL__: JSON.stringify(runletUrl) },
   test: {
     coverage: {
       provider: "v8",

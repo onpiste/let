@@ -1,6 +1,6 @@
 import type { Agent } from "agents";
 
-import type { EmailDraft } from "@cot/shared";
+import type { EmailDraft } from "@runlet/shared";
 
 /** The mail the assistant has sent for its owner, in its own SQLite. */
 export class Outbox {

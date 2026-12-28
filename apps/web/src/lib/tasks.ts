@@ -1,4 +1,4 @@
-import { cronRepeat, type ScheduledTask } from "@cot/shared";
+import { cronRepeat, type ScheduledTask } from "@runlet/shared";
 
 // Mirrors `ScheduledTask.swift`: the same groups and the same words.
 

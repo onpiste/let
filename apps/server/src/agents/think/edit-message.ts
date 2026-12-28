@@ -1,6 +1,6 @@
 import type { UIMessage } from "ai";
 
-import { checkKeptFiles, editedParts, messageReplyTo } from "@cot/shared";
+import { checkKeptFiles, editedParts, messageReplyTo } from "@runlet/shared";
 
 /**
  * Where an edit of the user message `messageId` goes, and what it says.

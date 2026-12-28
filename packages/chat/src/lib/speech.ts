@@ -1,4 +1,4 @@
-import { speakableText } from "@cot/shared";
+import { speakableText } from "@runlet/shared";
 
 /**
  * Reads replies aloud with the browser's own voices (no server, no key).

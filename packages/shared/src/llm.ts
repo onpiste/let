@@ -1,7 +1,7 @@
 /**
  * An OpenAI-compatible Chat Completions endpoint that runs on the signed-in
  * user's own model (Settings → Model), so clients that already speak the
- * OpenAI API, such as the browser extension, can use Cot as their LLM.
+ * OpenAI API, such as the browser extension, can use Runlet as their LLM.
  *
  * Point an OpenAI SDK's `baseURL` at `LLM_BASE_PATH` on the deployment and
  * pass the bearer token from `AUTH_ROUTES.token` as its API key. The

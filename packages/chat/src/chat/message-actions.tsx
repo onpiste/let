@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-import type { ChatModel, MessageVersion } from "@cot/shared";
+import type { ChatModel, MessageVersion } from "@runlet/shared";
 
 import {
   Check,

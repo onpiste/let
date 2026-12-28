@@ -1,25 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { ChatPage } from "@cot/chat/chat/chat-page";
-import { ThemeToggle } from "@cot/chat/components/theme-toggle";
-import { greeting } from "@cot/chat/lib/greeting";
-import type { ChatHost } from "@cot/chat/lib/host";
-import { API_URL, extensionAuthStore } from "@cot/extension-storage";
-import { inboxPath, type User } from "@cot/shared";
+import { ChatPage } from "@runlet/chat/chat/chat-page";
+import { ThemeToggle } from "@runlet/chat/components/theme-toggle";
+import { greeting } from "@runlet/chat/lib/greeting";
+import type { ChatHost } from "@runlet/chat/lib/host";
+import { API_URL, extensionAuthStore } from "@runlet/extension-storage";
+import { inboxPath, type User } from "@runlet/shared";
 
 import { slashCommands } from "./commands";
-import { fetchCotUser } from "./cot-connection";
 import { PageBar } from "./page-bar";
+import { fetchRunletUser } from "./runlet-connection";
 import { useAutoSummary } from "./use-auto-summary";
 import { usePageAsk } from "./use-page-ask";
 
-function openInCot(path: string) {
+function openInRunlet(path: string) {
   void chrome.tabs.create({ url: `${API_URL}${path}` });
 }
 
 /**
- * The side panel is Cot's own chat (@cot/chat), the same conversations as
- * on web and iOS. Settings, tasks and the inbox open in Cot's web app.
+ * The side panel is Runlet's own chat (@runlet/chat), the same conversations as
+ * on web and iOS. Settings, tasks and the inbox open in Runlet's web app.
  * Mirrors apps/web/src/app.tsx and pages/sign-in-page.tsx.
  */
 export function App() {
@@ -30,7 +30,7 @@ export function App() {
   const ask = usePageAsk();
   useAutoSummary(Boolean(user), ask.showPage);
   // The panel sits next to a page: onpiste's Ask mode, summary and
-  // snippets, answered by Cot from the page's text (use-page-ask.ts).
+  // snippets, answered by Runlet from the page's text (use-page-ask.ts).
   const host = useMemo<ChatHost>(
     () => ({
       commands: slashCommands(ask),
@@ -48,7 +48,7 @@ export function App() {
   );
 
   const refresh = useCallback(() => {
-    fetchCotUser()
+    fetchRunletUser()
       .then((u) => {
         setUser(u);
         setError(null);
@@ -83,7 +83,7 @@ export function App() {
     return (
       <div className="app">
         <header className="topbar">
-          <strong>Cot</strong>
+          <strong>Runlet</strong>
           <ThemeToggle />
         </header>
         <main className="scroll">
@@ -91,8 +91,8 @@ export function App() {
             <div className="hero">
               <h1 className="hero-title">{greeting()}</h1>
               <p className="hero-sub">
-                I'm Cot, your personal assistant. Sign in to chat here and let
-                me use this browser.
+                I'm Runlet, your personal assistant. Sign in to chat here and
+                let me use this browser.
               </p>
               {error && <p className="hero-sub">{error}</p>}
               <button
@@ -116,9 +116,9 @@ export function App() {
       host={host}
       onSignOut={() => void signOut()}
       onAuthCheck={refresh}
-      onOpenSettings={() => openInCot("/settings")}
-      onOpenTasks={() => openInCot("/tasks")}
-      onOpenEmail={(id) => openInCot(inboxPath(id ?? undefined))}
+      onOpenSettings={() => openInRunlet("/settings")}
+      onOpenTasks={() => openInRunlet("/tasks")}
+      onOpenEmail={(id) => openInRunlet(inboxPath(id ?? undefined))}
     />
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { ResearchJob } from "@cot/shared";
+import type { ResearchJob } from "@runlet/shared";
 
 function elapsed(startedAt: number, now: number) {
   const minutes = Math.max(0, Math.floor((now - startedAt) / 60_000));

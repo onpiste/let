@@ -1,4 +1,4 @@
-import type { ReplyQuote } from "@cot/shared";
+import type { ReplyQuote } from "@runlet/shared";
 
 import { Reply, X } from "../components/icons";
 
@@ -20,7 +20,7 @@ export function QuotedMessage({ quote }: { quote: ReplyQuote }) {
     <div className="reply-quote-wrap">
       <span className="reply-quote-label">
         <Reply size={16} />
-        {quote.role === "assistant" ? "You replied to Cot" : "You replied"}
+        {quote.role === "assistant" ? "You replied to Runlet" : "You replied"}
       </span>
       <button
         type="button"
@@ -49,7 +49,9 @@ export function ReplyPreview({
     <div className="reply-preview">
       <div className="reply-preview-body">
         <span className="reply-preview-label">
-          {quote.role === "assistant" ? "Replying to Cot" : "Replying to you"}
+          {quote.role === "assistant"
+            ? "Replying to Runlet"
+            : "Replying to you"}
         </span>
         <span className="reply-preview-text">{quote.text}</span>
       </div>

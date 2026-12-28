@@ -5,7 +5,7 @@ import {
   type EmailDetail,
   type InboxPage,
   type ServerEvent
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import type { Inbox } from "./inbox";
 
@@ -18,7 +18,7 @@ function checkCount(value: unknown, name: string): number {
 }
 
 /**
- * The message "Ask Cot" starts a chat with. It names the email by id only:
+ * The message "Ask Runlet" starts a chat with. It names the email by id only:
  * the subject and sender are written by someone else, and a user message is
  * the one place the model would take them as the owner's words. The model
  * reads the mail with `readEmail`, which fences the content as untrusted.

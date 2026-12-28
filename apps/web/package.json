@@ -1,5 +1,5 @@
 {
-  "name": "@cot/web",
+  "name": "@runlet/web",
   "version": "0.0.0",
   "private": true,
   "description": "React web client; its Vite build also bundles and deploys the server Worker",
@@ -13,8 +13,8 @@
     "typecheck": "tsc -p . && tsc -p tsconfig.node.json"
   },
   "dependencies": {
-    "@cot/chat": "workspace:*",
-    "@cot/shared": "workspace:*",
+    "@runlet/chat": "workspace:*",
+    "@runlet/shared": "workspace:*",
     "agents": "^0.30.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
@@ -22,9 +22,9 @@
   "devDependencies": {
     "@babel/plugin-proposal-decorators": "^8.0.2",
     "@cloudflare/vite-plugin": "^1.65.0",
-    "@cot/server": "workspace:*",
-    "@cot/tsconfig": "workspace:*",
     "@rolldown/plugin-babel": "^0.2.3",
+    "@runlet/server": "workspace:*",
+    "@runlet/tsconfig": "workspace:*",
     "@tailwindcss/vite": "^4.3.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

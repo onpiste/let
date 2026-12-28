@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import type { AssistantRpc, ResearchJob, ServerEvent } from "@cot/shared";
+import type { AssistantRpc, ResearchJob, ServerEvent } from "@runlet/shared";
 
 /**
  * The Deep Research runs still going. `load` runs on every (re)connect,

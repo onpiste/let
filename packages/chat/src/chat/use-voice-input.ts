@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { MAX_AUDIO_BYTES } from "@cot/shared";
+import { MAX_AUDIO_BYTES } from "@runlet/shared";
 
 import { errorText } from "../lib/errors";
 import { transcribe } from "../lib/transcribe";

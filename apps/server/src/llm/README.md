@@ -1,7 +1,7 @@
 # LLM route
 
 An OpenAI-compatible Chat Completions endpoint
-(`LLM_CHAT_COMPLETIONS_ROUTE` in `@cot/shared`) that runs on the signed-in
+(`LLM_CHAT_COMPLETIONS_ROUTE` in `@runlet/shared`) that runs on the signed-in
 user's own model, the one chosen in Settings → Model. Clients that already
 speak the OpenAI API point their SDK at it instead of at a provider. The
 browser extension (`apps/extension`) does this for page summaries, chat,

@@ -1,34 +1,34 @@
-# Cot for iOS (`apps/mobile`)
+# Runlet for iOS (`apps/mobile`)
 
 A native SwiftUI client for the same assistant the web app talks to. It speaks
 the server's own protocols (HTTP auth, the Agents SDK WebSocket) directly, so
 there is no WebView: native text, keyboard, haptics and system sign-in.
 
-| Feature                                                                                                                                                                                                                                             | Where                                                                                                                       |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Google sign-in (system sheet, PKCE, bearer token)                                                                                                                                                                                                   | `Cot/Core/AuthModel.swift`                                                                                                  |
-| Reconnecting agent WebSocket + `AssistantRpc` calls                                                                                                                                                                                                 | `Cot/Core/AgentSocket.swift`                                                                                                |
-| Chat: streaming, reasoning, tools, approvals                                                                                                                                                                                                        | `Cot/Chat/` (`ChatStore`, `ChunkReducer`, views)                                                                            |
-| Attach files, photos or a camera shot (text inline, images/PDF)                                                                                                                                                                                     | `Cot/Chat/Attachment.swift`, `ComposerView.swift`, `CameraPicker.swift`                                                     |
-| Voice input: record, transcribe on the Worker, fill the box                                                                                                                                                                                         | `Cot/Chat/VoiceRecorder.swift`, `VoiceBarView.swift`, `Core/Transcription.swift`                                            |
-| Copy and share a message (buttons, long-press menu); Select Text for part of one                                                                                                                                                                    | `Cot/Chat/MessageRow.swift`                                                                                                 |
-| Message tools: copy, share, edit text and attachments, versions (‹ 2/3 ›), read aloud; regenerate any reply (hold: another model), Continue a cut-off reply, Retry a failed one, Esc stops                                                          | `Cot/Chat/MessageRow.swift`, `MessageActionsView.swift`, `VersionNavView.swift`, `Speech.swift`, `ChatStore+Messages.swift` |
-| Find in chat (⌘F, or from a history search), per-chat drafts, paste image and drop files                                                                                                                                                            | `Cot/Chat/FindBarView.swift`, `ChatFind.swift`, `DraftStore.swift`                                                          |
-| Reply to a message (long-press menu, reply button): quoted above the box and the bubble, sent to the model as context                                                                                                                               | `Cot/Chat/ReplyQuote.swift`, `MessageRow.swift`                                                                             |
-| Message queue: send while the assistant replies; what waits goes out together for one reply, at once if the assistant had said nothing yet, else after the tools it is running                                                                      | `Cot/Chat/QueuedView.swift`, `ChatStore` queue                                                                              |
-| Scheduled tasks: list by day, pause, resume, delete, edit                                                                                                                                                                                           | `Cot/Chat/TasksView.swift`, `TaskRow.swift`, `ChatStore+Tasks.swift`                                                        |
-| Main chat: opens on launch, leads the history list, house button back from any other chat                                                                                                                                                           | `Cot/Chat/ChatStore+History.swift`, `ChatView.swift` toolbar                                                                |
-| Chat history: side drawer (swipe from the left), keyword search (tap the magnifier or pull the list down), open, pin, rename, archive, export, delete with undo, Select for several, new chat; switching never stops a running reply ("Answering…") | `Cot/Chat/HistoryView.swift`, `HistoryModel.swift`, `HistoryRowView.swift`, `HistoryHeader.swift`, `ChatExport.swift`       |
-| Account data: export all chats as Markdown, download as JSON, delete account                                                                                                                                                                        | `Cot/Settings/AccountSection.swift`                                                                                         |
-| Code blocks with language and a copy button                                                                                                                                                                                                         | `Cot/Chat/CodeBlockView.swift`                                                                                              |
-| Persona: avatar (emoji or letters), name and reply style; the new-chat screen shows them and offers to continue the last chat                                                                                                                       | `Cot/Settings/AssistantSection.swift`, `Cot/Chat/EmptyStateView.swift`                                                      |
-| Settings: model and keys, skills, knowledge base (upload, status, delete, retry), apps, connectors, Telegram, email                                                                                                                                 | `Cot/Settings/`                                                                                                             |
-| Reminder and mail notices                                                                                                                                                                                                                           | in-app banner; APNs push (`Cot/Core/Push.swift`), else a local notification                                                 |
-| Inbox: list, archive, read an email, mark all read, "Ask Cot"; unread badge; tapping a mail banner or push opens the email                                                                                                                          | `Cot/Chat/InboxView.swift`, `EmailView.swift`, `ChatStore+Inbox.swift`                                                      |
-| Feed tab: stories the assistant explores for you, more like this, not interested, "Ask Cot", refresh; a dot for new stories                                                                                                                         | `Cot/Feed/`                                                                                                                 |
-| Share to Cot from any app's share sheet (text, links, photos, PDFs, text files), with a question; sent as a new chat                                                                                                                                | `Share/ShareViewController.swift`, `Cot/Core/SharedInbox.swift`, `Cot/Chat/ChatStore+Share.swift`                           |
+| Feature                                                                                                                                                                                                                                             | Where                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Google sign-in (system sheet, PKCE, bearer token)                                                                                                                                                                                                   | `Runlet/Core/AuthModel.swift`                                                                                                  |
+| Reconnecting agent WebSocket + `AssistantRpc` calls                                                                                                                                                                                                 | `Runlet/Core/AgentSocket.swift`                                                                                                |
+| Chat: streaming, reasoning, tools, approvals                                                                                                                                                                                                        | `Runlet/Chat/` (`ChatStore`, `ChunkReducer`, views)                                                                            |
+| Attach files, photos or a camera shot (text inline, images/PDF)                                                                                                                                                                                     | `Runlet/Chat/Attachment.swift`, `ComposerView.swift`, `CameraPicker.swift`                                                     |
+| Voice input: record, transcribe on the Worker, fill the box                                                                                                                                                                                         | `Runlet/Chat/VoiceRecorder.swift`, `VoiceBarView.swift`, `Core/Transcription.swift`                                            |
+| Copy and share a message (buttons, long-press menu); Select Text for part of one                                                                                                                                                                    | `Runlet/Chat/MessageRow.swift`                                                                                                 |
+| Message tools: copy, share, edit text and attachments, versions (‹ 2/3 ›), read aloud; regenerate any reply (hold: another model), Continue a cut-off reply, Retry a failed one, Esc stops                                                          | `Runlet/Chat/MessageRow.swift`, `MessageActionsView.swift`, `VersionNavView.swift`, `Speech.swift`, `ChatStore+Messages.swift` |
+| Find in chat (⌘F, or from a history search), per-chat drafts, paste image and drop files                                                                                                                                                            | `Runlet/Chat/FindBarView.swift`, `ChatFind.swift`, `DraftStore.swift`                                                          |
+| Reply to a message (long-press menu, reply button): quoted above the box and the bubble, sent to the model as context                                                                                                                               | `Runlet/Chat/ReplyQuote.swift`, `MessageRow.swift`                                                                             |
+| Message queue: send while the assistant replies; what waits goes out together for one reply, at once if the assistant had said nothing yet, else after the tools it is running                                                                      | `Runlet/Chat/QueuedView.swift`, `ChatStore` queue                                                                              |
+| Scheduled tasks: list by day, pause, resume, delete, edit                                                                                                                                                                                           | `Runlet/Chat/TasksView.swift`, `TaskRow.swift`, `ChatStore+Tasks.swift`                                                        |
+| Main chat: opens on launch, leads the history list, house button back from any other chat                                                                                                                                                           | `Runlet/Chat/ChatStore+History.swift`, `ChatView.swift` toolbar                                                                |
+| Chat history: side drawer (swipe from the left), keyword search (tap the magnifier or pull the list down), open, pin, rename, archive, export, delete with undo, Select for several, new chat; switching never stops a running reply ("Answering…") | `Runlet/Chat/HistoryView.swift`, `HistoryModel.swift`, `HistoryRowView.swift`, `HistoryHeader.swift`, `ChatExport.swift`       |
+| Account data: export all chats as Markdown, download as JSON, delete account                                                                                                                                                                        | `Runlet/Settings/AccountSection.swift`                                                                                         |
+| Code blocks with language and a copy button                                                                                                                                                                                                         | `Runlet/Chat/CodeBlockView.swift`                                                                                              |
+| Persona: avatar (emoji or letters), name and reply style; the new-chat screen shows them and offers to continue the last chat                                                                                                                       | `Runlet/Settings/AssistantSection.swift`, `Runlet/Chat/EmptyStateView.swift`                                                   |
+| Settings: model and keys, skills, knowledge base (upload, status, delete, retry), apps, connectors, Telegram, email                                                                                                                                 | `Runlet/Settings/`                                                                                                             |
+| Reminder and mail notices                                                                                                                                                                                                                           | in-app banner; APNs push (`Runlet/Core/Push.swift`), else a local notification                                                 |
+| Inbox: list, archive, read an email, mark all read, "Ask Runlet"; unread badge; tapping a mail banner or push opens the email                                                                                                                       | `Runlet/Chat/InboxView.swift`, `EmailView.swift`, `ChatStore+Inbox.swift`                                                      |
+| Feed tab: stories the assistant explores for you, more like this, not interested, "Ask Runlet", refresh; a dot for new stories                                                                                                                      | `Runlet/Feed/`                                                                                                                 |
+| Share to Runlet from any app's share sheet (text, links, photos, PDFs, text files), with a question; sent as a new chat                                                                                                                             | `Share/ShareViewController.swift`, `Runlet/Core/SharedInbox.swift`, `Runlet/Chat/ChatStore+Share.swift`                        |
 
-Share to Cot has no web counterpart yet: a browser page can only receive
+Share to Runlet has no web counterpart yet: a browser page can only receive
 shares as an installed PWA (the Web Share Target API), and the web app has
 no manifest.
 
@@ -46,7 +46,7 @@ Requires iOS 17 and Xcode 16+.
 
 ## How it connects
 
-Sign-in is the native flow from `NATIVE_AUTH_PARAMS` in `@cot/shared`:
+Sign-in is the native flow from `NATIVE_AUTH_PARAMS` in `@runlet/shared`:
 `ASWebAuthenticationSession` → `/auth/login` with a PKCE challenge →
 `cot://auth/callback?code=…` → `POST /auth/token`, which returns a bearer
 token. The token is kept in the Keychain and sent as `Authorization: Bearer`
@@ -64,29 +64,29 @@ place that interprets them.
 ```bash
 brew install xcodegen
 cd apps/mobile
-xcodegen generate        # writes Cot.xcodeproj from project.yml
-open Cot.xcodeproj
+xcodegen generate        # writes Runlet.xcodeproj from project.yml
+open Runlet.xcodeproj
 ```
 
 Pick your team under **Signing & Capabilities**, choose a simulator or device
 and press Run. Run `xcodegen generate` again after editing `project.yml`.
-⌘U runs the unit tests (`CotTests`), which cover the stream reducer, the
+⌘U runs the unit tests (`RunletTests`), which cover the stream reducer, the
 message round trip and the Markdown reader.
 
-The app talks to the production Worker (`CotServerURL`) by default.
+The app talks to the production Worker (`RunletServerURL`) by default.
 
 ### Against a local server
 
 To debug in the simulator against `bun run dev` on the same Mac:
 
 ```bash
-cp Local.xcconfig.example Local.xcconfig   # COT_DEV_SERVER = localhost:5173
+cp Local.xcconfig.example Local.xcconfig   # RUNLET_DEV_SERVER = localhost:5173
 xcodegen generate
 ```
 
 then run the Debug build. `Local.xcconfig` is gitignored and only Debug builds
 read it (through `Debug.xcconfig`), so Release and TestFlight builds always use
-`CotServerURL`. `NSAllowsLocalNetworking` lets the app use plain HTTP for
+`RunletServerURL`. `NSAllowsLocalNetworking` lets the app use plain HTTP for
 local hosts (localhost, `.local`) only. Sign-in needs `http://localhost:5173/auth/callback` among the
 OAuth client's redirect URIs, as for the web app, and `NATIVE_REDIRECT_URI` on
 the server (it is in `apps/server/wrangler.jsonc`).
@@ -141,7 +141,7 @@ build with one fixed distribution certificate. No Mac is needed; run this
 anywhere with OpenSSL:
 
 1. Make a key and certificate request, keeping `dist.key` private:
-   `openssl genrsa -out dist.key 2048 && openssl req -new -key dist.key -out dist.csr -subj "/CN=Cot Distribution"`
+   `openssl genrsa -out dist.key 2048 && openssl req -new -key dist.key -out dist.csr -subj "/CN=Runlet Distribution"`
 2. On developer.apple.com → **Certificates** → **+** → **Apple Distribution**,
    upload `dist.csr` and download the certificate (`distribution.cer`).
 3. Turn it into a `.p12` (the legacy ciphers are what macOS can import):
@@ -162,14 +162,14 @@ renew them (repeat steps 2-5) before they expire.
 
 ## Share extension
 
-`Share/` is an app extension that puts Cot in other apps' share sheets. It
+`Share/` is an app extension that puts Runlet in other apps' share sheets. It
 can't hold the chat socket, so it saves what was shared in the App Group
 container (`SharedInbox`) and opens the app with `cot://share`; the app sends
 it as a new chat's first message. If iOS doesn't open the app, the share is
-sent the next time Cot comes to the front.
+sent the next time Runlet comes to the front.
 
 Both App IDs (`runlet.GoodMenu` and `runlet.GoodMenu.share`) need the **App
-Groups** capability with the group `COT_APP_GROUP` from `project.yml`.
+Groups** capability with the group `RUNLET_APP_GROUP` from `project.yml`.
 Automatic signing (Xcode, or the workflow without the `IOS_*` secrets)
 registers them itself. With manual signing, on developer.apple.com create the
 group under **Identifiers → App Groups**, turn on App Groups for both App IDs
@@ -201,13 +201,13 @@ All in `project.yml`:
 
 - `PRODUCT_BUNDLE_IDENTIFIER`, `CFBundleDisplayName` (for the share
   extension too: its bundle id must start with the app's), and
-  `COT_APP_GROUP`. The TestFlight workflow's `BUNDLE_ID` must match.
-- `CotServerURL`: your Worker's origin (the `routes` pattern in
+  `RUNLET_APP_GROUP`. The TestFlight workflow's `BUNDLE_ID` must match.
+- `RunletServerURL`: your Worker's origin (the `routes` pattern in
   `apps/server/wrangler.jsonc`).
-- `CotRedirectURI` (in both targets) and the `CFBundleURLSchemes` entry: the
+- `RunletRedirectURI` (in both targets) and the `CFBundleURLSchemes` entry: the
   URL scheme sign-in returns to and the share extension opens. It must equal `NATIVE_REDIRECT_URI` in
   `apps/server/wrangler.jsonc`.
-- Icon: `Cot/Assets.xcassets/AppIcon.appiconset`.
+- Icon: `Runlet/Assets.xcassets/AppIcon.appiconset`.
 
 ## Limitations
 

@@ -42,7 +42,7 @@ export async function keenableSearch(env: Env, query: string) {
         // Keyless calls must name the app instead.
         ...(KEENABLE_API_KEY
           ? { "x-api-key": KEENABLE_API_KEY }
-          : { "x-keenable-title": "Cot" })
+          : { "x-keenable-title": "Runlet" })
       },
       body: JSON.stringify({
         query,

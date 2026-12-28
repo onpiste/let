@@ -11,7 +11,7 @@ import {
   type ProtocolType
 } from "puppeteer-core/lib/esm/puppeteer/puppeteer-core-browser.js";
 
-import { createLogger } from "@cot/extension-logger";
+import { createLogger } from "@runlet/extension-logger";
 import "webextension-polyfill";
 
 import { ClickableElementProcessor } from "./dom/clickable/service";

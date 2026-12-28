@@ -7,7 +7,7 @@ import type {
   EmailPolicy,
   PushDevice,
   WebPushSubscription
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { EmailFeature } from "../../integrations/email/feature";
 import { OwnerPush } from "../../integrations/push";

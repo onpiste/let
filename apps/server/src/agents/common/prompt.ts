@@ -1,4 +1,4 @@
-import { renderPersona, REPLY_STYLES, type Settings } from "@cot/shared";
+import { renderPersona, REPLY_STYLES, type Settings } from "@runlet/shared";
 
 export type Memory = { id: number; content: string };
 

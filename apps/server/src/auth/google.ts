@@ -23,7 +23,7 @@ import {
   sessionCookie
 } from "./session";
 
-const STATE_COOKIE = "cot_oauth_state";
+const STATE_COOKIE = "runlet_oauth_state";
 const GOOGLE_SCOPE = "openid email profile";
 
 function getGoogleConfig(env: Env) {

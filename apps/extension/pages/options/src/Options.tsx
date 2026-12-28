@@ -1,10 +1,10 @@
 import { ExternalLink, FileText, Globe, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { t } from "@cot/extension-i18n";
-import { withErrorBoundary } from "@cot/extension-shared/lib/hoc/withErrorBoundary";
-import { withSuspense } from "@cot/extension-shared/lib/hoc/withSuspense";
-import { APP_ROUTES } from "@cot/extension-storage";
+import { t } from "@runlet/extension-i18n";
+import { withErrorBoundary } from "@runlet/extension-shared/lib/hoc/withErrorBoundary";
+import { withSuspense } from "@runlet/extension-shared/lib/hoc/withSuspense";
+import { APP_ROUTES } from "@runlet/extension-storage";
 
 import { BrowserSettings } from "./components/BrowserSettings";
 import { SnippetsSettings } from "./components/SnippetsSettings";
@@ -41,8 +41,8 @@ const CONTENT: Record<Tab, () => React.JSX.Element> = {
 
 /**
  * The extension's own settings: only what is about this browser. The
- * model, reply language and everything else are Cot settings, one link
- * away, shared by every Cot app.
+ * model, reply language and everything else are Runlet settings, one link
+ * away, shared by every Runlet app.
  */
 const Options = () => {
   const [tab, setTab] = useState<Tab>(tabFromHash);
@@ -63,7 +63,7 @@ const Options = () => {
             alt=""
             className="size-7"
           />
-          <span className="cot-heading text-base font-semibold">
+          <span className="runlet-heading text-base font-semibold">
             {t("options_title")}
           </span>
         </div>
@@ -88,11 +88,11 @@ const Options = () => {
           className="hover:bg-accent mt-auto block rounded-lg border border-border px-3 py-2 text-sm"
         >
           <span className="flex items-center gap-1 font-medium text-foreground">
-            {t("options_cotSettings")}
+            {t("options_runletSettings")}
             <ExternalLink className="size-3.5" />
           </span>
           <span className="text-xs text-muted-foreground">
-            {t("options_cotSettings_desc")}
+            {t("options_runletSettings_desc")}
           </span>
         </a>
       </nav>

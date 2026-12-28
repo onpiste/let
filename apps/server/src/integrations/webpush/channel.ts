@@ -1,4 +1,4 @@
-import type { PushStatus, WebPushSubscription } from "@cot/shared";
+import type { PushStatus, WebPushSubscription } from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import { fromBase64Url } from "../jwt";

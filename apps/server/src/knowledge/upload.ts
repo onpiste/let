@@ -1,4 +1,4 @@
-import { KNOWLEDGE_LIMITS, validateKnowledgeFile } from "@cot/shared";
+import { KNOWLEDGE_LIMITS, validateKnowledgeFile } from "@runlet/shared";
 
 import { jsonResponse } from "../http/responses";
 import { log } from "../log/logger";

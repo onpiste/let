@@ -1,5 +1,5 @@
 {
-  "name": "@cot/extension-logger",
+  "name": "@runlet/extension-logger",
   "version": "1.1.7",
   "description": "Logger for the extension's service worker and pages",
   "files": [
@@ -15,10 +15,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@cot/shared": "workspace:*"
+    "@runlet/shared": "workspace:*"
   },
   "devDependencies": {
-    "@cot/tsconfig": "workspace:*"
+    "@runlet/tsconfig": "workspace:*"
   },
   "engines": {
     "node": ">=22.12.0"

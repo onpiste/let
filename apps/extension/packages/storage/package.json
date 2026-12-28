@@ -1,5 +1,5 @@
 {
-  "name": "@cot/extension-storage",
+  "name": "@runlet/extension-storage",
   "version": "1.1.7",
   "private": true,
   "description": "chrome extension - storage",
@@ -14,10 +14,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@cot/extension-logger": "workspace:*",
-    "@cot/shared": "workspace:*"
+    "@runlet/extension-logger": "workspace:*",
+    "@runlet/shared": "workspace:*"
   },
   "devDependencies": {
-    "@cot/tsconfig": "workspace:*"
+    "@runlet/tsconfig": "workspace:*"
   }
 }

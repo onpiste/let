@@ -3,21 +3,21 @@
    npm workspaces hoist both packages to the repository root. */
 @source "../../../../node_modules/streamdown/dist/*.js";
 @source "../../../../node_modules/@streamdown/code/dist/*.js";
-/* The chat UI lives in @cot/chat, outside this app's root. */
+/* The chat UI lives in @runlet/chat, outside this app's root. */
 @source "../../../../packages/chat/src";
 
 /* Order matters: later files may override earlier ones. */
-@import "@cot/chat/styles/tokens.css";
-@import "@cot/chat/styles/base.css";
-@import "@cot/chat/styles/topbar.css";
-@import "@cot/chat/styles/layout.css";
-@import "@cot/chat/styles/chat.css";
-@import "@cot/chat/styles/home.css";
-@import "@cot/chat/styles/reply.css";
-@import "@cot/chat/styles/history.css";
-@import "@cot/chat/styles/tools.css";
-@import "@cot/chat/styles/artifacts.css";
-@import "@cot/chat/styles/interaction.css";
+@import "@runlet/chat/styles/tokens.css";
+@import "@runlet/chat/styles/base.css";
+@import "@runlet/chat/styles/topbar.css";
+@import "@runlet/chat/styles/layout.css";
+@import "@runlet/chat/styles/chat.css";
+@import "@runlet/chat/styles/home.css";
+@import "@runlet/chat/styles/reply.css";
+@import "@runlet/chat/styles/history.css";
+@import "@runlet/chat/styles/tools.css";
+@import "@runlet/chat/styles/artifacts.css";
+@import "@runlet/chat/styles/interaction.css";
 @import "./settings.css";
 @import "./inbox.css";
 @import "./feed.css";

@@ -1,5 +1,9 @@
-import { categoryLabel, receivedText, senderText } from "@cot/chat/lib/inbox";
-import type { EmailSummary } from "@cot/shared";
+import {
+  categoryLabel,
+  receivedText,
+  senderText
+} from "@runlet/chat/lib/inbox";
+import type { EmailSummary } from "@runlet/shared";
 
 /**
  * One email in the inbox list: sender, subject and the assistant's summary.

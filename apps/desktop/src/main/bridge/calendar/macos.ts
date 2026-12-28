@@ -1,12 +1,12 @@
 import { osascript, runScript } from "./script";
 import type { CalendarBackend, CalendarEvent, NewEvent } from "./types";
 
-// JXA for the Calendar app. Arguments arrive as JSON in COT_ARGS. Calendar's
+// JXA for the Calendar app. Arguments arrive as JSON in RUNLET_ARGS. Calendar's
 // scripting interface does not expand recurring events, so only each series'
 // own occurrence is listed.
 const PRELUDE = `
 ObjC.import('stdlib');
-const args = JSON.parse(ObjC.unwrap($.getenv('COT_ARGS')));
+const args = JSON.parse(ObjC.unwrap($.getenv('RUNLET_ARGS')));
 const Cal = Application('Calendar');
 const iso = (d) => d.toISOString();
 const shape = (e, cal) => ({

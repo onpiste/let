@@ -1,10 +1,10 @@
 import { powershell, runScript } from "./script";
 import type { CalendarBackend, CalendarEvent, NewEvent } from "./types";
 
-// Outlook's COM interface. Arguments arrive as JSON in $env:COT_ARGS.
+// Outlook's COM interface. Arguments arrive as JSON in $env:RUNLET_ARGS.
 const PRELUDE = `
 $ErrorActionPreference = 'Stop'
-$a = $env:COT_ARGS | ConvertFrom-Json
+$a = $env:RUNLET_ARGS | ConvertFrom-Json
 $ol = New-Object -ComObject Outlook.Application
 $ns = $ol.GetNamespace('MAPI')
 function Shape($i) {

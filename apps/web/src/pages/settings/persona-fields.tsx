@@ -3,7 +3,7 @@ import {
   REPLY_STYLES,
   type PublicSettings,
   type ReplyStyle
-} from "@cot/shared";
+} from "@runlet/shared";
 
 type Set = <K extends keyof PublicSettings>(
   key: K,

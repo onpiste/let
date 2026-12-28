@@ -12,7 +12,7 @@ import {
   type MemoryItem,
   type ServerEvent,
   type Settings
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import {
   countWebUse,

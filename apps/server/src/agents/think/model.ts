@@ -5,7 +5,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
 import { createWorkersAI } from "workers-ai-provider";
 
-import type { Settings } from "@cot/shared";
+import type { Settings } from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import {

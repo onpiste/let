@@ -1,4 +1,4 @@
-import type { WebPushSubscription } from "@cot/shared";
+import type { WebPushSubscription } from "@runlet/shared";
 
 import { fromBase64Url } from "../jwt";
 

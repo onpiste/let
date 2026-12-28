@@ -1,4 +1,4 @@
-import { TRANSCRIBE_ROUTE, type TranscribeResponse } from "@cot/shared";
+import { TRANSCRIBE_ROUTE, type TranscribeResponse } from "@runlet/shared";
 
 import { tracedFetch } from "./dev-log";
 

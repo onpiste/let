@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { BrowserLinkStatus } from "@cot/shared";
+import type { BrowserLinkStatus } from "@runlet/shared";
 
 import { Clock, Home, LogOut, Mail, Monitor, Plus } from "../components/icons";
 import { ThemeToggle } from "../components/theme-toggle";
@@ -65,7 +65,7 @@ export function TopBar({
         {browser?.connected && (
           <span
             className="browser-linked"
-            title={`Cot can use ${browser.name ?? "your browser"}`}
+            title={`Runlet can use ${browser.name ?? "your browser"}`}
           >
             <Monitor size={12} />
             <span className="sr-only">

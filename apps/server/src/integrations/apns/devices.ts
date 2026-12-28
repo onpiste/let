@@ -1,6 +1,6 @@
 import type { Agent } from "agents";
 
-import type { PushDevice, PushEnvironment } from "@cot/shared";
+import type { PushDevice, PushEnvironment } from "@runlet/shared";
 
 /** More than enough phones for one person; old tokens fall off the end. */
 const MAX_DEVICES = 10;

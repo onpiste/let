@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "ブラウザのパーソナル AI アシスタント：サイドパネルで Cot と会話し、どのページについても質問でき、Cot にブラウザを操作させられます。"
+    "message": "ブラウザのパーソナル AI アシスタント：サイドパネルで Runlet と会話し、どのページについても質問でき、Runlet にブラウザを操作させられます。"
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Cot"
+    "message": "Runlet"
   },
   "options_customCommands_title": {
     "message": "スニペット"
@@ -50,7 +50,7 @@
     "message": "音声入力を有効にする"
   },
   "permissions_microphone_description": {
-    "message": "Cot は音声をテキストに変換するためにマイクアクセスが必要です。"
+    "message": "Runlet は音声をテキストに変換するためにマイクアクセスが必要です。"
   },
   "permissions_microphone_grantButton": {
     "message": "マイク権限を付与"

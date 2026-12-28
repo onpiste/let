@@ -1,7 +1,7 @@
 import type { Agent } from "agents";
 import type { UIMessage } from "ai";
 
-import { checkChatChanges } from "@cot/shared";
+import { checkChatChanges } from "@runlet/shared";
 
 import { Chat } from "./chat";
 import { migrateChats } from "./chat-migration";

@@ -1,5 +1,5 @@
 /**
- * The one log format every part of Cot writes: the Worker, the web and iOS
+ * The one log format every part of Runlet writes: the Worker, the web and iOS
  * clients, local builds and CI. The Worker prints each entry as a single
  * JSON line, so they all land in Workers Logs and `bun run logs` reads them
  * back (see .agents/skills/dev-logs/SKILL.md).
@@ -39,7 +39,7 @@ export type LogEntry = {
   data?: Record<string, unknown>;
 };
 
-/** Marks Cot's own lines in Workers Logs, so queries can skip the rest. */
+/** Marks Runlet's own lines in Workers Logs, so queries can skip the rest. */
 export const LOG_MARKER = "cot";
 
 export const DEV_LOG_ROUTES = {

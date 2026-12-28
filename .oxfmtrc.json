@@ -9,7 +9,7 @@
   "endOfLine": "lf",
   "insertFinalNewline": true,
   "sortImports": {
-    "internalPattern": ["@cot/"]
+    "internalPattern": ["@runlet/"]
   },
   "sortPackageJson": true,
   "sortTailwindcss": {

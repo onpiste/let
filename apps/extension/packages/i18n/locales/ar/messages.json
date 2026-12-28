@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "مساعدك الشخصي بالذكاء الاصطناعي في المتصفح: تحدّث مع Cot في اللوحة الجانبية، واسأل عن أي صفحة، ودع Cot يتصفح نيابةً عنك."
+    "message": "مساعدك الشخصي بالذكاء الاصطناعي في المتصفح: تحدّث مع Runlet في اللوحة الجانبية، واسأل عن أي صفحة، ودع Runlet يتصفح نيابةً عنك."
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Cot"
+    "message": "Runlet"
   },
   "options_customCommands_title": {
     "message": "المقتطفات"
@@ -50,7 +50,7 @@
     "message": "تمكين الإدخال الصوتي"
   },
   "permissions_microphone_description": {
-    "message": "يحتاج Cot إلى الوصول إلى الميكروفون لتحويل كلامك إلى نص."
+    "message": "يحتاج Runlet إلى الوصول إلى الميكروفون لتحويل كلامك إلى نص."
   },
   "permissions_microphone_grantButton": {
     "message": "منح إذن الميكروفون"

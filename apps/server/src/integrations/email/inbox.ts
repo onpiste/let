@@ -1,6 +1,6 @@
 import type { Agent } from "agents";
 
-import type { EmailCategory, EmailDetail, EmailSummary } from "@cot/shared";
+import type { EmailCategory, EmailDetail, EmailSummary } from "@runlet/shared";
 
 import type { ParsedEmail } from "./parse";
 

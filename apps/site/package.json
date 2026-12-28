@@ -1,8 +1,8 @@
 {
-  "name": "@cot/site",
+  "name": "@runlet/site",
   "version": "0.0.0",
   "private": true,
-  "description": "Cot's public pages (landing, blog, legal) as static HTML, served by the same Worker as the app",
+  "description": "Runlet's public pages (landing, blog, legal) as static HTML, served by the same Worker as the app",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "typecheck": "astro check"
   },
   "dependencies": {
-    "@cot/chat": "workspace:*",
+    "@runlet/chat": "workspace:*",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.3.1",
     "astro": "^7.4.13",

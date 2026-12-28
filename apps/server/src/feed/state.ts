@@ -2,7 +2,7 @@ import {
   FEED_TOPIC_COUNT,
   withoutFeedTopic,
   type FeedFollows
-} from "@cot/shared";
+} from "@runlet/shared";
 
 /**
  * What the feed keeps besides its stories, as one JSON setting. `topics` and

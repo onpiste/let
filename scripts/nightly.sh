@@ -24,7 +24,7 @@ label="dev.cot.nightly"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 
 notify() {
-  osascript -e "display notification \"$1\" with title \"Cot nightly\"" || true
+  osascript -e "display notification \"$1\" with title \"Runlet nightly\"" || true
 }
 
 case "${1:-}" in
@@ -95,7 +95,7 @@ step() {
 }
 
 step "Install" "bun install --frozen-lockfile"
-step "Desktop build" "bun run --filter @cot/desktop build"
+step "Desktop build" "bun run --filter @runlet/desktop build"
 # The iOS tests need full Xcode (simctl, sourcekitd), not just the Command
 # Line Tools; without it they are skipped.
 if xcrun --find simctl >/dev/null 2>&1; then
@@ -103,7 +103,7 @@ if xcrun --find simctl >/dev/null 2>&1; then
   step "iOS tests" '
     cd apps/mobile && xcodegen generate &&
     device=$(xcrun simctl list devices available iPhone | grep -m1 -oE "[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}") &&
-    xcodebuild test -quiet -project Cot.xcodeproj -scheme Cot \
+    xcodebuild test -quiet -project Runlet.xcodeproj -scheme Runlet \
       -destination "id=$device" CODE_SIGNING_ALLOWED=NO
   '
 

@@ -1,4 +1,4 @@
-import type { SlashCommand } from "@cot/chat/lib/host";
+import type { SlashCommand } from "@runlet/chat/lib/host";
 
 import type { PageAsk } from "./use-page-ask";
 

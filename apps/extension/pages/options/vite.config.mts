@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 
-import { withPageConfig } from "@cot/extension-vite-config";
+import { withPageConfig } from "@runlet/extension-vite-config";
 
 const rootDir = resolve(__dirname);
 const srcDir = resolve(rootDir, "src");
@@ -10,20 +10,20 @@ export default withPageConfig({
   resolve: {
     alias: {
       "@src": srcDir,
-      "@cot/extension-ui/globals.css": resolve(
+      "@runlet/extension-ui/globals.css": resolve(
         uiPackageDir,
         "src",
         "styles",
         "globals.css"
       ),
-      "@cot/extension-ui": resolve(uiPackageDir, "src"),
+      "@runlet/extension-ui": resolve(uiPackageDir, "src"),
       // 或者更精确的映射
-      "@cot/extension-ui/components": resolve(
+      "@runlet/extension-ui/components": resolve(
         uiPackageDir,
         "src",
         "components"
       ),
-      "@cot/extension-ui/lib": resolve(uiPackageDir, "src", "lib")
+      "@runlet/extension-ui/lib": resolve(uiPackageDir, "src", "lib")
     }
   },
   publicDir: resolve(rootDir, "public"),

@@ -6,7 +6,7 @@ import {
   messageCreatedAt,
   needsTimeDivider,
   type MessageVersions
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { ArtifactContext } from "./artifact-context";
 import { Message, type MessageOps } from "./message";

@@ -1,4 +1,4 @@
-import type { ErrorGroup } from "@cot/shared";
+import type { ErrorGroup } from "@runlet/shared";
 
 import { commitUrl } from "./github";
 

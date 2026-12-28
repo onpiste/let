@@ -11,7 +11,7 @@ errors, file them as issues. How to use it is in the
   deployed sha, then checks the public routes. Add a check to `CHECKS` for
   every new public route.
 - `errors.ts`: `bun run errors` prints production errors grouped by
-  `groupErrors` (`@cot/shared`); `watch` sends the same groups to
+  `groupErrors` (`@runlet/shared`); `watch` sends the same groups to
   `issues.ts`. `--from file.ndjson` reads saved `bun run logs` output
   instead of the API, which is also how to try a change here.
 - `issues.ts`: one GitHub issue per problem: open, update counts, reopen

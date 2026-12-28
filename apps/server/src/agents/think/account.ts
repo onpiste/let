@@ -2,7 +2,7 @@ import {
   toPublicSettings,
   type AccountExport,
   type AppsStatus
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { feedState } from "../../feed/state";
 import { addresses } from "../../integrations/email/addresses";
@@ -42,7 +42,7 @@ async function exportAccount(host: AccountHost): Promise<AccountExport> {
   for await (const chat of host.chats.exportAll()) chats.push(chat);
   const feed = feedState(store);
   return {
-    format: "cot-export",
+    format: "runlet-export",
     version: 1,
     exportedAt: new Date().toISOString(),
     owner: email ? { email, name: store.getOwnerName() ?? "" } : null,

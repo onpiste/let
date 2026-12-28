@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import type { Artifact } from "@cot/shared";
+import type { Artifact } from "@runlet/shared";
 
 import { Download, X } from "../components/icons";
 import { ArtifactBody } from "./artifact-frame";

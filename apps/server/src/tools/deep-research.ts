@@ -1,6 +1,6 @@
 import { gemini, type GeminiKey } from "./gemini";
 
-/** The parts of an Interactions API resource that Cot reads. */
+/** The parts of an Interactions API resource that Runlet reads. */
 type Interaction = {
   id: string;
   status: string;

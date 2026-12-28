@@ -1,5 +1,9 @@
-import { categoryLabel, receivedText, senderText } from "@cot/chat/lib/inbox";
-import type { EmailDetail } from "@cot/shared";
+import {
+  categoryLabel,
+  receivedText,
+  senderText
+} from "@runlet/chat/lib/inbox";
+import type { EmailDetail } from "@runlet/shared";
 
 /**
  * One email: the assistant's summary, the plain-text body, and what to do
@@ -53,7 +57,7 @@ export function EmailView({
           disabled={busy}
           onClick={onAsk}
         >
-          Ask Cot
+          Ask Runlet
         </button>
       </div>
       {email.attachments.length > 0 && (

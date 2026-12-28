@@ -1,4 +1,4 @@
-import { MAX_AUDIO_BYTES, type TranscribeResponse } from "@cot/shared";
+import { MAX_AUDIO_BYTES, type TranscribeResponse } from "@runlet/shared";
 
 import { jsonResponse } from "./responses";
 

@@ -18,7 +18,7 @@ function siteUrl() {
   return domain ? `https://${domain}` : "http://localhost:5173";
 }
 
-// Static HTML only: the Cot Worker serves these files next to the app
+// Static HTML only: the Runlet Worker serves these files next to the app
 // (apps/web/site-pages.ts copies them into its build).
 export default defineConfig({
   site: siteUrl(),

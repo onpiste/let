@@ -7,7 +7,7 @@ import {
   toPublicSettings,
   type SettingsPatch,
   type Skill
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import { deleteSkill, saveSkill } from "./skill-save";
@@ -19,7 +19,7 @@ const MEMORY_COUNT = 200;
 /**
  * The part of the assistant the user shapes by hand: settings, skills,
  * long-term memories, each read and written straight from its own tables,
- * and the browser they linked with the Cot extension.
+ * and the browser they linked with the Runlet extension.
  * `Assistant` (assistant.ts) extends it with chats, integrations and the
  * rest; the class split only keeps each file to one job.
  */

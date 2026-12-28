@@ -3,7 +3,7 @@
  * Provides content sanitization and basic security checks
  */
 
-import { createLogger } from "@cot/extension-logger";
+import { createLogger } from "@runlet/extension-logger";
 
 import { cleanEmptyTags, detectThreats, sanitizeContent } from "./sanitizer";
 import type { SanitizationResult, ValidationResult } from "./types";

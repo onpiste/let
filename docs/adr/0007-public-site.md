@@ -6,15 +6,15 @@ Accepted.
 
 ## Context
 
-Cot had no page for people who aren't signed in: `/` showed a sign-in
+Runlet had no page for people who aren't signed in: `/` showed a sign-in
 button. The extension came with onpiste.work, a Next.js site with a landing
 page, 52 blog posts, accounts, Stripe plans, a dashboard and an API.
-Accounts, settings and the model are Cot's own now, so only the marketing
-side was still useful, and Cot needs room for SEO, a tag manager and a blog.
+Accounts, settings and the model are Runlet's own now, so only the marketing
+side was still useful, and Runlet needs room for SEO, a tag manager and a blog.
 
 ## Decision
 
-- **`apps/site`** (`@cot/site`) ports onpiste's pages (hero, who it's for,
+- **`apps/site`** (`@runlet/site`) ports onpiste's pages (hero, who it's for,
   features, FAQ, blog, legal) to Astro with Tailwind, as static
   HTML: the landing page, `/blogs/` with Markdown posts, `/privacy-policy/`,
   `/terms-of-service/`, `/cookies/`, `sitemap.xml`, `robots.txt` and an RSS feed. Each page carries
@@ -25,7 +25,7 @@ side was still useful, and Cot needs room for SEO, a tag manager and a blog.
   itself (`run_worker_first`): the app for a signed-in user, the landing
   page (`/landing/`, canonical `/`) for everyone else, never cached. Other
   public paths are plain assets.
-- The site uses the chat's colour tokens (`@cot/chat/styles/tokens.css`), so
+- The site uses the chat's colour tokens (`@runlet/chat/styles/tokens.css`), so
   it matches the app in light and dark mode.
 - onpiste.work's accounts, payments, dashboard, API and old posts were not
   carried over; they stay in git history.
@@ -37,5 +37,5 @@ side was still useful, and Cot needs room for SEO, a tag manager and a blog.
 - Public pages need no JavaScript and are fast to crawl. Static HTML can't
   vary by visitor; anything personal belongs in the app.
 - `bun run dev` serves the site's last build; rebuild it
-  (`bun run --filter @cot/site build`) after editing, or run
-  `bun run --filter @cot/site dev` to work on it alone.
+  (`bun run --filter @runlet/site build`) after editing, or run
+  `bun run --filter @runlet/site dev` to work on it alone.

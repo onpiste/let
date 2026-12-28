@@ -1,6 +1,6 @@
 import { getSchedulePrompt } from "agents/schedule";
 
-import { CONTINUE_HINT, type Settings, type Skill } from "@cot/shared";
+import { CONTINUE_HINT, type Settings, type Skill } from "@runlet/shared";
 
 import {
   buildPersona,

@@ -14,7 +14,7 @@ export function resetByDeploy(error: unknown) {
 
 /** What the user reads instead of the runtime's message. */
 const RESET_BY_DEPLOY_MESSAGE =
-  "Cot was updated while answering, so this reply was cut short. " +
+  "Runlet was updated while answering, so this reply was cut short. " +
   "Please send your message again.";
 
 /**

@@ -1,7 +1,7 @@
 import type { ToolExecutionOptions } from "ai";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ApprovalMode } from "@cot/shared";
+import type { ApprovalMode } from "@runlet/shared";
 
 import { BROWSER_ACTION_TOOLS, browserTools } from "./tools";
 

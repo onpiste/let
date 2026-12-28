@@ -1,4 +1,4 @@
-import type { EmailDraft } from "@cot/shared";
+import type { EmailDraft } from "@runlet/shared";
 
 /** `<left@right>`, with no spaces, line breaks or stray brackets. */
 const MESSAGE_ID = /^<[^<>@\s]+@[^<>@\s]+>$/;

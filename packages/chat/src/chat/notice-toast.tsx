@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import type { ChatTarget } from "@cot/shared";
+import type { ChatTarget } from "@runlet/shared";
 
 import { Clock, Mail, Search, Warning } from "../components/icons";
 

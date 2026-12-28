@@ -48,7 +48,7 @@ export function registerIpc(
       !/^https?:\/\/[^\s/]+$/.test(origin.trim().replace(/\/+$/, ""))
     ) {
       throw new Error(
-        "Enter the address of your Cot deployment, e.g. https://example.com"
+        "Enter the address of your Runlet deployment, e.g. https://example.com"
       );
     }
     controller.setOrigin(origin);

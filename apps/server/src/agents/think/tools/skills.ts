@@ -1,7 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
 
-import type { Skill } from "@cot/shared";
+import type { Skill } from "@runlet/shared";
 
 /** Loads a user's skill on demand; the prompt lists only names. */
 export function skillTools(list: Skill[]) {

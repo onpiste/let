@@ -6,7 +6,7 @@ import {
   type LogEntry,
   type LogLevel,
   redact
-} from "@cot/shared";
+} from "@runlet/shared";
 
 /**
  * The Worker's logger. Every line is one `LogEntry` as JSON, which Workers

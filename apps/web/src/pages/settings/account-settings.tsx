@@ -1,8 +1,12 @@
 import { useState } from "react";
 
-import { api, type AgentHandle } from "@cot/chat/lib/assistant-rpc";
-import { errorText } from "@cot/chat/lib/errors";
-import { ACCOUNT_EXPORT_PATH, CHATS_EXPORT_PATH, type User } from "@cot/shared";
+import { api, type AgentHandle } from "@runlet/chat/lib/assistant-rpc";
+import { errorText } from "@runlet/chat/lib/errors";
+import {
+  ACCOUNT_EXPORT_PATH,
+  CHATS_EXPORT_PATH,
+  type User
+} from "@runlet/shared";
 
 /**
  * Who is signed in, the way out, and the account's data: export the chats,

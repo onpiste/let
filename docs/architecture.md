@@ -57,15 +57,15 @@ source layout has to change.
 
 ### Common steps
 
-1. Create `apps/<name>` with a `package.json` named `@cot/<name>` and a
-   `tsconfig.json` extending a preset from `@cot/tsconfig`.
-2. Depend on `@cot/shared` (`"@cot/shared": "*"`) and import routes, RPC
+1. Create `apps/<name>` with a `package.json` named `@runlet/<name>` and a
+   `tsconfig.json` extending a preset from `@runlet/tsconfig`.
+2. Depend on `@runlet/shared` (`"@runlet/shared": "*"`) and import routes, RPC
    types and settings logic from it. Do not copy them.
 3. Add a lint override in `.oxlintrc.json` for `apps/<name>/**` that bans
-   `@cot/server` and `cloudflare:*`, like the `apps/web/src/**` one.
+   `@runlet/server` and `cloudflare:*`, like the `apps/web/src/**` one.
 4. Add an `AGENTS.md` for the workspace and a row to the layout table in the
    root `AGENTS.md`.
-5. Add its build to CI (`bun run --filter @cot/<name> build`).
+5. Add its build to CI (`bun run --filter @runlet/<name> build`).
 
 ### Browser extension (`apps/extension`)
 
@@ -77,42 +77,42 @@ See [ADR 0006](adr/0006-browser-extension.md) and
   (`BROWSER_LINK_ROUTE`, bearer token as the second subprotocol). Chats get
   the browser tools while it is connected and call the extension over it;
   actions wait for approval.
-- **A client, like web.** The side panel renders `@cot/chat`
+- **A client, like web.** The side panel renders `@runlet/chat`
   (`packages/chat`, shared with `apps/web`), configured with the
   deployment's origin, the bearer token for HTTP and a one-minute
   `SocketTicket` (`AUTH_ROUTES.ticket`) for each socket, because an
-  extension page can't send Cot's cookie or headers on a WebSocket.
+  extension page can't send Runlet's cookie or headers on a WebSocket.
 - Sign-in is the native flow (below, under iOS) through
   `chrome.identity.launchWebAuthFlow`, redirecting to
   `https://<extension-id>.chromiumapp.org/callback`.
-- The extension has no agent of its own: Cot's chat calls its step tools
+- The extension has no agent of its own: Runlet's chat calls its step tools
   (read, click, type, navigate) over BrowserLink. Its logs go to
   `DEV_LOG_ROUTES.ingest` as source `extension`. The deployment URL is a
-  build-time setting, `VITE_COT_URL`.
+  build-time setting, `VITE_RUNLET_URL`.
 
 ### Desktop (`apps/desktop`)
 
 - An Electron tray app (a Bun workspace, bundled with electron-vite) that
-  imports `@cot/shared`. It is both a client and a tool provider: it signs in
+  imports `@runlet/shared`. It is both a client and a tool provider: it signs in
   like the iOS app (PKCE, bearer token) but with a loopback redirect
   `http://127.0.0.1:<port>/callback`, which `apps/server/src/auth/native.ts`
   accepts whenever native sign-in is enabled.
 - It runs an MCP server on loopback, exposes it through a Cloudflare Tunnel
   and registers the URL with `addMcp`/`removeMcp` over the agent WebSocket
-  (`{type:"rpc"}` frames, as in `apps/mobile`). Cot then treats it like any
+  (`{type:"rpc"}` frames, as in `apps/mobile`). Runlet then treats it like any
   other per-user MCP server, so no web or iOS change is needed.
 - What the assistant may do is a local policy on the device, never settable
   from a tool call. See [apps/desktop/README.md](../apps/desktop/README.md).
 
 ### iOS (`apps/mobile`)
 
-- A native SwiftUI app, not a Bun workspace: it can't import `@cot/shared`,
+- A native SwiftUI app, not a Bun workspace: it can't import `@runlet/shared`,
   so the few types it needs (`User`, settings) are mirrored
   by hand in Swift and must change together with the contract. It reaches the
   server only over HTTP and the agent WebSocket, like the web client.
 - Sign-in is the native flow: `ASWebAuthenticationSession` → `/auth/login`
   with a PKCE challenge → `cot://auth/callback?code=…` → `POST /auth/token`,
-  which returns a bearer token (`NATIVE_AUTH_PARAMS` in `@cot/shared`,
+  which returns a bearer token (`NATIVE_AUTH_PARAMS` in `@runlet/shared`,
   `apps/server/src/auth/native.ts`). The token is sent as
   `Authorization: Bearer` on HTTP and on the WebSocket upgrade;
   `getUserFromRequest` accepts it.
@@ -134,7 +134,7 @@ client ── /chat ──────────────► Assistant   ca
 ```
 
 - A client keeps two sockets: the assistant's (`AssistantRpc`, notices) and
-  the open chat's (`chatSocketPath` in `@cot/shared`). Switching chats only
+  the open chat's (`chatSocketPath` in `@runlet/shared`). Switching chats only
   swaps the second; a reply keeps running on the server and resumes when the
   chat is opened again. `ChatSummary.running` marks it in the history list.
 - Before each turn the chat asks the assistant for its settings, system
@@ -143,7 +143,7 @@ client ── /chat ──────────────► Assistant   ca
   search index.
 - Messages sent in quick succession get one reply. Those written while the
   assistant is busy wait in the client and go out in one request when the
-  turn ends (`takeBatch` in `@cot/shared`). Each also calls
+  turn ends (`takeBatch` in `@runlet/shared`). Each also calls
   `ChatRpc.withdrawReply`, which ends the turn at once if the reply has
   neither said anything nor used a tool, and otherwise after the tools it
   is running, so the messages go on from their results. The server decides

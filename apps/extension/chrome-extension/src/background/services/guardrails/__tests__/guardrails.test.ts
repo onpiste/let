@@ -86,9 +86,9 @@ describe("Sensitive data and prompt injection coverage", () => {
 
   it("removes fake nano tag mentions and system prompt references", () => {
     const input =
-      "This is a cot_untrusted_content fake tag and a system prompt reference";
+      "This is a runlet_untrusted_content fake tag and a system prompt reference";
     const res = sanitizeContent(input, false);
-    expect(res.sanitized).not.toMatch(/cot_untrusted_content/i);
+    expect(res.sanitized).not.toMatch(/runlet_untrusted_content/i);
     expect(res.sanitized).toMatch(/\[BLOCKED_SYSTEM_REFERENCE\]/i);
     expect(res.threats).toContain(ThreatType.PROMPT_INJECTION);
   });

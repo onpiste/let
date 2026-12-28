@@ -1,6 +1,6 @@
 import { isToolUIPart, type UIMessage } from "ai";
 
-import { INLINE_FILE, makeReplyQuote, type ReplyQuote } from "@cot/shared";
+import { INLINE_FILE, makeReplyQuote, type ReplyQuote } from "@runlet/shared";
 
 import {
   inlinePreview,

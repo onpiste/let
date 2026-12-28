@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { t } from "@cot/extension-i18n";
-import { firewallStore } from "@cot/extension-storage";
-import { Button } from "@cot/extension-ui/components/button";
-import { Switch } from "@cot/extension-ui/components/switch";
+import { t } from "@runlet/extension-i18n";
+import { firewallStore } from "@runlet/extension-storage";
+import { Button } from "@runlet/extension-ui/components/button";
+import { Switch } from "@runlet/extension-ui/components/switch";
 
 import { Card, field, Row } from "./settings-ui";
 
 type List = "allow" | "deny";
 
-/** Which sites Cot may open when it drives this browser. */
+/** Which sites Runlet may open when it drives this browser. */
 export const FirewallSettings = () => {
   const [enabled, setEnabled] = useState(true);
   const [lists, setLists] = useState<Record<List, string[]>>({

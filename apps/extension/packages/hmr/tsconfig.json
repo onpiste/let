@@ -1,5 +1,5 @@
 {
-  "extends": "@cot/tsconfig/extension.json",
+  "extends": "@runlet/tsconfig/extension.json",
   "include": ["lib", "index.ts", "rollup.config.mjs"],
   "exclude": ["lib/injections/**/*"]
 }

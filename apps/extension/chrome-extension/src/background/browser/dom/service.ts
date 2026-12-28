@@ -1,4 +1,4 @@
-import { createLogger } from "@cot/extension-logger";
+import { createLogger } from "@runlet/extension-logger";
 
 import { isNewTabPage } from "../util";
 import type { ViewportInfo } from "./history/view";

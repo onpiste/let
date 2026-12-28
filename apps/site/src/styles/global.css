@@ -1,8 +1,8 @@
-/* onpiste's site styles (Tailwind with shadcn colour names), on Cot's
+/* onpiste's site styles (Tailwind with shadcn colour names), on Runlet's
    colours from the chat (packages/chat/src/styles/tokens.css), so the
    public pages match the app in light and dark mode. */
 @import "tailwindcss";
-@import "@cot/chat/styles/tokens.css";
+@import "@runlet/chat/styles/tokens.css";
 
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:is([data-mode="dark"] *));

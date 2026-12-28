@@ -1,5 +1,5 @@
 {
-  "name": "@cot/extension-ui",
+  "name": "@runlet/extension-ui",
   "version": "1.1.7",
   "private": true,
   "type": "module",
@@ -24,7 +24,7 @@
     "tw-animate-css": "^1.3.6"
   },
   "devDependencies": {
-    "@cot/tsconfig": "workspace:*",
+    "@runlet/tsconfig": "workspace:*",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "tailwindcss": "^4.3.1"

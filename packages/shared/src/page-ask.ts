@@ -1,7 +1,7 @@
 /**
  * Page questions: a client next to a web page (the browser extension's side
  * panel) sends the page's text with the user's question or summary prompt,
- * and Cot answers from that text in one reply, with no tools. This is the
+ * and Runlet answers from that text in one reply, with no tools. This is the
  * extension's old "Ask mode"; the agent and its browser tools are for
  * everything else.
  */

@@ -1,4 +1,4 @@
-import type { EmailPolicy } from "@cot/shared";
+import type { EmailPolicy } from "@runlet/shared";
 
 import { canonicalSender } from "./config";
 

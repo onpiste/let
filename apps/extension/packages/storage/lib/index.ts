@@ -1,4 +1,4 @@
-// The extension's chrome.storage stores and its Cot sign-in.
+// The extension's chrome.storage stores and its Runlet sign-in.
 
 export type { ExtensionAuthStorage } from "./auth/extensionAuth";
 export { extensionAuthStore } from "./auth/extensionAuth";

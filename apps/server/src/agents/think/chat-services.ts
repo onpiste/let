@@ -10,7 +10,7 @@ import {
   type EmailDraft,
   type Settings,
   type Skill
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import type { Feed } from "../../feed/feed";
 import type { EmailFeature } from "../../integrations/email/feature";

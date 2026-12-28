@@ -1,6 +1,6 @@
 # scripts/devlog
 
-The command-line side of Cot's unified logs. How to use them is in the
+The command-line side of Runlet's unified logs. How to use them is in the
 [dev-logs skill](../../.agents/skills/dev-logs/SKILL.md); this folder is the
 code.
 
@@ -12,4 +12,4 @@ code.
   `DEV_LOGS_TOKEN`.
 - `config.ts`: the Worker name, account and domain from
   `apps/server/wrangler.jsonc`, overridable with `CLOUDFLARE_ACCOUNT_ID` and
-  `COT_URL`.
+  `RUNLET_URL`.

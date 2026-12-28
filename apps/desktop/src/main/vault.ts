@@ -1,17 +1,17 @@
 import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
-import type { User } from "@cot/shared";
+import type { User } from "@runlet/shared";
 
 /** Everything sensitive the app keeps, encrypted as one blob on disk. */
 export type VaultData = {
   /** Secret path segment of the MCP URL. */
   mcpSecret: string;
-  /** Cot bearer token and when it expires (unix seconds). */
+  /** Runlet bearer token and when it expires (unix seconds). */
   token?: string;
   tokenExpiresAt?: number;
   user?: User;
-  /** Id Cot gave our MCP registration, to replace it later. */
+  /** Id Runlet gave our MCP registration, to replace it later. */
   serverId?: string;
   /** Named-tunnel token, if the owner uses one. */
   tunnelToken?: string;

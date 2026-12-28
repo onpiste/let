@@ -7,4 +7,4 @@
 --commas inline
 --stripunusedargs closure-only
 --header strip
---exclude Cot.xcodeproj,build,.build
+--exclude Runlet.xcodeproj,build,.build

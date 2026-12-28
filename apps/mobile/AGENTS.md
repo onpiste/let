@@ -14,13 +14,13 @@ swiftlint`). Run `swiftformat .` then `swiftlint lint --strict` in this
   `.swiftformat` and `.swiftlint.yml`; SwiftFormat owns formatting, so keep
   style rules out of SwiftLint.
 - **The Xcode project is generated.** `project.yml` (XcodeGen) is the source;
-  `Cot.xcodeproj` and `Cot/Info.plist` are gitignored outputs. A new Swift
-  file under `Cot/` or `CotTests/` needs no project edit.
-- **Deployment values live in `project.yml`** (`CotServerURL`,
-  `CotRedirectURI`, bundle id), read through `Cot/Core/Config.swift`. Never
+  `Runlet.xcodeproj` and `Runlet/Info.plist` are gitignored outputs. A new Swift
+  file under `Runlet/` or `RunletTests/` needs no project edit.
+- **Deployment values live in `project.yml`** (`RunletServerURL`,
+  `RunletRedirectURI`, bundle id), read through `Runlet/Core/Config.swift`. Never
   hard-code a domain in Swift.
-- **The contract is `@cot/shared`.** The Swift types in `Cot/Settings/SettingsTypes.swift`
-  and `Cot/Core/User.swift` mirror it by hand, as does `DevLog.Entry` in `Cot/Core/DevLog.swift` (`LogEntry` in `logs.ts`). When you change `packages/shared` (a route, an
+- **The contract is `@runlet/shared`.** The Swift types in `Runlet/Settings/SettingsTypes.swift`
+  and `Runlet/Core/User.swift` mirror it by hand, as does `DevLog.Entry` in `Runlet/Core/DevLog.swift` (`LogEntry` in `logs.ts`). When you change `packages/shared` (a route, an
   `AssistantRpc` method, a settings field), update them in the same change.
 - **Layout.** `Core/` is networking and auth (no SwiftUI), `Feed/` the Feed tab, `Chat/` the chat
   protocol, reducer and views, `Settings/` the settings sheet, `Design/` the spacing scale and symbol

@@ -1,12 +1,12 @@
 /**
  * What the public pages say about this deployment. Change these when you
- * fork Cot; the domain comes from apps/server/wrangler.jsonc.
+ * fork Runlet; the domain comes from apps/server/wrangler.jsonc.
  */
 export const SITE = {
-  name: "Cot",
+  name: "Runlet",
   tagline: "Your own AI assistant",
   description:
-    "Cot is a personal AI assistant you own: it remembers what matters, reminds you, reads your email and uses your browser, on the web, iPhone, Telegram and Chrome. It runs in your own Cloudflare account.",
+    "Runlet is a personal AI assistant you own: it remembers what matters, reminds you, reads your email and uses your browser, on the web, iPhone, Telegram and Chrome. It runs in your own Cloudflare account.",
   /** Where "Get the extension" points; empty hides the button. */
   extensionUrl: "",
   /** The source, for "Fork it on GitHub"; empty hides it. */
@@ -20,5 +20,5 @@ export const SITE = {
   gtmId: import.meta.env.PUBLIC_GTM_ID ?? ""
 } as const;
 
-/** The app's Google sign-in (AUTH_ROUTES.login in @cot/shared). */
+/** The app's Google sign-in (AUTH_ROUTES.login in @runlet/shared). */
 export const SIGN_IN = "/auth/login";

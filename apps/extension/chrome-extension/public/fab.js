@@ -3,10 +3,10 @@
 // Auto-snaps to nearest edge (left/right) with smooth spring animation
 
 (() => {
-  // Prevent multiple injections, and stay off Cot's own web app, where the
+  // Prevent multiple injections, and stay off Runlet's own web app, where the
   // chat is already open (apps/web/index.html marks it).
   if (
-    document.getElementById("cot-fab") ||
+    document.getElementById("runlet-fab") ||
     document.querySelector('meta[name="cot-app"]')
   ) {
     return;
@@ -21,16 +21,16 @@
 
   // Create FAB container
   const fab = document.createElement("div");
-  fab.id = "cot-fab";
+  fab.id = "runlet-fab";
   fab.innerHTML = `<img src="${chrome.runtime.getURL("icon-128.png")}" alt="" />`;
   // Named for screen readers and on hover; it opens and closes the panel.
   fab.setAttribute("role", "button");
-  fab.setAttribute("aria-label", "Open Cot");
-  fab.title = "Open Cot";
+  fab.setAttribute("aria-label", "Open Runlet");
+  fab.title = "Open Runlet";
 
   // Apply styles - use CSS-only positioning, no JS updates for right alignment
   const styles = `
-    #cot-fab {
+    #runlet-fab {
       position: fixed;
       bottom: 24px;
       right: 0;
@@ -51,35 +51,35 @@
       user-select: none;
       touch-action: none;
     }
-    #cot-fab::before {
+    #runlet-fab::before {
       content: '';
       position: absolute;
     }
-    #cot-fab.dragging {
+    #runlet-fab.dragging {
       cursor: grabbing;
       transition: none;
       transform: scale(1.08);
     }
-    #cot-fab.animating {
+    #runlet-fab.animating {
       transition: left ${ANIMATION_DURATION}ms ${SPRING_EASING}, 
                   right ${ANIMATION_DURATION}ms ${SPRING_EASING},
                   top ${ANIMATION_DURATION}ms ${SPRING_EASING},
                   transform ${ANIMATION_DURATION}ms ${SPRING_EASING};
     }
-    #cot-fab:hover:not(.dragging) {
+    #runlet-fab:hover:not(.dragging) {
       transform: scale(1.05);
     }
-    #cot-fab.docked-left {
+    #runlet-fab.docked-left {
       transform: translateX(-${FAB_SIZE * HIDE_OFFSET}px);
     }
-    #cot-fab.docked-right {
+    #runlet-fab.docked-right {
       transform: translateX(${FAB_SIZE * HIDE_OFFSET}px);
     }
-    #cot-fab.docked-left:hover,
-    #cot-fab.docked-right:hover {
+    #runlet-fab.docked-left:hover,
+    #runlet-fab.docked-right:hover {
       transform: translateX(0) scale(1.05);
     }
-    #cot-fab.active {
+    #runlet-fab.active {
       background: transparent;
       animation: pulse 2s ease-in-out infinite;
     }
@@ -91,33 +91,33 @@
         opacity: 0.8;
       }
     }
-    #cot-fab img {
+    #runlet-fab img {
       width: 28px;
       height: 28px;
       transition: transform 0.2s ease;
       pointer-events: none;
     }
-    #cot-fab.docked-left img,
-    #cot-fab.docked-right img {
+    #runlet-fab.docked-left img,
+    #runlet-fab.docked-right img {
       transform: scale(0.9);
     }
-    #cot-fab:hover img {
+    #runlet-fab:hover img {
       transform: scale(1.05);
     }
     @media (max-width: 768px) {
-      #cot-fab {
+      #runlet-fab {
         bottom: 16px;
         width: ${FAB_SIZE_MOBILE}px;
         height: ${FAB_SIZE_MOBILE}px;
       }
-      #cot-fab img {
+      #runlet-fab img {
         width: 24px;
         height: 24px;
       }
-      #cot-fab.docked-left {
+      #runlet-fab.docked-left {
         transform: translateX(-${FAB_SIZE_MOBILE * HIDE_OFFSET}px);
       }
-      #cot-fab.docked-right {
+      #runlet-fab.docked-right {
         transform: translateX(${FAB_SIZE_MOBILE * HIDE_OFFSET}px);
       }
     }

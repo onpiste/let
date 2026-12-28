@@ -1,4 +1,4 @@
-import type { FeedStatus } from "@cot/shared";
+import type { FeedStatus } from "@runlet/shared";
 
 /** The status a `feed` server event carries, or null for another event. */
 export function feedStatusOf(event: Record<string, unknown>) {

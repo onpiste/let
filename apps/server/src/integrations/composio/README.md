@@ -1,7 +1,7 @@
 # Connected apps (Composio)
 
 One-tap sign-in to Gmail, Google Calendar, Drive, Notion, Slack and the
-other apps in `CONNECTED_APPS` (`@cot/shared`), without each user adding MCP
+other apps in `CONNECTED_APPS` (`@runlet/shared`), without each user adding MCP
 servers. Composio holds the OAuth apps and the tokens, so a fork does not
 need its own Google verification.
 
@@ -38,9 +38,9 @@ bunx wrangler secret put COMPOSIO_API_KEY   # from apps/server
 
 Without the key the section is hidden and nothing calls Composio. To offer
 other apps, edit `CONNECTED_APPS` (toolkit slugs from Composio's catalog)
-and its mirror in `apps/mobile/Cot/Settings/AppsSection.swift`.
+and its mirror in `apps/mobile/Runlet/Settings/AppsSection.swift`.
 
 ## Trade-off
 
 Tool calls and the users' tokens go through Composio's cloud, unlike the
-rest of Cot. Like other MCP tools, app tools run without an approval step.
+rest of Runlet. Like other MCP tools, app tools run without an approval step.

@@ -14,7 +14,7 @@ const blog = defineCollection({
     description: z.string(),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
-    author: z.string().default("The Cot team"),
+    author: z.string().default("The Runlet team"),
     /** An image under public/, used for social cards. */
     cover: z.string().optional(),
     keywords: z.array(z.string()).default([]),

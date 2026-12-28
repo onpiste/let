@@ -5,9 +5,9 @@ import {
   type LogEntry,
   type LogLevel,
   MAX_LOG_BATCH
-} from "@cot/shared";
+} from "@runlet/shared";
 
-import { cotFetch, isCrossOrigin, logSource } from "./connection";
+import { runletFetch, isCrossOrigin, logSource } from "./connection";
 
 /**
  * Developer-mode logs from the browser (mirrors DevLog.swift on iOS). When
@@ -55,7 +55,7 @@ function flush(onUnload = false) {
     return;
   }
   // Signed out (401) or offline: these lines are lost, which is fine for logs.
-  void cotFetch(DEV_LOG_ROUTES.ingest, {
+  void runletFetch(DEV_LOG_ROUTES.ingest, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body,
@@ -87,7 +87,7 @@ export async function tracedFetch(path: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
   headers.set("X-Request-Id", requestId);
   try {
-    const res = await cotFetch(path, { ...init, headers });
+    const res = await runletFetch(path, { ...init, headers });
     if (!res.ok && res.status !== 401) {
       devLog.warn("http", `${init.method ?? "GET"} ${path} ${res.status}`, {
         requestId
@@ -115,7 +115,7 @@ export function startDevLog() {
   );
   window.addEventListener("pagehide", () => flush(true));
 
-  cotFetch(DEV_LOG_ROUTES.status)
+  runletFetch(DEV_LOG_ROUTES.status)
     // Trust boundary: the Worker's JSON response.
     .then(async (res) => (res.ok ? ((await res.json()) as DevLogStatus) : null))
     .catch(() => null)

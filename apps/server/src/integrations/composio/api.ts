@@ -19,7 +19,7 @@ export class ComposioError extends Error {
 }
 
 /**
- * The few Composio REST calls Cot makes (v3.1). Plain fetch rather than the
+ * The few Composio REST calls Runlet makes (v3.1). Plain fetch rather than the
  * SDK, which pulls in Node-only dependencies the Worker doesn't need.
  */
 export class ComposioApi {
@@ -32,7 +32,7 @@ export class ComposioApi {
 
   /**
    * A session limited to `toolkits`, with Composio-managed sign-in. Its
-   * workbench (a remote code sandbox) stays off: Cot has its own.
+   * workbench (a remote code sandbox) stays off: Runlet has its own.
    */
   async createSession(
     userId: string,

@@ -3,7 +3,7 @@ import {
   knowledgeStatus,
   type KnowledgeDoc,
   type KnowledgeLibrary
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { findPersonal, sharedInstanceId } from "./instances";
 

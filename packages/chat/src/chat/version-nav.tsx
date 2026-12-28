@@ -1,4 +1,4 @@
-import type { MessageVersion } from "@cot/shared";
+import type { MessageVersion } from "@runlet/shared";
 
 import { ChevronLeft, ChevronRight } from "../components/icons";
 

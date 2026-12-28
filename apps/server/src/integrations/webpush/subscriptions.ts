@@ -1,6 +1,6 @@
 import type { Agent } from "agents";
 
-import type { WebPushSubscription } from "@cot/shared";
+import type { WebPushSubscription } from "@runlet/shared";
 
 /** More than enough browsers for one person; old ones fall off the end. */
 const MAX_SUBSCRIPTIONS = 10;

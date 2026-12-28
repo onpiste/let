@@ -1,4 +1,4 @@
-import type { PushDevice } from "@cot/shared";
+import type { PushDevice } from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import type { PushAlert } from "../push";

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { t } from "@cot/extension-i18n";
+import { t } from "@runlet/extension-i18n";
 import {
   AUTO_SUMMARY_PROMPT,
   generalSettingsStore
-} from "@cot/extension-storage";
-import { Switch } from "@cot/extension-ui/components/switch";
+} from "@runlet/extension-storage";
+import { Switch } from "@runlet/extension-ui/components/switch";
 
 import { DomainPromptsSettings } from "./DomainPromptsSettings";
 import { Card, field, Row } from "./settings-ui";

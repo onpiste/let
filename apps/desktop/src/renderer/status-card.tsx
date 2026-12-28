@@ -16,8 +16,8 @@ function linkText(state: DesktopState): string {
   const { link } = state;
   if (state.needsSignIn) return "Sign in to connect.";
   if (link.status === "registered")
-    return "Registered in Cot: the tools are available in every chat.";
-  if (link.status === "registering") return "Registering with Cot…";
+    return "Registered in Runlet: the tools are available in every chat.";
+  if (link.status === "registering") return "Registering with Runlet…";
   if (link.status === "error") return `Could not register: ${link.error}`;
   return "Waiting for the tunnel.";
 }
@@ -35,9 +35,9 @@ export function StatusCard({ state }: { state: DesktopState }) {
           disabled={state.tunnel.status !== "up"}
           onClick={() =>
             void attempt(async () => {
-              await window.cot.copyMcpUrl();
+              await window.runlet.copyMcpUrl();
               setMessage(
-                "Copied. Paste it under Settings → MCP servers in Cot if you add it by hand."
+                "Copied. Paste it under Settings → MCP servers in Runlet if you add it by hand."
               );
             }, setMessage)
           }
@@ -48,7 +48,7 @@ export function StatusCard({ state }: { state: DesktopState }) {
           type="button"
           disabled={state.needsSignIn}
           onClick={() =>
-            void attempt(() => window.cot.rotateSecret(), setMessage)
+            void attempt(() => window.runlet.rotateSecret(), setMessage)
           }
         >
           Rotate secret
@@ -56,7 +56,7 @@ export function StatusCard({ state }: { state: DesktopState }) {
       </div>
       <p className="muted small">
         The URL contains a secret: anyone who has it can use this computer as
-        you. Rotating the secret replaces it in Cot automatically.
+        you. Rotating the secret replaces it in Runlet automatically.
       </p>
       {message && <p className="small">{message}</p>}
     </section>

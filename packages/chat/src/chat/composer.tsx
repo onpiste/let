@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-import { isSendEcho, type ReplyQuote, type SentText } from "@cot/shared";
+import { isSendEcho, type ReplyQuote, type SentText } from "@runlet/shared";
 
 import { ArrowUp, Mic, Square } from "../components/icons";
 import type { Attachment } from "../lib/attachments";
@@ -171,7 +171,9 @@ export function Composer({
               rows={1}
               placeholder={
                 placeholder ??
-                (commands?.length ? "Message Cot or type /" : "Message Cot…")
+                (commands?.length
+                  ? "Message Runlet or type /"
+                  : "Message Runlet…")
               }
               onChange={(e) => {
                 const { nativeEvent } = e;

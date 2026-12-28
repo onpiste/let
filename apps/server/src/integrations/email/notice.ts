@@ -1,6 +1,6 @@
 import type { LanguageModel } from "ai";
 
-import { inboxPath, type ServerEvent } from "@cot/shared";
+import { inboxPath, type ServerEvent } from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import type { PushAlert } from "../push";

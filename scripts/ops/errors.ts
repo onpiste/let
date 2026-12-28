@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { groupErrors, type LogEntry, normalizeLogEntry } from "@cot/shared";
+import { groupErrors, type LogEntry, normalizeLogEntry } from "@runlet/shared";
 
 import { config, parseFlags } from "../devlog/config";
 import { MISSING_TOKEN, queryLogs } from "../devlog/read";
@@ -8,7 +8,7 @@ import { githubReady } from "./github";
 import { syncIssues } from "./issues";
 
 /**
- * Production errors, grouped into problems (`groupErrors` in @cot/shared).
+ * Production errors, grouped into problems (`groupErrors` in @runlet/shared).
  *
  * `bun run errors` prints one JSON `ErrorGroup` per line, most frequent
  * first, for a person or agent to read. `watch` is the same query run by

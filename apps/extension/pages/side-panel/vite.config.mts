@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 
-import { withPageConfig } from "@cot/extension-vite-config";
+import { withPageConfig } from "@runlet/extension-vite-config";
 
 const rootDir = resolve(__dirname);
 

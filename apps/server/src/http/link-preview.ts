@@ -1,4 +1,4 @@
-import type { LinkPreview } from "@cot/shared";
+import type { LinkPreview } from "@runlet/shared";
 
 import { log } from "../log/logger";
 import { pageMeta } from "./page-meta";
@@ -12,7 +12,7 @@ const MAX_AGE = 86_400;
 /** Some sites only serve their tags to crawlers that say who they are. */
 const HEADERS = {
   "User-Agent":
-    "Mozilla/5.0 (compatible; CotLinkPreview/1.0; +https://github.com/onpiste/let)",
+    "Mozilla/5.0 (compatible; RunletLinkPreview/1.0; +https://github.com/onpiste/let)",
   Accept: "text/html,application/xhtml+xml,image/*;q=0.8,*/*;q=0.5"
 };
 
@@ -57,7 +57,7 @@ export async function handleLinkPreview(request: Request) {
   if (!isPublicUrl(target)) return new Response("Bad url", { status: 400 });
 
   const key = new Request(
-    `https://link-preview.cot.invalid/?url=${encodeURIComponent(target.href)}`
+    `https://link-preview.runlet.invalid/?url=${encodeURIComponent(target.href)}`
   );
   const cache = caches.default;
   const hit = await cache.match(key);

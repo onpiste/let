@@ -3,13 +3,13 @@ import { resolve } from "node:path";
 import libAssetsPlugin from "@laynezh/vite-plugin-lib-assets";
 import { defineConfig, type PluginOption } from "vite";
 
-import { watchPublicPlugin, watchRebuildPlugin } from "@cot/extension-hmr";
+import { watchPublicPlugin, watchRebuildPlugin } from "@runlet/extension-hmr";
 import {
-  cotUrl,
+  runletUrl,
   isDev,
   isProduction,
   watchOption
-} from "@cot/extension-vite-config";
+} from "@runlet/extension-vite-config";
 
 import makeManifestPlugin from "./utils/plugins/make-manifest-plugin";
 
@@ -80,7 +80,7 @@ export default defineConfig(({ mode }) => {
 
     define: {
       __DEV__: JSON.stringify(isDev),
-      __COT_URL__: JSON.stringify(cotUrl)
+      __RUNLET_URL__: JSON.stringify(runletUrl)
     },
 
     envDir: "../",

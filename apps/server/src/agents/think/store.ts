@@ -7,7 +7,7 @@ import {
   type Settings,
   type SettingsPatch,
   type Skill
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { isAllowed } from "../../auth/session";
 import type { FeedState } from "../../feed/state";

@@ -5,7 +5,7 @@ import {
   type FeedItem,
   type FeedPage,
   type FeedRating
-} from "@cot/shared";
+} from "@runlet/shared";
 
 type Row = {
   id: number;

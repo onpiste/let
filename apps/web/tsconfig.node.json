@@ -1,5 +1,5 @@
 {
-  "extends": "@cot/tsconfig/base.json",
+  "extends": "@runlet/tsconfig/base.json",
   "compilerOptions": {
     "types": ["node"]
   },

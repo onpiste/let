@@ -40,7 +40,7 @@ function withOperaSidebar(manifest) {
   return deepmerge(manifest, {
     sidebar_action: {
       default_panel: "side-panel/index.html",
-      default_title: "Cot",
+      default_title: "Runlet",
       default_icon: "icon-128.png"
     }
   });
@@ -61,11 +61,11 @@ const manifest = withOperaSidebar(
     name: "__MSG_app_metadata_name__",
     version: packageJson.version,
     description: "__MSG_app_metadata_description__",
-    // All sites, which includes the Cot deployment (VITE_COT_URL).
+    // All sites, which includes the Runlet deployment (VITE_RUNLET_URL).
     host_permissions: ["*://*/*"],
     permissions: [
       "storage",
-      // Cot sign-in (chrome.identity.launchWebAuthFlow).
+      // Runlet sign-in (chrome.identity.launchWebAuthFlow).
       "identity",
       "scripting",
       "tabs",
@@ -108,7 +108,7 @@ const manifest = withOperaSidebar(
         world: "MAIN"
       }
     ],
-    // Cot's artifacts (apps and pages the assistant makes) run here: a
+    // Runlet's artifacts (apps and pages the assistant makes) run here: a
     // sandboxed page has an opaque origin and no extension APIs, and its
     // CSP, unlike the side panel's, lets the page's own and CDN scripts run.
     sandbox: { pages: ["artifact.html"] },

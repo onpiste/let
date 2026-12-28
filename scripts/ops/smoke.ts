@@ -7,7 +7,7 @@ import {
   DEV_LOG_ROUTES,
   LINK_PREVIEW_ROUTE,
   LLM_CHAT_COMPLETIONS_ROUTE
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { config, parseFlags } from "../devlog/config";
 
@@ -17,7 +17,7 @@ import { config, parseFlags } from "../devlog/config";
  * so every check below runs against the version just shipped. Exits 1 with
  * one line per failed check; the Deploy workflow then rolls back.
  *
- *   --url https://…   the deployment (default: COT_URL or wrangler's route)
+ *   --url https://…   the deployment (default: RUNLET_URL or wrangler's route)
  *   --version <sha>   the git sha that must be live (prefix match)
  *   --wait 90         seconds to wait for that version
  *   --retry 60        seconds to keep rerunning failed checks

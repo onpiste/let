@@ -1,8 +1,8 @@
 import type { UIMessage } from "ai";
 
-import { ASSISTANT, chatMarkdown, chatSocketPath } from "@cot/shared";
+import { ASSISTANT, chatMarkdown, chatSocketPath } from "@runlet/shared";
 
-import { cotFetch } from "./connection";
+import { runletFetch } from "./connection";
 import { downloadText } from "./download";
 
 /** A file name from a title: no characters file systems refuse. */
@@ -18,7 +18,7 @@ function fileName(title: string) {
  */
 export async function exportChat(chatId: string, title: string) {
   const path = `/${ASSISTANT.basePath}/${chatSocketPath(chatId)}`;
-  const res = await cotFetch(`${path}/get-messages`);
+  const res = await runletFetch(`${path}/get-messages`);
   if (!res.ok) throw new Error(`Couldn't load the chat (${res.status}).`);
   // Trust boundary: the server's UIMessage list.
   const messages = (await res.json()) as UIMessage[];

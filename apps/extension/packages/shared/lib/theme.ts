@@ -1,5 +1,5 @@
 /**
- * Light or dark mode for the extension's pages, as Cot's web app picks it
+ * Light or dark mode for the extension's pages, as Runlet's web app picks it
  * (apps/web/index.html): the mode saved by the chat's theme button, else
  * the system's. The side panel and options page share one origin, so one
  * saved mode applies to both. An extension page can't run an inline

@@ -9,7 +9,7 @@ import {
   type BrowserClientFrame,
   type BrowserLinkStatus,
   type ServerEvent
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { log } from "../log/logger";
 
@@ -21,7 +21,7 @@ type Attachment = {
 };
 
 /** Set by route.ts: the Assistant (`google:<id>`) this link belongs to. */
-export const OWNER_HEADER = "X-Cot-Owner";
+export const OWNER_HEADER = "X-Runlet-Owner";
 
 type Pending = {
   resolve: (value: unknown) => void;
@@ -152,7 +152,7 @@ export class BrowserLink extends DurableObject<Env> {
     const ws = this.socket();
     if (!ws) {
       throw new Error(
-        "The browser extension isn't connected. Ask the user to open Chrome with the Cot extension signed in."
+        "The browser extension isn't connected. Ask the user to open Chrome with the Runlet extension signed in."
       );
     }
     const call: BrowserCall = {

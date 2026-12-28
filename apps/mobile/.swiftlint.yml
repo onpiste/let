@@ -1,11 +1,11 @@
 # Lint rules for the iOS app. Formatting is SwiftFormat's job, so the
 # style rules it also enforces are off here to avoid fighting it.
 included:
-  - Cot
-  - CotTests
+  - Runlet
+  - RunletTests
   - Share
 excluded:
-  - Cot.xcodeproj
+  - Runlet.xcodeproj
   - build
   - .build
 

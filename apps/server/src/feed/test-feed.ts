@@ -3,7 +3,7 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { MockLanguageModelV4 } from "ai/test";
 import { vi } from "vitest";
 
-import { DEFAULT_SETTINGS } from "@cot/shared";
+import { DEFAULT_SETTINGS } from "@runlet/shared";
 
 import { Feed, type FeedRun } from "./feed";
 import type { Candidate } from "./find";

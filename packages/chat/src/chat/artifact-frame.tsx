@@ -2,7 +2,7 @@ import { code } from "@streamdown/code";
 import { useRef } from "react";
 import { Streamdown } from "streamdown";
 
-import { artifactDocument, type Artifact } from "@cot/shared";
+import { artifactDocument, type Artifact } from "@runlet/shared";
 
 import { useArtifacts } from "./artifact-context";
 import { MarkdownImage } from "./markdown-image";
@@ -16,7 +16,7 @@ const SANDBOX =
 /**
  * An artifact's content, mirroring ArtifactFrame.swift. HTML and SVG run in
  * an iframe sandboxed without `allow-same-origin`: the page gets an opaque
- * origin, so its scripts can't read Cot's cookies, storage or DOM. Markdown
+ * origin, so its scripts can't read Runlet's cookies, storage or DOM. Markdown
  * is rendered like a reply, never as HTML.
  */
 export function ArtifactBody({
@@ -31,7 +31,7 @@ export function ArtifactBody({
     return (
       <div className={`${className} artifact-doc`}>
         <Streamdown
-          className="prose-cot"
+          className="prose-runlet"
           plugins={{ code }}
           components={markdownComponents}
         >
@@ -87,7 +87,7 @@ function PostedFrame({
       referrerPolicy="no-referrer"
       onLoad={() =>
         ref.current?.contentWindow?.postMessage(
-          { cotArtifact: artifactDocument(artifact) },
+          { runletArtifact: artifactDocument(artifact) },
           "*"
         )
       }

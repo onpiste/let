@@ -1,4 +1,4 @@
-import type { LinkPreview } from "@cot/shared";
+import type { LinkPreview } from "@runlet/shared";
 
 import { readText } from "./public-fetch";
 

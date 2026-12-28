@@ -1,12 +1,12 @@
 import { tool, type UIMessage } from "ai";
 import { z } from "zod";
 
-import { ASK_USER_LIMITS, ASK_USER_TOOL, askUserInput } from "@cot/shared";
+import { ASK_USER_LIMITS, ASK_USER_TOOL, askUserInput } from "@runlet/shared";
 
 /**
  * askUser has no `execute`: the turn stops at the call, the chat shows the
  * question as a card, and the client sends the answer back as the tool's
- * output, which continues the turn (see @cot/shared ask-user.ts).
+ * output, which continues the turn (see @runlet/shared ask-user.ts).
  */
 export function askUserTools() {
   return {

@@ -1,4 +1,4 @@
-import { chatTargetFromPath, type ServerEvent } from "@cot/shared";
+import { chatTargetFromPath, type ServerEvent } from "@runlet/shared";
 
 import type { Notice } from "./notice-toast";
 
@@ -19,14 +19,14 @@ export function eventNotice(
     const text = data.description;
     return {
       toast: { kind: "reminder", title: "Reminder", text, chat },
-      alert: "Cot reminder"
+      alert: "Runlet reminder"
     };
   }
   if (data.type === "research" && data.topic) {
     const title = data.ok ? "Research ready" : "Research failed";
     return {
       toast: { kind: "research", title, text: data.topic, chat },
-      alert: `Cot: ${title.toLowerCase()}`
+      alert: `Runlet: ${title.toLowerCase()}`
     };
   }
   // Spam the assistant sorted out stays in the inbox without a toast.
@@ -41,7 +41,7 @@ export function eventNotice(
         text: `${sender}: ${data.summary ?? data.subject}`,
         emailId: typeof data.id === "number" ? data.id : undefined
       },
-      alert: action ? "Cot: email needs action" : "Cot: new email"
+      alert: action ? "Runlet: email needs action" : "Runlet: new email"
     };
   }
   return null;

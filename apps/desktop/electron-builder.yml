@@ -1,7 +1,7 @@
-# Installers for Cot Desktop. The main process is one bundled file, so only
+# Installers for Runlet Desktop. The main process is one bundled file, so only
 # the build output and resources ship (no node_modules).
 appId: com.cot.desktop
-productName: Cot Desktop
+productName: Runlet Desktop
 directories:
   output: release
 files:
@@ -14,9 +14,9 @@ mac:
   icon: resources/icon.png
   # Shown by macOS the first time the assistant reads or edits the calendar.
   extendInfo:
-    NSCalendarsUsageDescription: Cot Desktop lets your assistant read and add calendar events.
-    NSRemindersUsageDescription: Cot Desktop lets your assistant read and add reminders.
-    NSAppleEventsUsageDescription: Cot Desktop controls Calendar and Reminders for your assistant.
+    NSCalendarsUsageDescription: Runlet Desktop lets your assistant read and add calendar events.
+    NSRemindersUsageDescription: Runlet Desktop lets your assistant read and add reminders.
+    NSAppleEventsUsageDescription: Runlet Desktop controls Calendar and Reminders for your assistant.
     LSUIElement: false
 win:
   target: [nsis]

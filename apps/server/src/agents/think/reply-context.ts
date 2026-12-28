@@ -1,6 +1,6 @@
 import type { ModelMessage, UIMessage } from "ai";
 
-import { messageReplyTo, replyContextText } from "@cot/shared";
+import { messageReplyTo, replyContextText } from "@runlet/shared";
 
 function uiText(message: UIMessage) {
   return message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
@@ -21,7 +21,7 @@ function modelText(message: ModelMessage) {
 
 /**
  * Puts the message a user replied to (`metadata.replyTo`, see
- * `@cot/shared` reply.ts) in front of their reply, as the model sees it.
+ * `@runlet/shared` reply.ts) in front of their reply, as the model sees it.
  * Metadata never reaches the model on its own, so without this a follow-up
  * like "why?" would be read against the last answer, not the quoted one.
  *

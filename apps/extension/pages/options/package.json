@@ -1,5 +1,5 @@
 {
-  "name": "@cot/extension-options",
+  "name": "@runlet/extension-options",
   "version": "1.1.7",
   "private": true,
   "description": "chrome extension - options",
@@ -13,15 +13,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@cot/extension-i18n": "workspace:*",
-    "@cot/extension-shared": "workspace:*",
-    "@cot/extension-storage": "workspace:*",
-    "@cot/extension-ui": "workspace:*",
+    "@runlet/extension-i18n": "workspace:*",
+    "@runlet/extension-shared": "workspace:*",
+    "@runlet/extension-storage": "workspace:*",
+    "@runlet/extension-ui": "workspace:*",
     "lucide-react": "0.555.0"
   },
   "devDependencies": {
-    "@cot/extension-vite-config": "workspace:*",
-    "@cot/tsconfig": "workspace:*",
+    "@runlet/extension-vite-config": "workspace:*",
+    "@runlet/tsconfig": "workspace:*",
     "cross-env": "^7.0.3"
   }
 }

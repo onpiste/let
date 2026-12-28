@@ -1,4 +1,4 @@
-import { type ErrorGroup, groupErrors, type LogEntry } from "@cot/shared";
+import { type ErrorGroup, groupErrors, type LogEntry } from "@runlet/shared";
 
 import {
   commentOnIssue,

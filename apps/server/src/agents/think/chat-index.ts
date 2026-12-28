@@ -1,7 +1,7 @@
 import type { Agent } from "agents";
 import type { UIMessage } from "ai";
 
-import { INLINE_FILE } from "@cot/shared";
+import { INLINE_FILE } from "@runlet/shared";
 
 type Host = Pick<Agent<Env>, "sql">;
 

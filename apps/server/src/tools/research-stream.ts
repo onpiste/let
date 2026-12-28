@@ -1,6 +1,6 @@
 import { geminiFetch, type GeminiKey } from "./gemini";
 
-/** The parts of a Deep Research stream event that Cot reads. */
+/** The parts of a Deep Research stream event that Runlet reads. */
 type StreamEvent = {
   event_type?: string;
   delta?: { type?: string; content?: { text?: string } };

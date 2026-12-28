@@ -31,18 +31,18 @@ its type graph.
    Worker, so the SPA, auth and agent WebSockets share an origin and the
    session cookie needs no CORS or `SameSite=None`.
 5. **Boundaries are lint rules**, not conventions: `no-restricted-imports`
-   overrides stop clients importing the server and keep `@cot/shared` free
+   overrides stop clients importing the server and keep `@runlet/shared` free
    of runtime-specific dependencies.
 6. **Strict, automated quality gates**: oxfmt (with import, Tailwind and
    `package.json` sorting), type-aware oxlint with `--deny-warnings`, strict
-   `tsc` presets in `@cot/tsconfig`, a pre-commit hook, and CI running all
+   `tsc` presets in `@runlet/tsconfig`, a pre-commit hook, and CI running all
    of them plus `wrangler types --check` and a build.
 
 ## Consequences
 
 - Durable Object class names, the Worker name and bindings are unchanged, so
   existing data and the production deployment carry over.
-- `apps/web` has a devDependency on `@cot/server` purely for the build;
+- `apps/web` has a devDependency on `@runlet/server` purely for the build;
   source imports are still forbidden by lint.
 - `wrangler` commands that read config (`secret put`, `types`, `tail`) run
   from `apps/server`; `deploy` runs from `apps/web` (via `npm run deploy`)

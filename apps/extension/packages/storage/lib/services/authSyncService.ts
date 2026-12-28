@@ -1,14 +1,14 @@
-import { createLogger } from "@cot/extension-logger";
+import { createLogger } from "@runlet/extension-logger";
 import {
   NATIVE_AUTH_PARAMS,
   type NativeTokenRequest,
   type NativeTokenResponse,
   type User
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { extensionAuthStore } from "../auth/extensionAuth";
 import type { UserProfile } from "../auth/types";
-import { COT_ROUTES } from "../constants";
+import { RUNLET_ROUTES } from "../constants";
 
 const SYNC_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes
 const logger = createLogger("AuthSyncService");
@@ -42,8 +42,8 @@ function toProfile(user: User): UserProfile {
 }
 
 /**
- * Signs the extension in to Cot with the native-app flow (NATIVE_AUTH_PARAMS
- * in @cot/shared): Google sign-in in a chrome.identity window, redirected to
+ * Signs the extension in to Runlet with the native-app flow (NATIVE_AUTH_PARAMS
+ * in @runlet/shared): Google sign-in in a chrome.identity window, redirected to
  * this extension's chromiumapp.org URL with a one-time code, which is traded
  * with the PKCE verifier for a 30-day bearer token.
  */
@@ -56,11 +56,11 @@ export class AuthSyncService {
     try {
       const { verifier, challenge } = await pkcePair();
       const redirectUri = chrome.identity.getRedirectURL("callback");
-      const loginUrl = new URL(COT_ROUTES.login);
+      const loginUrl = new URL(RUNLET_ROUTES.login);
       loginUrl.searchParams.set(NATIVE_AUTH_PARAMS.redirectUri, redirectUri);
       loginUrl.searchParams.set(NATIVE_AUTH_PARAMS.codeChallenge, challenge);
 
-      logger.info("opening Cot sign-in", { redirectUri });
+      logger.info("opening Runlet sign-in", { redirectUri });
       const finalUrl = await chrome.identity.launchWebAuthFlow({
         url: loginUrl.toString(),
         interactive: true
@@ -71,7 +71,7 @@ export class AuthSyncService {
       if (!code) throw new Error("Sign-in was cancelled.");
 
       const body: NativeTokenRequest = { code, codeVerifier: verifier };
-      const response = await fetch(COT_ROUTES.token, {
+      const response = await fetch(RUNLET_ROUTES.token, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
@@ -79,7 +79,7 @@ export class AuthSyncService {
       if (!response.ok) {
         throw new Error(`Sign-in failed (${response.status}).`);
       }
-      // Trust boundary: Cot's /auth/token response (NativeTokenResponse).
+      // Trust boundary: Runlet's /auth/token response (NativeTokenResponse).
       const data = (await response.json()) as NativeTokenResponse;
       await extensionAuthStore.saveAuth({
         token: data.token,
@@ -87,7 +87,7 @@ export class AuthSyncService {
       });
       await extensionAuthStore.saveUserProfile(toProfile(data.user));
       this.startPeriodicSync();
-      logger.info("signed in to Cot");
+      logger.info("signed in to Runlet");
       return { success: true };
     } catch (error) {
       logger.warn("sign-in did not complete", { error: String(error) });
@@ -103,22 +103,22 @@ export class AuthSyncService {
     const token = await extensionAuthStore.getToken();
     if (!token) return null;
     try {
-      const response = await fetch(COT_ROUTES.me, {
+      const response = await fetch(RUNLET_ROUTES.me, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.status === 401) {
-        // Cot tokens can't be refreshed; the user signs in again.
-        logger.warn("Cot token rejected, signing out");
+        // Runlet tokens can't be refreshed; the user signs in again.
+        logger.warn("Runlet token rejected, signing out");
         await this.logout();
         return null;
       }
       if (!response.ok) return await extensionAuthStore.getUserProfile();
-      // Trust boundary: Cot's /auth/me response.
+      // Trust boundary: Runlet's /auth/me response.
       const profile = toProfile((await response.json()) as User);
       await extensionAuthStore.saveUserProfile(profile);
       return profile;
     } catch (error) {
-      // Offline or Cot unreachable: keep the profile we have.
+      // Offline or Runlet unreachable: keep the profile we have.
       logger.warn("profile refresh failed", { error: String(error) });
       return await extensionAuthStore.getUserProfile();
     }

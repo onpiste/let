@@ -1,4 +1,4 @@
-import type { WebPushSubscription } from "@cot/shared";
+import type { WebPushSubscription } from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import type { PushAlert } from "../push";

@@ -1,4 +1,4 @@
-import { SKILL_LIMITS, validateSkill, type Skill } from "@cot/shared";
+import { SKILL_LIMITS, validateSkill, type Skill } from "@runlet/shared";
 
 import type { AssistantStore } from "./store";
 

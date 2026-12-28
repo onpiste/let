@@ -1,17 +1,17 @@
 import { useAgent } from "agents/react";
 import { useCallback, useEffect, useState } from "react";
 
-import { api } from "@cot/chat/lib/assistant-rpc";
-import { errorText } from "@cot/chat/lib/errors";
-import { feedStatusOf } from "@cot/chat/lib/feed";
-import { parseEvent } from "@cot/chat/lib/inbox";
+import { api } from "@runlet/chat/lib/assistant-rpc";
+import { errorText } from "@runlet/chat/lib/errors";
+import { feedStatusOf } from "@runlet/chat/lib/feed";
+import { parseEvent } from "@runlet/chat/lib/inbox";
 import {
   ASSISTANT,
   feedLabels,
   type FeedItem,
   type FeedRating,
   type FeedStatus
-} from "@cot/shared";
+} from "@runlet/shared";
 
 /**
  * The feed's stories over the page's own socket. `feed` events

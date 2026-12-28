@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { OutgoingMessage } from "@cot/chat/lib/host";
-import type { GeneralCustomCommand } from "@cot/extension-storage";
-import { generalSettingsStore } from "@cot/extension-storage";
+import type { OutgoingMessage } from "@runlet/chat/lib/host";
+import type { GeneralCustomCommand } from "@runlet/extension-storage";
+import { generalSettingsStore } from "@runlet/extension-storage";
 
 import { chatForPage, pageKey, rememberPageChat } from "./page-chats";
 import {
@@ -27,11 +27,11 @@ function lastText(parts: Parts) {
 }
 
 /**
- * onpiste's Ask mode on Cot. A page question carries the pages' text and
- * Cot answers from it in one reply, with no tools (pageAskOf in
- * @cot/shared). Summaries and snippets always ask about the page; typed
+ * onpiste's Ask mode on Runlet. A page question carries the pages' text and
+ * Runlet answers from it in one reply, with no tools (pageAskOf in
+ * @runlet/shared). Summaries and snippets always ask about the page; typed
  * messages do while Ask mode is on, or when they start with a snippet's
- * `@command`. Otherwise a message is an ordinary Cot turn.
+ * `@command`. Otherwise a message is an ordinary Runlet turn.
  */
 export function usePageAsk() {
   const [askMode, setAskModeState] = useState(false);

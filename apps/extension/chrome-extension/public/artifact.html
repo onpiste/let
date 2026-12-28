@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
-  Shows one Cot artifact in the side panel (artifact-frame.tsx posts it).
+  Shows one Runlet artifact in the side panel (artifact-frame.tsx posts it).
   Sandboxed in the manifest: an opaque origin with no extension APIs, so
-  the artifact can't reach the extension, the user's tabs or Cot.
+  the artifact can't reach the extension, the user's tabs or Runlet.
 -->
 <html>
   <head>
@@ -10,7 +10,7 @@
     <script>
       addEventListener("message", (event) => {
         if (event.source !== parent) return;
-        const page = event.data && event.data.cotArtifact;
+        const page = event.data && event.data.runletArtifact;
         if (typeof page !== "string") return;
         document.open();
         document.write(page);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { LinkPreview } from "@cot/shared";
+import type { LinkPreview } from "@runlet/shared";
 
 import { useLinkPreview } from "../lib/link-preview";
 

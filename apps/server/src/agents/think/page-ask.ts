@@ -1,7 +1,7 @@
 /**
- * Added to the prompt of a page question (pageAskOf in @cot/shared): the
+ * Added to the prompt of a page question (pageAskOf in @runlet/shared): the
  * browser extension sent the pages' text with the message, and this turn
- * has no tools. The reply language is the user's Cot setting, already in
+ * has no tools. The reply language is the user's Runlet setting, already in
  * the prompt (agents/common/prompt.ts); a page in another language mustn't
  * pull the reply into it.
  */

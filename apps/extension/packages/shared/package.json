@@ -1,5 +1,5 @@
 {
-  "name": "@cot/extension-shared",
+  "name": "@runlet/extension-shared",
   "version": "1.1.7",
   "private": true,
   "description": "chrome extension - shared code",
@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@cot/tsconfig": "workspace:*",
+    "@runlet/tsconfig": "workspace:*",
     "@types/chrome": "0.0.326"
   }
 }

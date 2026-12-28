@@ -9,7 +9,7 @@ import {
   parseChatCursor,
   type ChatPage,
   type ChatSummary
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import { ChatIndex } from "./chat-index";

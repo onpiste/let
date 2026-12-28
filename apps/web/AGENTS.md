@@ -24,8 +24,8 @@ vite.config.ts            Builds this client *and* the apps/server Worker (Cloud
 
 ## Rules
 
-- Import server-facing types, paths and RPC signatures from `@cot/shared`
-  only. Never import from `@cot/server` (lint-enforced). It is a
+- Import server-facing types, paths and RPC signatures from `@runlet/shared`
+  only. Never import from `@runlet/server` (lint-enforced). It is a
   devDependency here only because this workspace's Vite build bundles it.
 - Call the assistant through `AssistantRpc`; don't call `agent.stub.x()`
   with ad-hoc casts.

@@ -155,7 +155,7 @@ export interface AssistantRpc {
   /** Deep Research runs still going, oldest first. */
   listResearch(): Promise<ResearchJob[]>;
   /**
-   * Whether the Cot browser extension is linked, so chats can use the
+   * Whether the Runlet browser extension is linked, so chats can use the
    * user's browser. `browser` events keep it current afterwards.
    */
   getBrowserStatus(): Promise<BrowserLinkStatus>;

@@ -1,7 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
 
-import { EMAIL_DRAFT_LIMITS, type EmailDraft } from "@cot/shared";
+import { EMAIL_DRAFT_LIMITS, type EmailDraft } from "@runlet/shared";
 
 import type {
   InboxEmail,

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { errorText } from "@cot/chat/lib/errors";
+import { errorText } from "@runlet/chat/lib/errors";
 import {
   KNOWLEDGE_EXTENSIONS,
   KNOWLEDGE_LIMITS,
   type KnowledgeDoc,
   type KnowledgeLibrary
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import {
   deleteKnowledge,

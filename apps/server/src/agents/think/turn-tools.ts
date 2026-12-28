@@ -1,6 +1,6 @@
 import type { ToolSet } from "ai";
 
-import type { ApprovalMode } from "@cot/shared";
+import type { ApprovalMode } from "@runlet/shared";
 
 import { browserTools, type BrowserCaller } from "../../browser-link/tools";
 import type { ChatServices, TurnSetup } from "./chat-services";

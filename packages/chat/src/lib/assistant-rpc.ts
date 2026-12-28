@@ -1,6 +1,6 @@
 import type { useAgent } from "agents/react";
 
-import type { AssistantRpc, ChatRpc } from "@cot/shared";
+import type { AssistantRpc, ChatRpc } from "@runlet/shared";
 
 export type AgentHandle = ReturnType<typeof useAgent<unknown>>;
 

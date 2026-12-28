@@ -4,7 +4,7 @@ import type {
 } from "@cloudflare/think/messengers";
 import telegramMessenger from "@cloudflare/think/messengers/telegram";
 
-import type { TelegramStatus } from "@cot/shared";
+import type { TelegramStatus } from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import {

@@ -11,7 +11,7 @@ import {
   type ChatModel,
   type MessageVersion,
   type ReplyQuote
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { ChevronRight, Reply } from "../components/icons";
 import { AttachmentTile } from "./attachment-tile";
@@ -154,7 +154,7 @@ export function Message({
             return (
               <Streamdown
                 key={j}
-                className="prose-cot"
+                className="prose-runlet"
                 plugins={{ code }}
                 components={markdownComponents}
                 isAnimating={streaming}
@@ -215,7 +215,7 @@ function SwipeIcon() {
 /** The reply's rendered text, without reasoning, tools or code buttons. */
 function proseHtml(root: HTMLElement | null) {
   if (!root) return undefined;
-  const html = [...root.querySelectorAll(".prose-cot")].map((el) => {
+  const html = [...root.querySelectorAll(".prose-runlet")].map((el) => {
     const copy = el.cloneNode(true) as HTMLElement;
     for (const button of copy.querySelectorAll("button")) button.remove();
     return copy.innerHTML;

@@ -1,4 +1,4 @@
-import type { EmailCategory, EmailSummary } from "@cot/shared";
+import type { EmailCategory, EmailSummary } from "@runlet/shared";
 
 /** How a category reads in the list; null shows nothing (not sorted yet). */
 export function categoryLabel(category: EmailCategory | null) {

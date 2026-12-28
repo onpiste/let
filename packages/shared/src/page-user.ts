@@ -1,7 +1,7 @@
 import type { User } from "./user";
 
 /** The element of the web app's page that holds the signed-in user. */
-export const PAGE_USER_ID = "cot-user";
+export const PAGE_USER_ID = "runlet-user";
 
 /**
  * The signed-in user as a tag the server adds to the web app's page, so the

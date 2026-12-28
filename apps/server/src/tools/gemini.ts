@@ -1,6 +1,6 @@
 /**
  * A bare-bones client for the Gemini REST API. Plain fetch rather than an
- * SDK: the two calls Cot makes (grounded search, Deep Research) don't justify
+ * SDK: the two calls Runlet makes (grounded search, Deep Research) don't justify
  * another dependency, and the Worker stays small.
  *
  * Every request goes through the Cloudflare AI Gateway named by

@@ -1,15 +1,15 @@
-import type { OutgoingMessage } from "@cot/chat/lib/host";
+import type { OutgoingMessage } from "@runlet/chat/lib/host";
 import {
   AUTO_SUMMARY_PROMPT,
   type GeneralCustomCommand,
   generalSettingsStore
-} from "@cot/extension-storage";
+} from "@runlet/extension-storage";
 import {
   expandSnippet,
   pageAskMetadata,
   pagePart,
   type PageSource
-} from "@cot/shared";
+} from "@runlet/shared";
 
 /** Less text than this is a page with nothing to read (onpiste's check). */
 const MIN_PAGE_CHARS = 50;
@@ -40,7 +40,7 @@ export async function activeTab() {
 }
 
 /**
- * A page question for Cot (pageAskOf in @cot/shared): the pages' text,
+ * A page question for Runlet (pageAskOf in @runlet/shared): the pages' text,
  * then the user's own parts (attachments and the question).
  */
 export async function pageMessage(

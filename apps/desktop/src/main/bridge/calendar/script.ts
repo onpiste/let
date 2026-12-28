@@ -12,7 +12,7 @@ export async function runScript(
   const result = await run(argv, {
     cwd: process.cwd(),
     timeoutMs: 60_000,
-    env: { COT_ARGS: JSON.stringify(args) }
+    env: { RUNLET_ARGS: JSON.stringify(args) }
   });
   if (result.exitCode !== 0) {
     throw new Error(result.output.trim() || "The script failed.");

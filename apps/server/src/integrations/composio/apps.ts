@@ -3,7 +3,7 @@ import {
   isConnectedApp,
   type AppStatus,
   type AppsStatus
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { ComposioApi, ComposioError, type ToolkitState } from "./api";
 

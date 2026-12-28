@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { appendChats, type ChatPage, type ChatSummary } from "@cot/shared";
+import { appendChats, type ChatPage, type ChatSummary } from "@runlet/shared";
 
 import { api, type AgentHandle } from "../lib/assistant-rpc";
 import { errorText } from "../lib/errors";

@@ -15,13 +15,13 @@ export function AccessCard({ state }: { state: DesktopState }) {
   const { policy } = state;
   const [error, setError] = useState<string | null>(null);
   const save = (patch: Partial<Policy>) =>
-    void attempt(() => window.cot.setPolicy(patch), setError);
+    void attempt(() => window.runlet.setPolicy(patch), setError);
 
   const addFolder = () =>
     void attempt(async () => {
-      const folder = await window.cot.pickFolder();
+      const folder = await window.runlet.pickFolder();
       if (folder && !policy.roots.includes(folder)) {
-        await window.cot.setPolicy({ roots: [...policy.roots, folder] });
+        await window.runlet.setPolicy({ roots: [...policy.roots, folder] });
       }
     }, setError);
 

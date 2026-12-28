@@ -10,7 +10,7 @@ export function App() {
   if (!state) return <main className="page">Loading…</main>;
   return (
     <main className="page">
-      <h1>Cot Desktop</h1>
+      <h1>Runlet Desktop</h1>
       <p className="muted">
         Lets your assistant use this computer: calendar, files and command-line
         tools. Everything below is decided here, never by the assistant.

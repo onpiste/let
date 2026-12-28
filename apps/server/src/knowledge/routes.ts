@@ -1,11 +1,11 @@
-import { KNOWLEDGE_ROUTE } from "@cot/shared";
+import { KNOWLEDGE_ROUTE } from "@runlet/shared";
 
 import { jsonResponse } from "../http/responses";
 import { deleteDoc, listLibrary, reindexDoc } from "./library";
 import { handleKnowledgeUpload } from "./upload";
 
 /**
- * `KNOWLEDGE_ROUTE` and the paths under it (see @cot/shared knowledge.ts).
+ * `KNOWLEDGE_ROUTE` and the paths under it (see @runlet/shared knowledge.ts).
  * The state is all in AI Search, so the Worker answers without waking the
  * assistant. Every call acts on the owner's own instance, so an id from
  * another account finds nothing.

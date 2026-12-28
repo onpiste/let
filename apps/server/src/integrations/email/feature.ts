@@ -1,7 +1,7 @@
 import type { Agent } from "agents";
 import type { LanguageModel, UIMessage } from "ai";
 
-import { normalizeEmailDraft } from "@cot/shared";
+import { normalizeEmailDraft } from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import { EmailChannel, type EmailConfigStore } from "./channel";

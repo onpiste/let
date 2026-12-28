@@ -1,4 +1,4 @@
-import type { PageSource } from "@cot/shared";
+import type { PageSource } from "@runlet/shared";
 
 import {
   extractMainContent,
@@ -11,12 +11,12 @@ import { filterExternalContent } from "./services/guardrails";
 export const GET_PAGE_CONTENT = "GET_PAGE_CONTENT";
 
 /**
- * A tab's readable text for Cot: a video's transcript, or the page as
- * markdown. Used by the side panel and by Cot's browserReadPage tool.
+ * A tab's readable text for Runlet: a video's transcript, or the page as
+ * markdown. Used by the side panel and by Runlet's browserReadPage tool.
  */
 export async function readPageContent(tabId: number): Promise<PageSource> {
   const page = await extract(tabId);
-  // The text goes into Cot's context, so prompt-injection attempts are
+  // The text goes into Runlet's context, so prompt-injection attempts are
   // replaced with markers. Not strict: the user asked about this page, and
   // its emails and numbers are part of what they want read.
   return { ...page, content: filterExternalContent(page.content, false) };

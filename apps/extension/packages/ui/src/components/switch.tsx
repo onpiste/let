@@ -3,7 +3,7 @@
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import * as React from "react";
 
-import { cn } from "@cot/extension-ui/lib/utils";
+import { cn } from "@runlet/extension-ui/lib/utils";
 
 function Switch({
   className,

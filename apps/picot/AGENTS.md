@@ -1,8 +1,8 @@
 # Picot agent guide
 
-> **Inside the Cot monorepo.** Picot lives at `apps/picot` as the `@cot/picot`
+> **Inside the Runlet monorepo.** Picot lives at `apps/picot` as the `@runlet/picot`
 > workspace. Install from the repository root (`bun install`); there is no
-> separate `bun.lock`. Cot's root `bun run check` skips this folder (see
+> separate `bun.lock`. Runlet's root `bun run check` skips this folder (see
 > `.oxlintrc.json`, `.oxfmtrc.json`, `knip.jsonc`); run Picot's own
 > `bun run check` and `bun run test` here. The workflows under `.github/` are
 > kept for reference only: GitHub runs only the root ones.

@@ -1,5 +1,5 @@
 {
-  "name": "@cot/server",
+  "name": "@runlet/server",
   "version": "0.0.0",
   "private": true,
   "description": "Cloudflare Worker: auth, routing and the Durable Object agents",
@@ -21,11 +21,11 @@
     "@cloudflare/computer": "^0.5.1",
     "@cloudflare/puppeteer": "1.4.0",
     "@cloudflare/think": "^0.21.0",
-    "@cot/shared": "workspace:*",
     "@mariozechner/pi-agent-core": "^0.73.1",
     "@mariozechner/pi-ai": "^0.73.1",
     "@modelcontextprotocol/client": "2.3.1",
     "@opentelemetry/api": "^1.9.0",
+    "@runlet/shared": "workspace:*",
     "agents": "^0.30.1",
     "ai": "^7.0.0",
     "postal-mime": "^2.7.6",
@@ -33,7 +33,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@cot/tsconfig": "workspace:*",
+    "@runlet/tsconfig": "workspace:*",
     "@types/node": "^26.0.1",
     "vitest": "^5.0.5",
     "wrangler": "^4.153.0"

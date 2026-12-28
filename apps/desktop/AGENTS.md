@@ -13,13 +13,13 @@ src/
   shared/api.ts           State and API types shared by main, preload and window
   main/
     index.ts              App lifecycle, tray, window
-    controller.ts         Owns the bridge, tunnel and Cot link; builds the state
+    controller.ts         Owns the bridge, tunnel and Runlet link; builds the state
     ipc.ts                Window → main calls, with input checks
     tunnel.ts             cloudflared process and its public URL
     cloudflared.ts        Finds or downloads cloudflared (checksum-verified)
     vault.ts              Token and URL secret, encrypted with safeStorage
     json-store.ts         Settings files (policy.json, prefs.json)
-    cot/                  Sign-in (loopback + PKCE), agent WebSocket RPC, registration
+    runlet/                  Sign-in (loopback + PKCE), agent WebSocket RPC, registration
     bridge/               The MCP server: policy, tools/, calendar/
   preload/index.ts        The only bridge between window and main
   renderer/               Settings window: one file per card
@@ -34,10 +34,10 @@ src/
   through `bridge/proc.ts`. No POSIX-only paths or shell syntax: macOS, Windows
   and Linux all run this.
 - **Model text never becomes code.** Calendar scripts (JXA, PowerShell) read
-  their arguments from the `COT_ARGS` environment variable (`calendar/script.ts`).
+  their arguments from the `RUNLET_ARGS` environment variable (`calendar/script.ts`).
 - Tools return failures as text (`failure()`), never throw. Register them with
   `defineTool` so calls show up in the activity log.
 - The renderer has no Node access and a strict CSP; it talks to main only
-  through `window.cot` (`DesktopApi`).
-- It never imports `@cot/server`; it reaches Cot only over HTTP/WebSocket with
-  `@cot/shared`.
+  through `window.runlet` (`DesktopApi`).
+- It never imports `@runlet/server`; it reaches Runlet only over HTTP/WebSocket with
+  `@runlet/shared`.

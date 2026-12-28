@@ -1,6 +1,6 @@
-import { createLogger } from "@cot/extension-logger";
-import { extensionAuthStore } from "@cot/extension-storage/lib/auth/extensionAuth";
-import { authSyncService } from "@cot/extension-storage/lib/services/authSyncService";
+import { createLogger } from "@runlet/extension-logger";
+import { extensionAuthStore } from "@runlet/extension-storage/lib/auth/extensionAuth";
+import { authSyncService } from "@runlet/extension-storage/lib/services/authSyncService";
 
 const logger = createLogger("AuthHandler");
 
@@ -51,7 +51,7 @@ export async function handleAuthMessage(
 async function handleLogin(): Promise<any> {
   try {
     logger.info("Handling login request");
-    // Runs Cot's sign-in window to the end, then tells the side panel.
+    // Runs Runlet's sign-in window to the end, then tells the side panel.
     const result = await authSyncService.initiateLogin();
     if (result.success) {
       await notifyUIAboutLoginSuccess();

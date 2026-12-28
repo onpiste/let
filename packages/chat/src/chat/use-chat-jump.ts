@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import type { ChatTarget } from "@cot/shared";
+import type { ChatTarget } from "@runlet/shared";
 
 import { api, type AgentHandle } from "../lib/assistant-rpc";
 import { devLog } from "../lib/dev-log";

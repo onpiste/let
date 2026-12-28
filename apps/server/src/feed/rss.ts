@@ -15,7 +15,7 @@ const SUBSCRIBED_AGE_MS = 30 * DAY_MS;
 
 const HEADERS = {
   "User-Agent":
-    "Mozilla/5.0 (compatible; CotFeed/1.0; +https://github.com/onpiste/let)",
+    "Mozilla/5.0 (compatible; RunletFeed/1.0; +https://github.com/onpiste/let)",
   Accept:
     "application/rss+xml,application/atom+xml,application/xml;q=0.9,text/html;q=0.8,*/*;q=0.5"
 };

@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "Tu asistente personal de IA en el navegador: habla con Cot, pregunta sobre cualquier página y deja que Cot navegue por ti."
+    "message": "Tu asistente personal de IA en el navegador: habla con Runlet, pregunta sobre cualquier página y deja que Runlet navegue por ti."
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Cot"
+    "message": "Runlet"
   },
   "options_customCommands_title": {
     "message": "Fragmentos"
@@ -50,7 +50,7 @@
     "message": "Habilitar Entrada de Voz"
   },
   "permissions_microphone_description": {
-    "message": "Cot necesita acceso al micrófono para convertir tu voz en texto."
+    "message": "Runlet necesita acceso al micrófono para convertir tu voz en texto."
   },
   "permissions_microphone_grantButton": {
     "message": "Conceder Permiso de Micrófono"

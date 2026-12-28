@@ -1,4 +1,8 @@
-import { PROVIDERS, type ProviderId, type PublicSettings } from "@cot/shared";
+import {
+  PROVIDERS,
+  type ProviderId,
+  type PublicSettings
+} from "@runlet/shared";
 
 /** "@cf/openai/gpt-oss-120b" → "gpt-oss-120b". */
 export const modelLabel = (model: string) => model.split("/").pop() ?? model;

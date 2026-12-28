@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chatPath } from "@cot/shared";
+import { chatPath } from "@runlet/shared";
 
 import { reminderNotice, researchNotice } from "./notices";
 

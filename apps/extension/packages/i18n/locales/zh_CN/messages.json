@@ -1,17 +1,17 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "浏览器里的个人 AI 助手：在侧边栏和 Cot 对话、询问任意网页，并让 Cot 替你操作浏览器。"
+    "message": "浏览器里的个人 AI 助手：在侧边栏和 Runlet 对话、询问任意网页，并让 Runlet 替你操作浏览器。"
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Cot"
+    "message": "Runlet"
   },
   "permissions_microphone_title": {
     "message": "启用语音输入"
   },
   "permissions_microphone_description": {
-    "message": "Cot需要麦克风访问权限来将您的语音转换为文本。"
+    "message": "Runlet需要麦克风访问权限来将您的语音转换为文本。"
   },
   "permissions_microphone_grantButton": {
     "message": "授予麦克风权限"
@@ -44,10 +44,10 @@
     "message": "代码片段"
   },
   "options_general_displayHighlights": {
-    "message": "高亮 Cot 点击的元素"
+    "message": "高亮 Runlet 点击的元素"
   },
   "options_general_displayHighlights_desc": {
-    "message": "Cot 工作时为它可操作的按钮和链接加上边框。"
+    "message": "Runlet 工作时为它可操作的按钮和链接加上边框。"
   },
   "options_general_homePageUrl": {
     "message": "起始页"
@@ -62,7 +62,7 @@
     "message": "自动总结页面"
   },
   "options_general_autoSummary_desc": {
-    "message": "打开侧边栏、切换标签页或打开新页面时，Cot 会在新对话中总结该页面。回到之前的页面会重新打开它的对话。"
+    "message": "打开侧边栏、切换标签页或打开新页面时，Runlet 会在新对话中总结该页面。回到之前的页面会重新打开它的对话。"
   },
   "options_general_customSummaryPrompt": {
     "message": "摘要提示词"
@@ -162,7 +162,7 @@
   },
   "options_title": {
     "description": "options_title",
-    "message": "Cot 扩展"
+    "message": "Runlet 扩展"
   },
   "options_tabs_summaries": {
     "description": "options_tabs_summaries",
@@ -172,29 +172,29 @@
     "description": "options_tabs_browser",
     "message": "浏览器控制"
   },
-  "options_cotSettings": {
-    "description": "options_cotSettings",
+  "options_runletSettings": {
+    "description": "options_runletSettings",
     "message": "模型、语言等"
   },
-  "options_cotSettings_desc": {
-    "description": "options_cotSettings_desc",
-    "message": "在 Cot 中设置，所有应用通用"
+  "options_runletSettings_desc": {
+    "description": "options_runletSettings_desc",
+    "message": "在 Runlet 中设置，所有应用通用"
   },
   "options_summaries_desc": {
     "description": "options_summaries_desc",
-    "message": "侧边栏“摘要”按钮和自动摘要发给 Cot 的内容。回复使用你在 Cot 中设置的回复语言。"
+    "message": "侧边栏“摘要”按钮和自动摘要发给 Runlet 的内容。回复使用你在 Runlet 中设置的回复语言。"
   },
   "options_browser_header": {
     "description": "options_browser_header",
-    "message": "当 Cot 操作这个浏览器时"
+    "message": "当 Runlet 操作这个浏览器时"
   },
   "options_browser_desc": {
     "description": "options_browser_desc",
-    "message": "登录扩展后，任何 Cot 对话都可以在这里读取网页、点击和输入。"
+    "message": "登录扩展后，任何 Runlet 对话都可以在这里读取网页、点击和输入。"
   },
   "options_firewall_desc": {
     "description": "options_firewall_desc",
-    "message": "限制 Cot 可以打开哪些网站。拒绝列表优先；允许列表不为空时，其他网站都会被阻止。不支持通配符。"
+    "message": "限制 Runlet 可以打开哪些网站。拒绝列表优先；允许列表不为空时，其他网站都会被阻止。不支持通配符。"
   },
   "options_customCommands_desc": {
     "description": "options_customCommands_desc",

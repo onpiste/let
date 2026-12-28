@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import type { ArtifactHistory } from "@cot/shared";
+import type { ArtifactHistory } from "@runlet/shared";
 
 /** What an artifact card needs from the chat around it. */
 type ArtifactSurroundings = {

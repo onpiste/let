@@ -1,4 +1,4 @@
-import { rssName, type FeedFollows } from "@cot/shared";
+import { rssName, type FeedFollows } from "@runlet/shared";
 
 import { log } from "../log/logger";
 import { findStories, type Candidate, type Finder } from "./find";

@@ -1,6 +1,6 @@
-# Cot — your own AI assistant, in an afternoon
+# Runlet — your own AI assistant, in an afternoon
 
-Cot is a **template for building a personal AI assistant** in the spirit of
+Runlet is a **template for building a personal AI assistant** in the spirit of
 Muse and [OpenClaw](https://github.com/openclaw/openclaw):
 an assistant that knows you, remembers what matters, reminds you of things and
 meets you where you already are (web, Telegram, …). Fork it, give it a name and
@@ -42,8 +42,8 @@ Features:
 - **Long-term memory**: the assistant saves facts about you (`remember` / `forget` tools in SQLite) and uses them in later chats. The memories live in the Think assistant
 - **Main chat and topic chats**: every account has one main chat, a single running conversation for everything, which the app opens on and Telegram talks into. **New chat** starts a separate one for something specific; the house icon at the top goes back to the main chat, and a topic chat you used within the last hour reopens where you left it. The main chat never has to be restarted: the model sees its recent part (about 60k tokens) and looks up older messages with `searchChats`
 - **Chat history**: every conversation is saved; the clock icon at the top left (or a swipe from the left edge on iOS) opens a drawer where you can search them by keyword, open, pin, rename, archive, export as Markdown or delete one (several at once with Select; a delete can be undone for a few seconds), or start a new one. The main chat leads the list and always stays, pinned chats come next and archived ones wait under "Archived chats"; opening a search result finds its words in the chat. Each conversation is its own agent, so you can switch chats (or start several) while the assistant is still answering: the reply keeps running on the server, the drawer marks it "Answering…", and it is there when you come back. The assistant can also search earlier chats (`searchChats` / `readChat`, a full-text index in SQLite) when you refer to something discussed before
-- **Inbox** (envelope icon with an unread badge, `/inbox`): mail sent or forwarded to the assistant's own address (see the email settings). The assistant sorts each one (needs action / FYI / low priority) with a one-line summary; open one to read it, archive it, or press **Ask Cot** to start a chat in which the assistant reads it and says what to do. **Mark all read** clears the badge in one tap. A new-mail toast, browser notification or iOS push opens the email directly. Ask the assistant to reply or write an email and it sends it from that address, under your name, after you approve the full draft in the chat (needs Email Sending on for the domain, see `apps/server/src/integrations/email/README.md`)
-- **Feed** (the tab beside Chat, `/feed`): nothing to set up. Open it once and the assistant explores for you: it chooses topics from your memories, chats and the stories you liked or hid, some of them new ground, looks for news a few times a day at moments you aren't chatting, and sums up what suits you. The thumb and the cross teach it your taste, and **Ask Cot** starts a chat about a story. To steer it, just say so in any chat: "follow Formula 1", "no more crypto", "more research, no gossip", or a site's address to follow its RSS feed. A dot on the tab marks new stories. It pauses after a week unread. See `apps/server/src/feed/README.md`
+- **Inbox** (envelope icon with an unread badge, `/inbox`): mail sent or forwarded to the assistant's own address (see the email settings). The assistant sorts each one (needs action / FYI / low priority) with a one-line summary; open one to read it, archive it, or press **Ask Runlet** to start a chat in which the assistant reads it and says what to do. **Mark all read** clears the badge in one tap. A new-mail toast, browser notification or iOS push opens the email directly. Ask the assistant to reply or write an email and it sends it from that address, under your name, after you approve the full draft in the chat (needs Email Sending on for the domain, see `apps/server/src/integrations/email/README.md`)
+- **Feed** (the tab beside Chat, `/feed`): nothing to set up. Open it once and the assistant explores for you: it chooses topics from your memories, chats and the stories you liked or hid, some of them new ground, looks for news a few times a day at moments you aren't chatting, and sums up what suits you. The thumb and the cross teach it your taste, and **Ask Runlet** starts a chat about a story. To steer it, just say so in any chat: "follow Formula 1", "no more crypto", "more research, no gossip", or a site's address to follow its RSS feed. A dot on the tab marks new stories. It pauses after a week unread. See `apps/server/src/feed/README.md`
 - **Tasks page** ("Scheduled tasks" in the history drawer, `/tasks`): every scheduled reminder by a short title the assistant gives it (the full instruction stays out of the list), with pause, resume and delete buttons. Change one in words: press Edit (or just ask in chat) and say e.g. "move it to 9am"
 - **Scheduled tasks**: "remind me in 10 minutes to…" or "every morning at 8, tell me the weather" schedules a task. When it fires, the assistant carries it out as a turn of its own in a separate "Scheduled tasks" chat (marked ⏰ in the history list, so a task never lands in the middle of the conversation you are having), with its tools (search, MCP, …; tools that need approval are left out, since nobody is there to approve), and sends you the result as an in-app toast, a push notification in the browser and on the iOS app even when they're closed (once set up, see [Web Push](#web-push) and [iOS push notifications](#ios-push-notifications)) and, if you connected a bot, a Telegram message
 - **Telegram, with your own bot**: paste a @BotFather token in settings and chat with the same Think assistant (your main chat, same memory and reminders) from Telegram. Only you — the account that claims the bot with Start — reach the assistant, in one-to-one chats
@@ -57,7 +57,7 @@ Features:
 
 ## Make it yours
 
-Cot is meant to be forked and changed. The usual first steps:
+Runlet is meant to be forked and changed. The usual first steps:
 
 1. **Name and brand.** Change the default assistant name in
    `packages/shared/src/settings.ts` (`DEFAULT_SETTINGS`), the page title in
@@ -93,7 +93,7 @@ Cot is meant to be forked and changed. The usual first steps:
    **OpenAI-compatible route.** `LLM_BASE_PATH` (`/chat/llm/v1`) serves
    Chat Completions on each user's own model, with their bearer token as the
    API key, for tools that speak the OpenAI API. Build the browser extension
-   with `VITE_COT_URL` in `apps/extension/.env.production` set to your
+   with `VITE_RUNLET_URL` in `apps/extension/.env.production` set to your
    domain (see `apps/extension/README.md`).
 
    **Web search.** Every user, whatever model they chat with, gets
@@ -148,7 +148,7 @@ KEENABLE_API_KEY` from `apps/server`. When Keenable fails or finds
    `apps/server/src/agents/think/tools/`, or connect an MCP server from
    **Settings → Connectors** without writing code; edit the one-tap list in
    `packages/shared/src/connectors.ts` (and the copy in
-   `apps/mobile/Cot/Settings/McpSection.swift`).
+   `apps/mobile/Runlet/Settings/McpSection.swift`).
 
    **Knowledge base.** Each user uploads their own documents (PDF, Word,
    Excel, text, Markdown, CSV, HTML, images; up to 4 MB each) in
@@ -232,7 +232,7 @@ app uses APNs instead.
 
 ## Use your own computer
 
-Install [Cot Desktop](apps/desktop/README.md) on a laptop. It signs in to your
+Install [Runlet Desktop](apps/desktop/README.md) on a laptop. It signs in to your
 account, opens a Cloudflare Tunnel and registers itself as an MCP server, so
 the assistant can use your calendar, files and command-line tools (ffmpeg,
 Claude Code, Codex, Pi) from the web app, iOS or Telegram. No deployment
@@ -247,7 +247,7 @@ same Worker as the web app. On a Mac with Xcode:
 
 ```bash
 brew install xcodegen
-cd apps/mobile && xcodegen generate && open Cot.xcodeproj
+cd apps/mobile && xcodegen generate && open Runlet.xcodeproj
 ```
 
 Details, and how to make it yours, in
@@ -320,7 +320,7 @@ A Bun-workspaces monorepo. See [AGENTS.md](AGENTS.md) for conventions and
 client (browser extension, iOS).
 
 ```
-apps/server/               # @cot/server — Cloudflare Worker
+apps/server/               # @runlet/server — Cloudflare Worker
   src/index.ts             #   entry: router + Durable Object exports
   src/http/                #   routes each request to the signed-in user's agent
   src/auth/                #   Google sign-in, signed session cookie, native-app tokens
@@ -335,21 +335,21 @@ apps/server/               # @cot/server — Cloudflare Worker
   wrangler.jsonc           #   bindings, Durable Objects, migrations
 apps/mobile/               # native SwiftUI iOS app (XcodeGen, not a Bun workspace)
   project.yml              #   bundle id, server URL, URL scheme
-  Cot/                     #   Core (auth, socket), Chat, Settings
-apps/extension/            # @cot/extension — Cot in Chrome's side panel, and Cot driving the browser
-  chrome-extension/        #   manifest + service worker (Cot link, page reading, DOM actions)
+  Runlet/                     #   Core (auth, socket), Chat, Settings
+apps/extension/            # @runlet/extension — Runlet in Chrome's side panel, and Runlet driving the browser
+  chrome-extension/        #   manifest + service worker (Runlet link, page reading, DOM actions)
   pages/                   #   side panel and options page
-  packages/                #   storage (Cot sign-in, settings), ui, i18n, logger
-apps/site/                 # @cot/site — landing, blog, privacy, terms (static Astro, same Worker)
+  packages/                #   storage (Runlet sign-in, settings), ui, i18n, logger
+apps/site/                 # @runlet/site — landing, blog, privacy, terms (static Astro, same Worker)
   src/site.ts              #   name, description, links, GTM container
   src/content/blog/        #   blog posts (Markdown)
-apps/web/                  # @cot/web — React client (its Vite build also bundles the Worker)
+apps/web/                  # @runlet/web — React client (its Vite build also bundles the Worker)
   src/app.tsx              #   session state and page switching
   src/pages/chat/          #   chat page and its components
   src/pages/settings/      #   settings page, one file per card
   src/components/          #   shared UI
   src/lib/                 #   client-side API calls and helpers
   src/styles/              #   theme, split by area
-packages/shared/           # @cot/shared — contract: routes, AssistantRpc, settings, types
-packages/tsconfig/         # @cot/tsconfig — strict TypeScript presets
+packages/shared/           # @runlet/shared — contract: routes, AssistantRpc, settings, types
+packages/tsconfig/         # @runlet/tsconfig — strict TypeScript presets
 ```

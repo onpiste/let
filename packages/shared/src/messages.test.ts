@@ -69,10 +69,10 @@ describe("chatMarkdown", () => {
         { role: "assistant", parts: [{ type: "tool-x" }] },
         { role: "assistant", parts: [{ type: "text", text: "**Here**" }] }
       ],
-      { user: "You", assistant: "Cot" }
+      { user: "You", assistant: "Runlet" }
     );
     expect(md).toBe(
-      "# Trip\n\n### You\n\n📎 map.png\n\nWhere?\n\n### Cot\n\n**Here**\n"
+      "# Trip\n\n### You\n\n📎 map.png\n\nWhere?\n\n### Runlet\n\n**Here**\n"
     );
   });
 });

@@ -7,7 +7,7 @@ import {
   BROWSER_SCREENSHOT_TOOL,
   type BrowserLinkOp,
   screenshotOf
-} from "@cot/shared";
+} from "@runlet/shared";
 
 /** The BrowserLink stub, reduced to what the tools use. */
 export type BrowserCaller = {
@@ -46,7 +46,7 @@ const index = z
   .describe("The element's [number] from browserState");
 
 /**
- * The user's own browser, through the Cot extension: their tabs, logins and
+ * The user's own browser, through the Runlet extension: their tabs, logins and
  * cookies. Reading is free; anything that changes the browser asks first,
  * unless the user set approvals to "Never ask".
  */

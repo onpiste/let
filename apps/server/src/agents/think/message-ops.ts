@@ -5,7 +5,7 @@ import {
   versionStep,
   withoutWithdrawn,
   type MessageVersions
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import type { ReplyWithdrawal } from "./reply-withdrawal";

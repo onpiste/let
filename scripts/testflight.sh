@@ -42,8 +42,8 @@ else
 fi
 echo "Building TestFlight build $build."
 xcodebuild archive \
-  -project Cot.xcodeproj \
-  -scheme Cot \
+  -project Runlet.xcodeproj \
+  -scheme Runlet \
   -configuration Release \
   -destination "generic/platform=iOS" \
   -archivePath "$work/App.xcarchive" \

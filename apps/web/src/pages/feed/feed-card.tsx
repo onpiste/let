@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Newspaper, ThumbUp, X } from "@cot/chat/components/icons";
-import { useLinkPreview } from "@cot/chat/lib/link-preview";
-import type { FeedItem, FeedRating } from "@cot/shared";
+import { Newspaper, ThumbUp, X } from "@runlet/chat/components/icons";
+import { useLinkPreview } from "@runlet/chat/lib/link-preview";
+import type { FeedItem, FeedRating } from "@runlet/shared";
 
 import { timeAgo } from "../../lib/time-ago";
 
@@ -45,7 +45,7 @@ export function FeedCard({
       <div className="feed-foot">
         <span className="pill">{item.topic}</span>
         <button type="button" className="link-btn" onClick={onAsk}>
-          Ask Cot
+          Ask Runlet
         </button>
         <button
           type="button"

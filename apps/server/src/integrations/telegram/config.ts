@@ -1,4 +1,4 @@
-import type { TelegramStatus } from "@cot/shared";
+import type { TelegramStatus } from "@runlet/shared";
 
 const CLAIM_TTL_MS = 30 * 60 * 1000;
 

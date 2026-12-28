@@ -18,7 +18,7 @@ export type ExportedChat = Pick<ChatSummary, "id" | "title" | "tasks"> & {
  * keys are left out, as everywhere a client can read settings.
  */
 export type AccountExport = {
-  format: "cot-export";
+  format: "runlet-export";
   version: 1;
   exportedAt: string;
   owner: { email: string; name: string } | null;
@@ -30,12 +30,12 @@ export type AccountExport = {
   chats: ExportedChat[];
 };
 
-/** The download's file name: `cot-export-2026-12-11.json`. */
+/** The download's file name: `runlet-export-2026-12-11.json`. */
 export function exportFileName(date: Date) {
-  return `cot-export-${date.toISOString().slice(0, 10)}.json`;
+  return `runlet-export-${date.toISOString().slice(0, 10)}.json`;
 }
 
-/** The Markdown download of every chat: `cot-chats-2026-12-11.md`. */
+/** The Markdown download of every chat: `runlet-chats-2026-12-11.md`. */
 export function chatsExportFileName(date: Date) {
-  return `cot-chats-${date.toISOString().slice(0, 10)}.md`;
+  return `runlet-chats-${date.toISOString().slice(0, 10)}.md`;
 }

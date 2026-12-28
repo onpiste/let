@@ -1,4 +1,4 @@
-/** The signed-in Cot user (AUTH_ROUTES.me). */
+/** The signed-in Runlet user (AUTH_ROUTES.me). */
 export interface UserProfile {
   id: string;
   name: string | null;

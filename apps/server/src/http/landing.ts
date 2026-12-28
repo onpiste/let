@@ -1,4 +1,4 @@
-import { pageUserTag } from "@cot/shared";
+import { pageUserTag } from "@runlet/shared";
 
 import { getUserFromRequest } from "../auth/session";
 

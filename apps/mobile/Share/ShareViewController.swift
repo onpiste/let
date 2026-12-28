@@ -2,11 +2,11 @@ import Social
 import UIKit
 import UniformTypeIdentifiers
 
-/// Cot in the system share sheet: a box for a question about what is shared,
+/// Runlet in the system share sheet: a box for a question about what is shared,
 /// then Send. The text, links, photos and files go into the App Group
 /// (`SharedInbox`) and the app opens, which sends them as a new chat's first
 /// message (`ChatStore+Share.swift`). If iOS won't open the app from here,
-/// they wait there and go the next time Cot comes to the front.
+/// they wait there and go the next time Runlet comes to the front.
 final class ShareViewController: SLComposeServiceViewController {
     /// Images and files at most, so a huge video can't fill the container;
     /// the app enforces the real per-message limit.
@@ -14,7 +14,7 @@ final class ShareViewController: SLComposeServiceViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        placeholder = "Ask Cot about this…"
+        placeholder = "Ask Runlet about this…"
     }
 
     override func viewDidAppear(_ animated: Bool) {

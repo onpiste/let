@@ -2,7 +2,7 @@ import { scheduleSchema } from "agents/schedule";
 import { tool } from "ai";
 import { z } from "zod";
 
-import type { ScheduledTask, TaskSchedule } from "@cot/shared";
+import type { ScheduledTask, TaskSchedule } from "@runlet/shared";
 
 import type { TaskChange } from "../tasks";
 

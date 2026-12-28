@@ -8,7 +8,7 @@ import {
   type PublicSettings,
   type ServerEvent,
   type User
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { api } from "../lib/assistant-rpc";
 import { loadChatCache, saveChatCache } from "../lib/chat-cache";

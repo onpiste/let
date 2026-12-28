@@ -28,7 +28,7 @@
     "**/.open-next/**",
     "apps/extension/packages/hmr/build/**",
     // Picot (imported Tauri app) keeps its own Biome setup until it is
-    // migrated to Cot's rules; see apps/picot/AGENTS.md.
+    // migrated to Runlet's rules; see apps/picot/AGENTS.md.
     "apps/picot/**",
     // Third-party agent skills, installed by `npx skills add` and pinned in
     // skills-lock.json; they follow their authors' style, not ours.
@@ -126,8 +126,8 @@
             "patterns": [
               {
                 "group": [
-                  "@cot/server",
-                  "@cot/web",
+                  "@runlet/server",
+                  "@runlet/web",
                   "cloudflare:*",
                   "agents",
                   "agents/*",
@@ -136,7 +136,7 @@
                   "react-dom",
                   "node:*"
                 ],
-                "message": "@cot/shared must stay free of runtime-specific dependencies."
+                "message": "@runlet/shared must stay free of runtime-specific dependencies."
               }
             ]
           }
@@ -145,7 +145,7 @@
     },
     {
       // Clients (web, desktop, the shared chat UI) talk to the server only through its HTTP/WebSocket
-      // surface, described by @cot/shared. Never import server code.
+      // surface, described by @runlet/shared. Never import server code.
       "files": [
         "apps/web/src/**",
         "apps/desktop/src/**",
@@ -157,12 +157,12 @@
           {
             "patterns": [
               {
-                "group": ["@cot/server", "@cot/server/*", "cloudflare:*"],
-                "message": "Clients must not import server code; put the contract in @cot/shared."
+                "group": ["@runlet/server", "@runlet/server/*", "cloudflare:*"],
+                "message": "Clients must not import server code; put the contract in @runlet/shared."
               },
               {
                 "group": ["**/apps/*", "**/packages/*"],
-                "message": "Import other workspaces by package name (@cot/…), not by path."
+                "message": "Import other workspaces by package name (@runlet/…), not by path."
               }
             ]
           }
@@ -177,12 +177,12 @@
           {
             "patterns": [
               {
-                "group": ["@cot/web", "@cot/web/*", "react", "react-dom"],
+                "group": ["@runlet/web", "@runlet/web/*", "react", "react-dom"],
                 "message": "The server must not depend on client code."
               },
               {
                 "group": ["**/apps/*", "**/packages/*"],
-                "message": "Import other workspaces by package name (@cot/…), not by path."
+                "message": "Import other workspaces by package name (@runlet/…), not by path."
               }
             ]
           }
@@ -248,7 +248,7 @@
       }
     },
     {
-      // The extension is a client: it reaches Cot only over HTTP/WebSocket.
+      // The extension is a client: it reaches Runlet only over HTTP/WebSocket.
       "files": ["apps/extension/**"],
       "rules": {
         "no-restricted-imports": [
@@ -257,12 +257,12 @@
             "patterns": [
               {
                 "group": [
-                  "@cot/server",
-                  "@cot/server/*",
-                  "@cot/web",
+                  "@runlet/server",
+                  "@runlet/server/*",
+                  "@runlet/web",
                   "cloudflare:*"
                 ],
-                "message": "Clients must not import server code; put the contract in @cot/shared."
+                "message": "Clients must not import server code; put the contract in @runlet/shared."
               }
             ]
           }

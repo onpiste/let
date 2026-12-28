@@ -1,4 +1,4 @@
-/* Tailwind for Cot's chat; its own stylesheets are imported in index.tsx. */
+/* Tailwind for Runlet's chat; its own stylesheets are imported in index.tsx. */
 @import "tailwindcss";
 @source "../../../../../node_modules/streamdown/dist/*.js";
 @source "../../../../../node_modules/@streamdown/code/dist/*.js";

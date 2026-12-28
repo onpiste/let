@@ -27,7 +27,7 @@ const STOP = { unified: "stop", raw: undefined } as const;
 export function cannedReply(text: string): ModelV4 {
   return {
     specificationVersion: "v4",
-    provider: "cot",
+    provider: "runlet",
     modelId: "canned-reply",
     supportedUrls: {},
     doGenerate: () =>

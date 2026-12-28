@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "ब्राउज़र में आपका निजी AI सहायक: साइड पैनल में Cot से बात करें, किसी भी पेज के बारे में पूछें, और Cot को ब्राउज़ करने दें।"
+    "message": "ब्राउज़र में आपका निजी AI सहायक: साइड पैनल में Runlet से बात करें, किसी भी पेज के बारे में पूछें, और Runlet को ब्राउज़ करने दें।"
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Cot"
+    "message": "Runlet"
   },
   "options_customCommands_title": {
     "message": "स्निपेट्स"
@@ -50,7 +50,7 @@
     "message": "वॉयस इनपुट सक्षम करें"
   },
   "permissions_microphone_description": {
-    "message": "आपके भाषण को टेक्स्ट में बदलने के लिए Cot को माइक्रोफ़ोन एक्सेस की आवश्यकता है।"
+    "message": "आपके भाषण को टेक्स्ट में बदलने के लिए Runlet को माइक्रोफ़ोन एक्सेस की आवश्यकता है।"
   },
   "permissions_microphone_grantButton": {
     "message": "माइक्रोफ़ोन अनुमति प्रदान करें"

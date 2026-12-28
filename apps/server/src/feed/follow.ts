@@ -4,7 +4,7 @@ import {
   FEED_TOPIC_LENGTH,
   rssName,
   withoutFeedTopic
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { findRss } from "./rss";
 import type { FeedState } from "./state";

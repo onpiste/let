@@ -1,4 +1,4 @@
-import type { AssistantRpc } from "@cot/shared";
+import type { AssistantRpc } from "@runlet/shared";
 
 import { isCrossOrigin } from "./connection";
 
@@ -32,7 +32,7 @@ function sameKey(subscription: PushSubscription, key: Uint8Array) {
  */
 export async function setUpWebPush(rpc: AssistantRpc) {
   if (
-    // Only Cot's own pages serve /sw.js (not the extension's side panel).
+    // Only Runlet's own pages serve /sw.js (not the extension's side panel).
     isCrossOrigin() ||
     !("serviceWorker" in navigator) ||
     !("PushManager" in window) ||

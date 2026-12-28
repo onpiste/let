@@ -6,7 +6,7 @@ import {
   askUserInput,
   askUserOutput,
   type AskUserOutput
-} from "@cot/shared";
+} from "@runlet/shared";
 
 /**
  * The assistant's askUser question as a card: its options as buttons (one

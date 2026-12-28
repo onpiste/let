@@ -20,10 +20,10 @@ import { registerIpc } from "./ipc";
 import { JsonStore } from "./json-store";
 import { Vault } from "./vault";
 
-// Forks point this at their own deployment (MAIN_VITE_COT_ORIGIN at build
+// Forks point this at their own deployment (MAIN_VITE_RUNLET_ORIGIN at build
 // time); the window can also change it.
 const DEFAULT_ORIGIN =
-  import.meta.env.MAIN_VITE_COT_ORIGIN ?? "https://runlet.us";
+  import.meta.env.MAIN_VITE_RUNLET_ORIGIN ?? "https://runlet.us";
 
 let window: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -38,7 +38,7 @@ function showWindow() {
   window = new BrowserWindow({
     width: 640,
     height: 760,
-    title: "Cot Desktop",
+    title: "Runlet Desktop",
     webPreferences: {
       preload: join(import.meta.dirname, "../preload/index.cjs"),
       contextIsolation: true,
@@ -65,15 +65,15 @@ function showWindow() {
 }
 
 function trayLabel(state: DesktopState): string {
-  if (state.needsSignIn) return "Sign in to Cot";
-  if (state.link.status === "registered") return "Connected to Cot";
+  if (state.needsSignIn) return "Sign in to Runlet";
+  if (state.link.status === "registered") return "Connected to Runlet";
   if (state.link.status === "error") return "Connection problem";
   return state.tunnel.status === "up" ? "Connecting…" : "Starting…";
 }
 
 function updateTray(state: DesktopState) {
   if (!tray) return;
-  tray.setToolTip(`Cot Desktop: ${trayLabel(state)}`);
+  tray.setToolTip(`Runlet Desktop: ${trayLabel(state)}`);
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: trayLabel(state), enabled: false },
@@ -100,7 +100,7 @@ async function main() {
   await app.whenReady();
   if (!safeStorage.isEncryptionAvailable()) {
     dialog.showErrorBox(
-      "Cot Desktop",
+      "Runlet Desktop",
       "This system has no secure storage for the sign-in token (on Linux, install a keyring such as gnome-keyring)."
     );
     app.quit();

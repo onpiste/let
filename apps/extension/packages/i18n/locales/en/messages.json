@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "Your personal AI assistant in the browser: chat with Cot in the side panel, ask about any page, and let Cot browse for you."
+    "message": "Your personal AI assistant in the browser: chat with Runlet in the side panel, ask about any page, and let Runlet browse for you."
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Cot"
+    "message": "Runlet"
   },
   "options_customCommands_title": {
     "message": "Snippets"
@@ -50,7 +50,7 @@
     "message": "Enable Voice Input"
   },
   "permissions_microphone_description": {
-    "message": "Cot needs microphone access to convert your speech to text."
+    "message": "Runlet needs microphone access to convert your speech to text."
   },
   "permissions_microphone_grantButton": {
     "message": "Grant Microphone Permission"
@@ -83,10 +83,10 @@
     "message": "Snippets"
   },
   "options_general_displayHighlights": {
-    "message": "Highlight what Cot clicks"
+    "message": "Highlight what Runlet clicks"
   },
   "options_general_displayHighlights_desc": {
-    "message": "Outline the buttons and links Cot can act on while it works."
+    "message": "Outline the buttons and links Runlet can act on while it works."
   },
   "options_general_homePageUrl": {
     "message": "Start page"
@@ -101,7 +101,7 @@
     "message": "Summarize pages automatically"
   },
   "options_general_autoSummary_desc": {
-    "message": "When you open the side panel, switch tabs or go to another page, Cot summarizes it in a new chat. Coming back to a page reopens its chat."
+    "message": "When you open the side panel, switch tabs or go to another page, Runlet summarizes it in a new chat. Coming back to a page reopens its chat."
   },
   "options_general_customSummaryPrompt": {
     "message": "Summary prompt"
@@ -162,7 +162,7 @@
   },
   "options_title": {
     "description": "options_title",
-    "message": "Cot extension"
+    "message": "Runlet extension"
   },
   "options_tabs_summaries": {
     "description": "options_tabs_summaries",
@@ -172,29 +172,29 @@
     "description": "options_tabs_browser",
     "message": "Browser control"
   },
-  "options_cotSettings": {
-    "description": "options_cotSettings",
+  "options_runletSettings": {
+    "description": "options_runletSettings",
     "message": "Model, language & more"
   },
-  "options_cotSettings_desc": {
-    "description": "options_cotSettings_desc",
-    "message": "Set in Cot, for all your apps"
+  "options_runletSettings_desc": {
+    "description": "options_runletSettings_desc",
+    "message": "Set in Runlet, for all your apps"
   },
   "options_summaries_desc": {
     "description": "options_summaries_desc",
-    "message": "What the side panel's Summarize button and auto-summary ask Cot. Replies use your Cot reply language."
+    "message": "What the side panel's Summarize button and auto-summary ask Runlet. Replies use your Runlet reply language."
   },
   "options_browser_header": {
     "description": "options_browser_header",
-    "message": "When Cot uses this browser"
+    "message": "When Runlet uses this browser"
   },
   "options_browser_desc": {
     "description": "options_browser_desc",
-    "message": "Any Cot chat can read pages, click and type here while you're signed in to the extension."
+    "message": "Any Runlet chat can read pages, click and type here while you're signed in to the extension."
   },
   "options_firewall_desc": {
     "description": "options_firewall_desc",
-    "message": "Limit which sites Cot may open. The deny list wins; a non-empty allow list blocks every other site. No wildcards."
+    "message": "Limit which sites Runlet may open. The deny list wins; a non-empty allow list blocks every other site. No wildcards."
   },
   "options_customCommands_desc": {
     "description": "options_customCommands_desc",

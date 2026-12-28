@@ -1,6 +1,6 @@
-import { ThemeToggle } from "@cot/chat/components/theme-toggle";
-import { greeting } from "@cot/chat/lib/greeting";
-import { AUTH_ROUTES } from "@cot/shared";
+import { ThemeToggle } from "@runlet/chat/components/theme-toggle";
+import { greeting } from "@runlet/chat/lib/greeting";
+import { AUTH_ROUTES } from "@runlet/shared";
 
 import { Brand } from "../components/brand";
 
@@ -16,7 +16,7 @@ export function SignInPage({ message }: { message?: string }) {
           <div className="hero">
             <h1 className="hero-title">{greeting()}</h1>
             <p className="hero-sub">
-              I'm Cot, your personal assistant. Sign in to continue.
+              I'm Runlet, your personal assistant. Sign in to continue.
             </p>
             {message && <p className="hero-sub">{message}</p>}
             <a className="signin-btn" href={AUTH_ROUTES.login}>

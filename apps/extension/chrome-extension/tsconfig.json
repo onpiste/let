@@ -1,5 +1,5 @@
 {
-  "extends": "@cot/tsconfig/extension.json",
+  "extends": "@runlet/tsconfig/extension.json",
   "compilerOptions": {
     "paths": {
       "@src/*": ["./src/*"]

@@ -1,6 +1,6 @@
-import { clearChatCache } from "@cot/chat/lib/chat-cache";
-import { tracedFetch } from "@cot/chat/lib/dev-log";
-import { AUTH_ROUTES, PAGE_USER_ID, type User } from "@cot/shared";
+import { clearChatCache } from "@runlet/chat/lib/chat-cache";
+import { tracedFetch } from "@runlet/chat/lib/dev-log";
+import { AUTH_ROUTES, PAGE_USER_ID, type User } from "@runlet/shared";
 
 // The Worker routes /chat and /pi to the signed-in user's own assistant
 // instance, so the session cookie is the only identity the client holds.

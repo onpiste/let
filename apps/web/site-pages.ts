@@ -30,12 +30,12 @@ const TYPES: Record<string, string> = {
  * Ships apps/site's static pages with the app, so one Worker serves both
  * (the Worker picks landing or app at "/", apps/server/src/http/landing.ts).
  * `bun run build` builds the site first; in `vite dev` its last build is
- * served from disk, so run `bun run --filter @cot/site build` after editing
- * it (or `bun run --filter @cot/site dev` to work on it alone).
+ * served from disk, so run `bun run --filter @runlet/site build` after editing
+ * it (or `bun run --filter @runlet/site dev` to work on it alone).
  */
 export function sitePages(): Plugin {
   return {
-    name: "cot-site-pages",
+    name: "runlet-site-pages",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const pathname = new URL(req.url ?? "/", "http://dev").pathname;
@@ -53,7 +53,7 @@ export function sitePages(): Plugin {
       if (this.environment.name !== "client" || !options.dir) return;
       if (!existsSync(SITE_DIST)) {
         this.error(
-          "apps/site isn't built: run `bun run --filter @cot/site build`."
+          "apps/site isn't built: run `bun run --filter @runlet/site build`."
         );
       }
       cpSync(SITE_DIST, options.dir, { recursive: true });

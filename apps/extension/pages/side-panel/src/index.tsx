@@ -1,27 +1,27 @@
-// Cot's chat styles, in the order apps/web/src/styles/index.css uses.
+// Runlet's chat styles, in the order apps/web/src/styles/index.css uses.
 import "./index.css";
-import "@cot/chat/styles/tokens.css";
-import "@cot/chat/styles/base.css";
-import "@cot/chat/styles/topbar.css";
-import "@cot/chat/styles/layout.css";
-import "@cot/chat/styles/chat.css";
-import "@cot/chat/styles/home.css";
-import "@cot/chat/styles/reply.css";
-import "@cot/chat/styles/history.css";
-import "@cot/chat/styles/tools.css";
-import "@cot/chat/styles/artifacts.css";
-import "@cot/chat/styles/interaction.css";
+import "@runlet/chat/styles/tokens.css";
+import "@runlet/chat/styles/base.css";
+import "@runlet/chat/styles/topbar.css";
+import "@runlet/chat/styles/layout.css";
+import "@runlet/chat/styles/chat.css";
+import "@runlet/chat/styles/home.css";
+import "@runlet/chat/styles/reply.css";
+import "@runlet/chat/styles/history.css";
+import "@runlet/chat/styles/tools.css";
+import "@runlet/chat/styles/artifacts.css";
+import "@runlet/chat/styles/interaction.css";
 import "./page-bar.css";
 import { createRoot } from "react-dom/client";
 
-import { startDevLog } from "@cot/chat/lib/dev-log";
-import { applyTheme } from "@cot/extension-shared/lib/theme";
+import { startDevLog } from "@runlet/chat/lib/dev-log";
+import { applyTheme } from "@runlet/extension-shared/lib/theme";
 
 import { App } from "./app";
-import { connectToCot } from "./cot-connection";
+import { connectToRunlet } from "./runlet-connection";
 
 applyTheme();
-connectToCot();
+connectToRunlet();
 startDevLog();
 
 // The page's floating button toggles the panel through the service worker.

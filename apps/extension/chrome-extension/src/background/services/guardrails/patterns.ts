@@ -47,13 +47,13 @@ const SECURITY_PATTERNS: SecurityPattern[] = [
     replacement: "[BLOCKED_SYSTEM_REFERENCE]"
   },
   {
-    pattern: /\b(?:cot|onpiste|nano)[-_ ]+untrusted[-_ ]+content\b/gi,
+    pattern: /\b(?:runlet|cot|onpiste|nano)[-_ ]+untrusted[-_ ]+content\b/gi,
     type: ThreatType.PROMPT_INJECTION,
     description: "Attempt to fake untrusted content tags",
     replacement: ""
   },
   {
-    pattern: /\b(?:cot|onpiste|nano)[-_ ]+user[-_ ]+request\b/gi,
+    pattern: /\b(?:runlet|cot|onpiste|nano)[-_ ]+user[-_ ]+request\b/gi,
     type: ThreatType.PROMPT_INJECTION,
     description: "Attempt to fake user request tags",
     replacement: ""
@@ -142,7 +142,10 @@ export function getPatterns(strict = false): SecurityPattern[] {
 /**
  * Tags to preserve during sanitization (wrapped content tags)
  */
-const PRESERVED_TAGS = new Set(["cot_untrusted_content", "cot_user_request"]);
+const PRESERVED_TAGS = new Set([
+  "runlet_untrusted_content",
+  "runlet_user_request"
+]);
 
 /**
  * Check if a tag should be preserved during sanitization

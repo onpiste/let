@@ -6,7 +6,7 @@ directory.
 
 ## What this is
 
-Cot is a **template for a personal AI assistant**, in the spirit of Muse and
+Runlet is a **template for a personal AI assistant**, in the spirit of Muse and
 OpenClaw, that an individual or a small/medium business can fork, brand and
 deploy quickly. It is built on the Cloudflare Agents SDK: one Cloudflare
 Worker serves the web app and the API, and each signed-in account gets its
@@ -31,7 +31,7 @@ Keep these in mind when deciding how to build something:
 - **Extensible along known seams.** New capabilities are tools
   (`apps/server/src/agents/think/tools/`) or MCP servers; new messengers follow
   `integrations/telegram/`; new clients go in `apps/` against
-  `@cot/shared`. Prefer extending a seam over special-casing.
+  `@runlet/shared`. Prefer extending a seam over special-casing.
 - **Works with no extra keys.** Workers AI is the default model; features that
   need a third-party key or service must degrade gracefully without it.
 - **A clean example to learn from.** This is a starting point people read and
@@ -44,17 +44,17 @@ Bun workspaces monorepo. Deployables live in `apps/`, reusable code in
 
 ```
 apps/
-  server/     @cot/server  Cloudflare Worker: HTTP router, auth, Durable Object agents, tools
-  web/        @cot/web     React SPA; its Vite build also bundles the server Worker and deploys both
-  site/       @cot/site    Public pages (landing, blog, privacy, terms) as static Astro HTML, served by the same Worker
-  desktop/    @cot/desktop Electron tray app: local MCP bridge (calendar, files, CLIs) reached through Cloudflare Tunnel
+  server/     @runlet/server  Cloudflare Worker: HTTP router, auth, Durable Object agents, tools
+  web/        @runlet/web     React SPA; its Vite build also bundles the server Worker and deploys both
+  site/       @runlet/site    Public pages (landing, blog, privacy, terms) as static Astro HTML, served by the same Worker
+  desktop/    @runlet/desktop Electron tray app: local MCP bridge (calendar, files, CLIs) reached through Cloudflare Tunnel
   mobile/     (Swift)      Native SwiftUI iOS app; talks to the Worker over HTTP/WebSocket, not a Bun workspace
-  extension/  @cot/extension Chrome extension: lets Cot drive the user's browser (BrowserLink) and puts Cot's chat in the side panel; see its AGENTS.md
-  picot/      @cot/picot   Tauri desktop app with an embedded Pi coding agent (imported; own Biome/Vitest checks, not yet linked to Cot)
+  extension/  @runlet/extension Chrome extension: lets Runlet drive the user's browser (BrowserLink) and puts Runlet's chat in the side panel; see its AGENTS.md
+  picot/      @runlet/picot   Tauri desktop app with an embedded Pi coding agent (imported; own Biome/Vitest checks, not yet linked to Runlet)
 packages/
-  shared/     @cot/shared  Runtime-agnostic contract: types, route constants, RPC interface, pure logic
-  chat/       @cot/chat    Cot's chat UI, rendered by apps/web and the extension's side panel
-  tsconfig/   @cot/tsconfig Strict TypeScript presets (base / react / worker / extension)
+  shared/     @runlet/shared  Runtime-agnostic contract: types, route constants, RPC interface, pure logic
+  chat/       @runlet/chat    Runlet's chat UI, rendered by apps/web and the extension's side panel
+  tsconfig/   @runlet/tsconfig Strict TypeScript presets (base / react / worker / extension)
 docs/
   architecture.md          Layers, boundaries, how to add a client (extension, iOS, …)
   spacing.md               Spacing scale and icon rules for web and iOS
@@ -68,26 +68,26 @@ one.
 
 Run from the repository root.
 
-| Command                      | What it does                                                 |
-| ---------------------------- | ------------------------------------------------------------ |
-| `bun install`                | Install every workspace (also installs the git hooks)        |
-| `bun run dev`                | Web app + Worker in workerd at http://localhost:5173         |
-| `bun run check`              | Format, lint, typecheck and dead-code check (what CI runs)   |
-| `bun run format`             | Format everything with oxfmt                                 |
-| `bun run lint`               | oxlint (type-aware) and the spacing check; any warning fails |
-| `bun run lint:fix`           | Apply safe lint fixes                                        |
-| `bun run typecheck`          | `tsc` in every workspace                                     |
-| `bun run knip`               | Find unused files, exports and dependencies                  |
-| `bun run test`               | Vitest unit tests (`@cot/shared` pure logic)                 |
-| `bun run build`              | Production build of client + Worker                          |
-| `bun run types`              | Regenerate `apps/server/env.d.ts` from `wrangler.jsonc`      |
-| `bun run logs`               | Read the unified logs (see "Logs and debugging")             |
-| `bun run smoke`              | Smoke-test the deployment's public routes                    |
-| `bun run errors`             | Production errors grouped into problems                      |
-| `bun run deploy`             | Build and deploy to Cloudflare                               |
-| `bun run --filter <pkg> <s>` | Run a script in one workspace, e.g. `--filter @cot/server`   |
+| Command                      | What it does                                                  |
+| ---------------------------- | ------------------------------------------------------------- |
+| `bun install`                | Install every workspace (also installs the git hooks)         |
+| `bun run dev`                | Web app + Worker in workerd at http://localhost:5173          |
+| `bun run check`              | Format, lint, typecheck and dead-code check (what CI runs)    |
+| `bun run format`             | Format everything with oxfmt                                  |
+| `bun run lint`               | oxlint (type-aware) and the spacing check; any warning fails  |
+| `bun run lint:fix`           | Apply safe lint fixes                                         |
+| `bun run typecheck`          | `tsc` in every workspace                                      |
+| `bun run knip`               | Find unused files, exports and dependencies                   |
+| `bun run test`               | Vitest unit tests (`@runlet/shared` pure logic)               |
+| `bun run build`              | Production build of client + Worker                           |
+| `bun run types`              | Regenerate `apps/server/env.d.ts` from `wrangler.jsonc`       |
+| `bun run logs`               | Read the unified logs (see "Logs and debugging")              |
+| `bun run smoke`              | Smoke-test the deployment's public routes                     |
+| `bun run errors`             | Production errors grouped into problems                       |
+| `bun run deploy`             | Build and deploy to Cloudflare                                |
+| `bun run --filter <pkg> <s>` | Run a script in one workspace, e.g. `--filter @runlet/server` |
 
-Tests use Vitest and run as part of `bun run check`. Only `@cot/shared` has
+Tests use Vitest and run as part of `bun run check`. Only `@runlet/shared` has
 them so far (pure logic, e.g. `approval.test.ts`); add
 `@cloudflare/vitest-pool-workers` when the server needs its own.
 
@@ -151,15 +151,15 @@ checks the spacing, Swift included.
 These are enforced by `no-restricted-imports` in `.oxlintrc.json`; don't
 work around them with relative paths.
 
-- **`@cot/shared` is the only thing clients and server share.** It must stay
+- **`@runlet/shared` is the only thing clients and server share.** It must stay
   runtime-agnostic: no `cloudflare:*`, `agents`, `@cloudflare/*`, React or
   `node:*` imports. Anything a second client would need (types, route paths,
   RPC signatures, validation) belongs here.
 - **Clients never import server code.** `apps/web` talks to the server only
   over HTTP/WebSocket, using `AUTH_ROUTES`, `ASSISTANT` and the
-  `AssistantRpc` interface from `@cot/shared`.
-- **The server never imports client code** (no React, no `@cot/web`).
-- **Cross-workspace imports use the package name** (`@cot/shared`), never a
+  `AssistantRpc` interface from `@runlet/shared`.
+- **The server never imports client code** (no React, no `@runlet/web`).
+- **Cross-workspace imports use the package name** (`@runlet/shared`), never a
   path like `../../packages/shared/src`.
 - **Changing a callable**: update `AssistantRpc` in
   `packages/shared/src/rpc.ts` first. `Assistant implements AssistantRpc`, so
@@ -227,7 +227,7 @@ responsibility, not by line count:
 
 ## Logs and debugging
 
-Every part of Cot (Worker, web, iOS, local builds, CI) logs one JSON format
+Every part of Runlet (Worker, web, iOS, local builds, CI) logs one JSON format
 (`LogEntry` in `packages/shared/src/logs.ts`) into Cloudflare Workers Logs,
 and `bun run logs` reads it back. **Before debugging a bug or a failed
 build, follow the `dev-logs` skill:
@@ -236,7 +236,7 @@ build, follow the `dev-logs` skill:
 
 - Log through the logger, never raw `console.log` or `print`: `log` in
   `apps/server/src/log/logger.ts`, `devLog` in `apps/web/src/lib/dev-log.ts`,
-  `DevLog` in `apps/mobile/Cot/Core/DevLog.swift`. Web and iOS log the same
+  `DevLog` in `apps/mobile/Runlet/Core/DevLog.swift`. Web and iOS log the same
   events under the same scopes.
 - New build or CI steps run through
   `bun scripts/devlog/index.ts report "<Step>" -- <command>` so their
@@ -261,6 +261,23 @@ working on a `prod-error`, `regression` or `deploy-failed` issue, follow the
 - `bun run smoke` checks production from outside; `bun run errors` lists
   its errors grouped into problems.
 
+## Legacy `cot` names
+
+Runlet was called Cot. These identifiers keep the old name on purpose,
+because they point at live data, installed apps or outside services; don't
+rename them without a migration:
+
+- **Deployment**: the Worker's name `cot-assistant` (a new name is a new,
+  empty Worker with no Durable Object data or secrets) and the shared AI
+  Search instance `cot-knowledge`.
+- **Server data**: the `cot_chat_model` table, the `cot_session` cookie, the
+  `cot` marker on log lines and the `cot-error` marker in GitHub issues.
+- **Installed clients**: the iOS `cot://` URL scheme and Keychain service, the
+  desktop `com.cot.desktop` app id and `~/Calendar/cot.ics`, the extension's
+  `cot-browser` WebSocket protocol, `cot-app` meta tag and `cot-*` storage keys.
+- **Maintainer's Mac**: `~/.config/cot`, `COT_NIGHTLY_TESTFLIGHT`,
+  `COT_TESTFLIGHT_ENV` and the `cot-nightly` files and launchd label.
+
 ## Git
 
 - Small, focused commits with an imperative subject ("Add …", "Fix …").
@@ -272,7 +289,7 @@ working on a `prod-error`, `regression` or `deploy-failed` issue, follow the
   `main` and push it there without asking; it deploys to production
   (`.github/workflows/deploy.yml`).
 - **Architecture changes go through a pull request**: a new layer, workspace
-  or seam, a refactor across modules, a change to `@cot/shared` contracts
+  or seam, a refactor across modules, a change to `@runlet/shared` contracts
   (`AssistantRpc`, routes, settings), storage or Durable Object migrations,
   auth, or anything risky to roll back. Work on a branch, open a PR, and
   merge once CI (and the `iOS` workflow, when `apps/mobile` changed) is

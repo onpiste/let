@@ -1,9 +1,9 @@
 import type { MCPServersState } from "agents";
 import { useState, type FormEvent } from "react";
 
-import { api, type AgentHandle } from "@cot/chat/lib/assistant-rpc";
-import { errorText } from "@cot/chat/lib/errors";
-import { APPS_MCP_ID, CONNECTOR_PRESETS } from "@cot/shared";
+import { api, type AgentHandle } from "@runlet/chat/lib/assistant-rpc";
+import { errorText } from "@runlet/chat/lib/errors";
+import { APPS_MCP_ID, CONNECTOR_PRESETS } from "@runlet/shared";
 
 /** Remote MCP servers: list, add (with an OAuth popup if needed), remove. */
 export function McpSettings({

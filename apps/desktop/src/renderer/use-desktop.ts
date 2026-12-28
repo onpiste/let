@@ -6,8 +6,8 @@ import type { DesktopState } from "../shared/api";
 export function useDesktop(): DesktopState | null {
   const [state, setState] = useState<DesktopState | null>(null);
   useEffect(() => {
-    void window.cot.getState().then(setState);
-    return window.cot.onState(setState);
+    void window.runlet.getState().then(setState);
+    return window.runlet.onState(setState);
   }, []);
   return state;
 }

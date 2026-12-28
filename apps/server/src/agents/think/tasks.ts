@@ -1,6 +1,6 @@
 import type { Schedule } from "agents";
 
-import type { ScheduledTask, TaskSchedule } from "@cot/shared";
+import type { ScheduledTask, TaskSchedule } from "@runlet/shared";
 
 import {
   readTaskPayload,

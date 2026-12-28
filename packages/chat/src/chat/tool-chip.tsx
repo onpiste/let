@@ -10,7 +10,7 @@ import {
   type AskUserOutput,
   BROWSER_SCREENSHOT_TOOL,
   screenshotOf
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { ChevronDown, ChevronRight } from "../components/icons";
 import { ArtifactCard } from "./artifact-card";

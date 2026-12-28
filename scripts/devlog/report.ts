@@ -1,6 +1,6 @@
 import { execSync, spawn } from "node:child_process";
 
-import { type LogEntry, MAX_LOG_BATCH, redact } from "@cot/shared";
+import { type LogEntry, MAX_LOG_BATCH, redact } from "@runlet/shared";
 
 import { config } from "./config";
 

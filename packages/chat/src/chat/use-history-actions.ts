@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { CHAT_TITLE_LENGTH, type ChatSummary } from "@cot/shared";
+import { CHAT_TITLE_LENGTH, type ChatSummary } from "@runlet/shared";
 
 import { api, type AgentHandle } from "../lib/assistant-rpc";
 import { errorText } from "../lib/errors";

@@ -261,7 +261,7 @@ generate_fix_suggestions() {
   echo ""
 
   echo -e "${CYAN}1. Add i18n import (if missing):${NC}"
-  echo -e '   ${GREEN}import { t } from "@cot/extension-i18n";${NC}'
+  echo -e '   ${GREEN}import { t } from "@runlet/extension-i18n";${NC}'
   echo ""
 
   echo -e "${CYAN}2. Add the following keys to packages/i18n/locales/en/messages.json:${NC}"

@@ -1,6 +1,6 @@
 import { jsonSchema, tool, type JSONSchema7, type ToolSet } from "ai";
 
-import type { ApprovalMode } from "@cot/shared";
+import type { ApprovalMode } from "@runlet/shared";
 
 import { mcpCallReadOnly, type McpToolHints } from "./mcp-policy";
 
@@ -32,7 +32,7 @@ export type McpCaller = {
 
 /** What a turn with nobody to approve gets instead of a write. */
 const UNATTENDED_WRITE =
-  "This action changes data, which needs the user's approval in the app; it can't run here. Tell the user to ask for it in the Cot app.";
+  "This action changes data, which needs the user's approval in the app; it can't run here. Tell the user to ask for it in the Runlet app.";
 
 /**
  * The user's MCP tools for a chat. The connections and OAuth tokens stay in

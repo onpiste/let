@@ -1,4 +1,4 @@
-import { CHAT_QUERY_LENGTH, searchSnippet } from "@cot/shared";
+import { CHAT_QUERY_LENGTH, searchSnippet } from "@runlet/shared";
 
 /** Callable arguments arrive untyped from the client. */
 export function checkQuery(query: unknown) {

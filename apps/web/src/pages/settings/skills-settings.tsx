@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 
-import { api, type AgentHandle } from "@cot/chat/lib/assistant-rpc";
-import { errorText } from "@cot/chat/lib/errors";
-import { SKILL_LIMITS, type Skill } from "@cot/shared";
+import { api, type AgentHandle } from "@runlet/chat/lib/assistant-rpc";
+import { errorText } from "@runlet/chat/lib/errors";
+import { SKILL_LIMITS, type Skill } from "@runlet/shared";
 
 const EMPTY: Skill = { name: "", description: "", instructions: "" };
 

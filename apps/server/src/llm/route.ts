@@ -1,6 +1,6 @@
 import { generateText, streamText } from "ai";
 
-import type { Settings } from "@cot/shared";
+import type { Settings } from "@runlet/shared";
 
 import { languageModelFor } from "../agents/think/model";
 import { jsonResponse, noStore } from "../http/responses";

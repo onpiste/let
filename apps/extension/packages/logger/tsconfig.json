@@ -1,4 +1,4 @@
 {
-  "extends": "@cot/tsconfig/extension.json",
+  "extends": "@runlet/tsconfig/extension.json",
   "include": ["src"]
 }

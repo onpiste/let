@@ -22,7 +22,7 @@ import {
   turnRequestOf,
   type ChatModel,
   type ChatRpc
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { linkConnected } from "../../browser-link/connected";
 import { log } from "../../log/logger";
@@ -148,7 +148,7 @@ export class Chat extends Think<Env> implements ChatRpc {
     ctx.abortSignal?.addEventListener("abort", () =>
       this.withdrawal.ended(ctx.requestId)
     );
-    // The user's own browser counts while the Cot extension is connected.
+    // The user's own browser counts while the Runlet extension is connected.
     // Asked alongside the turn setup: each is a round trip to another
     // Durable Object, and both come before the model's first token.
     const link = this.env.BROWSER_LINK.getByName(this.ownerName);
@@ -383,7 +383,7 @@ export class Chat extends Think<Env> implements ChatRpc {
 
   /**
    * Starts a turn with a message the assistant wrote for the user (a
-   * scheduled task, or "Ask Cot" about an email), queued behind any reply
+   * scheduled task, or "Ask Runlet" about an email), queued behind any reply
    * in progress. Returns once it is queued, so the caller doesn't wait.
    */
   async startTurn(message: UIMessage) {

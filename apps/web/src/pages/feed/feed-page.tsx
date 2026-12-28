@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
-import { MainTabs } from "@cot/chat/chat/main-tabs";
-import { Retry } from "@cot/chat/components/icons";
-import type { FeedStatus } from "@cot/shared";
+import { MainTabs } from "@runlet/chat/chat/main-tabs";
+import { Retry } from "@runlet/chat/components/icons";
+import type { FeedStatus } from "@runlet/shared";
 
 import { timeAgo } from "../../lib/time-ago";
 import { FeedCard } from "./feed-card";
@@ -64,7 +64,7 @@ export function FeedPage({ onChat }: { onChat: () => void }) {
           )}
           {status && items?.length === 0 && !status.refreshing && (
             <p className="muted">
-              Nothing yet. Cot chooses what to explore from your chats and
+              Nothing yet. Runlet chooses what to explore from your chats and
               memories, and keeps looking. You can also tell it in a chat what
               to follow.
             </p>

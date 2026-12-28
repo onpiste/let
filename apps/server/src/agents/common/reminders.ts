@@ -1,6 +1,6 @@
 import type { Agent } from "agents";
 
-import { taskTitle } from "@cot/shared";
+import { taskTitle } from "@runlet/shared";
 
 /**
  * What a scheduled task stores: a short title for the Tasks page and the

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { t } from "@cot/extension-i18n";
+import { t } from "@runlet/extension-i18n";
 import {
   type DomainPrompt,
   generalSettingsStore
-} from "@cot/extension-storage";
-import { Button } from "@cot/extension-ui/components/button";
-import { Switch } from "@cot/extension-ui/components/switch";
+} from "@runlet/extension-storage";
+import { Button } from "@runlet/extension-ui/components/button";
+import { Switch } from "@runlet/extension-ui/components/switch";
 
 import { Card, field } from "./settings-ui";
 

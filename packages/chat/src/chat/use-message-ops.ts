@@ -1,7 +1,11 @@
 import type { UIMessage } from "ai";
 import { useEffect, useRef, useState } from "react";
 
-import type { ChatModel, MessageVersions, PublicSettings } from "@cot/shared";
+import type {
+  ChatModel,
+  MessageVersions,
+  PublicSettings
+} from "@runlet/shared";
 
 import { chatApi, type AgentHandle } from "../lib/assistant-rpc";
 import { devLog } from "../lib/dev-log";

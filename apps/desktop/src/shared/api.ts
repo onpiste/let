@@ -1,4 +1,4 @@
-import type { User } from "@cot/shared";
+import type { User } from "@runlet/shared";
 
 import type { Policy } from "../main/bridge/policy";
 import type { Activity } from "../main/bridge/tools/define";

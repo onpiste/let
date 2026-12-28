@@ -3,12 +3,12 @@ import {
   LOG_MARKER,
   type LogEntry,
   type LogLevel
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { config, parseFlags, parseSince } from "./config";
 
 /**
- * `bun run logs`: Cot's lines from Workers Logs, oldest first, one JSON
+ * `bun run logs`: Runlet's lines from Workers Logs, oldest first, one JSON
  * `LogEntry` per line on stdout, so any agent or `jq` can read them.
  *
  *   --since 1h       15m, 2h, 1d or an ISO date (default 1h)
@@ -75,7 +75,7 @@ export type LogQuery = {
   limit?: number;
 };
 
-/** Cot's lines from Workers Logs, oldest first. Needs `config.apiToken`. */
+/** Runlet's lines from Workers Logs, oldest first. Needs `config.apiToken`. */
 export async function queryLogs(query: LogQuery): Promise<LogEntry[]> {
   const minLevel = LOG_LEVELS.indexOf(query.level ?? "debug");
   const response = await fetch(QUERY_URL(config.accountId), {
@@ -85,7 +85,7 @@ export async function queryLogs(query: LogQuery): Promise<LogEntry[]> {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      queryId: "cot-dev-logs",
+      queryId: "runlet-dev-logs",
       view: "events",
       limit: 2000,
       timeframe: { from: parseSince(query.since), to: Date.now() },
@@ -97,7 +97,7 @@ export async function queryLogs(query: LogQuery): Promise<LogEntry[]> {
             type: "string",
             value: config.worker
           },
-          // Only Cot's own lines (log/logger.ts adds the marker).
+          // Only Runlet's own lines (log/logger.ts adds the marker).
           { key: LOG_MARKER, operation: "eq", type: "number", value: 1 },
           // Errors are filtered by the API too, so a busy hour of debug
           // lines can't push them past its 2000-event limit.

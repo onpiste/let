@@ -1,18 +1,18 @@
 ---
 name: dev-logs
-description: Read Cot's unified logs (Worker, web app, iOS app, local builds and CI) to find out why something failed. Use when debugging any bug, crash, error message, failed request, broken socket, missing push notification, or a failed build, check, test, deploy or CI run, and whenever someone asks "why did X fail", "check the logs" or "what happened".
+description: Read Runlet's unified logs (Worker, web app, iOS app, local builds and CI) to find out why something failed. Use when debugging any bug, crash, error message, failed request, broken socket, missing push notification, or a failed build, check, test, deploy or CI run, and whenever someone asks "why did X fail", "check the logs" or "what happened".
 ---
 
 # Dev logs
 
-Every part of Cot writes one JSON format to one place, Cloudflare Workers
+Every part of Runlet writes one JSON format to one place, Cloudflare Workers
 Logs, and `bun run logs` reads it back. Use it before guessing.
 
 | Source      | What writes it                                                                                     |
 | ----------- | -------------------------------------------------------------------------------------------------- |
 | `server`    | the Worker and its Durable Objects (`apps/server/src/log/logger.ts`)                               |
 | `web`       | the browser app (`apps/web/src/lib/dev-log.ts`) via `/dev/logs`                                    |
-| `ios`       | the iOS app (`apps/mobile/Cot/Core/DevLog.swift`) via `/dev/logs`                                  |
+| `ios`       | the iOS app (`apps/mobile/Runlet/Core/DevLog.swift`) via `/dev/logs`                               |
 | `extension` | the browser extension (`apps/extension/packages/logger`) via `/dev/logs`; warnings and errors only |
 | `build`     | a failed local step: pre-push `bun run check`, `scripts/nightly.sh`                                |
 | `ci`        | a failed GitHub Actions step (CI, Deploy, iOS workflows)                                           |
@@ -90,18 +90,18 @@ the Watch workflow files, a failed deploy), see the `release-loop` skill.
 4. Find the code from `scope` (below), fix it, and add a log line where the
    trail went cold so the next look is shorter.
 
-| `scope`                             | Where                                                                                              |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `http`                              | `apps/server/src/http/router.ts`, `apps/web/src/lib/dev-log.ts` (`tracedFetch`)                    |
-| `chat`                              | `apps/server/src/agents/think/chat.ts`, `history.ts`                                               |
-| `research`                          | `apps/server/src/agents/think/research-jobs.ts`                                                    |
-| `apns`, `webpush`                   | `apps/server/src/integrations/{apns,webpush}/`, `apps/mobile/Cot/Core/Push.swift`                  |
-| `telegram`, `email`                 | `apps/server/src/integrations/{telegram,email}/`                                                   |
-| `socket`                            | `apps/web/src/pages/chat/chat-page.tsx`, `chat-pane.tsx`, `apps/mobile/Cot/Core/AgentSocket.swift` |
-| `auth`                              | `apps/web/src/lib/auth.ts`, `apps/mobile/Cot/Core/AuthModel.swift`                                 |
-| `notice`                            | an error the user saw: web toasts (`chat-page.tsx`), iOS `ChatStore.errorText`                     |
-| `window`, `app`                     | uncaught browser errors; page load / app launch                                                    |
-| step names, `tsc`, `lint`, `vitest` | build and CI reports (`scripts/devlog/report.ts`)                                                  |
+| `scope`                             | Where                                                                                                 |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `http`                              | `apps/server/src/http/router.ts`, `apps/web/src/lib/dev-log.ts` (`tracedFetch`)                       |
+| `chat`                              | `apps/server/src/agents/think/chat.ts`, `history.ts`                                                  |
+| `research`                          | `apps/server/src/agents/think/research-jobs.ts`                                                       |
+| `apns`, `webpush`                   | `apps/server/src/integrations/{apns,webpush}/`, `apps/mobile/Runlet/Core/Push.swift`                  |
+| `telegram`, `email`                 | `apps/server/src/integrations/{telegram,email}/`                                                      |
+| `socket`                            | `apps/web/src/pages/chat/chat-page.tsx`, `chat-pane.tsx`, `apps/mobile/Runlet/Core/AgentSocket.swift` |
+| `auth`                              | `apps/web/src/lib/auth.ts`, `apps/mobile/Runlet/Core/AuthModel.swift`                                 |
+| `notice`                            | an error the user saw: web toasts (`chat-page.tsx`), iOS `ChatStore.errorText`                        |
+| `window`, `app`                     | uncaught browser errors; page load / app launch                                                       |
+| step names, `tsc`, `lint`, `vitest` | build and CI reports (`scripts/devlog/report.ts`)                                                     |
 
 ## Adding a log line
 
@@ -136,7 +136,7 @@ Web and iOS should log the same events under the same scopes.
   gh secret set DEV_LOGS_TOKEN --body "$token"   # GitHub Actions
   ```
   and export it locally for pre-push and `scripts/nightly.sh` reports.
-  `COT_URL` overrides the deployment the reports go to (default: the
+  `RUNLET_URL` overrides the deployment the reports go to (default: the
   `routes` domain in `wrangler.jsonc`).
 - `bun run dev` (local workerd) doesn't ship to Workers Logs; there the
   same JSON lines appear in the dev server's terminal.

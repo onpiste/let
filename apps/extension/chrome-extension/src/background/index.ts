@@ -1,4 +1,4 @@
-import { createLogger } from "@cot/extension-logger";
+import { createLogger } from "@runlet/extension-logger";
 import "webextension-polyfill";
 
 import {
@@ -7,13 +7,13 @@ import {
   extensionAuthStore,
   firewallStore,
   generalSettingsStore
-} from "@cot/extension-storage";
+} from "@runlet/extension-storage";
 
 import { handleAuthMessage, initializeAuthHandler } from "./auth/authHandler";
 import BrowserContext from "./browser/context";
 import { injectBuildDomTreeScripts } from "./browser/dom/service";
-import { CotLink } from "./cot-link/bridge";
 import { GET_PAGE_CONTENT, readPageContent } from "./page-content";
+import { RunletLink } from "./runlet-link/bridge";
 
 const logger = createLogger("background-main");
 
@@ -24,18 +24,18 @@ chrome.sidePanel
   .setPanelBehavior({ openPanelOnActionClick: true })
   .catch((error) => console.error(error));
 
-// Cot drives this browser over BrowserLink while the user is signed in.
-const cotLink = new CotLink({ browserContext });
-void cotLink.start();
+// Runlet drives this browser over BrowserLink while the user is signed in.
+const runletLink = new RunletLink({ browserContext });
+void runletLink.start();
 extensionAuthStore.subscribe(() => {
   void extensionAuthStore
     .isTokenValid()
-    .then((signedIn) => (signedIn ? cotLink.start() : cotLink.stop()));
+    .then((signedIn) => (signedIn ? runletLink.start() : runletLink.stop()));
 });
 
 /**
  * The options page's Browser control settings, applied to every operation
- * Cot runs here: the site firewall, highlights and the start page.
+ * Runlet runs here: the site firewall, highlights and the start page.
  */
 async function applyBrowserSettings() {
   const [firewall, settings] = await Promise.all([
@@ -92,7 +92,7 @@ chrome.runtime.onInstalled.addListener((details) => {
   }
 
   if (details.reason === "install") {
-    // Open Cot after a fresh install, where the user picks their model.
+    // Open Runlet after a fresh install, where the user picks their model.
     void chrome.tabs.create({ url: API_URL });
     logger.info(
       "Extension installed, version:",

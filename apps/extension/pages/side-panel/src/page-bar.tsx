@@ -1,4 +1,4 @@
-import { FileIcon, X } from "@cot/chat/components/icons";
+import { FileIcon, X } from "@runlet/chat/components/icons";
 
 import { TabPicker } from "./tab-picker";
 import type { PageAsk } from "./use-page-ask";

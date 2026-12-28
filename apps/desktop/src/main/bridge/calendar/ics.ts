@@ -5,7 +5,7 @@ import { dirname } from "node:path";
 import type { CalendarBackend, CalendarEvent, NewEvent } from "./types";
 
 const EMPTY =
-  "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Cot//Desktop//EN\r\nEND:VCALENDAR\r\n";
+  "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Runlet//Desktop//EN\r\nEND:VCALENDAR\r\n";
 
 /** RFC 5545 §3.1: a line that starts with a space continues the previous. */
 const unfold = (text: string) =>
@@ -106,7 +106,7 @@ export function icsCalendar(path: string): CalendarBackend {
         .toSorted((a, b) => a.start.localeCompare(b.start));
     },
     async create(event: NewEvent) {
-      const id = `${randomUUID()}@cot`;
+      const id = `${randomUUID()}@runlet`;
       const when = (iso: string, name: string) =>
         event.allDay
           ? `${name};VALUE=DATE:${iso.slice(0, 10).replaceAll("-", "")}`

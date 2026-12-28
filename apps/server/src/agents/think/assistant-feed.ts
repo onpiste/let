@@ -1,6 +1,6 @@
 import { callable } from "agents";
 
-import type { FeedRating } from "@cot/shared";
+import type { FeedRating } from "@runlet/shared";
 
 import { Feed, type FeedRun } from "../../feed/feed";
 import { AssistantProfile } from "./assistant-profile";

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { generalSettingsStore } from "@cot/extension-storage";
+import { generalSettingsStore } from "@runlet/extension-storage";
 
 import { pageKey } from "./page-chats";
 

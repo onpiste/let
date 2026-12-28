@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { LINK_PREVIEW_ROUTE, type LinkPreview } from "@cot/shared";
+import { LINK_PREVIEW_ROUTE, type LinkPreview } from "@runlet/shared";
 
 import { tracedFetch } from "./dev-log";
 

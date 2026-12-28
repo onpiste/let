@@ -7,7 +7,7 @@ import {
   ARTIFACT_LIMITS,
   ARTIFACT_TOOL,
   normalizeArtifact
-} from "@cot/shared";
+} from "@runlet/shared";
 
 /** Hands an artifact to a channel that can't render it (Telegram). */
 export type ArtifactSender = (artifact: Artifact) => Promise<void>;

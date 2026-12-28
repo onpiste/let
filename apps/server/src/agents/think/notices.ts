@@ -1,6 +1,6 @@
 import type { Agent } from "agents";
 
-import type { ServerEvent } from "@cot/shared";
+import type { ServerEvent } from "@runlet/shared";
 
 import type { OwnerPush, PushAlert } from "../../integrations/push";
 import type { TelegramChannel } from "../../integrations/telegram/channel";

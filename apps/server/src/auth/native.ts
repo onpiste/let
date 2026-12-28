@@ -1,5 +1,5 @@
 /**
- * Sign-in for native apps (see NATIVE_AUTH_PARAMS in @cot/shared).
+ * Sign-in for native apps (see NATIVE_AUTH_PARAMS in @runlet/shared).
  *
  * The Google flow is the web one; only its ends differ. /auth/login remembers
  * the app's redirect URI and PKCE challenge in a short-lived cookie, the
@@ -17,14 +17,14 @@ import {
   type NativeTokenRequest,
   type NativeTokenResponse,
   type User
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { jsonResponse } from "../http/responses";
 import { buildCookie, getCookie } from "./cookies";
 import { createSession, isAllowed, sessionCookie } from "./session";
 import { sha256Base64Url, sign, verify } from "./signing";
 
-const NATIVE_COOKIE = "cot_oauth_native";
+const NATIVE_COOKIE = "runlet_oauth_native";
 const CODE_PURPOSE = "native-code";
 const CODE_TTL_SECONDS = 120;
 // RFC 7636: a base64url SHA-256 digest is 43 characters.

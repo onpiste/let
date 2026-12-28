@@ -24,7 +24,7 @@ export type TunnelOptions = {
 
 /**
  * Keeps one cloudflared process running and reports its public URL. A quick
- * tunnel gets a new address every start; the owner re-registers it with Cot.
+ * tunnel gets a new address every start; the owner re-registers it with Runlet.
  */
 export class Tunnel {
   private child: ChildProcess | null = null;

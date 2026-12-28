@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { api, type AgentHandle } from "@cot/chat/lib/assistant-rpc";
-import { errorText } from "@cot/chat/lib/errors";
-import type { AppsStatus, AppStatus } from "@cot/shared";
+import { api, type AgentHandle } from "@runlet/chat/lib/assistant-rpc";
+import { errorText } from "@runlet/chat/lib/errors";
+import type { AppsStatus, AppStatus } from "@runlet/shared";
 
 /**
  * One-tap apps (Gmail, Calendar, Notion, …) through Composio. Hidden when

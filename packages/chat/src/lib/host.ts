@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 /** A user message as it goes to the server. */
 export type OutgoingMessage = {
   parts: UIMessage["parts"];
-  /** Merged into the message's metadata (e.g. pageAsk from @cot/shared). */
+  /** Merged into the message's metadata (e.g. pageAsk from @runlet/shared). */
   metadata?: Record<string, unknown>;
   /** Sent in a new chat, which opens (the extension's auto-summary). */
   newChat?: boolean;

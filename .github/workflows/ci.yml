@@ -49,7 +49,7 @@ jobs:
         run: bun scripts/devlog/index.ts report Tests -- bun run test
 
       - name: Worker types are up to date
-        run: bun scripts/devlog/index.ts report Worker types -- bun run --filter @cot/server types:check
+        run: bun scripts/devlog/index.ts report Worker types -- bun run --filter @runlet/server types:check
 
       - name: Build
         run: bun scripts/devlog/index.ts report Build -- bun run build

@@ -1,10 +1,10 @@
 import { useAgent } from "agents/react";
 import { useCallback, useEffect, useState } from "react";
 
-import { ChevronLeft } from "@cot/chat/components/icons";
-import { api } from "@cot/chat/lib/assistant-rpc";
-import { errorText } from "@cot/chat/lib/errors";
-import { ASSISTANT, type ScheduledTask } from "@cot/shared";
+import { ChevronLeft } from "@runlet/chat/components/icons";
+import { api } from "@runlet/chat/lib/assistant-rpc";
+import { errorText } from "@runlet/chat/lib/errors";
+import { ASSISTANT, type ScheduledTask } from "@runlet/shared";
 
 import { groupTasks } from "../../lib/tasks";
 import { TaskCard } from "./task-card";

@@ -6,7 +6,7 @@ import {
   groupChats,
   type ChatGroup,
   type ChatSummary
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import {
   Archive,

@@ -13,7 +13,7 @@ import {
   LINK_PREVIEW_ROUTE,
   LLM_CHAT_COMPLETIONS_ROUTE,
   TRANSCRIBE_ROUTE
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { handleCallback, handleLogin, handleLogout } from "../auth/google";
 import { handleToken } from "../auth/native";

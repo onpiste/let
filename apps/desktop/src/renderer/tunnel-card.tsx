@@ -13,7 +13,7 @@ export function TunnelCard({ state }: { state: DesktopState }) {
       <h2>Stable address (optional)</h2>
       <p className="muted small">
         By default a free Cloudflare quick tunnel is used and its address
-        changes on every start; this app updates Cot each time. With your own
+        changes on every start; this app updates Runlet each time. With your own
         named tunnel the address stays put.
       </p>
       <label>
@@ -37,7 +37,7 @@ export function TunnelCard({ state }: { state: DesktopState }) {
         type="button"
         onClick={() =>
           void attempt(async () => {
-            await window.cot.setTunnel(host, token);
+            await window.runlet.setTunnel(host, token);
             setToken("");
           }, setError)
         }

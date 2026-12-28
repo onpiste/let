@@ -1,4 +1,8 @@
-import { SOCKET_TICKET_PARAM, type SocketTicket, type User } from "@cot/shared";
+import {
+  SOCKET_TICKET_PARAM,
+  type SocketTicket,
+  type User
+} from "@runlet/shared";
 
 import { buildCookie, getCookie } from "./cookies";
 import { sign, verify } from "./signing";

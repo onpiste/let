@@ -25,7 +25,7 @@ repository and on services a deployment already has (Cloudflare, GitHub):
    which the next successful deploy closes.
 3. **A watcher that files issues.** The Watch workflow reads error-level
    logs every half hour, groups them by a fingerprint that survives ids and
-   deploys (`groupErrors` in `@cot/shared`), and keeps one `prod-error`
+   deploys (`groupErrors` in `@runlet/shared`), and keeps one `prod-error`
    issue per problem. The issue body holds the watcher's state, so there is
    no database. An error that returns after its issue was closed reopens it
    as a `regression`.
@@ -40,7 +40,7 @@ Alerts are GitHub's own issue notifications, plus an optional chat webhook.
 - **A Worker cron that watches itself**: no runner minutes, but it needs a
   GitHub token in the Worker, and a broken Worker can't report itself.
 - **Sentry or another error tracker**: better grouping and alerting, but a
-  third-party account and key; Cot should work without extra keys. A fork
+  third-party account and key; Runlet should work without extra keys. A fork
   that outgrows this can add one and keep the rest of the loop.
 - **Preview deploys per pull request, smoke-tested before merge**: the
   Worker's custom domain, OAuth redirect and remote bindings make previews

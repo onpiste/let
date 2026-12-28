@@ -1,7 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
 
-import { PERSONA_MAX } from "@cot/shared";
+import { PERSONA_MAX } from "@runlet/shared";
 
 export type PersonaWriter = {
   updatePersona(change: {

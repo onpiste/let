@@ -1,6 +1,6 @@
 import type { UIMessage } from "ai";
 
-import { chatMarkdown, type ExportedChat } from "@cot/shared";
+import { chatMarkdown, type ExportedChat } from "@runlet/shared";
 
 /** An exported chat before it is serialized, its messages still typed. */
 export type LoadedChat = Omit<ExportedChat, "messages"> & {

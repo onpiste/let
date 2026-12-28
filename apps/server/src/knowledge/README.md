@@ -11,7 +11,7 @@ fork needs no bucket, index or extra key.
 - **A shared library on top.** `KNOWLEDGE_SHARED_INSTANCE` (`wrangler.jsonc`,
   default `cot-knowledge`) names an instance the deployer fills from the
   Cloudflare dashboard; every user's searches include it. `""` turns it off.
-- **HTTP, not callables** (`routes.ts`, paths in `@cot/shared`
+- **HTTP, not callables** (`routes.ts`, paths in `@runlet/shared`
   `knowledge.ts`). The state is all in AI Search, so the Worker lists,
   uploads, deletes and re-indexes without waking the assistant, and files
   don't go over the agent socket.
@@ -24,5 +24,5 @@ fork needs no bucket, index or extra key.
   the assistant can cite it. The chat tool is `agents/think/tools/knowledge.ts`.
 
 Limits (file size, documents per account, accepted extensions) are
-`KNOWLEDGE_LIMITS` and `KNOWLEDGE_EXTENSIONS` in `@cot/shared`, mirrored in
-`apps/mobile/Cot/Core/KnowledgeAPI.swift`.
+`KNOWLEDGE_LIMITS` and `KNOWLEDGE_EXTENSIONS` in `@runlet/shared`, mirrored in
+`apps/mobile/Runlet/Core/KnowledgeAPI.swift`.

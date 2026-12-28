@@ -6,7 +6,7 @@ import {
   takeBatch,
   withoutWithdrawn,
   type ReplyQuote
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { chatApi, type AgentHandle } from "../lib/assistant-rpc";
 import { devLog } from "../lib/dev-log";

@@ -1,7 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
 
-import { requiresApproval, type ApprovalMode } from "@cot/shared";
+import { requiresApproval, type ApprovalMode } from "@runlet/shared";
 
 import type { Sandbox } from "../../../tools/sandbox";
 

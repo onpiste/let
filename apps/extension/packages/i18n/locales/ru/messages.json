@@ -1,11 +1,11 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "Ваш личный ИИ‑ассистент в браузере: общайтесь с Cot на боковой панели, спрашивайте о страницах и поручайте Cot работу в браузере."
+    "message": "Ваш личный ИИ‑ассистент в браузере: общайтесь с Runlet на боковой панели, спрашивайте о страницах и поручайте ему работу в браузере."
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Cot"
+    "message": "Runlet"
   },
   "options_customCommands_title": {
     "message": "Сниппеты"
@@ -50,7 +50,7 @@
     "message": "Включить голосовой ввод"
   },
   "permissions_microphone_description": {
-    "message": "Cot требуется доступ к микрофону для преобразования речи в текст."
+    "message": "Runlet требуется доступ к микрофону для преобразования речи в текст."
   },
   "permissions_microphone_grantButton": {
     "message": "Предоставить доступ к микрофону"

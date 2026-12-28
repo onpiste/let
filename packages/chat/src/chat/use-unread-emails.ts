@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import type { AssistantRpc } from "@cot/shared";
+import type { AssistantRpc } from "@runlet/shared";
 
 import { unreadOf } from "../lib/inbox";
 

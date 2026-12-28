@@ -1,7 +1,7 @@
 import type { UIMessage } from "ai";
 import { useEffect, useRef } from "react";
 
-import type { ChatTarget } from "@cot/shared";
+import type { ChatTarget } from "@runlet/shared";
 
 import { messageAnchor } from "./reply-quote";
 
@@ -12,7 +12,7 @@ export type MessageJump = ChatTarget | null;
  * Scrolls to `target`'s message once it is in `messages`, once per target
  * object (a second click on the same toast jumps again): what a
  * notification or its toast opened (a task's result, a research report;
- * chatPath in @cot/shared). Moving up ends the list's following, as a
+ * chatPath in @runlet/shared). Moving up ends the list's following, as a
  * user's scroll does. Mirrors `jumpsToMessage` in MessageJump.swift.
  */
 export function useMessageJump(messages: UIMessage[], target: MessageJump) {

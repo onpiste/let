@@ -4,7 +4,7 @@ import {
   CHAT_TITLE_LENGTH,
   type ChatGroup,
   type ChatSummary
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { Calendar, Home, More, Pin } from "../components/icons";
 import { HistoryRowMenu, type RowAction } from "./history-row-menu";

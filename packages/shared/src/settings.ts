@@ -104,7 +104,7 @@ export type SettingsPatch = Partial<Omit<Settings, "apiKeys">> & {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
-  assistantName: "Cot",
+  assistantName: "Runlet",
   assistantAvatar: "",
   replyStyle: "balanced",
   persona: "",

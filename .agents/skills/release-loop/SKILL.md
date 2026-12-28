@@ -1,6 +1,6 @@
 ---
 name: release-loop
-description: Ship a change to Cot without regressions and fix what breaks in production. Use when shipping a feature or fix to main, when a deploy or its smoke test failed, when working on a GitHub issue labelled prod-error, regression or deploy-failed, and whenever someone asks "is production healthy", "what's failing in prod", "did the deploy work" or "fix this production error".
+description: Ship a change to Runlet without regressions and fix what breaks in production. Use when shipping a feature or fix to main, when a deploy or its smoke test failed, when working on a GitHub issue labelled prod-error, regression or deploy-failed, and whenever someone asks "is production healthy", "what's failing in prod", "did the deploy work" or "fix this production error".
 ---
 
 # Release loop
@@ -44,7 +44,7 @@ nothing.
 
 Before pushing:
 
-1. **Tests for the logic you added.** Pure logic goes in `@cot/shared` with
+1. **Tests for the logic you added.** Pure logic goes in `@runlet/shared` with
    a `*.test.ts` next to it; `bun run check` runs them.
 2. **A log line where it can fail**: `log.error(scope, msg, error)` on the
    server, `devLog.error` / `DevLog.error` in the clients. An error that
@@ -76,7 +76,7 @@ After it lands on `main`:
    not prove which deploy introduced the error: check the issue's history
    and older logs before blaming a change (`git show <sha> --stat`).
 3. **Reproduce it in a test first.** Move the failing logic into
-   `@cot/shared` if it is pure and isn't there yet. The test must fail
+   `@runlet/shared` if it is pure and isn't there yet. The test must fail
    before the fix and pass after; it is what keeps this from coming back.
    If it truly can't be tested (a platform or third-party failure), say why
    in the commit message.

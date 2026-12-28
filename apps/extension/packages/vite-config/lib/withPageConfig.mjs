@@ -2,9 +2,9 @@ import react from "@vitejs/plugin-react-swc";
 import deepmerge from "deepmerge";
 import { defineConfig } from "vite";
 
-import { watchRebuildPlugin } from "@cot/extension-hmr";
+import { watchRebuildPlugin } from "@runlet/extension-hmr";
 
-import { cotUrl, isDev, isProduction } from "./env.mjs";
+import { runletUrl, isDev, isProduction } from "./env.mjs";
 
 export const watchOption = isDev
   ? {
@@ -41,7 +41,7 @@ export function withPageConfig(config) {
         },
         define: {
           __DEV__: JSON.stringify(isDev),
-          __COT_URL__: JSON.stringify(cotUrl),
+          __RUNLET_URL__: JSON.stringify(runletUrl),
           "process.env.NODE_ENV": isDev ? `"development"` : `"production"`
         },
         envDir: "../.."

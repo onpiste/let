@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { chatToContinue, mainChatId, type ChatSummary } from "@cot/shared";
+import { chatToContinue, mainChatId, type ChatSummary } from "@runlet/shared";
 
 import { api, type AgentHandle } from "../lib/assistant-rpc";
 import { devLog } from "../lib/dev-log";

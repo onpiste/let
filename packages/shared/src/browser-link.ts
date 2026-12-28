@@ -1,5 +1,5 @@
 /**
- * Lets the assistant use the user's own browser through the Cot browser
+ * Lets the assistant use the user's own browser through the Runlet browser
  * extension (apps/extension). The extension keeps one WebSocket open to
  * `BROWSER_LINK_ROUTE`; while it is connected, every chat (web, iOS,
  * Telegram) gets the browser tools, and each call runs in that browser.

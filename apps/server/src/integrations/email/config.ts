@@ -2,7 +2,7 @@ import {
   normalizeAlias,
   type EmailPolicy,
   type EmailStatus
-} from "@cot/shared";
+} from "@runlet/shared";
 
 /** The assistant's address and who may use it, stored in its agent. */
 export type EmailConfig = EmailPolicy & { alias: string };

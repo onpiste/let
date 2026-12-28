@@ -2,8 +2,8 @@ import type { MCPServersState } from "agents";
 import { useAgent } from "agents/react";
 import { useCallback, useState } from "react";
 
-import { ChevronLeft } from "@cot/chat/components/icons";
-import { ASSISTANT, type User } from "@cot/shared";
+import { ChevronLeft } from "@runlet/chat/components/icons";
+import { ASSISTANT, type User } from "@runlet/shared";
 
 import { AccountSettings } from "./account-settings";
 import { AppsSettings } from "./apps-settings";

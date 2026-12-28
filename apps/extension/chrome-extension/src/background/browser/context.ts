@@ -1,5 +1,5 @@
 import "webextension-polyfill";
-import { createLogger } from "@cot/extension-logger";
+import { createLogger } from "@runlet/extension-logger";
 
 import Page, { build_initial_state } from "./page";
 import { isUrlAllowed } from "./util";

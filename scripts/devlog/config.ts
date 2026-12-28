@@ -25,7 +25,7 @@ export const config = {
   apiToken: process.env.CLOUDFLARE_API_TOKEN ?? "",
   /** The deployment, for build and CI reports. */
   url:
-    process.env.COT_URL ||
+    process.env.RUNLET_URL ||
     `https://${field(/"pattern":\s*"([^"]+)"/) || "localhost:5173"}`,
   /** Same value as the Worker's DEV_LOGS_TOKEN secret. */
   ingestToken: process.env.DEV_LOGS_TOKEN ?? ""

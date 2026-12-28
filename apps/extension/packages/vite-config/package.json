@@ -1,12 +1,12 @@
 {
-  "name": "@cot/extension-vite-config",
+  "name": "@runlet/extension-vite-config",
   "version": "1.1.7",
   "private": true,
   "description": "chrome extension - vite base configuration",
   "type": "module",
   "main": "index.mjs",
   "devDependencies": {
-    "@cot/extension-hmr": "workspace:*",
+    "@runlet/extension-hmr": "workspace:*",
     "@vitejs/plugin-react-swc": "^3.7.2",
     "deepmerge": "^4.3.1"
   }

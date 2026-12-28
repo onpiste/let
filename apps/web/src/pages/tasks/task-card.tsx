@@ -1,5 +1,5 @@
-import { ChevronRight } from "@cot/chat/components/icons";
-import type { ScheduledTask } from "@cot/shared";
+import { ChevronRight } from "@runlet/chat/components/icons";
+import type { ScheduledTask } from "@runlet/shared";
 
 import { taskSubtitle } from "../../lib/tasks";
 

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { ChatPage } from "@cot/chat/chat/chat-page";
+import { ChatPage } from "@runlet/chat/chat/chat-page";
 import {
   chatTargetFromPath,
   emailIdFromPath,
   FEED_PATH,
   inboxPath,
   type User
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import {
   fetchCurrentUser,

@@ -5,7 +5,7 @@ export const field =
   "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none";
 
 /**
- * One group of settings, styled like a section of Cot's own settings page
+ * One group of settings, styled like a section of Runlet's own settings page
  * (apps/web/src/pages/settings): a serif title, a line on what it is for.
  */
 export function Card({
@@ -23,7 +23,7 @@ export function Card({
     <section className="bg-card rounded-2xl border border-border p-6 text-left">
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <h2 className="cot-heading text-lg font-semibold text-foreground">
+          <h2 className="runlet-heading text-lg font-semibold text-foreground">
             {title}
           </h2>
           {description && (

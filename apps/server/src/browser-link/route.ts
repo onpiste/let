@@ -1,4 +1,4 @@
-import { BROWSER_LINK_PROTOCOL } from "@cot/shared";
+import { BROWSER_LINK_PROTOCOL } from "@runlet/shared";
 
 import { getUserFromToken } from "../auth/session";
 import { OWNER_HEADER } from "./link";

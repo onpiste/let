@@ -1,5 +1,5 @@
 {
-  "name": "@cot/extension-i18n",
+  "name": "@runlet/extension-i18n",
   "version": "1.1.7",
   "private": true,
   "description": "chrome extension - internationalization",
@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@cot/tsconfig": "workspace:*",
+    "@runlet/tsconfig": "workspace:*",
     "@types/chrome": "0.0.326"
   }
 }

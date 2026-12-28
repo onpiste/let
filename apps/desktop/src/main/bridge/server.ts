@@ -25,7 +25,7 @@ export type Bridge = { port: number; close: () => Promise<void> };
 /** A fresh server per request, so a policy change applies to the next call. */
 async function buildServer({ policy, onActivity }: BridgeOptions) {
   const server = new McpServer(
-    { name: "cot-desktop", version: "0.0.0" },
+    { name: "runlet-desktop", version: "0.0.0" },
     { capabilities: { logging: {} } }
   );
   const ctx: ToolContext = { policy: policy.get(), log: onActivity };
@@ -45,7 +45,7 @@ function sameSecret(given: string, expected: string): boolean {
 }
 
 /**
- * Serves the tools over MCP on a loopback port, at /mcp/<secret>. Cot's MCP
+ * Serves the tools over MCP on a loopback port, at /mcp/<secret>. Runlet's MCP
  * settings take only a URL, so the secret travels in the path.
  */
 export function startBridge(options: BridgeOptions): Promise<Bridge> {

@@ -1,6 +1,6 @@
 import type { Agent } from "agents";
 
-import { APPS_MCP_ID, MCP_CALLBACK_PATH } from "@cot/shared";
+import { APPS_MCP_ID, MCP_CALLBACK_PATH } from "@runlet/shared";
 
 import { ConnectedApps } from "../../integrations/composio/apps";
 import { mcpPopupResult } from "./mcp-popup";

@@ -21,12 +21,12 @@ const fileEnv = Object.assign(
 const env = { ...fileEnv, ...process.env };
 
 /**
- * The Cot deployment the extension signs in to and runs its models on:
- * VITE_COT_URL from .env.development (`bun run dev`, e.g.
+ * The Runlet deployment the extension signs in to and runs its models on:
+ * VITE_RUNLET_URL from .env.development (`bun run dev`, e.g.
  * http://localhost:5173) or .env.production (`build`, `zip`). The default
  * is the deployment in apps/server/wrangler.jsonc.
  */
-export const cotUrl = (env.VITE_COT_URL || "https://runlet.us").replace(
+export const runletUrl = (env.VITE_RUNLET_URL || "https://runlet.us").replace(
   /\/+$/,
   ""
 );

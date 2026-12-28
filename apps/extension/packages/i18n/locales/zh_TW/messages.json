@@ -1,17 +1,17 @@
 {
   "app_metadata_description": {
     "description": "Extension description",
-    "message": "瀏覽器裡的個人 AI 助理：在側邊欄與 Cot 對話、詢問任何網頁，並讓 Cot 替你操作瀏覽器。"
+    "message": "瀏覽器裡的個人 AI 助理：在側邊欄與 Runlet 對話、詢問任何網頁，並讓 Runlet 替你操作瀏覽器。"
   },
   "app_metadata_name": {
     "description": "Extension name",
-    "message": "Cot"
+    "message": "Runlet"
   },
   "permissions_microphone_title": {
     "message": "啟用語音輸入"
   },
   "permissions_microphone_description": {
-    "message": "Cot 需要麥克風存取權限，才能將語音轉換為文字。"
+    "message": "Runlet 需要麥克風存取權限，才能將語音轉換為文字。"
   },
   "permissions_microphone_grantButton": {
     "message": "授予麥克風權限"
@@ -41,10 +41,10 @@
     "message": "已授予權限"
   },
   "options_general_displayHighlights": {
-    "message": "標示 Cot 點擊的元素"
+    "message": "標示 Runlet 點擊的元素"
   },
   "options_general_displayHighlights_desc": {
-    "message": "Cot 工作時為它可操作的按鈕和連結加上外框。"
+    "message": "Runlet 工作時為它可操作的按鈕和連結加上外框。"
   },
   "options_general_homePageUrl": {
     "message": "起始頁"
@@ -59,7 +59,7 @@
     "message": "自動總結頁面"
   },
   "options_general_autoSummary_desc": {
-    "message": "開啟側邊欄、切換分頁或前往新頁面時，Cot 會在新對話中摘要該頁面。回到先前的頁面會重新開啟它的對話。"
+    "message": "開啟側邊欄、切換分頁或前往新頁面時，Runlet 會在新對話中摘要該頁面。回到先前的頁面會重新開啟它的對話。"
   },
   "options_general_customSummaryPrompt": {
     "message": "摘要提示詞"
@@ -162,7 +162,7 @@
   },
   "options_title": {
     "description": "options_title",
-    "message": "Cot 擴充功能"
+    "message": "Runlet 擴充功能"
   },
   "options_tabs_summaries": {
     "description": "options_tabs_summaries",
@@ -172,29 +172,29 @@
     "description": "options_tabs_browser",
     "message": "瀏覽器控制"
   },
-  "options_cotSettings": {
-    "description": "options_cotSettings",
+  "options_runletSettings": {
+    "description": "options_runletSettings",
     "message": "模型、語言等"
   },
-  "options_cotSettings_desc": {
-    "description": "options_cotSettings_desc",
-    "message": "在 Cot 中設定，所有應用程式通用"
+  "options_runletSettings_desc": {
+    "description": "options_runletSettings_desc",
+    "message": "在 Runlet 中設定，所有應用程式通用"
   },
   "options_summaries_desc": {
     "description": "options_summaries_desc",
-    "message": "側邊欄「摘要」按鈕和自動摘要傳給 Cot 的內容。回覆使用你在 Cot 中設定的回覆語言。"
+    "message": "側邊欄「摘要」按鈕和自動摘要傳給 Runlet 的內容。回覆使用你在 Runlet 中設定的回覆語言。"
   },
   "options_browser_header": {
     "description": "options_browser_header",
-    "message": "當 Cot 操作這個瀏覽器時"
+    "message": "當 Runlet 操作這個瀏覽器時"
   },
   "options_browser_desc": {
     "description": "options_browser_desc",
-    "message": "登入擴充功能後，任何 Cot 對話都可以在這裡讀取網頁、點擊和輸入。"
+    "message": "登入擴充功能後，任何 Runlet 對話都可以在這裡讀取網頁、點擊和輸入。"
   },
   "options_firewall_desc": {
     "description": "options_firewall_desc",
-    "message": "限制 Cot 可以開啟哪些網站。拒絕清單優先；允許清單不為空時，其他網站都會被封鎖。不支援萬用字元。"
+    "message": "限制 Runlet 可以開啟哪些網站。拒絕清單優先；允許清單不為空時，其他網站都會被封鎖。不支援萬用字元。"
   },
   "options_customCommands_desc": {
     "description": "options_customCommands_desc",

@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 
-import { t } from "@cot/extension-i18n";
+import { t } from "@runlet/extension-i18n";
 import {
   DEFAULT_GENERAL_SETTINGS,
   generalSettingsStore
-} from "@cot/extension-storage";
-import { Switch } from "@cot/extension-ui/components/switch";
+} from "@runlet/extension-storage";
+import { Switch } from "@runlet/extension-ui/components/switch";
 
 import { FirewallSettings } from "./FirewallSettings";
 import { Card, field, Row } from "./settings-ui";
 
-/** How Cot behaves when it drives this browser (BrowserLink), and where. */
+/** How Runlet behaves when it drives this browser (BrowserLink), and where. */
 export const BrowserSettings = () => {
   const [highlights, setHighlights] = useState(
     DEFAULT_GENERAL_SETTINGS.displayHighlights

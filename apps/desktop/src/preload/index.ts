@@ -21,4 +21,4 @@ const api: DesktopApi = {
   copyMcpUrl: () => ipcRenderer.invoke("copy-mcp-url")
 };
 
-contextBridge.exposeInMainWorld("cot", api);
+contextBridge.exposeInMainWorld("runlet", api);

@@ -1,6 +1,6 @@
 import { generateText, type LanguageModel } from "ai";
 
-import { FEED_TOPIC_LENGTH, withoutFeedTopic } from "@cot/shared";
+import { FEED_TOPIC_LENGTH, withoutFeedTopic } from "@runlet/shared";
 
 import { jsonList } from "./json-list";
 

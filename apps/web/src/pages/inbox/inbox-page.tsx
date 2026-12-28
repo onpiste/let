@@ -1,16 +1,16 @@
 import { useAgent } from "agents/react";
 import { useCallback, useEffect, useState } from "react";
 
-import { ChevronLeft } from "@cot/chat/components/icons";
-import { api } from "@cot/chat/lib/assistant-rpc";
-import { errorText } from "@cot/chat/lib/errors";
-import { parseEvent, unreadOf } from "@cot/chat/lib/inbox";
+import { ChevronLeft } from "@runlet/chat/components/icons";
+import { api } from "@runlet/chat/lib/assistant-rpc";
+import { errorText } from "@runlet/chat/lib/errors";
+import { parseEvent, unreadOf } from "@runlet/chat/lib/inbox";
 import {
   ASSISTANT,
   INBOX_PAGE_SIZE,
   type EmailDetail,
   type EmailSummary
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { EmailRow } from "./email-row";
 import { EmailView } from "./email-view";
@@ -30,7 +30,7 @@ export function InboxPage({
   /** Opens an email, or the list for null (pushes the URL). */
   onOpen: (id: number | null) => void;
   onBack: () => void;
-  /** Goes to the chat in use, after "Ask Cot" started one. */
+  /** Goes to the chat in use, after "Ask Runlet" started one. */
   onChat: () => void;
 }) {
   const [archived, setArchived] = useState(false);

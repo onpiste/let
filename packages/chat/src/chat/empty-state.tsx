@@ -1,8 +1,8 @@
-import type { ChatSummary, User as UserInfo } from "@cot/shared";
+import type { ChatSummary, User as UserInfo } from "@runlet/shared";
 
 import { Calendar, Clock, Mail, Reply, User } from "../components/icons";
 import { greetingFor } from "../lib/greeting";
-import { CotMark } from "./cot-mark";
+import { RunletMark } from "./runlet-mark";
 
 // Mirrors EmptyStateView.swift: the same prompts, icons and order.
 const SUGGESTIONS = [
@@ -65,7 +65,7 @@ export function EmptyState({
             {avatar}
           </span>
         ) : (
-          <CotMark />
+          <RunletMark />
         )}
         <h1 className="home-title">
           {greetingFor(user.name.split(" ")[0] ?? "")}

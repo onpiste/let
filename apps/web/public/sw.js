@@ -12,7 +12,7 @@ async function show(alert) {
     includeUncontrolled: true
   });
   if (windows.some((client) => client.visibilityState === "visible")) return;
-  await self.registration.showNotification(alert.title || "Cot", {
+  await self.registration.showNotification(alert.title || "Runlet", {
     body: alert.body || "",
     icon: "/favicon.ico",
     // Where a click goes, e.g. /inbox/12 for a new email.

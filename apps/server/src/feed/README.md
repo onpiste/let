@@ -39,5 +39,5 @@ the callables and the schedule callback.
   summary come from other people's pages and must not read as the user's
   words.
 
-Clients: `apps/web/src/pages/feed` and `apps/mobile/Cot/Feed`. The browser
+Clients: `apps/web/src/pages/feed` and `apps/mobile/Runlet/Feed`. The browser
 extension's side panel has no feed; open it on the web.

@@ -38,7 +38,7 @@ async function call<T>(method: string, path: string, body?: unknown) {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "cot-release-loop",
+      "User-Agent": "runlet-release-loop",
       ...(body === undefined ? {} : { "Content-Type": "application/json" })
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) })

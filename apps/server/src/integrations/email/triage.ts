@@ -1,6 +1,6 @@
 import { generateText, type LanguageModel } from "ai";
 
-import type { EmailCategory } from "@cot/shared";
+import type { EmailCategory } from "@runlet/shared";
 
 import type { InboxEmail } from "./inbox";
 

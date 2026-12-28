@@ -1,6 +1,6 @@
 import type { ToolSet } from "ai";
 
-import { ASK_USER_TOOL, type ApprovalMode, type Skill } from "@cot/shared";
+import { ASK_USER_TOOL, type ApprovalMode, type Skill } from "@runlet/shared";
 
 import { BROWSER_ACTION_TOOLS } from "../../../browser-link/tools";
 import type { Sandbox } from "../../../tools/sandbox";

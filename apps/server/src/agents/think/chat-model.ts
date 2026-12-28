@@ -1,6 +1,6 @@
 import type { Agent } from "agents";
 
-import { checkChatModel, type ChatModel, type Settings } from "@cot/shared";
+import { checkChatModel, type ChatModel, type Settings } from "@runlet/shared";
 
 type Host = Pick<Agent<Env>, "sql">;
 

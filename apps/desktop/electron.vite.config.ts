@@ -6,7 +6,7 @@ import type { Plugin } from "vite";
 // client over a WebSocket, both of which the strict CSP in index.html blocks.
 // Loosen it for `dev` only; the built app keeps the strict policy.
 const devCsp: Plugin = {
-  name: "cot-dev-csp",
+  name: "runlet-dev-csp",
   apply: "serve",
   transformIndexHtml: (html) =>
     html.replace(
@@ -16,7 +16,7 @@ const devCsp: Plugin = {
 };
 
 // The main process bundles every dependency, including the workspace package
-// @cot/shared (TypeScript source), so the installer ships no node_modules.
+// @runlet/shared (TypeScript source), so the installer ships no node_modules.
 // Only Electron and Node built-ins stay external.
 export default defineConfig({
   main: {

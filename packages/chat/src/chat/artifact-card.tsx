@@ -5,7 +5,7 @@ import {
   artifactFileName,
   type Artifact,
   type ArtifactKind
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { Download, Expand } from "../components/icons";
 import { downloadText } from "../lib/download";

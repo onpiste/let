@@ -2,7 +2,7 @@ import {
   normalizeAlias,
   normalizeEmailPolicy,
   type EmailStatus
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import { addresses } from "./addresses";

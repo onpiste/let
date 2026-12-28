@@ -1,4 +1,4 @@
-import type { ChatModel, ProviderId } from "@cot/shared";
+import type { ChatModel, ProviderId } from "@runlet/shared";
 
 import { ChevronDown } from "../components/icons";
 import { modelLabel, type ModelGroup } from "./model-choices";

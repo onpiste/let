@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
-import { api, type AgentHandle } from "@cot/chat/lib/assistant-rpc";
-import { errorText } from "@cot/chat/lib/errors";
+import { api, type AgentHandle } from "@runlet/chat/lib/assistant-rpc";
+import { errorText } from "@runlet/chat/lib/errors";
 import {
   APPROVAL_MODES,
   DEFAULT_PERSONA,
@@ -12,7 +12,7 @@ import {
   type ProviderId,
   type PublicSettings,
   type SettingsPatch
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { PersonaFields } from "./persona-fields";
 

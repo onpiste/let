@@ -1,9 +1,9 @@
 import { osascript, runScript } from "./script";
 
-// macOS Reminders through JXA; arguments arrive as JSON in COT_ARGS.
+// macOS Reminders through JXA; arguments arrive as JSON in RUNLET_ARGS.
 const PRELUDE = `
 ObjC.import('stdlib');
-const args = JSON.parse(ObjC.unwrap($.getenv('COT_ARGS')));
+const args = JSON.parse(ObjC.unwrap($.getenv('RUNLET_ARGS')));
 const R = Application('Reminders');
 const shape = (r, list) => ({
   id: r.id(), title: r.name(), notes: r.body() || undefined,

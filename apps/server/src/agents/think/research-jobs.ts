@@ -6,7 +6,7 @@ import {
   type ResearchJob,
   type ServerEvent,
   type Settings
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { log } from "../../log/logger";
 import { researchState, startResearch } from "../../tools/deep-research";

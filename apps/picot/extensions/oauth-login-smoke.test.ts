@@ -23,7 +23,7 @@ const embeddedPin = (
     version: string;
   }
 ).version;
-// Inside the Cot monorepo the SDK may be hoisted to the root node_modules, so
+// Inside the Runlet monorepo the SDK may be hoisted to the root node_modules, so
 // walk up from this package instead of assuming a local install.
 function findSdkPackageJson(): string {
   let dir = join(here, "..");

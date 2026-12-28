@@ -1,6 +1,6 @@
 /**
  * The extension's logger. Every line goes to the console; warnings and
- * errors also go to Cot's unified logs (`bun run logs --source extension`)
+ * errors also go to Runlet's unified logs (`bun run logs --source extension`)
  * when the deployment has DEV_LOGS on, like the web and iOS clients do
  * (apps/web/src/lib/dev-log.ts). Debug and info lines stay local: they can
  * hold page and chat text, which must not reach Workers Logs.
@@ -12,7 +12,7 @@ import {
   errorData,
   type LogEntry,
   MAX_LOG_BATCH
-} from "@cot/shared";
+} from "@runlet/shared";
 
 interface Logger {
   debug: (...args: unknown[]) => void;
@@ -22,12 +22,12 @@ interface Logger {
   error: (...args: unknown[]) => void;
 }
 
-/** Replaced at build time by @cot/extension-vite-config. */
+/** Replaced at build time by @runlet/extension-vite-config. */
 declare const __DEV__: boolean | undefined;
-declare const __COT_URL__: string | undefined;
+declare const __RUNLET_URL__: string | undefined;
 
 const isDev = typeof __DEV__ === "boolean" && __DEV__;
-const cotUrl = typeof __COT_URL__ === "string" ? __COT_URL__ : "";
+const runletUrl = typeof __RUNLET_URL__ === "string" ? __RUNLET_URL__ : "";
 const session = crypto.randomUUID();
 const FLUSH_MS = 5000;
 const MAX_QUEUE = 200;
@@ -38,8 +38,8 @@ let statusRequested = false;
 let queue: LogEntry[] = [];
 let flushTimer: ReturnType<typeof setInterval> | null = null;
 
-/** The Cot bearer token, read straight from storage (no storage import). */
-async function cotToken(): Promise<string | null> {
+/** The Runlet bearer token, read straight from storage (no storage import). */
+async function runletToken(): Promise<string | null> {
   try {
     const stored = await chrome.storage.local.get("extension-auth");
     // Trust boundary: our own ExtensionAuthData in chrome.storage.
@@ -56,12 +56,12 @@ async function cotToken(): Promise<string | null> {
 
 async function flush() {
   if (!enabled || queue.length === 0) return;
-  const token = await cotToken();
+  const token = await runletToken();
   // Signed out: the Worker only takes client lines from a signed-in user.
   if (!token) return;
   const entries = queue.slice(0, MAX_LOG_BATCH);
   queue = queue.slice(MAX_LOG_BATCH);
-  void fetch(`${cotUrl}${DEV_LOG_ROUTES.ingest}`, {
+  void fetch(`${runletUrl}${DEV_LOG_ROUTES.ingest}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -72,10 +72,10 @@ async function flush() {
 }
 
 function start() {
-  if (statusRequested || !cotUrl || typeof chrome === "undefined") return;
+  if (statusRequested || !runletUrl || typeof chrome === "undefined") return;
   // Lines queue while this is pending; `enabled` stays null until it answers.
   statusRequested = true;
-  fetch(`${cotUrl}${DEV_LOG_ROUTES.status}`)
+  fetch(`${runletUrl}${DEV_LOG_ROUTES.status}`)
     // Trust boundary: the Worker's JSON response.
     .then(async (res) => (res.ok ? ((await res.json()) as DevLogStatus) : null))
     .catch(() => null)
@@ -121,7 +121,7 @@ function send(level: "warn" | "error", scope: string, args: unknown[]) {
   if (queue.length > MAX_QUEUE) queue = queue.slice(-MAX_QUEUE);
 }
 
-/** A logger for one area (its `scope` in Cot's logs). */
+/** A logger for one area (its `scope` in Runlet's logs). */
 export function createLogger(namespace: string): Logger {
   const prefix = `[${namespace}]`;
   // Bound console methods keep the caller's file and line in DevTools.

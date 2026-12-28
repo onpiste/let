@@ -12,7 +12,7 @@ import {
   type ReplyQuote,
   type ResearchJob,
   type User
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { ArrowDown } from "../components/icons";
 import { shrinkPhoto } from "../lib/attachments";
@@ -257,7 +257,7 @@ export function ChatPane({
           {messages.length === 0 ? (
             <EmptyState
               user={user}
-              name={settings?.assistantName ?? "Cot"}
+              name={settings?.assistantName ?? "Runlet"}
               avatar={settings?.assistantAvatar ?? ""}
               recent={recent}
               topic={mainId !== null && chatId !== mainId}

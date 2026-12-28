@@ -4,7 +4,7 @@
   // Entry points come from its plugins (Vite, Wrangler, TypeScript), so only
   // exceptions belong here. Explain every ignore.
   // Picot (imported Tauri app) is plain JS with its own Biome checks and
-  // Vitest suite; it is not wired into Cot's dead-code rules yet.
+  // Vitest suite; it is not wired into Runlet's dead-code rules yet.
   "ignoreWorkspaces": ["apps/picot"],
   "ignoreDependencies": [
     // Workers runtime modules (`cloudflare:workers`), not an npm package.
@@ -34,12 +34,12 @@
         "@babel/plugin-proposal-decorators",
         // Build-only: the Cloudflare Vite plugin bundles the server Worker
         // (see docs/adr/0001-monorepo-layout.md). Source imports are banned.
-        "@cot/server"
+        "@runlet/server"
       ]
     },
     // ── apps/extension (imported from onpiste; see its README) ──────────
     "apps/extension/chrome-extension": {
-      // The Vite configs import @cot/extension-hmr's build output, so knip
+      // The Vite configs import @runlet/extension-hmr's build output, so knip
       // must read them as source, not load them (CI has no build yet).
       // The service worker is a Vite library entry, and public/ scripts are
       // injected into pages by URL.

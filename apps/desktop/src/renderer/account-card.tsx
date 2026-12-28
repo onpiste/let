@@ -16,13 +16,13 @@ export function AccountCard({ state }: { state: DesktopState }) {
 
   return (
     <section className="card">
-      <h2>Cot account</h2>
+      <h2>Runlet account</h2>
       {state.user && !state.needsSignIn ? (
         <p>
           Signed in as <strong>{state.user.email}</strong>.{" "}
           <button
             type="button"
-            onClick={() => void run(() => window.cot.signOut())}
+            onClick={() => void run(() => window.runlet.signOut())}
           >
             Sign out
           </button>
@@ -30,7 +30,7 @@ export function AccountCard({ state }: { state: DesktopState }) {
       ) : (
         <>
           <label>
-            Cot address
+            Runlet address
             <input value={origin} onChange={(e) => setOrigin(e.target.value)} />
           </label>
           <button
@@ -39,8 +39,8 @@ export function AccountCard({ state }: { state: DesktopState }) {
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                await window.cot.setOrigin(origin);
-                await window.cot.signIn();
+                await window.runlet.setOrigin(origin);
+                await window.runlet.signIn();
               })
             }
           >

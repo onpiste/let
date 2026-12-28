@@ -64,7 +64,7 @@ const CHECKS: [glob: string, find: Find][] = [
   ["packages/chat/src/**/*.tsx", tailwind],
   ["apps/web/src/**/*.tsx", tailwind],
   ["apps/extension/pages/side-panel/src/**/*.tsx", tailwind],
-  ["apps/mobile/{Cot,Share}/**/*.swift", swift]
+  ["apps/mobile/{Runlet,Share}/**/*.swift", swift]
 ];
 
 const problems: string[] = [];

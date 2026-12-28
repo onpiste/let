@@ -2,15 +2,15 @@ import type { DesktopState, LinkView, TunnelView } from "../shared/api";
 import type { Policy } from "./bridge/policy";
 import { startBridge, type Bridge } from "./bridge/server";
 import type { Activity } from "./bridge/tools/define";
-import { signIn } from "./cot/auth";
-import { registerBridge, unregisterBridge } from "./cot/register";
-import { AuthError } from "./cot/rpc";
 import type { JsonStore } from "./json-store";
+import { signIn } from "./runlet/auth";
+import { registerBridge, unregisterBridge } from "./runlet/register";
+import { AuthError } from "./runlet/rpc";
 import { Tunnel } from "./tunnel";
 import { newSecret, type Vault } from "./vault";
 
 export type Prefs = {
-  /** The Cot deployment to sign in to. */
+  /** The Runlet deployment to sign in to. */
   origin: string;
   /** Public hostname of a named tunnel, if used. */
   tunnelHost: string;
@@ -28,7 +28,7 @@ export type ControllerDeps = {
 
 const ACTIVITY_MAX = 100;
 
-/** Owns the bridge, the tunnel and the link to the owner's Cot account. */
+/** Owns the bridge, the tunnel and the link to the owner's Runlet account. */
 export class Controller {
   private bridge: Bridge | null = null;
   private readonly tunnel: Tunnel;
@@ -83,7 +83,7 @@ export class Controller {
     };
   }
 
-  /** The URL to paste into Cot by hand, when auto-registration isn't used. */
+  /** The URL to paste into Runlet by hand, when auto-registration isn't used. */
   mcpUrl(): string | null {
     if (this.tunnelView.status !== "up") return null;
     return `${this.tunnelView.url}/mcp/${this.deps.vault.get().mcpSecret}`;
@@ -161,7 +161,7 @@ export class Controller {
     return Boolean(token) && (tokenExpiresAt ?? 0) * 1000 > Date.now();
   }
 
-  /** Points Cot at the current tunnel URL; calls made meanwhile are merged. */
+  /** Points Runlet at the current tunnel URL; calls made meanwhile are merged. */
   private async register(force = false) {
     if (this.registering) {
       this.registerAgain = true;
@@ -178,7 +178,7 @@ export class Controller {
       const id = await registerBridge({
         origin: this.deps.prefs.get().origin,
         token,
-        name: `${this.deps.computerName} (Cot Desktop)`,
+        name: `${this.deps.computerName} (Runlet Desktop)`,
         url,
         previousId: serverId ?? null
       });

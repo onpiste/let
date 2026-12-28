@@ -1,5 +1,5 @@
 {
-  "name": "@cot/desktop",
+  "name": "@runlet/desktop",
   "version": "0.0.0",
   "private": true,
   "description": "Desktop tray app: lets the assistant use this computer (calendar, files, local CLIs) through a Cloudflare Tunnel",
@@ -13,10 +13,10 @@
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
-    "@cot/shared": "workspace:*",
-    "@cot/tsconfig": "workspace:*",
     "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/server": "2.3.1",
+    "@runlet/shared": "workspace:*",
+    "@runlet/tsconfig": "workspace:*",
     "@types/node": "^26.0.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

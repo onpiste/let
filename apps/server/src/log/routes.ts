@@ -4,7 +4,7 @@ import {
   type LogSource,
   MAX_LOG_BATCH,
   normalizeLogEntry
-} from "@cot/shared";
+} from "@runlet/shared";
 
 import { getUserFromRequest } from "../auth/session";
 import { jsonResponse } from "../http/responses";

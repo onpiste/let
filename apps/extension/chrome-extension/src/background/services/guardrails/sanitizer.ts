@@ -2,7 +2,7 @@
  * Content sanitizer for removing malicious patterns from untrusted content
  */
 
-import { createLogger } from "@cot/extension-logger";
+import { createLogger } from "@runlet/extension-logger";
 
 import { getPatterns } from "./patterns";
 import type { SanitizationResult, ThreatType } from "./types";

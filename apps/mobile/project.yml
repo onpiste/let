@@ -1,6 +1,6 @@
-# XcodeGen spec: `xcodegen generate` writes Cot.xcodeproj (gitignored), so new
-# Swift files under Cot/ are picked up without editing a .pbxproj.
-name: Cot
+# XcodeGen spec: `xcodegen generate` writes Runlet.xcodeproj (gitignored), so new
+# Swift files under Runlet/ are picked up without editing a .pbxproj.
+name: Runlet
 options:
   bundleIdPrefix: runlet
   deploymentTarget:
@@ -16,26 +16,26 @@ settings:
     GENERATE_INFOPLIST_FILE: NO
     # Shared by the app and its share extension (SharedInbox.swift). Each
     # App ID needs the App Groups capability with this group (see README.md).
-    COT_APP_GROUP: group.runlet.GoodMenu
+    RUNLET_APP_GROUP: group.runlet.GoodMenu
 targets:
-  Cot:
+  Runlet:
     type: application
     platform: iOS
     sources:
-      - path: Cot
+      - path: Runlet
     dependencies:
-      - target: CotShare
+      - target: RunletShare
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: runlet.GoodMenu
-        PRODUCT_NAME: Cot
+        PRODUCT_NAME: Runlet
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # The web's --accent (tokens.css), so buttons and links match.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1,2"
         # Empty for automatic signing; the TestFlight workflow passes each
         # target's own profile when it signs manually.
-        PROVISIONING_PROFILE_SPECIFIER: $(COT_APP_PROFILE)
+        PROVISIONING_PROFILE_SPECIFIER: $(RUNLET_APP_PROFILE)
       # Which APNs gateway the app's tokens belong to; Push.swift tells the
       # server the same thing.
       configs:
@@ -51,20 +51,20 @@ targets:
     # capability, and a manual provisioning profile must be made after it is
     # turned on (see README.md).
     entitlements:
-      path: Cot/Cot.entitlements
+      path: Runlet/Runlet.entitlements
       properties:
         aps-environment: $(APS_ENVIRONMENT)
         com.apple.security.application-groups:
-          - $(COT_APP_GROUP)
+          - $(RUNLET_APP_GROUP)
     info:
-      path: Cot/Info.plist
+      path: Runlet/Info.plist
       properties:
-        CFBundleDisplayName: CotBot
+        CFBundleDisplayName: Runlet
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: Cot uses the camera to take a photo to attach to your message.
-        NSMicrophoneUsageDescription: Cot records your voice to turn it into text for your message.
+        NSCameraUsageDescription: Runlet uses the camera to take a photo to attach to your message.
+        NSMicrophoneUsageDescription: Runlet records your voice to turn it into text for your message.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -74,50 +74,50 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         # Your deployment: the Worker's origin (the `routes` pattern in
-        # apps/server/wrangler.jsonc). Read by Cot/Config.swift.
-        CotServerURL: https://runlet.us
+        # apps/server/wrangler.jsonc). Read by Runlet/Config.swift.
+        RunletServerURL: https://runlet.us
         # Debug builds only: host:port of a local dev server, from
-        # Local.xcconfig. Empty means CotServerURL.
-        CotDevServer: $(COT_DEV_SERVER)
+        # Local.xcconfig. Empty means RunletServerURL.
+        RunletDevServer: $(RUNLET_DEV_SERVER)
         # Plain HTTP to localhost and .local hosts, for that dev server. ATS
         # still applies to every other host.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         # Native sign-in returns here; must equal NATIVE_REDIRECT_URI in
         # apps/server/wrangler.jsonc.
-        CotRedirectURI: cot://auth/callback
+        RunletRedirectURI: cot://auth/callback
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
             CFBundleURLSchemes: [cot]
-        CotAppGroup: $(COT_APP_GROUP)
-  # "Cot" in other apps' share sheets: saves what is shared to the App Group
+        RunletAppGroup: $(RUNLET_APP_GROUP)
+  # "Runlet" in other apps' share sheets: saves what is shared to the App Group
   # and opens the app with cot://share, which sends it (Share/).
-  CotShare:
+  RunletShare:
     type: app-extension
     platform: iOS
     sources:
       - path: Share
-      - path: Cot/Core/SharedInbox.swift
+      - path: Runlet/Core/SharedInbox.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: runlet.GoodMenu.share
-        PRODUCT_NAME: CotShare
+        PRODUCT_NAME: RunletShare
         TARGETED_DEVICE_FAMILY: "1,2"
-        PROVISIONING_PROFILE_SPECIFIER: $(COT_SHARE_PROFILE)
+        PROVISIONING_PROFILE_SPECIFIER: $(RUNLET_SHARE_PROFILE)
     entitlements:
       path: Share/Share.entitlements
       properties:
         com.apple.security.application-groups:
-          - $(COT_APP_GROUP)
+          - $(RUNLET_APP_GROUP)
     info:
       path: Share/Info.plist
       properties:
-        CFBundleDisplayName: CotBot
+        CFBundleDisplayName: Runlet
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CotAppGroup: $(COT_APP_GROUP)
+        RunletAppGroup: $(RUNLET_APP_GROUP)
         # The app's scheme, to open it; same value as the app's.
-        CotRedirectURI: cot://auth/callback
+        RunletRedirectURI: cot://auth/callback
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
@@ -127,22 +127,22 @@ targets:
               NSExtensionActivationSupportsWebURLWithMaxCount: 1
               NSExtensionActivationSupportsImageWithMaxCount: 4
               NSExtensionActivationSupportsFileWithMaxCount: 4
-  CotTests:
+  RunletTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: CotTests
+      - path: RunletTests
     dependencies:
-      - target: Cot
+      - target: Runlet
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: runlet.GoodMenu.tests
 schemes:
-  Cot:
+  Runlet:
     build:
       targets:
-        Cot: all
+        Runlet: all
     test:
       targets:
-        - CotTests
+        - RunletTests
