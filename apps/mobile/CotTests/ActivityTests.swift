@@ -52,6 +52,17 @@ final class ActivityTests: XCTestCase {
         XCTAssertTrue(reply([tool("createArtifact")]).isWorkingUnseen)
     }
 
+    func testPendingApprovalsOfTheLatestReply() {
+        let ask: JSONValue = .object([
+            "type": .string("tool-runCommand"), "toolCallId": .string("t"),
+            "state": .string("approval-requested"), "approval": .object(["id": .string("x")])
+        ])
+        let waiting = reply([thought, ask])
+        XCTAssertEqual([waiting].pendingApprovals.map(\.callID), ["t"])
+        let next = ChatMessage(id: "u", role: "user", parts: [text("Never mind")])
+        XCTAssertTrue([waiting, next].pendingApprovals.isEmpty)
+    }
+
     func testEntriesAreNewestFirstUnderWhatTheyAnswer() {
         let entries = ActivityEntry.entries([
             reply([thought], id: "a0"),

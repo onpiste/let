@@ -15,7 +15,7 @@ src/
     sign-in-page.tsx
     chat/                 chat-page (state + agent socket), message-list, composer,
                           empty-state, tool-chip, thinking, notice-toast,
-                          activity-panel (behind the avatar: thinking and tool calls)
+                          activity-panel (behind the avatar: everything about the assistant itself)
     feed/                 feed-page (the Feed tab), feed-card, feed-topics, feed-rss, use-feed (its socket and state)
     settings/             settings-page + one file per card (assistant, mcp, integrations, email)
   lib/                    Non-UI code: auth, assistant RPC, attachments, notifications

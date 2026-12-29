@@ -29,6 +29,7 @@ export * from "./rpc";
 export * from "./send-echo";
 export * from "./send-queue";
 export * from "./settings";
+export * from "./settings-path";
 export * from "./skills";
 export * from "./tasks";
 export * from "./telegram";

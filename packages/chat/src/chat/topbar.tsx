@@ -1,22 +1,18 @@
 import type { ReactNode } from "react";
 
-import type { BrowserLinkStatus } from "@cot/shared";
-
-import { Clock, Home, LogOut, Mail, Monitor, Plus } from "../components/icons";
+import { Clock, Home, LogOut, Plus } from "../components/icons";
 import { ThemeToggle } from "../components/theme-toggle";
 import { assistantStatus, AssistantAvatar } from "./assistant-avatar";
 import { MainTabs } from "./main-tabs";
 import { shortcutLabel } from "./use-shortcuts";
 
 /**
- * The chat page's top bar: history, the way back to the main chat (from
- * any other), the assistant's avatar (its connection, and what it did behind
- * the replies: activity-panel.tsx) and (while the extension is linked) the user's
- * browser on the left; the Chat / Feed tabs in the middle (web only: the
- * side panel has no feed); new chat,
- * theme, inbox (and sign-out in the extension) on the right. Scheduled
- * tasks and Settings live in the history drawer. Mirrors the toolbar in
- * `ChatView.swift`.
+ * The chat page's top bar: history, the way back to the main chat (from any
+ * other) and the assistant's avatar on the left, with its connection and how
+ * many things wait behind it (unread mail, approvals); the Chat / Feed tabs
+ * in the middle (web only: the side panel has no feed); new chat on the
+ * right. The side panel adds the theme and sign-out, which the web keeps in
+ * Settings. Mirrors the toolbar in `ChatView.swift`.
  */
 export function TopBar({
   connected,
@@ -24,14 +20,13 @@ export function TopBar({
   name,
   avatar,
   onActivity,
-  browser,
+  approvals,
   unread,
   feedUnseen,
   signOutLabel,
   onHistory,
   onMain,
   onNewChat,
-  onInbox,
   onFeed,
   onSignOut
 }: {
@@ -42,7 +37,8 @@ export function TopBar({
   name: string;
   avatar: string;
   onActivity: () => void;
-  browser: BrowserLinkStatus | null;
+  /** Calls waiting for a yes or no. */
+  approvals: number;
   unread: number;
   /** Stories in the feed not seen yet. */
   feedUnseen: number;
@@ -51,7 +47,6 @@ export function TopBar({
   /** Opens the main chat; left out while it is the open one. */
   onMain?: () => void;
   onNewChat: () => void;
-  onInbox: () => void;
   onFeed?: () => void;
   onSignOut?: () => void;
 }) {
@@ -65,6 +60,12 @@ export function TopBar({
       {child}
     </button>
   );
+  const waiting = approvals + unread;
+  const about = [
+    assistantStatus(connected, busy),
+    ...(approvals > 0 ? [`${approvals} to approve`] : []),
+    ...(unread > 0 ? [`${unread} unread`] : [])
+  ].join(", ");
   return (
     <header className="topbar">
       <div className="flex items-center gap-1">
@@ -73,48 +74,24 @@ export function TopBar({
         <button
           className="icon-btn avatar-btn"
           onClick={onActivity}
-          aria-label={`${name}'s activity, ${assistantStatus(connected, busy)}`}
-          title={`${name}: ${assistantStatus(connected, busy)}`}
+          aria-label={`${name}: ${about}`}
+          title={`${name}: ${about}`}
         >
           <AssistantAvatar avatar={avatar} busy={busy} />
           <span className={`status ${connected ? "on" : "off"}`} />
+          {waiting > 0 && (
+            <span className="badge">{waiting > 99 ? "99+" : waiting}</span>
+          )}
         </button>
-        {browser?.connected && (
-          <span
-            className="browser-linked"
-            title={`Cot can use ${browser.name ?? "your browser"}`}
-          >
-            <Monitor size={12} />
-            <span className="sr-only">
-              Browser linked: {browser.name ?? "Chrome"}
-            </span>
-          </span>
-        )}
       </div>
       {onFeed && <MainTabs page="chat" unseen={feedUnseen} onSwitch={onFeed} />}
       <div className="flex items-center gap-1">
         {icon(`New chat (${shortcutLabel("O", true)})`, <Plus />, onNewChat)}
-        <ThemeToggle />
-        <button
-          className="icon-btn badge-host"
-          onClick={onInbox}
-          aria-label={unread > 0 ? `Inbox, ${unread} unread` : "Inbox"}
-          title="Inbox"
-        >
-          <Mail />
-          {unread > 0 && (
-            <span className="badge">{unread > 99 ? "99+" : unread}</span>
-          )}
-        </button>
         {onSignOut && (
-          <button
-            className="icon-btn"
-            onClick={onSignOut}
-            aria-label="Sign out"
-            title={signOutLabel}
-          >
-            <LogOut />
-          </button>
+          <>
+            <ThemeToggle />
+            {icon(signOutLabel, <LogOut />, onSignOut)}
+          </>
         )}
       </div>
     </header>

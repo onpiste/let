@@ -140,7 +140,8 @@
   padding-top: var(--space-sm);
   border-top: 1px solid var(--line);
 }
-/* A destination row: Scheduled tasks above the chats, Settings below. */
+/* A destination row: Settings here, and the rows of the panel behind the
+   avatar (activity-panel.tsx). */
 .history-nav {
   display: flex;
   align-items: center;

@@ -1,45 +1,53 @@
 import SwiftUI
 
-/// Behind the assistant's avatar: who it is, whether it is working, and what
-/// it did for each reply of the open chat (thinking and tool calls, which the
-/// chat leaves out), newest first by day. Mirrors `activity-panel.tsx`.
+/// Behind the assistant's avatar, everything about the assistant rather than
+/// the chat, top to bottom: who it is (and changing that), what waits for the
+/// user's yes, its tasks and mail, what it did for each reply of the open chat
+/// (thinking and tool calls, which the chat leaves out), and what it may do
+/// and use. Mirrors `activity-panel.tsx`.
 struct ActivityView: View {
     let store: ChatStore
+    let user: User
+    let auth: AuthModel
+    /// Puts text in the message box (a task's Edit).
+    let onDraft: (String) -> Void
     @Environment(\.dismiss) private var dismiss
+    /// The sheet open over this one.
+    @State private var destination: Destination?
+    /// How many scheduled tasks there are; nil until counted.
+    @State private var tasks: Int?
+    @State private var showsAll = false
 
-    private var name: String {
-        store.settings?.assistantName ?? "Cot"
+    private enum Destination: Identifiable {
+        case tasks, inbox, settings(SettingsSection)
+
+        var id: String {
+            switch self {
+            case .tasks: "tasks"
+            case .inbox: "inbox"
+            case let .settings(section): section.title
+            }
+        }
     }
 
     var body: some View {
-        let days = ActivityDay.days(ActivityEntry.entries(store.messages))
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    header
-                    if days.isEmpty {
-                        Text("Nothing yet. What \(name) thinks and does for your replies in this chat shows up here.")
-                            .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    AssistantHeader(store: store)
+                    approvals
+                    links
+                    if !store.researchJobs.isEmpty {
+                        title("In progress")
+                        ResearchView(jobs: store.researchJobs)
                     }
-                    ForEach(days) { day in
-                        Text(day.group.label)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .padding(.top, Space.md)
-                            .padding(.bottom, Space.xs)
-                            .accessibilityAddTraits(.isHeader)
-                        ForEach(day.entries) { entry in
-                            ActivityRow(
-                                entry: entry, group: day.group,
-                                running: store.busy && entry.id == store.messages.last?.id,
-                                toolLabels: store.mcp?.toolLabels ?? [:]
-                            )
-                        }
-                    }
+                    activity
+                    permissions
                 }
                 .padding(.horizontal, Space.page)
                 .padding(.bottom, Space.xl)
             }
+            .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Close", systemImage: "xmark") { dismiss() }
@@ -48,103 +56,131 @@ struct ActivityView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
         }
+        .task { await countTasks() }
+        .sheet(item: $destination, onDismiss: { Task { await countTasks() } }, content: sheet)
     }
 
-    private var header: some View {
-        VStack(spacing: Space.xxs) {
-            AssistantAvatar(avatar: store.settings?.assistantAvatar ?? "", busy: store.busy, large: true)
-                .padding(.bottom, Space.md)
-            Text(name).font(.title3.weight(.semibold))
-            HStack(spacing: Space.sm) {
-                Circle()
-                    .fill(store.connected ? Color.green : Color.gray)
-                    .frame(width: 8, height: 8)
-                Text(store.statusText)
+    @ViewBuilder private func sheet(_ destination: Destination) -> some View {
+        switch destination {
+        case .tasks:
+            TasksView(store: store) { draft in
+                onDraft(draft)
+                dismiss()
             }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.bottom, Space.lg)
-    }
-}
-
-/// One reply's activity: what it was about, its latest step and the time;
-/// opened, every step. Mirrors `activity-row.tsx`.
-private struct ActivityRow: View {
-    let entry: ActivityEntry
-    let group: ChatGroup
-    /// The reply is still being worked on.
-    let running: Bool
-    let toolLabels: [String: String]
-    @State private var open = false
-
-    /// The latest step in one line: the tool and its argument, or how a
-    /// thought starts.
-    private var summary: String {
-        switch entry.steps.last {
-        case let .reasoning(_, text, _)?:
-            return text.trimmingCharacters(in: .whitespacesAndNewlines)
-        case let .tool(_, call)?:
-            let title = call.title(toolLabels)
-            return call.detail.isEmpty ? title : "\(title) · \(call.detail)"
-        default:
-            return ""
+        case .inbox:
+            // "Ask Cot" started a chat: show it.
+            InboxView(store: store, openID: nil) { dismiss() }
+        case let .settings(section):
+            SettingsView(user: user, auth: auth, section: section)
         }
     }
 
-    private var meta: String {
-        var parts: [String] = running ? ["Working…"] : []
-        if let date = entry.date {
-            parts.append(group.rowTime(date))
+    @ViewBuilder private var approvals: some View {
+        let calls = store.messages.pendingApprovals
+        if !calls.isEmpty {
+            title("Waiting for you")
+            ForEach(calls, id: \.callID) { call in
+                ToolChipView(
+                    call: call, labels: store.mcp?.toolLabels ?? [:],
+                    onApproval: store.respond(toApproval:approved:)
+                )
+                .padding(.vertical, Space.sm)
+            }
         }
-        parts.append(entry.steps.count == 1 ? "1 step" : "\(entry.steps.count) steps")
-        return parts.joined(separator: " · ")
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                withAnimation(.snappy) { open.toggle() }
-            } label: {
+    /// The assistant's own places, each with how many (activity-links.tsx).
+    @ViewBuilder private var links: some View {
+        link("Scheduled tasks", icon: "calendar", to: .tasks) {
+            if let tasks {
+                Text("\(tasks)").foregroundStyle(.secondary)
+            }
+        }
+        link("Inbox", icon: "envelope", to: .inbox) {
+            if store.unreadEmails > 0 {
+                Text("\(store.unreadEmails) unread")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.tint)
+            }
+        }
+    }
+
+    /// The latest entries at first, so a long chat leaves the rows below in
+    /// reach (`RECENT` in activity-panel.tsx).
+    @ViewBuilder private var activity: some View {
+        let entries = ActivityEntry.entries(store.messages)
+        ForEach(ActivityDay.days(showsAll ? entries : Array(entries.prefix(10)))) { day in
+            title(day.group.label)
+            ForEach(day.entries) { entry in
+                ActivityRow(
+                    entry: entry, group: day.group,
+                    running: store.busy && entry.id == store.messages.last?.id,
+                    toolLabels: store.mcp?.toolLabels ?? [:]
+                )
+            }
+        }
+        if !showsAll, entries.count > 10 {
+            Button { showsAll = true } label: {
                 HStack(spacing: Space.sm) {
-                    VStack(alignment: .leading, spacing: Space.xxs) {
-                        Text(entry.title).font(.body.weight(.medium))
-                        Text(summary).font(.subheadline).foregroundStyle(.secondary)
-                        Text(meta).font(.caption).foregroundStyle(.tertiary)
-                    }
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
-                    Image(systemName: open ? "chevron.down" : "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    Text("Show all activity")
+                    Spacer(minLength: Space.sm)
+                    Text("\(entries.count)").foregroundStyle(.secondary)
                 }
                 .padding(.vertical, Space.md)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(open ? "Expanded" : "Collapsed")
-            if open {
-                steps
+        }
+    }
+
+    @ViewBuilder private var permissions: some View {
+        title("Permissions and knowledge")
+        if let settings = store.settings {
+            ApprovalModePicker(store: store, saved: settings.approvalMode)
+        }
+        ForEach(SettingsSection.allCases, id: \.self) { section in
+            link(section.title, to: .settings(section)) {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
             }
         }
     }
 
-    private var steps: some View {
-        VStack(alignment: .leading, spacing: Space.block) {
-            ForEach(entry.steps) { step in
-                switch step {
-                case let .reasoning(_, text, streaming):
-                    ReasoningView(text: text, streaming: running && streaming)
-                case let .tool(_, call):
-                    // Approvals wait in the chat, so nothing here asks for one.
-                    ToolChipView(call: call, labels: toolLabels, onApproval: { _, _ in })
-                case .text:
-                    EmptyView()
+    private func title(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.top, Space.md)
+            .padding(.bottom, Space.xs)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func link(
+        _ label: String, icon: String? = nil, to target: Destination,
+        @ViewBuilder value: () -> some View
+    ) -> some View {
+        let value = value()
+        return Button { destination = target } label: {
+            HStack(spacing: Space.sm) {
+                if let icon {
+                    Image(systemName: icon)
                 }
+                Text(label)
+                Spacer(minLength: Space.sm)
+                value
             }
+            .padding(.vertical, Space.md)
+            .contentShape(Rectangle())
         }
-        .padding(.bottom, Space.md)
+        .buttonStyle(.plain)
+    }
+
+    private func countTasks() async {
+        do {
+            tasks = try await store.tasks().count
+        } catch {
+            DevLog.warn("chat", "Counting tasks failed: \(error.localizedDescription)")
+        }
     }
 }

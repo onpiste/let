@@ -10,7 +10,6 @@ import {
   type ChatSummary,
   type PublicSettings,
   type ReplyQuote,
-  type ResearchJob,
   type User
 } from "@cot/shared";
 
@@ -24,7 +23,7 @@ import { errorText } from "../lib/errors";
 import type { ChatHost, OutgoingMessage, SlashCommand } from "../lib/host";
 import { fetchInitialMessages } from "../lib/initial-messages";
 import { parseSlash } from "../lib/slash";
-import { ActivityPanel } from "./activity-panel";
+import { ActivityPanel, type ActivityMenu } from "./activity-panel";
 import { Composer } from "./composer";
 import { EmptyState } from "./empty-state";
 import { FindBar } from "./find-bar";
@@ -32,7 +31,6 @@ import { MessageList } from "./message-list";
 import { warning, type Notice } from "./notice-toast";
 import { QueuedList } from "./queued-list";
 import { ReplyError } from "./reply-error";
-import { ResearchList } from "./research-list";
 import { useAttachments } from "./use-attachments";
 import { useFind } from "./use-find";
 import { useFollowScroll } from "./use-follow-scroll";
@@ -40,7 +38,7 @@ import { useMessageJump, type MessageJump } from "./use-message-jump";
 import { useMessageOps } from "./use-message-ops";
 import { useReconnectOnResume } from "./use-reconnect";
 import { useSendQueue } from "./use-send-queue";
-import { useWorking } from "./use-working";
+import { useWorking, type Work } from "./use-working";
 
 /**
  * One conversation: its own socket to that chat's agent, its messages and
@@ -59,10 +57,9 @@ export function ChatPane({
   onOpenChat,
   findRequest,
   jumpTo,
-  research,
   toolLabels,
   activity,
-  onBusy,
+  onWork,
   onNotice,
   onFirstSend,
   onMissing
@@ -83,12 +80,11 @@ export function ChatPane({
   findRequest: { query: string } | null;
   /** A message to scroll to once loaded (a notification's or its toast's). */
   jumpTo: MessageJump;
-  research: ResearchJob[];
   toolLabels: Record<string, string>;
   /** The open panel behind the avatar; null while closed. */
-  activity: { connected: boolean; onClose: () => void } | null;
-  /** The assistant started or stopped working on a reply. */
-  onBusy: (busy: boolean) => void;
+  activity: ActivityMenu | null;
+  /** The assistant started or stopped working, or waits for approval. */
+  onWork: (work: Work) => void;
   onNotice: (notice: Notice) => void;
   /** The user sent something (a good moment to ask for notifications). */
   onFirstSend: () => void;
@@ -175,7 +171,7 @@ export function ChatPane({
   useEffect(() => {
     if (!busy) saveChatCache(user.id, chatId, messages);
   }, [busy, messages, user.id, chatId]);
-  const waiting = useWorking(messages, busy, onBusy);
+  const waiting = useWorking(messages, busy, onWork);
   const queued = useSendQueue({ agent, busy, setMessages, sendMessage });
   const find = useFind(messages, findRequest);
 
@@ -239,13 +235,11 @@ export function ChatPane({
     <>
       {activity && (
         <ActivityPanel
-          name={settings?.assistantName ?? "Cot"}
-          avatar={settings?.assistantAvatar ?? ""}
-          connected={activity.connected}
+          menu={activity}
           busy={busy}
           messages={messages}
           toolLabels={toolLabels}
-          onClose={activity.onClose}
+          onApproval={messageOps.ops.onApproval}
         />
       )}
       {find.open && (
@@ -315,7 +309,6 @@ export function ChatPane({
         </div>
       )}
 
-      <ResearchList jobs={research} />
       <QueuedList queue={queued.queue} onRemove={queued.remove} />
       {host?.accessory}
       <Composer

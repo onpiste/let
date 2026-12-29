@@ -6,6 +6,9 @@ import {
   emailIdFromPath,
   FEED_PATH,
   inboxPath,
+  settingsPath,
+  settingsSectionFromHash,
+  type SettingsSection,
   type User
 } from "@cot/shared";
 
@@ -46,6 +49,9 @@ export default function App() {
   const [emailId, setEmailId] = useState(() =>
     emailIdFromPath(location.pathname)
   );
+  const [section, setSection] = useState(() =>
+    settingsSectionFromHash(location.hash)
+  );
   // The chat a notification opened, read once; the address then goes back
   // to `/` so switching chats doesn't leave a stale one there.
   const [openAt] = useState(() => {
@@ -60,6 +66,7 @@ export default function App() {
     const onPop = () => {
       setPage(currentPage());
       setEmailId(emailIdFromPath(location.pathname));
+      setSection(settingsSectionFromHash(location.hash));
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -76,6 +83,13 @@ export default function App() {
     history.pushState(null, "", inboxPath(id ?? undefined));
     setPage("inbox");
     setEmailId(id);
+  };
+
+  /** The settings page, or one section of it on its own. */
+  const openSettings = (only?: SettingsSection) => {
+    history.pushState(null, "", settingsPath(only));
+    setPage("settings");
+    setSection(only ?? null);
   };
 
   const refresh = useCallback(() => {
@@ -106,6 +120,7 @@ export default function App() {
     return (
       <SettingsPage
         user={user}
+        section={section}
         onBack={() => navigate("chat")}
         onSignOut={() => void signOut()}
       />
@@ -139,7 +154,7 @@ export default function App() {
       draft={draft}
       openAt={openAt}
       onAuthCheck={refresh}
-      onOpenSettings={() => navigate("settings")}
+      onOpenSettings={openSettings}
       onOpenTasks={() => navigate("tasks")}
       onOpenEmail={openEmail}
       onOpenFeed={() => navigate("feed")}

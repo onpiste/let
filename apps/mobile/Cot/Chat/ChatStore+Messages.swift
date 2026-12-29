@@ -62,6 +62,18 @@ extension ChatStore {
         }
     }
 
+    /// Saves some settings from the sheet behind the avatar; why it failed,
+    /// or nil.
+    func saveSettings(_ patch: [String: JSONValue]) async -> String? {
+        do {
+            settings = try await socket.call("updateSettings", [.object(patch)])
+                .decoded(as: PublicSettings.self)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     func loadChatModel() {
         let chat = chatID
         Task {

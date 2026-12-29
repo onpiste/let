@@ -78,6 +78,15 @@ export function workingUnseen(parts: Part[]) {
   return last.type !== "text" && (last.state ?? "").startsWith("output-");
 }
 
+/** The calls of the latest reply that wait for a yes or no. */
+export function pendingApprovals<P extends Part>(
+  messages: MessageLike<P>[]
+): P[] {
+  const last = messages.at(-1);
+  if (last?.role !== "assistant") return [];
+  return last.parts.filter((part) => part.state === "approval-requested");
+}
+
 /** One reply's activity. */
 export type ActivityEntry<P extends Part> = {
   /** The reply's message id. */

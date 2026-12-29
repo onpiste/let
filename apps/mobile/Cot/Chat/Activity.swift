@@ -59,6 +59,18 @@ extension ChatMessage {
     }
 }
 
+extension [ChatMessage] {
+    /// The calls of the latest reply that wait for a yes or no
+    /// (`pendingApprovals`).
+    var pendingApprovals: [ToolCall] {
+        guard let last, !last.isUser else { return [] }
+        return last.items.compactMap { item in
+            guard case let .tool(_, call) = item, call.awaitsApproval else { return nil }
+            return call
+        }
+    }
+}
+
 /// One reply's activity (`ActivityEntry`).
 struct ActivityEntry: Identifiable {
     /// The reply's message id.
