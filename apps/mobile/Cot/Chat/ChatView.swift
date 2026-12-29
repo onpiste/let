@@ -310,11 +310,12 @@ struct ChatView: View {
             }
         }
         // Dragging toward older messages takes over from auto-scroll,
-        // including mid-stream; it resumes once the end is back in view.
+        // including mid-stream; it resumes once the end is back in view. A
+        // sideways pull (reply, the drawer) that drifts down isn't one.
         .simultaneousGesture(
             DragGesture(minimumDistance: 8)
                 .onChanged {
-                    if $0.translation.height > 0 {
+                    if $0.translation.height > abs($0.translation.width) {
                         following = false
                     }
                 }

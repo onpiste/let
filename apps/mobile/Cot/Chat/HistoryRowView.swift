@@ -81,9 +81,10 @@ struct HistoryRowView: View {
         .listRowInsets(EdgeInsets())
         .listRowSeparator(.hidden)
         .listRowBackground(current ? Color(.secondarySystemBackground) : nil)
-        // Delete stays first, so a full swipe still deletes. The main chat
-        // always stays, so it offers only Export.
-        .swipeActions(edge: .trailing) {
+        // No full swipe: a long pull, easily meant to close the drawer,
+        // would delete, and closing it sends the delete without its undo.
+        // The main chat always stays, so it offers only Export.
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             if !chat.main {
                 Button("Delete", role: .destructive) { onAction(.delete) }
                 Button(chat.archived ? "Unarchive" : "Archive", systemImage: "archivebox") {

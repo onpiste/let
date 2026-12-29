@@ -16,15 +16,14 @@ extension View {
 
 /// A drawer from the leading edge, like the web's history drawer
 /// (`history.css`): open it with a button or a swipe from the edge, close it
-/// by swiping it back or tapping the dimmed chat beside it.
+/// by swiping the dimmed chat, the drawer's header or its footer back, or by
+/// tapping the dimmed chat. A swipe on the list is for its rows.
 private struct SideDrawer<Drawer: View>: ViewModifier {
     @Binding var isOpen: Bool
     let drawer: Drawer
 
     @State private var screenWidth: CGFloat = 390
-    @GestureState(resetTransaction: Transaction(animation: .snappy))
-    private var drag: CGFloat = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var drag: CGFloat = 0
 
     private var width: CGFloat {
         min(screenWidth * 0.85, 340)
@@ -45,7 +44,6 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
                 .allowsHitTesting(isOpen)
                 .onTapGesture { isOpen = false }
                 .accessibilityHidden(true)
-                .transaction(stillWhenReduced)
             drawer
                 .frame(width: width)
                 .frame(maxHeight: .infinity)
@@ -53,10 +51,9 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
                 .offset(x: (reveal - 1) * width)
                 .allowsHitTesting(isOpen)
                 .accessibilityHidden(!isOpen)
-                .transaction(stillWhenReduced)
         }
-        .simultaneousGesture(swipe)
-        .animation(.snappy, value: isOpen)
+        .sidePan(shouldBegin: isDrawerSwipe, onChange: { drag = $0 }, onEnd: settle)
+        .animation(Motion.moving(.snappy), value: isOpen)
         // The composer's or search field's keyboard shouldn't outlive the switch.
         .onChange(of: isOpen) {
             UIApplication.shared.sendAction(
@@ -65,38 +62,33 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
         }
     }
 
-    /// With Reduce Motion the drawer opens and closes at once, also when a
-    /// drag lets go of it.
-    private func stillWhenReduced(_ transaction: inout Transaction) {
-        if reduceMotion {
-            transaction.animation = nil
-        }
-    }
-
-    private var swipe: some Gesture {
-        DragGesture(minimumDistance: 10)
-            .updating($drag) { value, state, _ in
-                state = tracked(value) ?? 0
-            }
-            .onEnded { value in
-                guard let distance = tracked(value) else { return }
-                let flung = value.predictedEndTranslation.width
-                if isOpen, distance < -width / 3 || flung < -width / 2 {
-                    isOpen = false
-                } else if !isOpen, distance > width / 3 || flung > width / 2 {
-                    isOpen = true
-                }
-            }
-    }
-
-    /// The horizontal distance this drag moves the drawer, or nil when it
-    /// isn't a drawer swipe (mostly vertical, or not from the edge).
-    private func tracked(_ value: DragGesture.Value) -> CGFloat? {
-        let dx = value.translation.width
-        guard abs(dx) > abs(value.translation.height) else { return nil }
+    /// Opens from the screen's edge. Closes from anywhere but the list,
+    /// where a swipe belongs to the row under it (Archive, Delete, Pin).
+    private func isDrawerSwipe(_ start: SidePanStart) -> Bool {
         if isOpen {
-            return min(0, dx)
+            return start.direction == .left
+                && (start.point.x > width || !start.isInScrollView)
         }
-        return value.startLocation.x < sideDrawerEdge ? max(0, dx) : nil
+        return start.direction == .right && start.point.x < sideDrawerEdge
+    }
+
+    private func settle(_ end: SidePanEnd?) {
+        withAnimation(Motion.moving(.snappy)) {
+            if let end {
+                isOpen = DrawerSwipe.isOpen(after: end, wasOpen: isOpen, width: width)
+            }
+            drag = 0
+        }
+    }
+}
+
+enum DrawerSwipe {
+    /// Whether the drawer ends up open: pulled a third of its width, or
+    /// flung towards half of it, it changes sides.
+    static func isOpen(after end: SidePanEnd, wasOpen: Bool, width: CGFloat) -> Bool {
+        // Towards the other side is positive, whichever side it is on.
+        let sign: CGFloat = wasOpen ? -1 : 1
+        let switched = end.distance * sign > width / 3 || end.projected * sign > width / 2
+        return switched != wasOpen
     }
 }
