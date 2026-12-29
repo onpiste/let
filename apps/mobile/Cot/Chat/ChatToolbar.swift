@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The chat page's top bar: history, the way back to the main chat (from any
-/// other) and the assistant on the left, Chat / Feed in the middle, new chat
-/// on the right. Mirrors `topbar.tsx`.
+/// The chat page's top bar: history (the main chat leads its list) and the
+/// assistant on the left, Chat / Feed in the middle, new chat on the right.
+/// No more than that fits: a third button on the left cuts the tabs short. Mirrors `topbar.tsx`.
 ///
 /// Each button is a toolbar item of its own: iOS 26 draws an item as one
 /// button, so of several in an `HStack` only the first shows
@@ -12,8 +12,6 @@ struct ChatToolbar: ToolbarContent {
     let unseen: Int
     let assistant: AssistantButton
     let onHistory: () -> Void
-    /// Nil while the main chat is the open one.
-    let onMain: (() -> Void)?
     let onNewChat: () -> Void
 
     var body: some ToolbarContent {
@@ -21,12 +19,6 @@ struct ChatToolbar: ToolbarContent {
             Button("History", systemImage: "clock", action: onHistory)
                 .labelStyle(.iconOnly)
                 .keyboardShortcut("k", modifiers: .command)
-        }
-        if let onMain {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Main chat", systemImage: "house", action: onMain)
-                    .labelStyle(.iconOnly)
-            }
         }
         ToolbarItem(placement: .topBarLeading) { assistant }
         ToolbarItem(placement: .principal) {
