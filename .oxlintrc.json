@@ -149,6 +149,7 @@
       "files": [
         "apps/web/src/**",
         "apps/desktop/src/**",
+        "packages/desktop-link/src/**",
         "packages/chat/src/**"
       ],
       "rules": {

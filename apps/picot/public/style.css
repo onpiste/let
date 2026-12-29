@@ -48,6 +48,7 @@
 @import url("components/chat-settings-panel.css");
 @import url("native/settings/settings-panel.css");
 @import url("native/settings/remote-access.css");
+@import url("native/settings/cot-link.css");
 @import url("native/settings/settings-config.css");
 
 * {

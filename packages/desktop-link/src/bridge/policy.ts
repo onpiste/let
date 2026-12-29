@@ -15,6 +15,11 @@ export type Policy = {
   /** Off keeps files, calendar and agents but removes raw commands. */
   allowShell: boolean;
   /**
+   * Lets Cot start and steer Pi sessions in Picot (picot_* tools). Only
+   * matters when the host is Picot.
+   */
+  allowPicot: boolean;
+  /**
    * Coding agents the assistant may start, by name. `{prompt}` is replaced by
    * the task. Add an entry to expose another CLI.
    */
@@ -30,6 +35,7 @@ export function defaultPolicy(): Policy {
   return {
     roots: [homedir()],
     allowShell: true,
+    allowPicot: true,
     agents: {
       claude: ["claude", "-p", "{prompt}", "--permission-mode", "acceptEdits"],
       codex: ["codex", "exec", "{prompt}"],

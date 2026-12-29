@@ -33,7 +33,7 @@ function stripWhitespace(text) {
 
 let headText;
 try {
-  headText = execSync(`git show HEAD:${file}`, { cwd: root, encoding: "utf8" });
+  headText = execSync(`git show HEAD:./${file}`, { cwd: root, encoding: "utf8" });
 } catch {
   // No HEAD (fresh checkout without commits) — nothing to compare against.
   console.log(`✓ ${file}: no HEAD to compare (skipped)`);

@@ -36,7 +36,8 @@
     "resources": {
       "../public": "public",
       "../extensions/dist": "extensions",
-      "./resources/pi": "pi"
+      "./resources/pi": "pi",
+      "./resources/cot-link": "cot-link"
     }
   },
   "plugins": {

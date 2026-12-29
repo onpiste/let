@@ -12,24 +12,21 @@ resources/                Tray and app icons
 src/
   shared/api.ts           State and API types shared by main, preload and window
   main/
-    index.ts              App lifecycle, tray, window
-    controller.ts         Owns the bridge, tunnel and Cot link; builds the state
-    ipc.ts                Window → main calls, with input checks
-    tunnel.ts             cloudflared process and its public URL
-    cloudflared.ts        Finds or downloads cloudflared (checksum-verified)
-    vault.ts              Token and URL secret, encrypted with safeStorage
-    json-store.ts         Settings files (policy.json, prefs.json)
-    cot/                  Sign-in (loopback + PKCE), agent WebSocket RPC, registration
-    bridge/               The MCP server: policy, tools/, calendar/
+    index.ts              App lifecycle, tray, window, safeStorage vault
+    ipc.ts                Window → main calls, validated by @cot/desktop-link
   preload/index.ts        The only bridge between window and main
   renderer/               Settings window: one file per card
 ```
+
+The bridge, tunnel, sign-in and controller live in
+[`@cot/desktop-link`](../../packages/desktop-link/README.md), shared with
+Picot's sidecar; this app only adds Electron (tray, window, safeStorage).
 
 ## Rules
 
 - **Security boundary is the policy.** Nothing a tool call sends may change
   `policy.json`, the secret or the vault. Only `ipc.ts` handlers do, and they
-  validate every value (`sanitizePolicy`).
+  validate every value (`sanitizePolicy` in `@cot/desktop-link`).
 - **Every file tool resolves paths with `resolveInRoots`**; every process goes
   through `bridge/proc.ts`. No POSIX-only paths or shell syntax: macOS, Windows
   and Linux all run this.

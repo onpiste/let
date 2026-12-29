@@ -1,4 +1,4 @@
-import type { DesktopState, LinkView, TunnelView } from "../shared/api";
+import { PicotClient, type PicotEndpoint } from "./bridge/picot/client";
 import type { Policy } from "./bridge/policy";
 import { startBridge, type Bridge } from "./bridge/server";
 import type { Activity } from "./bridge/tools/define";
@@ -6,6 +6,7 @@ import { signIn } from "./cot/auth";
 import { registerBridge, unregisterBridge } from "./cot/register";
 import { AuthError } from "./cot/rpc";
 import type { JsonStore } from "./json-store";
+import type { LinkState, LinkView, TunnelView } from "./state";
 import { Tunnel } from "./tunnel";
 import { newSecret, type Vault } from "./vault";
 
@@ -21,9 +22,13 @@ export type ControllerDeps = {
   policy: JsonStore<Policy>;
   prefs: JsonStore<Prefs>;
   computerName: string;
+  /** Shown in Cot's server list and on the sign-in page, e.g. "Cot Desktop". */
+  appName: string;
   openBrowser: (url: string) => void;
   cloudflared: () => Promise<string>;
-  onChange: (state: DesktopState) => void;
+  onChange: (state: LinkState) => void;
+  /** Set when the host is Picot, so Cot can drive it (picot_* tools). */
+  picot?: PicotEndpoint;
 };
 
 const ACTIVITY_MAX = 100;
@@ -52,6 +57,7 @@ export class Controller {
     this.bridge = await startBridge({
       policy: this.deps.policy,
       secret: () => this.deps.vault.get().mcpSecret,
+      picot: this.deps.picot ? new PicotClient(this.deps.picot) : undefined,
       onActivity: (entry) => {
         this.activity = [entry, ...this.activity].slice(0, ACTIVITY_MAX);
         this.emit();
@@ -66,7 +72,7 @@ export class Controller {
     await this.bridge?.close();
   }
 
-  state(): DesktopState {
+  state(): LinkState {
     const { vault, policy, prefs } = this.deps;
     const data = vault.get();
     return {
@@ -79,7 +85,8 @@ export class Controller {
       activity: this.activity,
       tunnelHost: prefs.get().tunnelHost,
       hasTunnelToken: Boolean(data.tunnelToken),
-      platform: process.platform
+      platform: process.platform,
+      picotControl: Boolean(this.deps.picot)
     };
   }
 
@@ -91,7 +98,11 @@ export class Controller {
 
   async signIn() {
     const { prefs, vault, openBrowser } = this.deps;
-    const result = await signIn(prefs.get().origin, openBrowser);
+    const result = await signIn(
+      prefs.get().origin,
+      openBrowser,
+      this.deps.appName
+    );
     vault.update({
       token: result.token,
       tokenExpiresAt: result.expiresAt,
@@ -178,7 +189,7 @@ export class Controller {
       const id = await registerBridge({
         origin: this.deps.prefs.get().origin,
         token,
-        name: `${this.deps.computerName} (Cot Desktop)`,
+        name: `${this.deps.computerName} (${this.deps.appName})`,
         url,
         previousId: serverId ?? null
       });

@@ -6,6 +6,12 @@
 > `.oxlintrc.json`, `.oxfmtrc.json`, `knip.jsonc`); run Picot's own
 > `bun run check` and `bun run test` here. The workflows under `.github/` are
 > kept for reference only: GitHub runs only the root ones.
+>
+> **Settings → Cot** links Picot to a Cot account. The Rust host
+> (`src-tauri/src/cot_link.rs`) runs the `cot-link` sidecar compiled from
+> `packages/desktop-link` (`bun run build:cot-link`) and serves
+> `/v2/cot-link` to the desktop window only. Change the sidecar's behaviour in
+> that package, not here.
 
 This file contains repository-wide development rules. Product architecture,
 feature invariants, transport paths, security boundaries, and module ownership

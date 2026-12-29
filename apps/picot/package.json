@@ -18,7 +18,7 @@
   },
   "scripts": {
     "tauri": "tauri",
-    "dev": "bun run fetch:pi && bun run fetch:terminal-font && bun run fetch:cjk-font && bun run build:frontend && PATH=\"$HOME/.cargo/bin:$PATH\" tauri dev",
+    "dev": "bun run fetch:pi && bun run build:cot-link && bun run fetch:terminal-font && bun run fetch:cjk-font && bun run build:frontend && PATH=\"$HOME/.cargo/bin:$PATH\" tauri dev",
     "fetch:pi": "bun run scripts/fetch-pi-binary.js",
     "fetch:terminal-font": "bun run scripts/fetch-terminal-font.js",
     "fetch:cjk-font": "bun run scripts/fetch-cjk-font.js",
@@ -28,7 +28,7 @@
     "build:frontend": "node scripts/build-frontend.js",
     "build:frontend:watch": "node scripts/build-frontend.js --watch",
     "build": "PATH=\"$HOME/.cargo/bin:$PATH\" tauri build",
-    "prebuild": "bun run fetch:pi && bun run fetch:terminal-font && bun run fetch:cjk-font && bun run build:extensions && bun run build:frontend && bun run sign:pi",
+    "prebuild": "bun run fetch:pi && bun run build:cot-link && bun run fetch:terminal-font && bun run fetch:cjk-font && bun run build:extensions && bun run build:frontend && bun run sign:pi",
     "release": "bash scripts/release.sh",
     "release:mac:dmg": "bash scripts/release-macos-dmg.sh",
     "pretest": "bun run build:frontend",
@@ -46,7 +46,8 @@
     "check:design:fix": "bun scripts/check-design-css.mjs --fix",
     "check:permissions": "bun run scripts/check-tauri-permissions.js",
     "check:rust": "bash scripts/check-rust.sh",
-    "i18n:migrate": "node scripts/migrate-i18n-wording.js"
+    "i18n:migrate": "node scripts/migrate-i18n-wording.js",
+    "build:cot-link": "node scripts/build-cot-link.js"
   },
   "dependencies": {
     "@codemirror/commands": "6.10.1",

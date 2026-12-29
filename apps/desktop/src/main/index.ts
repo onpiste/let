@@ -12,13 +12,17 @@ import {
   Tray
 } from "electron";
 
+import {
+  Controller,
+  defaultPolicy,
+  ensureCloudflared,
+  JsonStore,
+  Vault,
+  type Prefs
+} from "@cot/desktop-link";
+
 import type { DesktopState } from "../shared/api";
-import { defaultPolicy } from "./bridge/policy";
-import { ensureCloudflared } from "./cloudflared";
-import { Controller, type Prefs } from "./controller";
 import { registerIpc } from "./ipc";
-import { JsonStore } from "./json-store";
-import { Vault } from "./vault";
 
 // Forks point this at their own deployment (MAIN_VITE_COT_ORIGIN at build
 // time); the window can also change it.
@@ -118,6 +122,7 @@ async function main() {
       tunnelHost: ""
     }),
     computerName: hostname(),
+    appName: "Cot Desktop",
     openBrowser: (url) => void shell.openExternal(url),
     cloudflared: () => ensureCloudflared(join(dir, "bin")),
     onChange: (state) => {

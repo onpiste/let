@@ -33,6 +33,19 @@ const common = {
 };
 
 /** @type {import('esbuild').BuildOptions[]} */
+// Inside the Cot monorepo dependencies may be hoisted to the root
+// node_modules, so look upward from Picot instead of assuming a local install.
+function packageFile(name, ...parts) {
+  let dir = ROOT;
+  for (;;) {
+    const candidate = path.join(dir, "node_modules", name);
+    if (fs.existsSync(candidate)) return path.join(candidate, ...parts);
+    const parent = path.dirname(dir);
+    if (parent === dir) throw new Error(`[build-frontend] ${name} is not installed`);
+    dir = parent;
+  }
+}
+
 const entries = [
   {
     ...common,
@@ -46,9 +59,7 @@ const entries = [
   },
   {
     ...common,
-    entryPoints: [
-      path.join(ROOT, "node_modules", "pdfjs-dist", "legacy", "build", "pdf.worker.mjs"),
-    ],
+    entryPoints: [packageFile("pdfjs-dist", "legacy", "build", "pdf.worker.mjs")],
     outfile: path.join(OUT_DIR, "pdf.worker.js"),
   },
   {
@@ -74,12 +85,11 @@ const entries = [
 ];
 
 // Static assets copied verbatim into public/vendor/. Each entry is a
-// [source-relative-to-ROOT, destination-filename] pair.
-const staticAssets = [["node_modules/@xterm/xterm/css/xterm.css", "xterm.css"]];
+// [source-path, destination-filename] pair.
+const staticAssets = [[packageFile("@xterm/xterm", "css", "xterm.css"), "xterm.css"]];
 
 function copyStaticAssets() {
-  for (const [relSrc, destName] of staticAssets) {
-    const src = path.join(ROOT, relSrc);
+  for (const [src, destName] of staticAssets) {
     const dest = path.join(OUT_DIR, destName);
     fs.copyFileSync(src, dest);
     const sizeKb = (fs.statSync(dest).size / 1024).toFixed(1);
