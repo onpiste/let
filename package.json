@@ -26,6 +26,7 @@
     "format:check": "oxfmt --check .",
     "knip": "knip",
     "lint": "oxlint --type-aware --deny-warnings && bun scripts/check-spacing.ts",
+    "lint:design": "bun scripts/design/index.ts",
     "lint:fix": "oxlint --type-aware --fix",
     "test": "bun run --filter @cot/shared --filter @cot/server --filter @cot/extension-background test",
     "typecheck": "bun run --filter '*' typecheck",

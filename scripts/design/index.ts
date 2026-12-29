@@ -1,0 +1,81 @@
+#!/usr/bin/env bun
+/**
+ * `bun run lint:design`: lists where the web and iOS styles stray from a
+ * shared scale or from each other. It only reports and always exits 0; a rule
+ * moves into `bun run lint` once its scale is agreed and its list is empty.
+ * `bun run lint:design radius motion` prints those rules only. A line that
+ * needs its value says why in a `design-ok: <reason>` comment.
+ */
+import { readFileSync } from "node:fs";
+
+import { Glob } from "bun";
+
+import { contrast, parity, type Problem, webTargets } from "./across.ts";
+import { RULES } from "./rules.ts";
+
+const GLOBS = [
+  "packages/chat/src/**/*.css",
+  "apps/web/src/**/*.css",
+  "apps/extension/pages/side-panel/src/**/*.css",
+  "apps/mobile/{Cot,Share}/**/*.swift"
+];
+// Where the shared values themselves are defined.
+const DEFINITIONS = /\/tokens\.css$|\/Cot\/Design\//;
+
+const files = new Map<string, string>();
+for (const glob of GLOBS) {
+  const paths = [...new Glob(glob).scanSync(".")];
+  for (const path of paths.toSorted((a, b) => a.localeCompare(b))) {
+    files.set(path, readFileSync(path, "utf8"));
+  }
+}
+
+const problems: Problem[] = [
+  ...parity(files),
+  ...contrast(files),
+  ...webTargets(files)
+];
+for (const [path, source] of files) {
+  if (DEFINITIONS.test(path)) continue;
+  const lines = source.split("\n");
+  for (const rule of RULES) {
+    const find = path.endsWith(".css") ? rule.css : rule.swift;
+    for (const { index, text } of find?.(source) ?? []) {
+      const line = source.slice(0, index).split("\n").length;
+      if (lines[line - 1]?.includes("design-ok:")) continue;
+      problems.push([
+        rule.name,
+        `${path}:${line}`,
+        text.replaceAll(/\s+/g, " ")
+      ]);
+    }
+  }
+}
+
+const hints = new Map([
+  ...RULES.map(({ name, hint }) => [name, hint] as const),
+  ["parity", "same component, different radius on web and iOS"] as const,
+  ["contrast", "text below WCAG AA (4.5:1)"] as const
+]);
+const wanted = process.argv.slice(2);
+const unknown = wanted.filter((name) => !hints.has(name));
+if (unknown.length > 0) {
+  console.error(
+    `No rule ${unknown.join(", ")}; there is ${[...hints.keys()].join(", ")}.`
+  );
+  process.exit(1);
+}
+
+const print = (line: string) => process.stdout.write(`${line}\n`);
+const summary: string[] = [];
+for (const [name, hint] of hints) {
+  if (wanted.length > 0 && !wanted.includes(name)) continue;
+  const found = problems.filter(([rule]) => rule === name);
+  const ios = found.filter(([, where]) => where.includes(".swift")).length;
+  print(`\n${name}: ${hint}`);
+  for (const [, where, text] of found) print(`  ${where}  ${text}`);
+  summary.push(
+    `${name.padEnd(14)} ${String(found.length).padStart(3)}  (web ${found.length - ios}, iOS ${ios})`
+  );
+}
+print(`\n${summary.join("\n")}`);

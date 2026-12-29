@@ -75,6 +75,7 @@ Run from the repository root.
 | `bun run check`              | Format, lint, typecheck and dead-code check (what CI runs)   |
 | `bun run format`             | Format everything with oxfmt                                 |
 | `bun run lint`               | oxlint (type-aware) and the spacing check; any warning fails |
+| `bun run lint:design`        | Report design drift between web and iOS (never fails)        |
 | `bun run lint:fix`           | Apply safe lint fixes                                        |
 | `bun run typecheck`          | `tsc` in every workspace                                     |
 | `bun run knip`               | Find unused files, exports and dependencies                  |
