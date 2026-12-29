@@ -5,6 +5,8 @@ import SwiftUI
 /// pause, resume or delete. Mirrors `tasks-page.tsx`.
 struct TasksView: View {
     let store: ChatStore
+    /// The Tasks tab rather than a sheet, so there is nothing to close.
+    var isTab = false
     let onEdit: (String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var tasks: [ScheduledTask]?
@@ -36,7 +38,11 @@ struct TasksView: View {
             }
             .navigationTitle("Tasks")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .toolbar {
+                if !isTab {
+                    ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
+                }
+            }
             .task { await run { try await store.tasks() } }
         }
     }
@@ -50,7 +56,9 @@ struct TasksView: View {
             },
             onEdit: {
                 onEdit("Change the task \"\(task.title)\" (id \(task.id)): ")
-                dismiss()
+                if !isTab {
+                    dismiss()
+                }
             },
             onToggle: { toggle(task) },
             onDelete: { delete(task) }

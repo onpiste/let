@@ -1,6 +1,6 @@
 import XCTest
 
-/// Every button of the chat's top bar is on screen and works: iOS may drop
+/// Every button of the chat's top bar, and every tab, is on screen and works: iOS may drop
 /// what it can't lay out in a bar, or cut its text short, without a word. Runs on `ToolbarFixture`
 /// (Cot/Chat/ToolbarFixture.swift).
 @MainActor
@@ -30,15 +30,17 @@ final class ToolbarTests: XCTestCase {
             button.tap()
             XCTAssertEqual(status.label, "tapped \(action)")
         }
-        for (label, word) in [("Chat", "Chat"), ("Feed, 1 new", "Feed")] {
+        for (label, word) in [
+            ("Chat", "Chat"), ("Feed, 1 new", "Feed"), ("Mail, 12 unread", "Mail"), ("Tasks", "Tasks")
+        ] {
             let button = app.buttons[label].firstMatch
             XCTAssertTrue(button.isHittable)
-            // The word at its full width, between the paddings of `MainTabs`.
+            // Room for the word at its full width (`MainTabs`).
             let font = UIFont.systemFont(
-                ofSize: UIFont.preferredFont(forTextStyle: .subheadline).pointSize,
+                ofSize: UIFont.preferredFont(forTextStyle: .caption1).pointSize,
                 weight: .medium
             )
-            let full = (word as NSString).size(withAttributes: [.font: font]).width + 32
+            let full = (word as NSString).size(withAttributes: [.font: font]).width
             XCTAssertGreaterThanOrEqual(button.frame.width, full - 1, "\(word) is cut short")
         }
     }

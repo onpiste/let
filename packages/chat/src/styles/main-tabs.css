@@ -1,0 +1,60 @@
+/* The main pages' tabs at the foot of each page (MainTabs.swift). */
+
+.main-tabs {
+  flex-shrink: 0;
+  display: flex;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 var(--space-page) var(--space-xs);
+}
+/* A list scrolls right up to the tabs; the composer needs no line. */
+.scroll + .main-tabs {
+  max-width: none;
+  /* As wide as under the composer, with the line across the window. */
+  padding-inline: max(var(--space-page), calc(50% - 360px + var(--space-page)));
+  border-top: 1px solid var(--line);
+}
+.main-tabs button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-height: 48px;
+  border-radius: var(--corner-md);
+  color: var(--muted);
+  font-size: var(--type-caption);
+  font-weight: 500;
+}
+.main-tabs button.on {
+  color: var(--accent-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .main-tabs button:not(.on):hover {
+    color: var(--text);
+  }
+}
+.main-tab-icon {
+  position: relative;
+}
+.main-tabs .unseen {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--corner-pill);
+  background: var(--accent);
+}
+/* Grows away from the icon, however many digits. */
+.main-tabs .badge {
+  top: -6px;
+  right: auto;
+  left: 10px;
+}
+/* The tabs lift the composer off the window's edge instead. */
+.composer-wrap:has(+ .main-tabs) {
+  padding-bottom: var(--space-sm);
+}

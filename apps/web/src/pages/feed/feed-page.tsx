@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { MainTabs } from "@cot/chat/chat/main-tabs";
+import { MainTabs, type MainTab } from "@cot/chat/chat/main-tabs";
 import { Retry } from "@cot/chat/components/icons";
 import type { FeedStatus } from "@cot/shared";
 
@@ -20,13 +20,14 @@ function statusText({ refreshing, problem, refreshedAt }: FeedStatus) {
  * It chooses the topics itself, so there is nothing to set up. Mirrors
  * FeedView.swift.
  */
-export function FeedPage({ onChat }: { onChat: () => void }) {
+export function FeedPage({ onTab }: { onTab: (tab: MainTab) => void }) {
   const feed = useFeed();
   const { status, items, error } = feed;
 
   return (
     <div className="app">
       <header className="topbar">
+        <span className="font-semibold tracking-tight">Feed</span>
         <button
           type="button"
           className="icon-btn"
@@ -37,7 +38,6 @@ export function FeedPage({ onChat }: { onChat: () => void }) {
         >
           <Retry />
         </button>
-        <MainTabs page="feed" unseen={0} onSwitch={onChat} />
       </header>
       <main className="scroll">
         <div className="column settings">
@@ -74,12 +74,13 @@ export function FeedPage({ onChat }: { onChat: () => void }) {
               key={item.id}
               item={item}
               onRate={(rating) => feed.rate(item.id, rating)}
-              onAsk={() => feed.ask(item.id, onChat)}
+              onAsk={() => feed.ask(item.id, () => onTab("chat"))}
             />
           ))}
           {feed.hasMore && <FeedEnd onMore={feed.more} />}
         </div>
       </main>
+      <MainTabs page="feed" counts={feed.counts} onTab={onTab} />
     </div>
   );
 }

@@ -3,15 +3,12 @@ import type { ReactNode } from "react";
 import { Clock, LogOut, Plus } from "../components/icons";
 import { ThemeToggle } from "../components/theme-toggle";
 import { assistantStatus, AssistantAvatar } from "./assistant-avatar";
-import { MainTabs } from "./main-tabs";
 import { shortcutLabel } from "./use-shortcuts";
 
 /**
  * The chat page's top bar: history (the main chat leads its list) and the
  * assistant's avatar on the left, with its connection and how many things
- * wait behind it (unread mail, approvals); the Chat / Feed tabs
- * in the middle (web only: the side panel has no feed); new chat on the
- * right. The side panel adds the theme and sign-out, which the web keeps in
+ * wait behind it (unread mail, approvals); new chat on the right. The side panel adds the theme and sign-out, which the web keeps in
  * Settings. Mirrors `ChatToolbar.swift`.
  */
 export function TopBar({
@@ -22,11 +19,9 @@ export function TopBar({
   onActivity,
   approvals,
   unread,
-  feedUnseen,
   signOutLabel,
   onHistory,
   onNewChat,
-  onFeed,
   onSignOut
 }: {
   connected: boolean;
@@ -39,12 +34,9 @@ export function TopBar({
   /** Calls waiting for a yes or no. */
   approvals: number;
   unread: number;
-  /** Stories in the feed not seen yet. */
-  feedUnseen: number;
   signOutLabel: string;
   onHistory: () => void;
   onNewChat: () => void;
-  onFeed?: () => void;
   onSignOut?: () => void;
 }) {
   const icon = (label: string, child: ReactNode, onClick: () => void) => (
@@ -80,7 +72,6 @@ export function TopBar({
           )}
         </button>
       </div>
-      {onFeed && <MainTabs page="chat" unseen={feedUnseen} onSwitch={onFeed} />}
       <div className="topbar-group">
         {icon(`New chat (${shortcutLabel("O", true)})`, <Plus />, onNewChat)}
         {onSignOut && (

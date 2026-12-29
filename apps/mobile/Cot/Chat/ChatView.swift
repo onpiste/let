@@ -5,8 +5,10 @@ struct ChatView: View {
     let user: User
     let auth: AuthModel
     let store: ChatStore
-    /// Chat or Feed; `ChatScreen` shows the feed over this screen.
+    /// The main tab; `ChatScreen` shows the others over this screen.
     @Binding var tab: MainTab
+    /// Text another tab puts in the message box; taken at once.
+    @Binding var draft: String?
 
     @State private var input = ""
     @State private var attachments: [Attachment] = []
@@ -34,6 +36,8 @@ struct ChatView: View {
     @State private var endVisible = true
     /// Bumped to scroll to the newest message (`scrollsToEnd(on:proxy:)`).
     @State private var endRequest = EndScrollRequest()
+    /// The tabs make room for the keyboard.
+    @State private var typing = false
     @Environment(\.scenePhase) private var scenePhase
 
     /// The new-chat screen shows in place of messages.
@@ -73,6 +77,12 @@ struct ChatView: View {
                         onSend: { send(input) }, onStop: store.stopTurn,
                         onEditLast: editLast
                     )
+                    if !typing {
+                        MainTabs(
+                            tab: $tab, unseen: store.feed?.unseen ?? 0,
+                            unread: store.unreadEmails
+                        )
+                    }
                 }
                 .background {
                     // The chat fades out above the composer and stops at
@@ -171,6 +181,13 @@ struct ChatView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: Push.openChat)) { _ in
             takePendingChat()
+        }
+        .tracksKeyboard($typing)
+        .onChange(of: draft) {
+            if let draft {
+                input = draft
+                self.draft = nil
+            }
         }
         .onDisappear { store.disconnect() }
         // A reply, a find and an edit belong to the chat they were started
@@ -370,7 +387,6 @@ struct ChatView: View {
 
     private var toolbar: some ToolbarContent {
         ChatToolbar(
-            tab: $tab, unseen: store.feed?.unseen ?? 0,
             assistant: AssistantButton(
                 name: store.settings?.assistantName ?? "Cot",
                 avatar: store.settings?.assistantAvatar ?? "",

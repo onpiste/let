@@ -166,6 +166,12 @@ export const Mail = (p: IconProps) => (
     <path d="m3 7 9 6 9-6" />
   </Svg>
 );
+/** SF Symbol `bubble.left`. */
+export const Bubble = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 4c5 0 9 3.1 9 7.2s-4 7.3-9 7.3c-.9 0-1.8-.1-2.6-.3L5 21v-4.4c-1.3-1.4-2-3.3-2-5.4C3 7.1 7 4 12 4z" />
+  </Svg>
+);
 export const Monitor = (p: IconProps) => (
   <Svg {...p}>
     <rect x="3" y="4" width="18" height="12" rx="2" />

@@ -1,7 +1,7 @@
 #if DEBUG
     import SwiftUI
 
-    /// The chat page's real top bar over nothing, for `ToolbarTests` in
+    /// The chat page's real top bar and tabs around nothing, for `ToolbarTests` in
     /// `CotUITests`. Shown instead of the app when launched with `argument`;
     /// the line in the middle says what was tapped.
     struct ToolbarFixture: View {
@@ -22,7 +22,6 @@
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ChatToolbar(
-                            tab: $tab, unseen: 1,
                             assistant: AssistantButton(
                                 name: "Cot", avatar: "", status: "Connected",
                                 connected: true, busy: false, waiting: 3
@@ -30,6 +29,9 @@
                             onHistory: { tapped = "history" },
                             onNewChat: { tapped = "new" }
                         )
+                    }
+                    .safeAreaInset(edge: .bottom) {
+                        MainTabs(tab: $tab, unseen: 1, unread: 12)
                     }
             }
             // The narrowest iPhone, where the bar has the least room.

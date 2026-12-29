@@ -40,6 +40,22 @@ struct TimeDivider: View {
     }
 }
 
+extension View {
+    /// Keeps `shown` true while the on-screen keyboard is up.
+    func tracksKeyboard(_ shown: Binding<Bool>) -> some View {
+        onReceive(
+            NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)
+        ) { _ in
+            withAnimation(Motion.moving(.snappy)) { shown.wrappedValue = true }
+        }
+        .onReceive(
+            NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)
+        ) { _ in
+            withAnimation(Motion.moving(.snappy)) { shown.wrappedValue = false }
+        }
+    }
+}
+
 /// Three dots while waiting for the assistant's first token.
 struct TypingDots: View {
     var body: some View {

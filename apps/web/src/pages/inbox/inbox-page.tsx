@@ -1,10 +1,12 @@
 import { useAgent } from "agents/react";
 import { useCallback, useEffect, useState } from "react";
 
+import { MainTabs, type MainTab } from "@cot/chat/chat/main-tabs";
 import { ChevronLeft } from "@cot/chat/components/icons";
 import { api } from "@cot/chat/lib/assistant-rpc";
 import { errorText } from "@cot/chat/lib/errors";
 import { parseEvent, unreadOf } from "@cot/chat/lib/inbox";
+import { useTabCounts } from "@cot/chat/lib/tab-counts";
 import {
   ASSISTANT,
   INBOX_PAGE_SIZE,
@@ -16,27 +18,24 @@ import { EmailRow } from "./email-row";
 import { EmailView } from "./email-view";
 
 /**
- * The assistant's mailbox: the inbox or the archive, newest first, and one
+ * The Mail tab, the assistant's mailbox: the inbox or the archive, newest first, and one
  * email at a time (`emailId`, from the URL). New mail and changes made on
  * another device refresh the list. Mirrors InboxView.swift.
  */
 export function InboxPage({
   emailId,
   onOpen,
-  onBack,
-  onChat
+  onTab
 }: {
   emailId: number | null;
   /** Opens an email, or the list for null (pushes the URL). */
   onOpen: (id: number | null) => void;
-  onBack: () => void;
-  /** Goes to the chat in use, after "Ask Cot" started one. */
-  onChat: () => void;
+  onTab: (tab: MainTab) => void;
 }) {
   const [archived, setArchived] = useState(false);
   const [emails, setEmails] = useState<EmailSummary[] | null>(null);
   const [more, setMore] = useState(false);
-  const [unread, setUnread] = useState(0);
+  const { counts, onEvent, load: loadCounts } = useTabCounts();
   const [email, setEmail] = useState<EmailDetail | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,11 +45,14 @@ export function InboxPage({
     basePath: ASSISTANT.basePath,
     onOpen: useCallback(() => setEpoch((n) => n + 1), []),
     // New mail or a change elsewhere: reload what is shown.
-    onMessage: useCallback((message: MessageEvent) => {
-      if (unreadOf(parseEvent(message.data)) !== null) {
-        setEpoch((n) => n + 1);
-      }
-    }, [])
+    onMessage: useCallback(
+      (message: MessageEvent) => {
+        const event = parseEvent(message.data);
+        onEvent(event);
+        if (unreadOf(event) !== null) setEpoch((n) => n + 1);
+      },
+      [onEvent]
+    )
   });
 
   const fail = (e: unknown) => setError(errorText(e));
@@ -64,10 +66,13 @@ export function InboxPage({
       .then((page) => {
         setEmails(page.emails);
         setMore(page.more);
-        setUnread(page.unread);
       })
       .catch(fail);
   }, [agent, epoch, archived]);
+
+  useEffect(() => {
+    if (epoch > 0) loadCounts(api(agent));
+  }, [agent, epoch, loadCounts]);
 
   useEffect(() => {
     if (epoch === 0 || emailId === null) return;
@@ -105,7 +110,8 @@ export function InboxPage({
   const ask = (id: number) =>
     run(async () => {
       await api(agent).askAboutEmail(id);
-      onChat();
+      // "Ask Cot" started a chat: show it.
+      onTab("chat");
     });
 
   const archive = (detail: EmailDetail) =>
@@ -120,18 +126,17 @@ export function InboxPage({
   return (
     <div className="app">
       <header className="topbar">
-        <div className="flex items-center gap-2">
+        {emailId === null ? (
+          <span className="font-semibold tracking-tight">Mail</span>
+        ) : (
           <button
             type="button"
             className="back-btn"
-            onClick={() => (emailId === null ? onBack() : onOpen(null))}
+            onClick={() => onOpen(null)}
           >
-            <ChevronLeft /> {emailId === null ? "Back" : "Inbox"}
+            <ChevronLeft /> Mail
           </button>
-          <span className="font-semibold tracking-tight">
-            {emailId === null ? "Inbox" : ""}
-          </span>
-        </div>
+        )}
       </header>
       <main className="scroll">
         <div className="column settings">
@@ -164,7 +169,7 @@ export function InboxPage({
                     </button>
                   ))}
                 </div>
-                {!archived && unread > 0 && (
+                {!archived && counts.unread > 0 && (
                   <button
                     type="button"
                     className="link-btn"
@@ -207,6 +212,7 @@ export function InboxPage({
           )}
         </div>
       </main>
+      <MainTabs page="inbox" counts={counts} onTab={onTab} />
     </div>
   );
 }

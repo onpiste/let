@@ -1,7 +1,7 @@
 import Foundation
 
 /// The feed calls of AssistantRpc (listFeed / refreshFeed / …) and its
-/// status, which the tab's dot shows. Mirrors use-feed-unseen.ts.
+/// status, which the tab's dot shows. Mirrors tab-counts.ts.
 extension ChatStore {
     func feedPage(after cursor: Int?) async throws -> FeedPage {
         let cursor = cursor.map { JSONValue.number(Double($0)) } ?? .null

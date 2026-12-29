@@ -1,13 +1,15 @@
 import SwiftUI
 
 /// The assistant's mailbox: Inbox / Archived, newest first; tap one to read
-/// it. Opened from the toolbar, a new-mail banner or a push alert (then
-/// straight to `openID`). Reloads when the unread count changes, i.e. on new
+/// it. The Mail tab, and a sheet from the assistant's page, a new-mail banner
+/// or a push alert (then straight to `openID`). Reloads when the unread count changes, i.e. on new
 /// mail or a change on another device. Mirrors inbox-page.tsx.
 struct InboxView: View {
     let store: ChatStore
     /// An email to open at once, from a banner or push alert.
     let openID: Int?
+    /// The Mail tab rather than a sheet, so there is nothing to close.
+    var isTab = false
     /// Called after "Ask Cot" started a chat, to show it.
     let onAsked: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -57,12 +59,18 @@ struct InboxView: View {
                     ProgressView()
                 }
             }
-            .navigationTitle("Inbox")
+            .navigationTitle("Mail")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .toolbar {
+                if !isTab {
+                    ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
+                }
+            }
             .navigationDestination(for: Int.self) { id in
                 EmailView(store: store, id: id) {
-                    dismiss()
+                    if !isTab {
+                        dismiss()
+                    }
                     onAsked()
                 }
             }

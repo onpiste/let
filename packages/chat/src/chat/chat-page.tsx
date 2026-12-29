@@ -17,24 +17,24 @@ import { devLog } from "../lib/dev-log";
 import { errorText } from "../lib/errors";
 import type { ChatHost } from "../lib/host";
 import { notify, requestNotificationPermission } from "../lib/notifications";
+import { useTabCounts } from "../lib/tab-counts";
 import { setUpWebPush } from "../lib/web-push";
 import { ChatLoading } from "./chat-loading";
 import { ChatPane } from "./chat-pane";
 import { eventNotice } from "./event-notice";
 import { HistoryPanel } from "./history-panel";
+import { MainTabs, type MainTab } from "./main-tabs";
 import { NoticeToast, warning, type Notice } from "./notice-toast";
 import { mcpToolLabels } from "./tool-labels";
 import { TopBar } from "./topbar";
 import { useBrowserStatus } from "./use-browser-status";
 import { useChatJump } from "./use-chat-jump";
-import { useFeedUnseen } from "./use-feed-unseen";
 import { useHostChat } from "./use-host-chat";
 import { useRecentChat } from "./use-recent-chat";
 import { useReconnectOnResume } from "./use-reconnect";
 import { useResearchJobs } from "./use-research-jobs";
 import { useSettings } from "./use-settings";
 import { useShortcuts } from "./use-shortcuts";
-import { useUnreadEmails } from "./use-unread-emails";
 import { NO_WORK } from "./use-working";
 
 export function ChatPage({
@@ -47,7 +47,7 @@ export function ChatPage({
   onOpenSettings,
   onOpenTasks,
   onOpenEmail,
-  onOpenFeed
+  onTab
 }: {
   user: User;
   /** Text to start the message box with. */
@@ -68,8 +68,8 @@ export function ChatPage({
   onOpenTasks: () => void;
   /** The inbox, with one email open or (null) the list. */
   onOpenEmail: (id: number | null) => void;
-  /** The Feed tab; without it (the side panel) there are no tabs. */
-  onOpenFeed?: () => void;
+  /** Goes to another main page; without it (the side panel) no tabs show. */
+  onTab?: (tab: MainTab) => void;
 }) {
   const [connected, setConnected] = useState(false);
   // The open chat: the cached one at once, then the server's choice.
@@ -100,10 +100,7 @@ export function ChatPage({
   const [mcpLabels, setMcpLabels] = useState<Record<string, string>>({});
   const research = useResearchJobs();
   const { onEvent: onResearchEvent, load: loadResearch } = research;
-  const emails = useUnreadEmails();
-  const { onEvent: onEmailEvent, load: loadUnread } = emails;
-  const feed = useFeedUnseen();
-  const { onEvent: onFeedEvent, load: loadFeed } = feed;
+  const { counts, onEvent: onCountEvent, load: loadCounts } = useTabCounts();
   const browser = useBrowserStatus();
   const { onEvent: onBrowserEvent, load: loadBrowser } = browser;
 
@@ -140,9 +137,8 @@ export function ChatPage({
         try {
           const data = JSON.parse(String(message.data)) as Partial<ServerEvent>;
           onResearchEvent(data);
-          onEmailEvent(data);
+          onCountEvent(data);
           onBrowserEvent(data);
-          onFeedEvent(data);
           const news = eventNotice(data);
           if (news) {
             setToast(news.toast);
@@ -152,7 +148,7 @@ export function ChatPage({
           // Not JSON — ignore.
         }
       },
-      [onResearchEvent, onEmailEvent, onBrowserEvent, onFeedEvent]
+      [onResearchEvent, onCountEvent, onBrowserEvent]
     )
   });
 
@@ -170,18 +166,9 @@ export function ChatPage({
     if (!connected) return;
     setUpPush();
     loadResearch(api(agent));
-    loadUnread(api(agent));
+    loadCounts(api(agent));
     loadBrowser(api(agent));
-    loadFeed(api(agent));
-  }, [
-    connected,
-    setUpPush,
-    loadResearch,
-    loadUnread,
-    loadBrowser,
-    loadFeed,
-    agent
-  ]);
+  }, [connected, setUpPush, loadResearch, loadCounts, loadBrowser, agent]);
 
   const { jump, openMessage, markInUse } = useChatJump(
     agent,
@@ -266,12 +253,10 @@ export function ChatPage({
         name={settings?.assistantName ?? "Cot"}
         avatar={settings?.assistantAvatar ?? ""}
         onActivity={() => setActivityOpen(true)}
-        unread={emails.unread}
-        feedUnseen={feed.unseen}
+        unread={counts.unread}
         signOutLabel={`Sign out ${user.email}`}
         onHistory={() => setHistoryOpen(historyOpen ? false : "list")}
         onNewChat={startNewChat}
-        onFeed={onOpenFeed}
         onSignOut={onSignOut}
       />
 
@@ -311,7 +296,7 @@ export function ChatPage({
                     connected,
                     browser: browser.browser,
                     research: research.jobs,
-                    unread: emails.unread,
+                    unread: counts.unread,
                     onSettings: setSettings,
                     onTasks: onOpenTasks,
                     onInbox: () => onOpenEmail(null),
@@ -329,6 +314,8 @@ export function ChatPage({
       ) : (
         <ChatLoading />
       )}
+
+      {onTab && <MainTabs page="chat" counts={counts} onTab={onTab} />}
 
       {toast && (
         <NoticeToast

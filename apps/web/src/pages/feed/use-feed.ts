@@ -5,6 +5,7 @@ import { api } from "@cot/chat/lib/assistant-rpc";
 import { errorText } from "@cot/chat/lib/errors";
 import { feedStatusOf } from "@cot/chat/lib/feed";
 import { parseEvent } from "@cot/chat/lib/inbox";
+import { useTabCounts } from "@cot/chat/lib/tab-counts";
 import {
   ASSISTANT,
   feedLabels,
@@ -24,14 +25,20 @@ export function useFeed() {
   const [next, setNext] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [epoch, setEpoch] = useState(0);
+  const { counts, onEvent, load: loadCounts } = useTabCounts();
   const agent = useAgent({
     agent: ASSISTANT.agent,
     basePath: ASSISTANT.basePath,
     onOpen: useCallback(() => setEpoch((n) => n + 1), []),
-    onMessage: useCallback((message: MessageEvent) => {
-      const update = feedStatusOf(parseEvent(message.data));
-      if (update) setStatus(update);
-    }, [])
+    onMessage: useCallback(
+      (message: MessageEvent) => {
+        const event = parseEvent(message.data);
+        onEvent(event);
+        const update = feedStatusOf(event);
+        if (update) setStatus(update);
+      },
+      [onEvent]
+    )
   });
 
   const fail = (e: unknown) => setError(errorText(e));
@@ -47,7 +54,8 @@ export function useFeed() {
   useEffect(() => {
     if (epoch === 0) return;
     api(agent).getFeedStatus().then(setStatus).catch(fail);
-  }, [agent, epoch]);
+    loadCounts(api(agent));
+  }, [agent, epoch, loadCounts]);
 
   // Reload when the stories may have changed: a refresh that ended, or a
   // topic or RSS feed dropped with its stories.
@@ -90,6 +98,7 @@ export function useFeed() {
   };
 
   return {
+    counts,
     status,
     items,
     error,

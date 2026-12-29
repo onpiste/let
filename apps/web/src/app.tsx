@@ -73,6 +73,8 @@ export default function App() {
   }, []);
 
   const navigate = (to: Page) => {
+    // The current tab again; from an open email it goes back to the list.
+    if (to === page && emailId === null) return;
     history.pushState(null, "", to === "chat" ? "/" : `/${to}`);
     setPage(to);
     setEmailId(null);
@@ -127,20 +129,13 @@ export default function App() {
     );
   }
   if (page === "inbox") {
-    return (
-      <InboxPage
-        emailId={emailId}
-        onOpen={openEmail}
-        onBack={() => navigate("chat")}
-        onChat={() => navigate("chat")}
-      />
-    );
+    return <InboxPage emailId={emailId} onOpen={openEmail} onTab={navigate} />;
   }
-  if (page === "feed") return <FeedPage onChat={() => navigate("chat")} />;
+  if (page === "feed") return <FeedPage onTab={navigate} />;
   if (page === "tasks") {
     return (
       <TasksPage
-        onBack={() => navigate("chat")}
+        onTab={navigate}
         onEditInChat={(text) => {
           setDraft(text);
           navigate("chat");
@@ -157,7 +152,7 @@ export default function App() {
       onOpenSettings={openSettings}
       onOpenTasks={() => navigate("tasks")}
       onOpenEmail={openEmail}
-      onOpenFeed={() => navigate("feed")}
+      onTab={navigate}
     />
   );
 }

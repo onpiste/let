@@ -1,33 +1,40 @@
 import { useAgent } from "agents/react";
 import { useCallback, useEffect, useState } from "react";
 
-import { ChevronLeft } from "@cot/chat/components/icons";
+import { MainTabs, type MainTab } from "@cot/chat/chat/main-tabs";
 import { api } from "@cot/chat/lib/assistant-rpc";
 import { errorText } from "@cot/chat/lib/errors";
+import { parseEvent } from "@cot/chat/lib/inbox";
+import { useTabCounts } from "@cot/chat/lib/tab-counts";
 import { ASSISTANT, type ScheduledTask } from "@cot/shared";
 
 import { groupTasks } from "../../lib/tasks";
 import { TaskCard } from "./task-card";
 
 /**
- * Every scheduled task under the day it next runs; open one for its details and
+ * The Tasks tab: every scheduled task under the day it next runs; open one for its details and
  * pause / resume / delete buttons. Changing a task's text or time is done
  * in words: "Edit" opens the chat with a draft.
  */
 export function TasksPage({
-  onBack,
+  onTab,
   onEditInChat
 }: {
-  onBack: () => void;
+  onTab: (tab: MainTab) => void;
   onEditInChat: (draft: string) => void;
 }) {
   const [tasks, setTasks] = useState<ScheduledTask[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [epoch, setEpoch] = useState(0);
+  const { counts, onEvent, load: loadCounts } = useTabCounts();
   const agent = useAgent({
     agent: ASSISTANT.agent,
     basePath: ASSISTANT.basePath,
-    onOpen: useCallback(() => setEpoch((n) => n + 1), [])
+    onOpen: useCallback(() => setEpoch((n) => n + 1), []),
+    onMessage: useCallback(
+      (message: MessageEvent) => onEvent(parseEvent(message.data)),
+      [onEvent]
+    )
   });
 
   useEffect(() => {
@@ -36,7 +43,8 @@ export function TasksPage({
       .listTasks()
       .then(setTasks)
       .catch((e: unknown) => setError(errorText(e)));
-  }, [agent, epoch]);
+    loadCounts(api(agent));
+  }, [agent, epoch, loadCounts]);
 
   const run = async (action: Promise<ScheduledTask[]>) => {
     try {
@@ -50,12 +58,7 @@ export function TasksPage({
   return (
     <div className="app">
       <header className="topbar">
-        <div className="flex items-center gap-2">
-          <button className="back-btn" onClick={onBack}>
-            <ChevronLeft /> Back
-          </button>
-          <span className="font-semibold tracking-tight">Tasks</span>
-        </div>
+        <span className="font-semibold tracking-tight">Tasks</span>
       </header>
       <main className="scroll">
         <div className="column settings">
@@ -96,6 +99,7 @@ export function TasksPage({
           ))}
         </div>
       </main>
+      <MainTabs page="tasks" counts={counts} onTab={onTab} />
     </div>
   );
 }

@@ -5,13 +5,14 @@ import SwiftUI
 /// feed-page.tsx.
 struct FeedView: View {
     let store: ChatStore
-    @Binding var tab: MainTab
+    /// Shows the chat, once "Ask Cot" started one.
+    let onAsked: () -> Void
 
     @State private var model: FeedModel
 
-    init(store: ChatStore, tab: Binding<MainTab>) {
+    init(store: ChatStore, onAsked: @escaping () -> Void) {
         self.store = store
-        _tab = tab
+        self.onAsked = onAsked
         _model = State(initialValue: FeedModel(store: store))
     }
 
@@ -33,6 +34,7 @@ struct FeedView: View {
             }
             .background(Color(.systemGroupedBackground))
             .refreshable { await model.run { try await store.refreshFeed() } }
+            .navigationTitle("Feed")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
         }
@@ -101,14 +103,11 @@ struct FeedView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .topBarTrailing) {
             Button("Refresh", systemImage: "arrow.counterclockwise") {
                 Task { await model.run { try await store.refreshFeed() } }
             }
             .disabled(store.feed?.refreshing != false)
-        }
-        ToolbarItem(placement: .principal) {
-            MainTabs(tab: $tab, unseen: 0)
         }
     }
 
@@ -116,7 +115,7 @@ struct FeedView: View {
         Task {
             await model.run {
                 try await store.askAboutFeedItem(item.id)
-                tab = .chat
+                onAsked()
             }
         }
     }

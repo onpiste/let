@@ -13,6 +13,7 @@
 .to-bottom-btn,
 .reply-preview-close,
 .back-btn,
+.main-tabs button,
 .segmented button {
   transition:
     transform var(--time-fast) var(--ease-out),
@@ -36,6 +37,7 @@
     .to-bottom-btn,
     .reply-preview-close,
     .back-btn,
+    .main-tabs button,
     .segmented button
   ):not(:disabled):active {
   transform: scale(0.97);
@@ -152,6 +154,7 @@
     .to-bottom-btn,
     .reply-preview-close,
     .back-btn,
+    .main-tabs button,
     .segmented button
   ) {
     transform: none !important;

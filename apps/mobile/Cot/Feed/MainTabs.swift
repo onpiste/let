@@ -1,59 +1,89 @@
 import SwiftUI
 import UIKit
 
-/// The app's two main pages.
+/// The app's main pages.
 enum MainTab: CaseIterable {
-    case chat, feed
+    case chat, feed, mail, tasks
 
     var label: String {
         switch self {
         case .chat: "Chat"
         case .feed: "Feed"
+        case .mail: "Mail"
+        case .tasks: "Tasks"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .chat: "bubble.left"
+        case .feed: "newspaper"
+        case .mail: "envelope"
+        case .tasks: "calendar"
         }
     }
 }
 
-/// The switch between them, in the middle of the toolbar. A dot marks new
-/// stories in the feed. Mirrors `main-tabs.tsx`.
+/// The switch between them, at the foot of each; in the chat it sits under
+/// the composer. A dot marks new stories in the feed, a number unread mail.
+/// Mirrors `main-tabs.tsx`.
 struct MainTabs: View {
     @Binding var tab: MainTab
+    /// Stories in the feed not seen yet.
     let unseen: Int
+    /// Unread mail.
+    let unread: Int
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(MainTab.allCases, id: \.self) { item in
                 Button { show(item) } label: { label(item) }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(hasDot(item) ? "Feed, \(unseen) new" : item.label)
+                    .accessibilityLabel(accessibilityText(item))
                     .accessibilityAddTraits(item == tab ? .isSelected : [])
             }
         }
-        .padding(Space.xxs)
-        .background(Color(.systemGray5), in: Capsule())
+        .padding(.horizontal, Space.page)
+        // Four labels share the width, so the largest text sizes don't fit.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func label(_ item: MainTab) -> some View {
-        Text(item.label)
-            .font(.subheadline.weight(.medium))
-            // Whole words: a full bar would cut them to "…".
-            .fixedSize()
-            .foregroundStyle(item == tab ? .primary : Color.muted)
-            .padding(.horizontal, Space.lg)
-            .padding(.vertical, Space.xs)
-            .background {
-                if item == tab {
-                    Capsule().fill(Color(.systemBackground))
+        VStack(spacing: Space.xxs) {
+            Image(systemName: item.symbol)
+                .font(.symbol)
+                .frame(height: 20)
+                .overlay(alignment: .topTrailing) {
+                    if hasDot(item) {
+                        Circle()
+                            .fill(Color.brand)
+                            .frame(width: 6, height: 6)
+                            .offset(x: 4, y: -2)
+                    }
                 }
-            }
-            .overlay(alignment: .topTrailing) {
-                if hasDot(item) {
-                    Circle()
-                        .fill(Color.brand)
-                        .frame(width: 6, height: 6)
-                        .offset(x: -6, y: 5)
+                // Grows away from the icon, however many digits.
+                .overlay(alignment: .topLeading) {
+                    if item == .mail {
+                        WaitingBadge(count: unread).offset(x: 12, y: -6)
+                    }
                 }
-            }
-            .touchTarget(from: 28, .vertical)
+            Text(item.label)
+                .font(.caption.weight(.medium))
+                .lineLimit(1)
+        }
+        .foregroundStyle(item == tab ? Color.accentColor : Color.muted)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .contentShape(Rectangle())
+    }
+
+    private func accessibilityText(_ item: MainTab) -> String {
+        if hasDot(item) {
+            return "\(item.label), \(unseen) new"
+        }
+        if item == .mail, unread > 0 {
+            return "\(item.label), \(unread) unread"
+        }
+        return item.label
     }
 
     private func hasDot(_ item: MainTab) -> Bool {

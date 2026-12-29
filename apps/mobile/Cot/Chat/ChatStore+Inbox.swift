@@ -1,7 +1,7 @@
 import Foundation
 
 /// The inbox calls of AssistantRpc (listInbox / openEmail / archiveEmail /
-/// markAllEmailsRead / askAboutEmail) and the unread badge. Mirrors use-unread-emails.ts and
+/// markAllEmailsRead / askAboutEmail) and the unread badge. Mirrors tab-counts.ts and
 /// inbox-page.tsx.
 extension ChatStore {
     func inbox(archived: Bool, offset: Int = 0) async throws -> InboxPage {
