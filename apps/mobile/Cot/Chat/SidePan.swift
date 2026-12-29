@@ -59,22 +59,30 @@ extension View {
     /// refuses is left to the scroll view or row for the rest of the touch,
     /// and once the pull begins nothing scrolls underneath it.
     /// `onEnd` gets nil when the system took the touch away.
+    /// `overButtons` is for a view full of buttons, which from iOS 26 hold a
+    /// touch that a UIKit pan above them wants: a SwiftUI drag runs beside
+    /// them instead. The owner disables its buttons while it is pulled, so
+    /// none is pressed on release, and leaves its scroll views' touches alone.
     func sidePan(
+        overButtons: Bool = false,
         shouldBegin: @escaping @MainActor (SidePanStart) -> Bool,
         onChange: @escaping (CGFloat) -> Void,
         onEnd: @escaping (SidePanEnd?) -> Void
     ) -> some View {
-        modifier(SidePan(shouldBegin: shouldBegin, onChange: onChange, onEnd: onEnd))
+        modifier(SidePan(
+            overButtons: overButtons, shouldBegin: shouldBegin, onChange: onChange, onEnd: onEnd
+        ))
     }
 }
 
 private struct SidePan: ViewModifier {
+    let overButtons: Bool
     let shouldBegin: @MainActor (SidePanStart) -> Bool
     let onChange: (CGFloat) -> Void
     let onEnd: (SidePanEnd?) -> Void
 
     func body(content: Content) -> some View {
-        if #available(iOS 18.0, *) {
+        if #available(iOS 18.0, *), !overButtons {
             content.gesture(
                 SidePanGesture(shouldBegin: shouldBegin, onChange: onChange, onEnd: onEnd)
             )
@@ -171,7 +179,8 @@ private struct SidePanGesture: UIGestureRecognizerRepresentable {
     }
 }
 
-/// iOS 17 can't put a UIKit recognizer on a SwiftUI view, so a drag that
+/// For iOS 17, which can't put a UIKit recognizer on a SwiftUI view, and for
+/// pulls over buttons (`overButtons`): a drag that
 /// settles its direction and owner on the first points. It can't hold the
 /// scroll view still, but never acts on a touch it refused.
 private struct SidePanDrag: ViewModifier {

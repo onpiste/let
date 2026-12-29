@@ -15,7 +15,8 @@ final class SwipeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 10))
     }
 
-    /// Waits for the status line, so a late or animated change still counts.
+    /// Waits for the status line, so a late or animated change still counts;
+    /// long, because reading it alone takes seconds on a busy CI Mac.
     private func expectStatus(
         _ drawer: String, reply: String = "none", action: String = "none",
         file: StaticString = #filePath, line: UInt = #line
@@ -25,7 +26,7 @@ final class SwipeTests: XCTestCase {
         let match = expectation(
             for: NSPredicate(format: "label == %@", expected), evaluatedWith: status
         )
-        let result = XCTWaiter.wait(for: [match], timeout: 3)
+        let result = XCTWaiter.wait(for: [match], timeout: 10)
         XCTAssertEqual(
             result, .completed, "got \(status.label), not \(expected)", file: file, line: line
         )

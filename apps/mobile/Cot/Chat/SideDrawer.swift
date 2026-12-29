@@ -50,9 +50,15 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
                 .background(Color(.systemBackground).ignoresSafeArea())
                 .offset(x: (reveal - 1) * width)
                 .allowsHitTesting(isOpen)
+                // A pull that starts on a button isn't a press of it.
+                .disabled(drag != 0)
+                .sidePan(
+                    overButtons: true, shouldBegin: isDrawerSwipe,
+                    onChange: { drag = $0 }, onEnd: settle
+                )
                 .accessibilityHidden(!isOpen)
         }
-        .sidePan(shouldBegin: isDrawerSwipe, onChange: { drag = $0 }, onEnd: settle)
+        .sidePan(shouldBegin: isChatSwipe, onChange: { drag = $0 }, onEnd: settle)
         .animation(Motion.moving(.snappy), value: isOpen)
         // The composer's or search field's keyboard shouldn't outlive the switch.
         .onChange(of: isOpen) {
@@ -62,14 +68,18 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
         }
     }
 
-    /// Opens from the screen's edge. Closes from anywhere but the list,
-    /// where a swipe belongs to the row under it (Archive, Delete, Pin).
+    /// Opens from the screen's edge, and closes from the dimmed chat; a
+    /// touch on the drawer is for `isDrawerSwipe`.
+    private func isChatSwipe(_ start: SidePanStart) -> Bool {
+        isOpen
+            ? start.direction == .left && start.point.x > width
+            : start.direction == .right && start.point.x < sideDrawerEdge
+    }
+
+    /// Closes from the header and footer. On the list a swipe belongs to the
+    /// row under it (Archive, Delete, Pin).
     private func isDrawerSwipe(_ start: SidePanStart) -> Bool {
-        if isOpen {
-            return start.direction == .left
-                && (start.point.x > width || !start.isInScrollView)
-        }
-        return start.direction == .right && start.point.x < sideDrawerEdge
+        isOpen && start.direction == .left && start.point.x <= width && !start.isInScrollView
     }
 
     private func settle(_ end: SidePanEnd?) {
