@@ -15,7 +15,7 @@ import { formatTime } from "./time-divider";
  * and yesterday show the time, the past week the weekday, older the date.
  * Search results have no headers and show both.
  */
-function rowTime(at: number, group: ChatGroup | null) {
+export function rowTime(at: number, group: ChatGroup | null) {
   const date = new Date(at);
   if (group === null) return formatTime(at);
   if (group === "today" || group === "yesterday") {

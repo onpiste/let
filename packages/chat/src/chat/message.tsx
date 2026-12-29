@@ -1,5 +1,5 @@
 import { code } from "@streamdown/code";
-import { isToolUIPart, type UIMessage } from "ai";
+import type { UIMessage } from "ai";
 import { useRef } from "react";
 import { Streamdown } from "streamdown";
 
@@ -7,6 +7,7 @@ import {
   messageReplyTo,
   previewLinks,
   replyTruncated,
+  shownInChat,
   type AskUserOutput,
   type ChatModel,
   type MessageVersion,
@@ -21,9 +22,8 @@ import { MessageActions } from "./message-actions";
 import { MessageEdit } from "./message-edit";
 import { assistantText, replyQuoteFor, userContent } from "./message-text";
 import type { ModelGroup } from "./model-choices";
+import { ReplyPart } from "./reply-part";
 import { messageAnchor, QuotedMessage } from "./reply-quote";
-import { Thinking } from "./thinking";
-import { ToolChip } from "./tool-chip";
 import { useSwipeReply } from "./use-swipe-reply";
 
 const markdownComponents = { img: MarkdownImage };
@@ -51,7 +51,11 @@ export type MessageOps = {
   onVersion: (id: string, delta: number) => void;
 };
 
-/** One turn: a user bubble, or the assistant's text, reasoning and tools. */
+/**
+ * One turn: a user bubble, or the assistant's answer. Its thinking and
+ * routine tool calls are left to the panel behind the avatar
+ * (activity-panel.tsx).
+ */
 export function Message({
   m,
   isLast,
@@ -132,6 +136,7 @@ export function Message({
   }
   const answer = assistantText(m);
   const streaming = busy && isLast;
+  const shown = shownInChat(m.parts, !streaming);
   return (
     <div
       ref={row}
@@ -140,43 +145,29 @@ export function Message({
     >
       {quote && <SwipeIcon />}
       <div ref={body} className="reply-body">
-        {m.parts.map((part, j) => {
-          if (part.type === "reasoning") {
-            return (
-              <Thinking
-                key={j}
-                text={part.text}
-                streaming={streaming && part.state !== "done"}
-              />
-            );
-          }
-          if (part.type === "text") {
-            return (
-              <Streamdown
-                key={j}
-                className="prose-cot"
-                plugins={{ code }}
-                components={markdownComponents}
-                isAnimating={streaming}
-              >
-                {part.text}
-              </Streamdown>
-            );
-          }
-          if (isToolUIPart(part)) {
-            return (
-              <ToolChip
-                key={j}
-                part={part}
-                labels={toolLabels}
-                onApproval={ops.onApproval}
-                // Only the waiting reply's question; an older one was passed by.
-                onAnswer={isLast && idle ? ops.onAnswer : undefined}
-              />
-            );
-          }
-          return null;
-        })}
+        {m.parts.map((part, j) =>
+          !shown[j] ? null : part.type === "text" ? (
+            <Streamdown
+              key={j}
+              className="prose-cot"
+              plugins={{ code }}
+              components={markdownComponents}
+              isAnimating={streaming}
+            >
+              {part.text}
+            </Streamdown>
+          ) : (
+            <ReplyPart
+              key={j}
+              part={part}
+              streaming={streaming}
+              labels={toolLabels}
+              onApproval={ops.onApproval}
+              // Only the waiting reply's question; an older one was passed by.
+              onAnswer={isLast && idle ? ops.onAnswer : undefined}
+            />
+          )
+        )}
       </div>
       {!streaming && <LinkPreviews links={previewLinks(answer, "assistant")} />}
       {answer && !streaming && (

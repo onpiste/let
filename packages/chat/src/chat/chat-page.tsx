@@ -23,7 +23,7 @@ import { ChatPane } from "./chat-pane";
 import { eventNotice } from "./event-notice";
 import { HistoryPanel } from "./history-panel";
 import { NoticeToast, warning, type Notice } from "./notice-toast";
-import { mcpToolLabels } from "./tool-chip";
+import { mcpToolLabels } from "./tool-labels";
 import { TopBar } from "./topbar";
 import { useBrowserStatus } from "./use-browser-status";
 import { useChatJump } from "./use-chat-jump";
@@ -82,6 +82,9 @@ export function ChatPage({
     chatId: string | null;
     query: string;
   } | null>(null);
+  /** The panel behind the assistant's avatar. */
+  const [activityOpen, setActivityOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
   const findInChat = () => setFindRequest({ chatId, query: "" });
   const [settings, setSettings] = useState<PublicSettings | null>(null);
   const [toast, setToast] = useState<Notice | null>(null);
@@ -260,6 +263,10 @@ export function ChatPage({
     <div className="app">
       <TopBar
         connected={connected}
+        busy={busy}
+        name={settings?.assistantName ?? "Cot"}
+        avatar={settings?.assistantAvatar ?? ""}
+        onActivity={() => setActivityOpen(true)}
         browser={browser.browser}
         unread={emails.unread}
         feedUnseen={feed.unseen}
@@ -309,6 +316,12 @@ export function ChatPage({
             jumpTo={jump?.chatId === chatId ? jump : null}
             research={research.jobs}
             toolLabels={mcpLabels}
+            activity={
+              activityOpen
+                ? { connected, onClose: () => setActivityOpen(false) }
+                : null
+            }
+            onBusy={setBusy}
             onNotice={setToast}
             onFirstSend={askForNotifications}
             onMissing={openCurrent}

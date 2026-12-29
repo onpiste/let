@@ -5,6 +5,7 @@ import {
   artifactHistory,
   messageCreatedAt,
   needsTimeDivider,
+  shownInChat,
   type MessageVersions
 } from "@cot/shared";
 
@@ -28,7 +29,7 @@ export function MessageList({
   messages: UIMessage[];
   /** A turn is streaming; the last message may still change. */
   busy: boolean;
-  /** Waiting for the assistant's first token. */
+  /** The assistant is thinking or using tools, out of sight. */
   waiting: boolean;
   /** The user message whose edit box is open. */
   editingId: string | null;
@@ -54,19 +55,27 @@ export function MessageList({
             at !== undefined &&
             previous !== undefined &&
             needsTimeDivider(messageCreatedAt(previous), at);
+          // Only the typing dots until the reply has something for the chat.
+          const running = busy && i === messages.length - 1;
+          const unseen =
+            running &&
+            m.role === "assistant" &&
+            !shownInChat(m.parts, false).includes(true);
           return (
             <Fragment key={m.id}>
               {divider && <TimeDivider at={at} />}
-              <Message
-                m={m}
-                isLast={i === messages.length - 1}
-                busy={busy}
-                editing={editingId === m.id}
-                found={foundId === m.id}
-                version={versions[m.id]}
-                toolLabels={toolLabels}
-                ops={ops}
-              />
+              {!unseen && (
+                <Message
+                  m={m}
+                  isLast={i === messages.length - 1}
+                  busy={busy}
+                  editing={editingId === m.id}
+                  found={foundId === m.id}
+                  version={versions[m.id]}
+                  toolLabels={toolLabels}
+                  ops={ops}
+                />
+              )}
             </Fragment>
           );
         })}

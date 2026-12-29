@@ -1,8 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// One turn: a user bubble, or the assistant's text, reasoning and tools.
-/// Mirrors `message.tsx`.
+/// One turn: a user bubble, or the assistant's answer. Its thinking and
+/// routine tool calls are left to the sheet behind the avatar
+/// (ActivityView.swift). Mirrors `message.tsx`.
 struct MessageRow: View {
     let message: ChatMessage
     let toolLabels: [String: String]
@@ -116,7 +117,7 @@ struct MessageRow: View {
             .padding(.leading, Space.xxxl)
         } else {
             VStack(alignment: .leading, spacing: Space.block) {
-                ForEach(message.items) { item in
+                ForEach(message.chatItems(settled: !streaming)) { item in
                     switch item {
                     case let .text(_, text):
                         MarkdownView(source: text)
@@ -206,31 +207,6 @@ private struct MessageMenu: View {
         ShareLink(item: text) {
             Label("Share", systemImage: "square.and.arrow.up")
         }
-    }
-}
-
-/// The model's reasoning, collapsed behind a "Thinking" disclosure.
-private struct ReasoningView: View {
-    let text: String
-    let streaming: Bool
-
-    var body: some View {
-        DisclosureGroup {
-            Text(text)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, Space.sm)
-        } label: {
-            // Text only, matching the web `thinking.tsx` summary.
-            Text(streaming ? "Thinking…" : "Thought")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                // Lines up with the tool chips' labels, past their 8pt dot.
-                .padding(.leading, Space.lg)
-        }
-        // Grey label and chevron, not the accent (web: `thinking.tsx`).
-        .tint(Color.secondary)
     }
 }
 

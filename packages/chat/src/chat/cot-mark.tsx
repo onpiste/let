@@ -2,16 +2,22 @@ import { useId } from "react";
 
 /**
  * Cot's four-point spark in the accent gradient, shown over the new-chat
- * greeting. CotMark in EmptyStateView.swift draws the same shape.
+ * greeting and as the default avatar. CotMark in EmptyStateView.swift draws the same shape.
  */
-export function CotMark() {
+export function CotMark({
+  size = 44,
+  className = "home-mark"
+}: {
+  size?: number;
+  className?: string;
+}) {
   // Two marks on one page (side panel and web) must not share a gradient id.
   const id = useId();
   return (
     <svg
-      className="home-mark"
-      width="44"
-      height="44"
+      className={className}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"

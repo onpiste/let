@@ -1,5 +1,4 @@
 import { getToolApproval } from "@cloudflare/think/react";
-import type { MCPServersState } from "agents";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 import { useState } from "react";
 
@@ -17,6 +16,7 @@ import { ArtifactCard } from "./artifact-card";
 import { AskUserCard } from "./ask-user-card";
 import { EmailDraft } from "./email-draft";
 import { commandOutput, ToolDetail } from "./tool-detail";
+import { toolDetail, toolTitle } from "./tool-labels";
 
 /** Tools whose detail is a path or command, set in monospace on the chip. */
 const CODE_DETAIL = new Set([
@@ -24,58 +24,6 @@ const CODE_DETAIL = new Set([
   "writeSandboxFile",
   "readSandboxFile"
 ]);
-
-const TOOL_LABELS: Record<string, string> = {
-  remember: "Saved to memory",
-  forget: "Removed from memory",
-  updatePersona: "Updated persona",
-  scheduleTask: "Reminder set",
-  getScheduledTasks: "Checked reminders",
-  cancelScheduledTask: "Reminder cancelled",
-  runCommand: "Ran command",
-  writeSandboxFile: "Wrote file",
-  readSandboxFile: "Read file",
-  browseWeb: "Opened web page",
-  searchWeb: "Searched the web",
-  deepResearch: "Started deep research",
-  searchKnowledge: "Searched knowledge base",
-  searchChats: "Searched earlier chats",
-  readChat: "Read earlier chat",
-  runCode: "Ran code",
-  codeTask: "Coding agent",
-  updateScheduledTask: "Task updated",
-  pauseScheduledTask: "Task paused",
-  resumeScheduledTask: "Task resumed",
-  useSkill: "Used skill",
-  sendEmail: "Email",
-  listEmails: "Checked inbox",
-  searchEmails: "Searched inbox",
-  readEmail: "Read email",
-  browserState: "Looked at your browser",
-  browserReadPage: "Read browser tab",
-  browserExtractTable: "Scraped table",
-  [BROWSER_SCREENSHOT_TOOL]: "Browser screenshot",
-  browserNavigate: "Opened page in browser",
-  browserOpenTab: "Opened browser tab",
-  browserSwitchTab: "Switched browser tab",
-  browserClick: "Clicked in browser",
-  browserType: "Typed in browser",
-  browserPressKey: "Pressed keys in browser",
-  browserScroll: "Scrolled browser",
-  browserBack: "Went back in browser",
-  [ARTIFACT_TOOL]: "Artifact"
-};
-
-/** "server · tool" for MCP tools, keyed by the AI SDK tool name. */
-export function mcpToolLabels(state: MCPServersState) {
-  const labels: Record<string, string> = {};
-  for (const tool of state.tools) {
-    const server = state.servers[tool.serverId]?.name ?? "MCP";
-    labels[`tool_${tool.serverId.replace(/-/g, "")}_${tool.name}`] =
-      `${server} · ${tool.name}`;
-  }
-  return labels;
-}
 
 export function ToolChip({
   part,
@@ -127,16 +75,7 @@ export function ToolChip({
       : part.state === "output-available"
         ? "done"
         : "pending";
-  const detail =
-    (name === ARTIFACT_TOOL && (input?.title as string)) ||
-    (input?.command as string) ||
-    (input?.path as string) ||
-    (input?.content as string) ||
-    (input?.description as string) ||
-    (input?.topic as string) ||
-    (input?.query as string) ||
-    (input?.url as string) ||
-    "";
+  const detail = toolDetail(name, input);
   const approval =
     part.state === "approval-requested" ? getToolApproval(part) : undefined;
   const shot =
@@ -161,7 +100,7 @@ export function ToolChip({
       >
         <span className={`dot ${status}`} />
         <span className="shrink-0 font-medium whitespace-nowrap">
-          {TOOL_LABELS[name] ?? labels[name] ?? name}
+          {toolTitle(name, labels)}
         </span>
         {detail && (
           <span

@@ -24,11 +24,11 @@ import { errorText } from "../lib/errors";
 import type { ChatHost, OutgoingMessage, SlashCommand } from "../lib/host";
 import { fetchInitialMessages } from "../lib/initial-messages";
 import { parseSlash } from "../lib/slash";
+import { ActivityPanel } from "./activity-panel";
 import { Composer } from "./composer";
 import { EmptyState } from "./empty-state";
 import { FindBar } from "./find-bar";
 import { MessageList } from "./message-list";
-import { hasVisibleContent } from "./message-text";
 import { warning, type Notice } from "./notice-toast";
 import { QueuedList } from "./queued-list";
 import { ReplyError } from "./reply-error";
@@ -40,6 +40,7 @@ import { useMessageJump, type MessageJump } from "./use-message-jump";
 import { useMessageOps } from "./use-message-ops";
 import { useReconnectOnResume } from "./use-reconnect";
 import { useSendQueue } from "./use-send-queue";
+import { useWorking } from "./use-working";
 
 /**
  * One conversation: its own socket to that chat's agent, its messages and
@@ -60,6 +61,8 @@ export function ChatPane({
   jumpTo,
   research,
   toolLabels,
+  activity,
+  onBusy,
   onNotice,
   onFirstSend,
   onMissing
@@ -82,6 +85,10 @@ export function ChatPane({
   jumpTo: MessageJump;
   research: ResearchJob[];
   toolLabels: Record<string, string>;
+  /** The open panel behind the avatar; null while closed. */
+  activity: { connected: boolean; onClose: () => void } | null;
+  /** The assistant started or stopped working on a reply. */
+  onBusy: (busy: boolean) => void;
   onNotice: (notice: Notice) => void;
   /** The user sent something (a good moment to ask for notifications). */
   onFirstSend: () => void;
@@ -168,19 +175,9 @@ export function ChatPane({
   useEffect(() => {
     if (!busy) saveChatCache(user.id, chatId, messages);
   }, [busy, messages, user.id, chatId]);
-  const last = messages[messages.length - 1];
-  // Until the reply shows something: it opens as an empty message long
-  // before the model's first token arrives.
-  const waiting =
-    busy && (!last || last.role === "user" || !hasVisibleContent(last));
+  const waiting = useWorking(messages, busy, onBusy);
   const queued = useSendQueue({ agent, busy, setMessages, sendMessage });
-  const find = useFind(messages, findRequest?.query ?? null);
-  const { show: showFind, setQuery: setFindQuery } = find;
-  useEffect(() => {
-    if (!findRequest) return;
-    showFind();
-    setFindQuery(findRequest.query);
-  }, [findRequest, showFind, setFindQuery]);
+  const find = useFind(messages, findRequest);
 
   const dispatch = (out: OutgoingMessage, quote: ReplyQuote | null) => {
     follow();
@@ -240,6 +237,17 @@ export function ChatPane({
 
   return (
     <>
+      {activity && (
+        <ActivityPanel
+          name={settings?.assistantName ?? "Cot"}
+          avatar={settings?.assistantAvatar ?? ""}
+          connected={activity.connected}
+          busy={busy}
+          messages={messages}
+          toolLabels={toolLabels}
+          onClose={activity.onClose}
+        />
+      )}
       {find.open && (
         <div className="chat-bar">
           <FindBar

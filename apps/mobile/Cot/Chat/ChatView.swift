@@ -16,6 +16,8 @@ struct ChatView: View {
     @State private var showHistory = false
     @State private var showTasks = false
     @State private var showInbox = false
+    /// The sheet behind the assistant's avatar.
+    @State private var showActivity = false
     /// The email the inbox opens straight to (a banner or push alert).
     @State private var inboxEmail: Int?
     /// The user message whose edit box is open.
@@ -41,10 +43,10 @@ struct ChatView: View {
     }
 
     private var waiting: Bool {
-        // Until the reply shows something: it opens as an empty message long
-        // before the model's first token arrives (chat-pane.tsx `waiting`).
+        // Whenever the chat itself isn't moving: before the first token, and
+        // while the assistant thinks or uses tools (use-working.ts).
         guard store.busy, let last = store.messages.last else { return store.busy }
-        return last.isUser || !last.hasVisibleContent
+        return last.isUser || last.isWorkingUnseen
     }
 
     var body: some View {
@@ -146,6 +148,9 @@ struct ChatView: View {
         .sheet(isPresented: $showInbox) {
             InboxView(store: store, openID: inboxEmail) {}
         }
+        .sheet(isPresented: $showActivity) {
+            ActivityView(store: store)
+        }
         .sheet(isPresented: $showTasks) {
             TasksView(store: store) { input = $0 }
         }
@@ -231,7 +236,12 @@ struct ChatView: View {
     }
 
     private var shownRows: [ChatRow] {
-        Array(ChatRow.rows(store.messages).dropFirst(store.hiddenCount))
+        let rows = Array(ChatRow.rows(store.messages).dropFirst(store.hiddenCount))
+        // Only the typing dots until the reply has something for the chat.
+        if store.busy, let last = rows.last?.message, !last.isUser, last.chatItems(settled: false).isEmpty {
+            return Array(rows.dropLast())
+        }
+        return rows
     }
 
     /// The messages, following the newest while `following`.
@@ -377,10 +387,17 @@ struct ChatView: View {
                     Button("Main chat", systemImage: "house") { store.openChat(main) }
                         .labelStyle(.iconOnly)
                 }
-                Circle()
-                    .fill(store.connected ? Color.green : Color.gray)
-                    .frame(width: 8, height: 8)
-                    .accessibilityLabel(store.connected ? "Connected" : "Reconnecting")
+                // What it did behind the replies (topbar.tsx `onActivity`).
+                Button { showActivity = true } label: {
+                    AssistantAvatar(avatar: store.settings?.assistantAvatar ?? "", busy: store.busy)
+                        .overlay(alignment: .bottomTrailing) {
+                            Circle()
+                                .fill(store.connected ? Color.green : Color.gray)
+                                .frame(width: 8, height: 8)
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(store.settings?.assistantName ?? "Cot")'s activity, \(store.statusText)")
                 // The linked browser, shown only while the extension is
                 // connected; topbar.tsx's `browser-linked` on the web.
                 if let browser = store.browser, browser.connected {
@@ -429,6 +446,7 @@ struct ChatView: View {
         showTasks = false
         showHistory = false
         showSettings = false
+        showActivity = false
         jumpTo = target.messageID
         store.openChat(target.chatID)
     }

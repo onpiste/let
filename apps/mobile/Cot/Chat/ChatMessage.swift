@@ -186,19 +186,6 @@ struct ChatMessage: Identifiable, Equatable {
         }
     }
 
-    /// Whether an assistant message shows anything yet: text, reasoning or a
-    /// tool call (message-text.ts `hasVisibleContent`).
-    var hasVisibleContent: Bool {
-        items.contains { item in
-            switch item {
-            case let .text(_, text), let .reasoning(_, text, _):
-                !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            case .tool:
-                true
-            }
-        }
-    }
-
     /// Whether a reply has said something or used a tool, so it can't be
     /// withdrawn any more (`hasAnswered` in send-queue.ts).
     var hasAnswered: Bool {

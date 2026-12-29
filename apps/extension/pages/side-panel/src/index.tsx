@@ -8,6 +8,7 @@ import "@cot/chat/styles/chat.css";
 import "@cot/chat/styles/home.css";
 import "@cot/chat/styles/reply.css";
 import "@cot/chat/styles/history.css";
+import "@cot/chat/styles/activity.css";
 import "@cot/chat/styles/tools.css";
 import "@cot/chat/styles/artifacts.css";
 import "@cot/chat/styles/interaction.css";

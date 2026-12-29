@@ -1,0 +1,129 @@
+/* The assistant's avatar and the panel behind it (assistant-avatar.tsx,
+   activity-panel.tsx ↔ ActivityView.swift). The panel is the history
+   drawer's (history.css), a little wider for the tools' output. */
+
+.avatar {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1;
+}
+.avatar.large {
+  width: 88px;
+  height: 88px;
+  font-size: 40px;
+}
+/* A soft ring breathes while the assistant works. */
+.avatar.busy {
+  animation: avatar-busy 1.6s ease-in-out infinite;
+}
+@keyframes avatar-busy {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar.busy {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+    animation: none;
+  }
+}
+
+/* In the top bar, with the connection dot on its edge. */
+.avatar-btn {
+  position: relative;
+}
+.avatar-btn .status {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--bg);
+}
+
+.activity {
+  width: min(420px, 92vw);
+}
+.activity-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding-bottom: var(--space-lg);
+}
+.activity-head strong {
+  margin-top: var(--space-md);
+  font-size: 20px;
+}
+.activity-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--muted);
+  font-size: 14px;
+}
+.activity-list {
+  flex: 1;
+  overflow-y: auto;
+}
+.activity-list > .muted {
+  padding: 0 var(--space-md);
+}
+.activity-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: 10px;
+  text-align: left;
+}
+.activity-row > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .activity-row:hover {
+    background: var(--bg);
+  }
+}
+.activity-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+.activity-title,
+.activity-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.activity-title {
+  font-weight: 500;
+}
+.activity-summary {
+  color: var(--muted);
+  font-size: 14px;
+}
+.activity-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+.activity-steps {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-block);
+  padding: var(--space-xs) var(--space-md) var(--space-md);
+}

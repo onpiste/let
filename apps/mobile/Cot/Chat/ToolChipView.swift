@@ -44,6 +44,13 @@ private let toolTitles: [String: String] = [
 /// Tools whose detail is a path or command, set in monospace on the chip.
 private let codeDetail: Set = ["runCommand", "writeSandboxFile", "readSandboxFile"]
 
+extension ToolCall {
+    /// What the call did, in a few words (`toolTitle` in tool-labels.ts).
+    func title(_ labels: [String: String]) -> String {
+        toolTitles[name] ?? labels[name] ?? name
+    }
+}
+
 /// A tool call as a chip that opens to show what it did (ToolDetailView),
 /// with Approve / Reject when the tool asks first. Mirrors tool-chip.tsx.
 struct ToolChipView: View {
@@ -100,7 +107,7 @@ struct ToolChipView: View {
                     Circle()
                         .fill(call.isFailed ? .red : call.isDone ? .green : .orange)
                         .frame(width: 8, height: 8)
-                    Text(toolTitles[call.name] ?? labels[call.name] ?? call.name)
+                    Text(call.title(labels))
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(.secondary)
                         // The label never wraps; the detail truncates instead.

@@ -16,9 +16,13 @@ function searchable(m: UIMessage) {
  * scrolled into view, and every occurrence highlighted where the browser
  * can (CSS Custom Highlight API). Mirrors `ChatStore+Find.swift`.
  */
-export function useFind(messages: UIMessage[], initialQuery: string | null) {
-  const [open, setOpen] = useState(initialQuery !== null);
-  const [query, setQueryState] = useState(initialQuery ?? "");
+export function useFind(
+  messages: UIMessage[],
+  /** Each new object opens the bar, with `query` in it. */
+  request: { query: string } | null
+) {
+  const [open, setOpen] = useState(request !== null);
+  const [query, setQueryState] = useState(request?.query ?? "");
   // Counted from the newest match: a chat is read from the bottom, and a
   // reply arriving meanwhile doesn't move the current match.
   const [fromEnd, setFromEnd] = useState(0);
@@ -26,6 +30,15 @@ export function useFind(messages: UIMessage[], initialQuery: string | null) {
     setQueryState(next);
     setFromEnd(0);
   }, []);
+  // Taken up while rendering, so the bar never shows the old words first.
+  const [taken, setTaken] = useState(request);
+  if (request !== taken) {
+    setTaken(request);
+    if (request) {
+      setOpen(true);
+      setQuery(request.query);
+    }
+  }
   const needle = query.trim().toLowerCase();
 
   const matches = useMemo(
@@ -49,7 +62,6 @@ export function useFind(messages: UIMessage[], initialQuery: string | null) {
 
   useEffect(() => highlight(open ? needle : ""), [needle, open, messages]);
 
-  const show = useCallback(() => setOpen(true), []);
   const close = useCallback(() => {
     setOpen(false);
     setQuery("");
@@ -70,7 +82,6 @@ export function useFind(messages: UIMessage[], initialQuery: string | null) {
     position: matches.length ? index + 1 : 0,
     current,
     step,
-    show,
     close
   };
 }

@@ -4,12 +4,14 @@ import type { BrowserLinkStatus } from "@cot/shared";
 
 import { Clock, Home, LogOut, Mail, Monitor, Plus } from "../components/icons";
 import { ThemeToggle } from "../components/theme-toggle";
+import { assistantStatus, AssistantAvatar } from "./assistant-avatar";
 import { MainTabs } from "./main-tabs";
 import { shortcutLabel } from "./use-shortcuts";
 
 /**
  * The chat page's top bar: history, the way back to the main chat (from
- * any other), connection and (while the extension is linked) the user's
+ * any other), the assistant's avatar (its connection, and what it did behind
+ * the replies: activity-panel.tsx) and (while the extension is linked) the user's
  * browser on the left; the Chat / Feed tabs in the middle (web only: the
  * side panel has no feed); new chat,
  * theme, inbox (and sign-out in the extension) on the right. Scheduled
@@ -18,6 +20,10 @@ import { shortcutLabel } from "./use-shortcuts";
  */
 export function TopBar({
   connected,
+  busy,
+  name,
+  avatar,
+  onActivity,
   browser,
   unread,
   feedUnseen,
@@ -30,6 +36,12 @@ export function TopBar({
   onSignOut
 }: {
   connected: boolean;
+  /** The assistant is working on a reply. */
+  busy: boolean;
+  /** The assistant's name and avatar from settings ("" shows the spark). */
+  name: string;
+  avatar: string;
+  onActivity: () => void;
   browser: BrowserLinkStatus | null;
   unread: number;
   /** Stories in the feed not seen yet. */
@@ -58,10 +70,15 @@ export function TopBar({
       <div className="flex items-center gap-1">
         {icon(`History (${shortcutLabel("K")})`, <Clock />, onHistory)}
         {onMain && icon("Main chat", <Home />, onMain)}
-        <span
-          className={`status ${connected ? "on" : "off"}`}
-          title={connected ? "Connected" : "Reconnecting…"}
-        />
+        <button
+          className="icon-btn avatar-btn"
+          onClick={onActivity}
+          aria-label={`${name}'s activity, ${assistantStatus(connected, busy)}`}
+          title={`${name}: ${assistantStatus(connected, busy)}`}
+        >
+          <AssistantAvatar avatar={avatar} busy={busy} />
+          <span className={`status ${connected ? "on" : "off"}`} />
+        </button>
         {browser?.connected && (
           <span
             className="browser-linked"

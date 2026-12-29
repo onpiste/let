@@ -1,4 +1,5 @@
 export * from "./account";
+export * from "./activity";
 export * from "./approval";
 export * from "./artifacts";
 export * from "./browser-link";
