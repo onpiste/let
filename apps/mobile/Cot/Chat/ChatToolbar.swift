@@ -63,6 +63,7 @@ struct AssistantButton: View {
                 .overlay(alignment: .topTrailing) {
                     WaitingBadge(count: waiting)
                 }
+                .touchTarget(from: 36)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(name), \(status)")
