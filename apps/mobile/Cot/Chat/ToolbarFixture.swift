@@ -34,6 +34,8 @@
                         )
                     }
             }
+            // The narrowest iPhone, where the bar has the least room.
+            .frame(width: 375)
         }
     }
 #endif

@@ -50,9 +50,13 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
                 .background(Color(.systemBackground).ignoresSafeArea())
                 .offset(x: (reveal - 1) * width)
                 .allowsHitTesting(isOpen)
+                // A pull that starts on a button isn't a press of it.
+                .disabled(drag != 0)
                 .accessibilityHidden(!isOpen)
         }
-        .sidePan(shouldBegin: isDrawerSwipe, onChange: { drag = $0 }, onEnd: settle)
+        .sidePan(
+            overButtons: true, shouldBegin: isDrawerSwipe, onChange: { drag = $0 }, onEnd: settle
+        )
         .animation(Motion.moving(.snappy), value: isOpen)
         // The composer's or search field's keyboard shouldn't outlive the switch.
         .onChange(of: isOpen) {

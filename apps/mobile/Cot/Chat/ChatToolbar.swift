@@ -53,13 +53,15 @@ struct AssistantButton: View {
     var body: some View {
         Button(action: action) {
             AssistantAvatar(avatar: avatar, busy: busy)
-                .overlay(alignment: .topTrailing) {
-                    WaitingBadge(count: waiting)
-                }
                 .overlay(alignment: .bottomTrailing) {
                     Circle()
                         .fill(connected ? Color.ok : Color.warn)
                         .frame(width: 8, height: 8)
+                }
+                // Room for the badge: the bar clips what sticks out.
+                .frame(width: 36, height: 36)
+                .overlay(alignment: .topTrailing) {
+                    WaitingBadge(count: waiting)
                 }
         }
         .buttonStyle(.plain)
