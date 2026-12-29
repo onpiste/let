@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
 
-import { Clock, Home, LogOut, Plus } from "../components/icons";
+import { Clock, LogOut, Plus } from "../components/icons";
 import { ThemeToggle } from "../components/theme-toggle";
 import { assistantStatus, AssistantAvatar } from "./assistant-avatar";
 import { MainTabs } from "./main-tabs";
 import { shortcutLabel } from "./use-shortcuts";
 
 /**
- * The chat page's top bar: history, the way back to the main chat (from any
- * other) and the assistant's avatar on the left, with its connection and how
- * many things wait behind it (unread mail, approvals); the Chat / Feed tabs
+ * The chat page's top bar: history (the main chat leads its list) and the
+ * assistant's avatar on the left, with its connection and how many things
+ * wait behind it (unread mail, approvals); the Chat / Feed tabs
  * in the middle (web only: the side panel has no feed); new chat on the
  * right. The side panel adds the theme and sign-out, which the web keeps in
- * Settings. Mirrors the toolbar in `ChatView.swift`.
+ * Settings. Mirrors `ChatToolbar.swift`.
  */
 export function TopBar({
   connected,
@@ -25,7 +25,6 @@ export function TopBar({
   feedUnseen,
   signOutLabel,
   onHistory,
-  onMain,
   onNewChat,
   onFeed,
   onSignOut
@@ -44,8 +43,6 @@ export function TopBar({
   feedUnseen: number;
   signOutLabel: string;
   onHistory: () => void;
-  /** Opens the main chat; left out while it is the open one. */
-  onMain?: () => void;
   onNewChat: () => void;
   onFeed?: () => void;
   onSignOut?: () => void;
@@ -70,7 +67,6 @@ export function TopBar({
     <header className="topbar">
       <div className="topbar-group">
         {icon(`History (${shortcutLabel("K")})`, <Clock />, onHistory)}
-        {onMain && icon("Main chat", <Home />, onMain)}
         <button
           className="icon-btn avatar-btn"
           onClick={onActivity}

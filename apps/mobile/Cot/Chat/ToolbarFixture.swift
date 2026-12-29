@@ -2,9 +2,8 @@
     import SwiftUI
 
     /// The chat page's real top bar over nothing, for `ToolbarTests` in
-    /// `CotUITests`, away from the main chat so that every button shows. Shown
-    /// instead of the app when launched with `argument`; the line in the
-    /// middle says what was tapped.
+    /// `CotUITests`. Shown instead of the app when launched with `argument`;
+    /// the line in the middle says what was tapped.
     struct ToolbarFixture: View {
         private static let argument = "-toolbarFixture"
 
@@ -29,7 +28,6 @@
                                 connected: true, busy: false, waiting: 3
                             ) { tapped = "assistant" },
                             onHistory: { tapped = "history" },
-                            onMain: { tapped = "main" },
                             onNewChat: { tapped = "new" }
                         )
                     }

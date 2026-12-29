@@ -270,14 +270,6 @@ export function ChatPage({
         feedUnseen={feed.unseen}
         signOutLabel={`Sign out ${user.email}`}
         onHistory={() => setHistoryOpen(historyOpen ? false : "list")}
-        onMain={
-          mainId && chatId !== mainId
-            ? () => {
-                openChat(mainId);
-                markInUse(mainId);
-              }
-            : undefined
-        }
         onNewChat={startNewChat}
         onFeed={onOpenFeed}
         onSignOut={onSignOut}

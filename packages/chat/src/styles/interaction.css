@@ -137,18 +137,6 @@
   }
 }
 
-/* Three icons a side still fit beside Chat / Feed on a 360px phone. */
-@media (pointer: coarse) and (max-width: 400px) {
-  .main-tabs button {
-    padding: var(--space-xs) var(--space-sm);
-  }
-}
-@media (pointer: coarse) and (max-width: 374px) {
-  .topbar {
-    padding-inline: var(--space-sm);
-  }
-}
-
 /* Reduced motion keeps fades but drops movement. */
 @media (prefers-reduced-motion: reduce) {
   :is(

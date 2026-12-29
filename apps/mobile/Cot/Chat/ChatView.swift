@@ -368,10 +368,8 @@ struct ChatView: View {
         .id(store.chatID)
     }
 
-    /// Main chat only from another chat (topbar.tsx `onMain`).
     private var toolbar: some ToolbarContent {
-        let main = store.mainChatID.flatMap { $0 == store.chatID ? nil : $0 }
-        return ChatToolbar(
+        ChatToolbar(
             tab: $tab, unseen: store.feed?.unseen ?? 0,
             assistant: AssistantButton(
                 name: store.settings?.assistantName ?? "Cot",
@@ -380,7 +378,6 @@ struct ChatView: View {
                 busy: store.working, waiting: store.waitingCount
             ) { showActivity = true },
             onHistory: { showHistory = true },
-            onMain: main.map { id in { store.openChat(id) } },
             onNewChat: store.startNewChat
         )
     }

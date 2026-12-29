@@ -44,6 +44,8 @@ struct MainTabs: View {
     private func label(_ item: MainTab, padding: CGFloat) -> some View {
         Text(item.label)
             .font(.subheadline.weight(.medium))
+            // Whole words: a full bar would cut them to "…".
+            .fixedSize()
             .foregroundStyle(item == tab ? .primary : Color.muted)
             .lineLimit(1)
             .padding(.horizontal, padding)
