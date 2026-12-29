@@ -368,42 +368,21 @@ struct ChatView: View {
         .id(store.chatID)
     }
 
-    @ToolbarContentBuilder
+    /// Main chat only from another chat (topbar.tsx `onMain`).
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            HStack(spacing: Space.sm) {
-                Button("History", systemImage: "clock") { showHistory = true }
-                    .labelStyle(.iconOnly)
-                    .keyboardShortcut("k", modifiers: .command)
-                // The way back from any other chat (topbar.tsx `onMain`).
-                if let main = store.mainChatID, store.chatID != main {
-                    Button("Main chat", systemImage: "house") { store.openChat(main) }
-                        .labelStyle(.iconOnly)
-                }
-                // What it did behind the replies (topbar.tsx `onActivity`).
-                Button { showActivity = true } label: {
-                    AssistantAvatar(avatar: store.settings?.assistantAvatar ?? "", busy: store.working)
-                        .overlay(alignment: .topTrailing) {
-                            WaitingBadge(count: store.waitingCount)
-                        }
-                        .overlay(alignment: .bottomTrailing) {
-                            Circle()
-                                .fill(store.connected ? Color.ok : Color.warn)
-                                .frame(width: 8, height: 8)
-                        }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(store.settings?.assistantName ?? "Cot"), \(store.statusText)")
-                .accessibilityValue(store.waitingCount > 0 ? "\(store.waitingCount) waiting for you" : "")
-            }
-        }
-        ToolbarItem(placement: .principal) {
-            MainTabs(tab: $tab, unseen: store.feed?.unseen ?? 0)
-        }
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            Button("New chat", systemImage: "square.and.pencil", action: store.startNewChat)
-                .keyboardShortcut("o", modifiers: [.command, .shift])
-        }
+        let main = store.mainChatID.flatMap { $0 == store.chatID ? nil : $0 }
+        return ChatToolbar(
+            tab: $tab, unseen: store.feed?.unseen ?? 0,
+            assistant: AssistantButton(
+                name: store.settings?.assistantName ?? "Cot",
+                avatar: store.settings?.assistantAvatar ?? "",
+                status: store.statusText, connected: store.connected,
+                busy: store.working, waiting: store.waitingCount
+            ) { showActivity = true },
+            onHistory: { showHistory = true },
+            onMain: main.map { id in { store.openChat(id) } },
+            onNewChat: store.startNewChat
+        )
     }
 
     /// The inbox sheet, opened on one email or (nil) the list.

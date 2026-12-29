@@ -13,6 +13,8 @@ struct CotApp: App {
             #if DEBUG
                 if GestureFixture.isRequested {
                     GestureFixture()
+                } else if ToolbarFixture.isRequested {
+                    ToolbarFixture()
                 } else {
                     RootView()
                 }
