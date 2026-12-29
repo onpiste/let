@@ -18,7 +18,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    # The same Xcode as testflight.yml: iOS lays things out by the SDK an app
+    # is built with, so an older one tests an app nobody gets.
+    runs-on: macos-26
     timeout-minutes: 20
     # Failed steps go to the dev logs (scripts/devlog, `bun run logs --source
     # ci`). Without the secret, as on forks, they only fail as usual.
@@ -36,6 +38,10 @@ jobs:
       # The reporter imports @cot/shared, so the workspace needs installing.
       - run: bun install --frozen-lockfile
 
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
       - run: brew install xcodegen
 
       - name: Generate the Xcode project
@@ -50,4 +56,18 @@ jobs:
             -project Cot.xcodeproj \
             -scheme Cot \
             -destination "id=$device" \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             CODE_SIGNING_ALLOWED=NO
+
+      # The screenshots the UI tests keep, to look at without a Mac.
+      - name: Export the screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 7
+          if-no-files-found: ignore
