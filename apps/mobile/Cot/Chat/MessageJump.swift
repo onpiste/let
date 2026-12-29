@@ -40,7 +40,7 @@ private struct MessageJump: ViewModifier {
         reveal(id)
         // A run-loop turn later: a chat just shown first settles at its end.
         DispatchQueue.main.async {
-            withAnimation { proxy.scrollTo(id, anchor: .top) }
+            withAnimation(Motion.moving(.default)) { proxy.scrollTo(id, anchor: .top) }
         }
     }
 }

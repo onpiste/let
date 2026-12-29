@@ -70,7 +70,7 @@ struct NoticeBanner: View {
         HStack(alignment: .top, spacing: Space.md) {
             Image(systemName: notice.kind.symbol)
                 .font(.subheadline)
-                .foregroundStyle(notice.kind == .warning ? Color.orange : .secondary)
+                .foregroundStyle(notice.kind == .warning ? Color.warn : .secondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(notice.title).font(.subheadline.weight(.semibold))
@@ -82,7 +82,7 @@ struct NoticeBanner: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .padding(.horizontal, Space.page)
         .padding(.top, Space.xs)
-        .transition(.move(edge: .top).combined(with: .opacity))
+        .transition(Motion.enter(.move(edge: .top)))
         .onTapGesture(perform: onTap)
         .task(id: notice.id) {
             try? await Task.sleep(for: .seconds(6))
@@ -141,7 +141,7 @@ extension View {
             onChange(of: request) {
                 DispatchQueue.main.async {
                     if request.animated {
-                        withAnimation(.easeOut(duration: 0.15)) {
+                        withAnimation(Motion.moving(.easeOut(duration: 0.15))) {
                             proxy.scrollTo("end", anchor: .bottom)
                         }
                     } else {
@@ -163,7 +163,7 @@ private struct EdgeScroll: ViewModifier {
             .scrollPosition($position)
             .onChange(of: request) {
                 if request.animated {
-                    withAnimation(.easeOut(duration: 0.15)) { position.scrollTo(edge: .bottom) }
+                    withAnimation(Motion.moving(.easeOut(duration: 0.15))) { position.scrollTo(edge: .bottom) }
                 } else {
                     position.scrollTo(edge: .bottom)
                 }
@@ -190,17 +190,17 @@ struct ReplyErrorView: View {
             .buttonStyle(.bordered)
             .controlSize(.small)
             Button(action: onDismiss) {
-                Image(systemName: "xmark").font(.footnote)
+                Image(systemName: "xmark").font(.footnote).touchTarget(from: 20)
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
             .accessibilityLabel("Dismiss")
         }
         .padding(Space.md)
-        .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.danger.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color.red.opacity(0.3), lineWidth: 1)
+                .strokeBorder(Color.danger.opacity(0.3), lineWidth: 1)
         )
     }
 }

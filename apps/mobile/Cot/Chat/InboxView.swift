@@ -37,7 +37,7 @@ struct InboxView: View {
                 }
                 .listRowSeparator(.hidden)
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(.red)
+                    Text(error).font(.footnote).foregroundStyle(Color.danger)
                 }
                 if emails?.isEmpty == true {
                     Text(archived ? "Nothing archived." :
@@ -145,9 +145,9 @@ struct CategoryPill: View {
             .font(.caption)
             .padding(.horizontal, Space.sm)
             .padding(.vertical, Space.xxs)
-            .foregroundStyle(action ? Color.orange : Color.secondary)
+            .foregroundStyle(action ? Color.accentColor : Color.secondary)
             .background(
-                action ? Color.orange.opacity(0.15) : Color(.systemGray5),
+                action ? Color.brand.opacity(0.15) : Color(.systemGray5),
                 in: Capsule()
             )
     }

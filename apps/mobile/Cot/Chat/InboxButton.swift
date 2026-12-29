@@ -13,10 +13,10 @@ struct InboxButton: View {
                     if unread > 0 {
                         Text(unread > 99 ? "99+" : "\(unread)")
                             .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Color.onAccent)
                             .padding(.horizontal, Space.xs)
                             .frame(minWidth: 16, minHeight: 16)
-                            .background(Color.orange, in: Capsule())
+                            .background(Color.accentColor, in: Capsule())
                             .offset(x: 10, y: -8)
                     }
                 }

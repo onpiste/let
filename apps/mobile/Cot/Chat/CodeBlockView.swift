@@ -22,7 +22,7 @@ struct CodeBlockView: View {
                         .labelStyle(.iconOnly)
                         .font(.footnote)
                         .frame(width: 32, height: 28)
-                        .contentShape(Rectangle())
+                        .touchTarget(from: 28)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)

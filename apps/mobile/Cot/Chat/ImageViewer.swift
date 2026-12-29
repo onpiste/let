@@ -25,7 +25,7 @@ struct ImageViewer: View {
                         .onEnded { value in scale = min(max(scale * value.magnification, 1), 5) }
                 )
                 .onTapGesture(count: 2) {
-                    withAnimation(.snappy) { scale = scale > 1 ? 1 : 2.5 }
+                    withAnimation(Motion.moving(.snappy)) { scale = scale > 1 ? 1 : 2.5 }
                 }
                 .onTapGesture { dismiss() }
             Button { dismiss() } label: {
@@ -34,6 +34,7 @@ struct ImageViewer: View {
                     .foregroundStyle(.white)
                     .frame(width: 36, height: 36)
                     .background(.white.opacity(0.15), in: Circle())
+                    .touchTarget(from: 36)
             }
             .padding(Space.lg)
             .accessibilityLabel("Close")

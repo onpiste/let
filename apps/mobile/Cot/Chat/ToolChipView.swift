@@ -101,11 +101,11 @@ struct ToolChipView: View {
     private var chip: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Button {
-                withAnimation(.easeOut(duration: 0.15)) { open = !shown }
+                withAnimation(Motion.moving(.easeOut(duration: 0.15))) { open = !shown }
             } label: {
                 HStack(spacing: Space.sm) {
                     Circle()
-                        .fill(call.isFailed ? .red : call.isDone ? .green : .orange)
+                        .fill(call.isFailed ? Color.danger : call.isDone ? Color.ok : Color.brand)
                         .frame(width: 8, height: 8)
                     Text(call.title(labels))
                         .font(.footnote.weight(.medium))
@@ -153,7 +153,7 @@ struct ToolChipView: View {
 
             if call.awaitsApproval, let id = call.approvalID {
                 HStack(spacing: Space.md) {
-                    Button("Approve") { onApproval(id, true) }
+                    Button { onApproval(id, true) } label: { Text("Approve").onAccent() }
                         .buttonStyle(.borderedProminent)
                     Button("Reject", role: .destructive) { onApproval(id, false) }
                         .buttonStyle(.bordered)

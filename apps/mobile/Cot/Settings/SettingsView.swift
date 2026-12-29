@@ -24,7 +24,7 @@ struct SettingsView: View {
                     Task { await auth.signOut() }
                 }
                 if let error = model.error {
-                    Section { Text(error).foregroundStyle(.red) }
+                    Section { Text(error).foregroundStyle(Color.danger) }
                 }
                 if let settings = model.settings {
                     AssistantSection(model: model, settings: settings)

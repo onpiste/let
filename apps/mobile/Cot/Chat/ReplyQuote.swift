@@ -102,7 +102,7 @@ struct ReplyPreview: View {
     var body: some View {
         HStack(alignment: .top, spacing: Space.sm) {
             RoundedRectangle(cornerRadius: 1.5)
-                .fill(Color.accentColor)
+                .fill(Color.brand)
                 .frame(width: 3)
             VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(quote.isAssistant ? "Replying to Cot" : "Replying to you")
@@ -119,6 +119,7 @@ struct ReplyPreview: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 28, height: 28)
+                    .touchTarget(from: 28)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Cancel reply")

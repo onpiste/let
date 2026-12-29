@@ -37,7 +37,7 @@ struct KnowledgeSection: View {
             }
             .disabled(model.uploading > 0 || model.library == nil)
             if let error = model.error {
-                Text(error).foregroundStyle(.red)
+                Text(error).foregroundStyle(Color.danger)
             }
         } header: {
             Text("Knowledge base")
@@ -100,8 +100,8 @@ private struct StatusPill: View {
 
     var body: some View {
         let (label, color): (String, Color) = switch status {
-        case "ready": ("ready", .green)
-        case "failed": ("failed", .red)
+        case "ready": ("ready", Color.ok)
+        case "failed": ("failed", Color.danger)
         default: ("indexing…", .secondary)
         }
         Text(label)

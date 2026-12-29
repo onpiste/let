@@ -4,16 +4,24 @@
   --bg: #f7f5f0;
   --surface: #ffffff;
   --text: #1f1d1a;
-  --muted: #7a756c;
+  --muted: #6b665e;
   --line: #e7e2d8;
   --user-bubble: #ece7dd;
+  /* The brand orange, for marks that carry no text: dots, bars, borders,
+     glow. Text, icons and fills under text take --accent-strong, which
+     reads at 4.5:1 (docs/design.md; Palette.swift holds the same roles). */
   --accent: #d9774b;
+  --accent-strong: #a84c24;
   --accent-text: #ffffff;
   /* Status colours: done, waiting, failed. */
-  --ok: #3d9a68;
-  --warn: #c98f2e;
-  --danger: #c4473a;
+  --ok: #28734a;
+  --warn: #86590f;
+  --danger: #b03a2f;
+  --danger-text: #ffffff;
   --shadow: 0 8px 30px rgba(60, 45, 20, 0.08);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.1);
+  /* Dims the page behind a drawer or dialog. */
+  --scrim: rgb(0 0 0 / 0.3);
   /* The new-chat spark and the glow behind the composer: accent, rose,
      violet (EmptyStateView.swift uses the same three). */
   --glow-1: #e08a4f;
@@ -44,7 +52,7 @@
   /* Native scrollbars and form controls follow the theme; checkboxes,
      radios and range sliders take the accent. */
   color-scheme: light;
-  accent-color: var(--accent);
+  accent-color: var(--accent-strong);
 }
 
 [data-mode="dark"] {
@@ -55,10 +63,12 @@
   --line: #34312c;
   --user-bubble: #2f2c28;
   --accent: #e08a5f;
+  --accent-strong: #e08a5f;
   --accent-text: #1a1917;
   --ok: #5cc08a;
   --warn: #e5b25e;
-  --danger: #ec6a5c;
+  --danger: #f07a6d;
+  --danger-text: #1a1917;
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
   --glow-1: #f0995f;
   --glow-2: #e46d8a;

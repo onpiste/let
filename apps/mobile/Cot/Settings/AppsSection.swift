@@ -42,10 +42,10 @@ private struct AppRow: View {
                 if app.connected {
                     Label("connected", systemImage: "checkmark.circle.fill")
                         .font(.footnote)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color.ok)
                 }
                 if let problem = app.problem {
-                    Text(problem.lowercased()).font(.footnote).foregroundStyle(.red)
+                    Text(problem.lowercased()).font(.footnote).foregroundStyle(Color.danger)
                 }
             }
             Spacer()

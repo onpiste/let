@@ -41,12 +41,18 @@ const PAIRS = [
   ["text", "bg"],
   ["muted", "bg"],
   ["muted", "surface"],
-  ["accent-text", "accent"],
-  ["accent", "bg"],
-  ["accent", "surface"],
+  ["muted", "user-bubble"],
+  ["accent-text", "accent-strong"],
+  ["accent-strong", "bg"],
+  ["accent-strong", "surface"],
+  ["accent-strong", "user-bubble"],
+  ["ok", "bg"],
   ["ok", "surface"],
+  ["warn", "bg"],
   ["warn", "surface"],
-  ["danger", "surface"]
+  ["danger", "bg"],
+  ["danger", "surface"],
+  ["danger-text", "danger"]
 ] as const;
 
 function luminance(hex: string): number {
@@ -57,28 +63,80 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+const TOKENS = `${CHAT}/tokens.css`;
+
+/** A role's hex colour in light and dark mode. */
+function token(files: Map<string, string>, name: string) {
+  const [light, dark] = (files.get(TOKENS) ?? "")
+    .split('[data-mode="dark"]')
+    .map((css) => new RegExp(`--${name}: (#[\\da-f]{6});`).exec(css)?.[1]);
+  if (!light || !dark) {
+    throw new Error(`--${name} needs a light and a dark hex in ${TOKENS}`);
+  }
+  return { light, dark };
+}
+
 export function contrast(files: Map<string, string>): Problem[] {
-  const path = `${CHAT}/tokens.css`;
-  const [light = "", dark = ""] = (files.get(path) ?? "").split(
-    '[data-mode="dark"]'
-  );
-  return Object.entries({ light, dark }).flatMap(([mode, source]) =>
+  return (["light", "dark"] as const).flatMap((mode) =>
     PAIRS.flatMap(([on, under]): Problem[] => {
-      const [a, b] = [on, under].map((name) => {
-        const hex = new RegExp(`--${name}: (#[\\da-f]{6});`).exec(source)?.[1];
-        if (!hex) throw new Error(`--${name} is not a hex colour in ${path}`);
-        return luminance(hex);
-      });
+      const [a, b] = [on, under].map((name) =>
+        luminance(token(files, name)[mode])
+      );
       const [hi = 0, lo = 0] = [a ?? 0, b ?? 0].toSorted((x, y) => y - x);
       const ratio = (hi + 0.05) / (lo + 0.05);
       if (ratio >= 4.5) return [];
       const text = `${mode}: ${on} on ${under} is ${ratio.toFixed(2)}:1`;
-      return [["contrast", path, text]];
+      return [["contrast", TOKENS, text]];
     })
   );
 }
 
-/** Web buttons, at the largest size any rule (e.g. a touch one) gives them. */
+const PALETTE = "apps/mobile/Cot/Design/Palette.swift";
+const ACCENT =
+  "apps/mobile/Cot/Assets.xcassets/AccentColor.colorset/Contents.json";
+/** Colour roles by their CSS and Swift names. */
+const ROLES = [
+  ["accent", "brand"],
+  ["accent-text", "onAccent"],
+  ["ok", "ok"],
+  ["warn", "warn"],
+  ["danger", "danger"],
+  ["user-bubble", "userBubble"]
+] as const;
+
+/** Every role has one value, whichever client draws it. */
+export function palette(files: Map<string, string>): Problem[] {
+  const swift = files.get(PALETTE) ?? "";
+  const roles = ROLES.map(([css, name]) => {
+    const [, light = "", dark = ""] =
+      new RegExp(
+        `let ${name} = role\\(light: 0x(\\w{6}), dark: 0x(\\w{6})\\)`
+      ).exec(swift) ?? [];
+    return { css, name, where: PALETTE, ios: [light, dark] };
+  });
+  // The asset lists each colour as blue, green, red; light, then dark.
+  const parts = [
+    ...(files.get(ACCENT) ?? "").matchAll(/"(?:blue|green|red)": "0x(\w\w)"/g)
+  ].map((m) => m[1]);
+  const asset = [parts.slice(0, 3), parts.slice(3)].map((bgr) =>
+    bgr.toReversed().join("")
+  );
+  return [
+    ...roles,
+    { css: "accent-strong", name: "AccentColor", where: ACCENT, ios: asset }
+  ].flatMap(({ css, name, where, ios }): Problem[] => {
+    const web = Object.values(token(files, css)).join(" / ");
+    const app = ios.map((hex) => `#${hex.toLowerCase()}`).join(" / ");
+    return web === app
+      ? []
+      : [["palette", where, `${name} is ${app}, --${css} is ${web}`]];
+  });
+}
+
+/**
+ * Web buttons, at the largest size any rule for the bare class (e.g. a touch
+ * one) gives them; a rule for one place says nothing about the others.
+ */
 export function webTargets(files: Map<string, string>): Problem[] {
   const sizes = new Map<string, { size: number; where: string }>();
   const grown = new Map<string, number>();
@@ -93,7 +151,8 @@ export function webTargets(files: Map<string, string>): Problem[] {
       const inset = /(?<![\w-])inset: -(\d+)px/.exec(body)?.[1];
       for (const selector of selectors.split(",")) {
         const [, name, after] =
-          /(\.[\w-]*(?:btn|action|close))(::after)?\s*$/.exec(selector) ?? [];
+          /^\s*(\.[\w-]*(?:btn|action|close))(::after)?\s*$/.exec(selector) ??
+          [];
         if (!name) continue;
         if (after && inset) grown.set(name, 2 * Number(inset));
         const size = Number(width ?? 0);

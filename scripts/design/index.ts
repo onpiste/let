@@ -1,26 +1,41 @@
 #!/usr/bin/env bun
 /**
- * `bun run lint:design`: lists where the web and iOS styles stray from a
- * shared scale or from each other. It only reports and always exits 0; a rule
- * moves into `bun run lint` once its scale is agreed and its list is empty.
- * `bun run lint:design radius motion` prints those rules only. A line that
+ * Checks the web and iOS styles against docs/design.md and each other.
+ * `bun run lint:design` lists everything and never fails; add rule names
+ * (`bun run lint:design radius motion`) to see only those. `--strict`, part
+ * of `bun run lint`, checks the ENFORCED rules and fails on any finding; a
+ * rule joins them once its scale is agreed and its list is empty. A line that
  * needs its value says why in a `design-ok: <reason>` comment.
  */
 import { readFileSync } from "node:fs";
 
 import { Glob } from "bun";
 
-import { contrast, parity, type Problem, webTargets } from "./across.ts";
+import {
+  contrast,
+  palette,
+  parity,
+  type Problem,
+  webTargets
+} from "./across.ts";
 import { RULES } from "./rules.ts";
 
 const GLOBS = [
   "packages/chat/src/**/*.css",
   "apps/web/src/**/*.css",
   "apps/extension/pages/side-panel/src/**/*.css",
-  "apps/mobile/{Cot,Share}/**/*.swift"
+  "apps/mobile/{Cot,Share}/**/*.swift",
+  "apps/mobile/Cot/Assets.xcassets/AccentColor.colorset/Contents.json"
+];
+const ENFORCED = [
+  "colour",
+  "palette",
+  "contrast",
+  "touch-target",
+  "reduce-motion"
 ];
 // Where the shared values themselves are defined.
-const DEFINITIONS = /\/tokens\.css$|\/Cot\/Design\//;
+const DEFINITIONS = /\/tokens\.css$|\/Cot\/Design\/|\.json$/;
 
 const files = new Map<string, string>();
 for (const glob of GLOBS) {
@@ -32,6 +47,7 @@ for (const glob of GLOBS) {
 
 const problems: Problem[] = [
   ...parity(files),
+  ...palette(files),
   ...contrast(files),
   ...webTargets(files)
 ];
@@ -55,15 +71,31 @@ for (const [path, source] of files) {
 const hints = new Map([
   ...RULES.map(({ name, hint }) => [name, hint] as const),
   ["parity", "same component, different radius on web and iOS"] as const,
+  [
+    "palette",
+    "a colour role with another value on iOS than on the web"
+  ] as const,
   ["contrast", "text below WCAG AA (4.5:1)"] as const
 ]);
-const wanted = process.argv.slice(2);
+const strict = process.argv.includes("--strict");
+const wanted = strict ? ENFORCED : process.argv.slice(2);
 const unknown = wanted.filter((name) => !hints.has(name));
 if (unknown.length > 0) {
   console.error(
     `No rule ${unknown.join(", ")}; there is ${[...hints.keys()].join(", ")}.`
   );
   process.exit(1);
+}
+
+if (strict) {
+  const found = problems.filter(([rule]) => ENFORCED.includes(rule));
+  for (const [rule, where, text] of found) {
+    console.error(`${where}  ${rule}: ${text}`);
+  }
+  if (found.length > 0) {
+    console.error(`\n${found.length} design problem(s); see docs/design.md.`);
+  }
+  process.exit(found.length > 0 ? 1 : 0);
 }
 
 const print = (line: string) => process.stdout.write(`${line}\n`);

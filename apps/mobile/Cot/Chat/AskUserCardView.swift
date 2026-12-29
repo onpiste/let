@@ -59,7 +59,7 @@ struct AskUserCardView: View {
                         TextField(question.options.isEmpty ? "Your answer" : "Something else…", text: $other)
                             .textFieldStyle(.roundedBorder)
                             .onSubmit { if ready { send(picked, other) } }
-                        Button("Send") { send(picked, other) }
+                        Button { send(picked, other) } label: { Text("Send").onAccent() }
                             .buttonStyle(.borderedProminent)
                             .controlSize(.small)
                             .disabled(!ready)

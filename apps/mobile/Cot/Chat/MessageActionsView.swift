@@ -35,12 +35,13 @@ struct MessageActions: View {
     }
 
     var body: some View {
-        HStack(spacing: Space.lg) {
+        // Wide enough apart for 44pt targets that hardly overlap.
+        HStack(spacing: Space.xl) {
             if let version, let onVersion {
                 VersionNavView(version: version, onStep: onVersion)
             }
             Button(action: onReply) {
-                Image(systemName: "arrowshape.turn.up.left")
+                Image(systemName: "arrowshape.turn.up.left").touchTarget(from: 16)
             }
             .accessibilityLabel("Reply")
             Button {
@@ -51,7 +52,7 @@ struct MessageActions: View {
                     copied = false
                 }
             } label: {
-                Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                Image(systemName: copied ? "checkmark" : "doc.on.doc").touchTarget(from: 16)
             }
             .accessibilityLabel(copied ? "Copied" : "Copy")
             .sensoryFeedback(.success, trigger: copied) { _, new in new }
@@ -65,11 +66,11 @@ struct MessageActions: View {
                     speech.speak(id, markdown: text)
                 }
             } label: {
-                Image(systemName: speaking ? "stop.fill" : "speaker.wave.2")
+                Image(systemName: speaking ? "stop.fill" : "speaker.wave.2").touchTarget(from: 16)
             }
             .accessibilityLabel(speaking ? "Stop reading" : "Read aloud")
             ShareLink(item: text) {
-                Image(systemName: "square.and.arrow.up")
+                Image(systemName: "square.and.arrow.up").touchTarget(from: 16)
             }
             .accessibilityLabel("Share")
         }
@@ -83,7 +84,7 @@ struct MessageActions: View {
     private func regenerate(_ action: @escaping (ChatModel?) -> Void) -> some View {
         if regenerateModels.isEmpty {
             Button { action(nil) } label: {
-                Image(systemName: "arrow.counterclockwise")
+                Image(systemName: "arrow.counterclockwise").touchTarget(from: 16)
             }
             .accessibilityLabel("Regenerate")
         } else {
@@ -100,7 +101,7 @@ struct MessageActions: View {
                     }
                 }
             } label: {
-                Image(systemName: "arrow.counterclockwise")
+                Image(systemName: "arrow.counterclockwise").touchTarget(from: 16)
             } primaryAction: {
                 action(nil)
             }

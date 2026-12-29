@@ -103,12 +103,12 @@
   flex-shrink: 0;
 }
 .feed-foot .link-btn {
-  color: var(--accent);
+  color: var(--accent-strong);
   font-weight: 500;
   text-decoration: none;
 }
 .feed-foot .icon-btn.liked {
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 /* For a finger, 44px targets that reach into the card's padding, as on iOS. */
 @media (pointer: coarse) {
@@ -124,5 +124,9 @@
   .feed-foot .icon-btn {
     width: 44px;
     height: 44px;
+  }
+  /* Already 44px and side by side. */
+  .feed-foot :is(.link-btn, .icon-btn)::after {
+    content: none;
   }
 }

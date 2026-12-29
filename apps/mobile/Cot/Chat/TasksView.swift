@@ -16,7 +16,7 @@ struct TasksView: View {
         NavigationStack {
             List {
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(.red)
+                    Text(error).font(.footnote).foregroundStyle(Color.danger)
                 }
                 if tasks?.isEmpty == true {
                     Text("No tasks yet.").foregroundStyle(.secondary)
@@ -46,7 +46,7 @@ struct TasksView: View {
             task: task,
             expanded: expanded == task.id,
             onTap: {
-                withAnimation(.snappy) { expanded = expanded == task.id ? nil : task.id }
+                withAnimation(Motion.moving(.snappy)) { expanded = expanded == task.id ? nil : task.id }
             },
             onEdit: {
                 onEdit("Change the task \"\(task.title)\" (id \(task.id)): ")
@@ -58,7 +58,7 @@ struct TasksView: View {
         .swipeActions {
             Button("Delete", role: .destructive) { delete(task) }
             Button(task.paused ? "Resume" : "Pause") { toggle(task) }
-                .tint(.orange)
+                .tint(.orange) // design-ok: a system swipe action, its label drawn white
         }
     }
 

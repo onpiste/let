@@ -38,7 +38,7 @@
   border-color: var(--muted);
 }
 .quick-action:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-strong);
   outline-offset: 1px;
 }
 .quick-action:disabled {
@@ -46,8 +46,8 @@
   cursor: default;
 }
 .quick-action[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
   color: var(--accent-text);
 }
 .tab-picker {

@@ -57,7 +57,7 @@ struct ActivityView: View {
             Text(name).font(.title3.weight(.semibold))
             HStack(spacing: Space.sm) {
                 Circle()
-                    .fill(store.connected ? Color.green : Color.gray)
+                    .fill(store.connected ? Color.ok : Color.warn)
                     .frame(width: 8, height: 8)
                 Text(store.statusText)
             }
@@ -105,7 +105,7 @@ private struct ActivityRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(.snappy) { open.toggle() }
+                withAnimation(Motion.moving(.snappy)) { open.toggle() }
             } label: {
                 HStack(spacing: Space.sm) {
                     VStack(alignment: .leading, spacing: Space.xxs) {

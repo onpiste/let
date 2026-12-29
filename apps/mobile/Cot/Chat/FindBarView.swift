@@ -23,24 +23,27 @@ struct FindBarView: View {
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
-            Button {
-                find.step(-1, count: count)
-            } label: {
-                Image(systemName: "chevron.up")
+            // Wide enough apart for 44pt targets that hardly overlap.
+            HStack(spacing: Space.xl) {
+                Button {
+                    find.step(-1, count: count)
+                } label: {
+                    Image(systemName: "chevron.up").touchTarget(from: 16)
+                }
+                .disabled(count == 0)
+                .accessibilityLabel("Previous match")
+                Button {
+                    find.step(1, count: count)
+                } label: {
+                    Image(systemName: "chevron.down").touchTarget(from: 16)
+                }
+                .disabled(count == 0)
+                .accessibilityLabel("Next match")
+                Button(action: onClose) {
+                    Image(systemName: "xmark").touchTarget(from: 16)
+                }
+                .accessibilityLabel("Close find")
             }
-            .disabled(count == 0)
-            .accessibilityLabel("Previous match")
-            Button {
-                find.step(1, count: count)
-            } label: {
-                Image(systemName: "chevron.down")
-            }
-            .disabled(count == 0)
-            .accessibilityLabel("Next match")
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-            }
-            .accessibilityLabel("Close find")
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Space.md)

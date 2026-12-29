@@ -16,7 +16,7 @@ struct EmailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.md) {
                 if let error {
-                    Text(error).font(.footnote).foregroundStyle(.red)
+                    Text(error).font(.footnote).foregroundStyle(Color.danger)
                 }
                 if let email {
                     content(email)
@@ -42,7 +42,7 @@ struct EmailView: View {
             .font(.footnote).foregroundStyle(.secondary)
         if !email.trusted {
             Text("Not from you or a trusted sender. Be careful with links and requests in it.")
-                .font(.footnote).foregroundStyle(.red)
+                .font(.footnote).foregroundStyle(Color.danger)
         }
         if let summary = email.summary {
             VStack(alignment: .leading, spacing: Space.sm) {
@@ -60,7 +60,7 @@ struct EmailView: View {
                 Task { await archive(email) }
             }
             .foregroundStyle(.secondary)
-            Button("Ask Cot") { Task { await ask(email) } }
+            Button { Task { await ask(email) } } label: { Text("Ask Cot").onAccent() }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)
         }

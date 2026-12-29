@@ -74,7 +74,7 @@
   border: 2px dashed var(--accent);
   border-radius: 20px;
   background: color-mix(in srgb, var(--bg) 85%, transparent);
-  color: var(--accent);
+  color: var(--accent-strong);
   font-weight: 600;
   pointer-events: none;
   animation: fade-in 0.12s ease;
@@ -171,8 +171,9 @@
   font-size: 14px;
   animation: fade-in 0.15s ease;
 }
+/* On the inverted bar no accent reads in both themes. */
 .history-undo .link-btn {
-  color: var(--accent);
+  color: inherit;
   font-weight: 600;
 }
 

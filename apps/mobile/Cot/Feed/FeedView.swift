@@ -20,7 +20,7 @@ struct FeedView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Space.lg) {
                     if let error = model.error {
-                        Text(error).font(.footnote).foregroundStyle(.red)
+                        Text(error).font(.footnote).foregroundStyle(Color.danger)
                     }
                     if let status = store.feed {
                         stories(status)

@@ -54,7 +54,7 @@ struct MessageRow: View {
             .overlay {
                 if found {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 2)
+                        .strokeBorder(Color.brand.opacity(0.5), lineWidth: 2)
                 }
             }
             .sheet(item: $selecting) { SelectTextSheet(text: $0.text) }
@@ -258,8 +258,10 @@ private struct MessageEditView: View {
                 .focused($focused)
             HStack(spacing: Space.md) {
                 Button("Cancel", action: onCancel)
-                Button("Send") {
+                Button {
                     onSave(value, kept.count == files.count ? nil : kept)
+                } label: {
+                    Text("Send").onAccent()
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(!canSave)

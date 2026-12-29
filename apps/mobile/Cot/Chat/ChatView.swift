@@ -277,7 +277,7 @@ struct ChatView: View {
                             store.dismissError()
                         }
                     } else {
-                        Text(error).font(.footnote).foregroundStyle(.red)
+                        Text(error).font(.footnote).foregroundStyle(Color.danger)
                     }
                 }
                 Color.clear.frame(height: 1).id("end")
@@ -360,10 +360,11 @@ struct ChatView: View {
                                 Color(.systemGray4),
                                 lineWidth: 1
                             ))
+                            .touchTarget(from: 36)
                     }
                     .buttonStyle(.plain)
                     .padding(.bottom, Space.sm)
-                    .transition(.scale.combined(with: .opacity))
+                    .transition(Motion.enter(.scale))
                     .accessibilityLabel("Scroll to latest")
                 }
             }
@@ -392,7 +393,7 @@ struct ChatView: View {
                     AssistantAvatar(avatar: store.settings?.assistantAvatar ?? "", busy: store.busy)
                         .overlay(alignment: .bottomTrailing) {
                             Circle()
-                                .fill(store.connected ? Color.green : Color.gray)
+                                .fill(store.connected ? Color.ok : Color.warn)
                                 .frame(width: 8, height: 8)
                         }
                 }
@@ -403,7 +404,7 @@ struct ChatView: View {
                 if let browser = store.browser, browser.connected {
                     Image(systemName: "desktopcomputer")
                         .font(.caption)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color.ok)
                         .accessibilityLabel("Browser linked: \(browser.name ?? "Chrome")")
                 }
             }
@@ -544,7 +545,7 @@ struct ChatView: View {
         following = false
         store.reveal(id)
         DispatchQueue.main.async {
-            withAnimation { proxy.scrollTo(id, anchor: .center) }
+            withAnimation(Motion.moving(.default)) { proxy.scrollTo(id, anchor: .center) }
         }
     }
 

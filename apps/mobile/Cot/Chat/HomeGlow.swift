@@ -1,17 +1,5 @@
 import SwiftUI
 
-/// The new-chat colours: accent, rose, violet (tokens.css `--glow-*`).
-enum Glow {
-    static let colors: [Color] = [
-        Color(red: 0.88, green: 0.54, blue: 0.31),
-        Color(red: 0.85, green: 0.38, blue: 0.48),
-        Color(red: 0.54, green: 0.44, blue: 0.84)
-    ]
-    static let gradient = LinearGradient(
-        colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing
-    )
-}
-
 /// The warm light rising from behind the composer on a new chat
 /// (home.css `.home-glow`): fades and grows in once, then holds still (a
 /// looping scale redraws the blurred layer every frame).

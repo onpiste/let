@@ -23,7 +23,7 @@ struct McpSection: View {
                     Text(server.serverURL).font(.footnote).foregroundStyle(.secondary)
                     Text(status(server, id: id))
                         .font(.footnote)
-                        .foregroundStyle(server.error == nil ? Color.secondary : Color.red)
+                        .foregroundStyle(server.error == nil ? Color.secondary : Color.danger)
                 }
                 .swipeActions {
                     Button("Remove", role: .destructive) { Task { await model.removeMcp(id) } }

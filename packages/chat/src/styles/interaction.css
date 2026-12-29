@@ -42,7 +42,7 @@
 /* Keyboard focus is always visible, in the accent colour rather than the
    browser's blue. Text fields draw it on their own edge. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
 }
 :is(input, select, textarea):focus-visible {
@@ -53,19 +53,38 @@
   border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
 }
 
-/* Fingers need bigger targets than a mouse; grow the small buttons on touch
-   screens. Attach, send and mic sit inside the pill, so they grow their hit
-   area instead of their size. */
+/* Fingers need 44px targets. Most buttons keep their size and grow only what
+   can be hit, with an invisible ::after; iOS does the same (touchTarget in
+   TouchTarget.swift). The ones placed by their own rules already contain it. */
 @media (pointer: coarse) {
   .msg-action,
-  .reply-preview-close {
+  .reply-preview-close,
+  .history-menu-btn {
     width: 36px;
     height: 36px;
   }
+  /* 36 + 8 apart, so neighbours' targets meet without overlapping. */
+  .msg-actions {
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+  .icon-btn,
+  .msg-action,
+  .reply-preview-close,
   .attach-btn,
   .send-btn,
-  .mic-btn {
+  .mic-btn,
+  .primary-btn,
+  .link-btn,
+  .continue-btn,
+  .segmented button {
     position: relative;
+  }
+  /* The top bar's icons are 4px apart, so sideways they only meet. */
+  .icon-btn::after {
+    content: "";
+    position: absolute;
+    inset: -5px -2px;
   }
   .attach-btn::after,
   .send-btn::after,
@@ -73,6 +92,31 @@
     content: "";
     position: absolute;
     inset: -6px;
+  }
+  .msg-action::after,
+  .reply-preview-close::after,
+  .history-menu-btn::after,
+  .to-bottom-btn::after,
+  .image-viewer-close::after,
+  .primary-btn::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  /* Its select takes the taps, so that grows instead. */
+  .regen-menu::after {
+    content: none;
+  }
+  .regen-menu select {
+    inset: -4px;
+  }
+  /* Text buttons are wide enough; only their height grows. */
+  .link-btn::after,
+  .continue-btn::after,
+  .segmented button::after {
+    content: "";
+    position: absolute;
+    inset: -10px 0;
   }
 }
 
@@ -108,5 +152,8 @@
   }
   .history.closing {
     animation-name: fade-out !important;
+  }
+  .typing span {
+    animation-name: pulse !important;
   }
 }

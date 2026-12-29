@@ -12,7 +12,7 @@ struct SignInView: View {
             Text("I'm Cot, your personal assistant. Sign in to continue.")
                 .foregroundStyle(.secondary)
             if let message {
-                Text(message).font(.footnote).foregroundStyle(.red)
+                Text(message).font(.footnote).foregroundStyle(Color.danger)
             }
             Button {
                 working = true
@@ -23,9 +23,9 @@ struct SignInView: View {
             } label: {
                 HStack(spacing: Space.sm) {
                     if working {
-                        ProgressView().tint(.white)
+                        ProgressView().tint(Color.onAccent)
                     }
-                    Text("Sign in with Google")
+                    Text("Sign in with Google").onAccent()
                 }
                 .frame(maxWidth: .infinity)
             }

@@ -9,7 +9,7 @@
   --color-muted-foreground: var(--muted);
   --color-border: var(--line);
   --color-sidebar: var(--bg);
-  --color-primary: var(--accent);
+  --color-primary: var(--accent-strong);
   --color-primary-foreground: var(--accent-text);
 }
 
@@ -35,7 +35,7 @@
   margin-top: var(--space-xl);
   padding: var(--space-md) var(--space-xl);
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: var(--accent-text);
   font-weight: 500;
 }
@@ -170,7 +170,7 @@
   list-style: decimal;
 }
 .prose-cot a {
-  color: var(--accent);
+  color: var(--accent-strong);
   text-decoration: underline;
 }
 .prose-cot code:not(pre code) {
@@ -284,7 +284,7 @@ button.tool-chip:disabled {
   color: var(--text);
 }
 .tool-detail-prompt {
-  color: var(--accent);
+  color: var(--accent-strong);
   user-select: none;
 }
 .tool-detail-stderr {
@@ -424,7 +424,7 @@ button.tool-chip:disabled {
   border-radius: 999px;
 }
 .send-btn {
-  background: var(--accent);
+  background: var(--accent-strong);
   color: var(--accent-text);
 }
 .mic-btn {
@@ -725,7 +725,7 @@ button.tile-card {
   height: 36px;
   flex-shrink: 0;
   border-radius: 8px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: var(--accent-text);
 }
 .tile-text {
@@ -777,7 +777,7 @@ button.tile-card {
   place-items: center;
 }
 .image-viewer::backdrop {
-  background: rgba(0, 0, 0, 0.85);
+  background: #000000d9; /* design-ok: photos sit on black */
 }
 .image-viewer img {
   max-width: 100%;
@@ -794,8 +794,8 @@ button.tile-card {
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.15); /* design-ok: on black */
+  color: #fff; /* design-ok: on black */
 }
 
 .queued {

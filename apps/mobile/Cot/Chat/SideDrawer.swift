@@ -24,6 +24,7 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
     @State private var screenWidth: CGFloat = 390
     @GestureState(resetTransaction: Transaction(animation: .snappy))
     private var drag: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var width: CGFloat {
         min(screenWidth * 0.85, 340)
@@ -44,6 +45,7 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
                 .allowsHitTesting(isOpen)
                 .onTapGesture { isOpen = false }
                 .accessibilityHidden(true)
+                .transaction(stillWhenReduced)
             drawer
                 .frame(width: width)
                 .frame(maxHeight: .infinity)
@@ -51,6 +53,7 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
                 .offset(x: (reveal - 1) * width)
                 .allowsHitTesting(isOpen)
                 .accessibilityHidden(!isOpen)
+                .transaction(stillWhenReduced)
         }
         .simultaneousGesture(swipe)
         .animation(.snappy, value: isOpen)
@@ -59,6 +62,14 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
             UIApplication.shared.sendAction(
                 #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil
             )
+        }
+    }
+
+    /// With Reduce Motion the drawer opens and closes at once, also when a
+    /// drag lets go of it.
+    private func stillWhenReduced(_ transaction: inout Transaction) {
+        if reduceMotion {
+            transaction.animation = nil
         }
     }
 

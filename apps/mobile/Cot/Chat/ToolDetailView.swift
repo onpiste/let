@@ -14,7 +14,7 @@ struct ToolDetailView: View {
         VStack(alignment: .leading, spacing: Space.sm) {
             content
             if let error = call.errorText, !error.isEmpty {
-                block(Text(verbatim: error).foregroundStyle(.red))
+                block(Text(verbatim: error).foregroundStyle(Color.danger))
             }
         }
         .font(.caption)
@@ -49,12 +49,12 @@ struct ToolDetailView: View {
                stderr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 block(Text("(no output)").foregroundStyle(.secondary))
             } else {
-                block(Text(verbatim: stdout) + Text(verbatim: stderr).foregroundStyle(.red))
+                block(Text(verbatim: stdout) + Text(verbatim: stderr).foregroundStyle(Color.danger))
             }
         }
         if let code = call.exitCode {
             Text(verbatim: "exit \(code)")
-                .foregroundStyle(code == 0 ? .green : .red)
+                .foregroundStyle(code == 0 ? Color.ok : Color.danger)
                 .monospacedDigit()
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }

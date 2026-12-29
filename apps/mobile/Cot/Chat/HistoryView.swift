@@ -83,7 +83,7 @@ struct HistoryView: View {
                 .padding(.vertical, Space.md)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .padding(Space.md)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(Motion.enter(.move(edge: .bottom)))
             }
             footer
         }
@@ -139,7 +139,7 @@ struct HistoryView: View {
                 .listRowSeparator(.hidden)
             }
             if let error = model.error {
-                Text(error).font(.footnote).foregroundStyle(.red)
+                Text(error).font(.footnote).foregroundStyle(Color.danger)
             }
             if model.chats?.isEmpty == true, model.pinned.isEmpty {
                 Text(
@@ -286,7 +286,7 @@ struct HistoryView: View {
     }
 
     private func openSearch() {
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) { searching = true }
+        withAnimation(Motion.moving(.spring(response: 0.4, dampingFraction: 0.82))) { searching = true }
     }
 
     private func row(_ chat: ChatSummary, time: String) -> some View {

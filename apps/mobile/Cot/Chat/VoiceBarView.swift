@@ -23,6 +23,7 @@ struct VoiceBarView: View {
                 Image(systemName: "xmark")
                     .font(.symbol)
                     .frame(width: 36, height: 40)
+                    .touchTarget(from: 36)
             }
             .disabled(!recording)
             .accessibilityLabel("Cancel recording")
@@ -32,7 +33,7 @@ struct VoiceBarView: View {
                     HStack(spacing: Space.xxs) {
                         ForEach(voice.levels.indices, id: \.self) { index in
                             Capsule()
-                                .fill(Color.accentColor)
+                                .fill(Color.brand)
                                 .frame(width: 3, height: max(3, 28 * voice.levels[index]))
                         }
                     }
@@ -59,6 +60,7 @@ struct VoiceBarView: View {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.symbolButton)
                     .symbolRenderingMode(.hierarchical)
+                    .touchTarget(from: 32)
             }
             .disabled(!recording)
             .accessibilityLabel("Finish and transcribe")

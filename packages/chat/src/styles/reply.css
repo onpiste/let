@@ -68,7 +68,7 @@
 .reply-preview-label {
   font-size: 12px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 .reply-preview-text {
   -webkit-line-clamp: 2;

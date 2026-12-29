@@ -94,6 +94,7 @@ struct ComposerView: View {
                             .foregroundStyle(Color.secondary)
                             .frame(width: 32, height: 32)
                             .background(Color(.tertiarySystemFill), in: Circle())
+                            .touchTarget(from: 32)
                     }
                     .accessibilityLabel("Attach files")
 
@@ -193,6 +194,7 @@ struct ComposerView: View {
                     .font(.symbolButton)
                     .symbolRenderingMode(.hierarchical)
                     .frame(width: 32, height: 32)
+                    .touchTarget(from: 32)
             }
             .accessibilityLabel(stopping ? "Stop" : busy ? "Queue message" : "Send")
         } else {
@@ -205,6 +207,7 @@ struct ComposerView: View {
                     .frame(width: 32, height: 32)
                     // Filled like the web's `.mic-btn`.
                     .background(Color(.tertiarySystemFill), in: Circle())
+                    .touchTarget(from: 32)
             }
             .accessibilityLabel("Voice input")
         }

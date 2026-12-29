@@ -46,12 +46,12 @@ struct MainTabs: View {
             .overlay(alignment: .topTrailing) {
                 if hasDot(item) {
                     Circle()
-                        .fill(Color.orange)
+                        .fill(Color.brand)
                         .frame(width: 6, height: 6)
                         .offset(x: -6, y: 5)
                 }
             }
-            .contentShape(Capsule())
+            .touchTarget(from: 28, .vertical)
     }
 
     private func hasDot(_ item: MainTab) -> Bool {

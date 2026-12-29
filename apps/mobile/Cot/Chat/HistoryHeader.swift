@@ -34,7 +34,7 @@ struct HistoryHeader: View {
         }
         .padding(.horizontal, Space.page)
         .padding(.vertical, Space.sm)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: armed)
+        .animation(Motion.moving(.spring(response: 0.3, dampingFraction: 0.7)), value: armed)
         .sensoryFeedback(.impact(weight: .light), trigger: armed) { _, new in new }
     }
 
@@ -59,7 +59,7 @@ struct HistoryHeader: View {
         Button(action: open) {
             Image(systemName: "magnifyingglass")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(armed ? Color.white : Color.primary)
+                .foregroundStyle(armed ? Color.onAccent : Color.primary)
                 .frame(width: 36, height: 36)
                 .background {
                     Circle()
@@ -70,13 +70,14 @@ struct HistoryHeader: View {
                     Circle()
                         .trim(from: 0, to: armed ? 1 : pull)
                         .stroke(
-                            Color.accentColor,
+                            Color.brand,
                             style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
                         .opacity(pull > 0 ? 1 : 0)
                 }
                 .scaleEffect(armed ? 1.12 : 1 + 0.06 * pull)
+                .touchTarget(from: 36)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Search chats")
@@ -101,7 +102,7 @@ struct HistoryHeader: View {
                     .matchedGeometryEffect(id: "search", in: morph)
             }
             round("xmark", label: "Cancel search", action: cancel)
-                .transition(.scale.combined(with: .opacity))
+                .transition(Motion.enter(.scale))
         }
         .task { focused = true }
     }
@@ -114,18 +115,19 @@ struct HistoryHeader: View {
                 .font(.subheadline.weight(.semibold))
                 .frame(width: 36, height: 36)
                 .background(Color(.secondarySystemBackground), in: Circle())
+                .touchTarget(from: 36)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
     }
 
     private func open() {
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) { searching = true }
+        withAnimation(Motion.moving(.spring(response: 0.4, dampingFraction: 0.82))) { searching = true }
     }
 
     private func cancel() {
         query = ""
         focused = false
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) { searching = false }
+        withAnimation(Motion.moving(.spring(response: 0.4, dampingFraction: 0.82))) { searching = false }
     }
 }

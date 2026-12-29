@@ -50,7 +50,8 @@ struct ArtifactCardView: View {
                 }
                 Button { showsViewer = true } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .frame(width: 36, height: 36)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Open full screen")
                 ArtifactShareButton(artifact: current)
@@ -58,7 +59,7 @@ struct ArtifactCardView: View {
             .foregroundStyle(.primary)
             .padding(.leading, Space.md)
             .padding(.trailing, Space.xs)
-            .frame(minHeight: 40)
+            .frame(minHeight: 44)
             Divider()
             ArtifactBody(artifact: current)
                 .frame(height: 360)
@@ -101,7 +102,8 @@ private struct ArtifactShareButton: View {
     var body: some View {
         ShareLink(item: ArtifactFile(artifact: artifact), preview: SharePreview(artifact.title)) {
             Image(systemName: "square.and.arrow.down")
-                .frame(width: 36, height: 36)
+                .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
         }
         .accessibilityLabel("Download")
     }

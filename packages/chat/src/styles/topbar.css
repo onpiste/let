@@ -15,7 +15,7 @@
   place-items: center;
   font-weight: 700;
   font-family: "Fraunces", Georgia, serif;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: var(--accent-text);
 }
 
@@ -80,7 +80,7 @@
 .segmented button.on {
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Chat / Feed in the middle of the bar, whatever is beside it

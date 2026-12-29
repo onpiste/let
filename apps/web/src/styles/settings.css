@@ -102,7 +102,7 @@
 .primary-btn {
   padding: var(--space-sm) var(--space-lg);
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: var(--accent-text);
   font-weight: 500;
   font-size: 14px;
@@ -110,7 +110,7 @@
 /* The one irreversible action: deleting the account. */
 .primary-btn.danger-btn {
   background: var(--danger);
-  color: #fff;
+  color: var(--danger-text);
 }
 .primary-btn:disabled {
   opacity: 0.6;

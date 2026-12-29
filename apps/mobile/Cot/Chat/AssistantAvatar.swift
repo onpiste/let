@@ -39,7 +39,7 @@ struct AssistantAvatar: View {
     /// Breathes while the assistant works; still with Reduce Motion.
     @ViewBuilder private var ring: some View {
         let circle = Circle()
-            .fill(Color.accentColor.opacity(0.45))
+            .fill(Color.brand.opacity(0.45))
             .frame(width: size + 6, height: size + 6)
         if reduceMotion {
             circle

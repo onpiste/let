@@ -25,7 +25,7 @@ struct AccountSection: View {
             exportButton("Export all chats", .chats)
             exportButton("Download my data", .account)
             if let exportError {
-                Text(exportError).foregroundStyle(.red)
+                Text(exportError).foregroundStyle(Color.danger)
             }
             Button("Delete account…", role: .destructive) { confirming = true }
                 .disabled(model.busy)

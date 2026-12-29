@@ -11,7 +11,7 @@ struct TelegramSection: View {
             if let status = model.telegram, status.configured {
                 LabeledContent("Bot", value: "@\(status.botUsername ?? "")")
                 if status.linked == true {
-                    Text("Linked").foregroundStyle(.green)
+                    Text("Linked").foregroundStyle(Color.ok)
                 } else if let claim = status.claimUrl.flatMap(URL.init(string:)) {
                     Button("Open @\(status.botUsername ?? "") and press Start") { openURL(claim) }
                     Button("New link") { Task { await model.newTelegramClaimLink() } }

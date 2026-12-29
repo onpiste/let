@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: rgb(0 0 0 / 0.3);
+  background: var(--scrim);
   animation: fade-in 0.26s var(--ease-drawer);
 }
 .history-backdrop.closing {
@@ -61,7 +61,7 @@
 /* The archive toggle while the archived chats are shown. */
 .history-head .icon-btn.on {
   background: var(--user-bubble);
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 .history-search-row {
   display: flex;
@@ -87,7 +87,7 @@
   font: inherit;
 }
 .history-search:focus {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-strong);
   outline-offset: -1px;
 }
 .history ul {
@@ -197,7 +197,7 @@
 
 /* A chat whose reply is still running in the background. */
 .history-item .running {
-  color: var(--accent);
+  color: var(--accent-strong);
   font-weight: 600;
 }
 

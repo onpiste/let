@@ -9,17 +9,17 @@
   --card-foreground: #1f1d1a;
   --popover: #ffffff;
   --popover-foreground: #1f1d1a;
-  --primary: #d9774b;
+  --primary: #a84c24;
   --primary-foreground: #ffffff;
   --secondary: #ece7dd;
   --secondary-foreground: #1f1d1a;
   --muted: #f1ede5;
-  --muted-foreground: #7a756c;
+  --muted-foreground: #6b665e;
   --accent: #ece7dd;
   --accent-foreground: #1f1d1a;
   --border: #e7e2d8;
   --input: #e7e2d8;
-  --ring: #d9774b;
+  --ring: #a84c24;
   --radius: 0.75rem;
 }
 

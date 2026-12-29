@@ -24,7 +24,7 @@ struct ResearchView: View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             HStack(spacing: Space.sm) {
                 Circle()
-                    .fill(job.problem == nil ? Color.accentColor : .orange)
+                    .fill(job.problem == nil ? Color.brand : Color.warn)
                     .frame(width: 8, height: 8)
                 Text("Researching")
                     .font(.footnote.weight(.medium))
@@ -39,7 +39,7 @@ struct ResearchView: View {
             }
             if let problem = job.problem {
                 note("Can't reach the run right now, retrying: \(problem)")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.warn)
             } else if let progress = job.progress {
                 note(progress).foregroundStyle(.secondary)
             }

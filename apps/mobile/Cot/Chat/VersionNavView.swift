@@ -12,7 +12,7 @@ struct VersionNavView: View {
             Button {
                 onStep(-1)
             } label: {
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.left").frame(width: 16).touchTarget(from: 16)
             }
             .disabled(version.index == 0)
             .accessibilityLabel("Previous version")
@@ -22,7 +22,7 @@ struct VersionNavView: View {
             Button {
                 onStep(1)
             } label: {
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.right").frame(width: 16).touchTarget(from: 16)
             }
             .disabled(version.index == version.count - 1)
             .accessibilityLabel("Next version")

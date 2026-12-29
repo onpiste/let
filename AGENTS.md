@@ -57,6 +57,7 @@ packages/
   tsconfig/   @cot/tsconfig Strict TypeScript presets (base / react / worker / extension)
 docs/
   architecture.md          Layers, boundaries, how to add a client (extension, iOS, …)
+  design.md                Colour roles, contrast, touch targets, reduced motion
   spacing.md               Spacing scale and icon rules for web and iOS
   adr/                     Architecture decision records
 ```
@@ -68,25 +69,25 @@ one.
 
 Run from the repository root.
 
-| Command                      | What it does                                                 |
-| ---------------------------- | ------------------------------------------------------------ |
-| `bun install`                | Install every workspace (also installs the git hooks)        |
-| `bun run dev`                | Web app + Worker in workerd at http://localhost:5173         |
-| `bun run check`              | Format, lint, typecheck and dead-code check (what CI runs)   |
-| `bun run format`             | Format everything with oxfmt                                 |
-| `bun run lint`               | oxlint (type-aware) and the spacing check; any warning fails |
-| `bun run lint:design`        | Report design drift between web and iOS (never fails)        |
-| `bun run lint:fix`           | Apply safe lint fixes                                        |
-| `bun run typecheck`          | `tsc` in every workspace                                     |
-| `bun run knip`               | Find unused files, exports and dependencies                  |
-| `bun run test`               | Vitest unit tests (`@cot/shared` pure logic)                 |
-| `bun run build`              | Production build of client + Worker                          |
-| `bun run types`              | Regenerate `apps/server/env.d.ts` from `wrangler.jsonc`      |
-| `bun run logs`               | Read the unified logs (see "Logs and debugging")             |
-| `bun run smoke`              | Smoke-test the deployment's public routes                    |
-| `bun run errors`             | Production errors grouped into problems                      |
-| `bun run deploy`             | Build and deploy to Cloudflare                               |
-| `bun run --filter <pkg> <s>` | Run a script in one workspace, e.g. `--filter @cot/server`   |
+| Command                      | What it does                                                      |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `bun install`                | Install every workspace (also installs the git hooks)             |
+| `bun run dev`                | Web app + Worker in workerd at http://localhost:5173              |
+| `bun run check`              | Format, lint, typecheck and dead-code check (what CI runs)        |
+| `bun run format`             | Format everything with oxfmt                                      |
+| `bun run lint`               | oxlint (type-aware), spacing and design checks; any warning fails |
+| `bun run lint:design`        | List all design drift between web and iOS (never fails)           |
+| `bun run lint:fix`           | Apply safe lint fixes                                             |
+| `bun run typecheck`          | `tsc` in every workspace                                          |
+| `bun run knip`               | Find unused files, exports and dependencies                       |
+| `bun run test`               | Vitest unit tests (`@cot/shared` pure logic)                      |
+| `bun run build`              | Production build of client + Worker                               |
+| `bun run types`              | Regenerate `apps/server/env.d.ts` from `wrangler.jsonc`           |
+| `bun run logs`               | Read the unified logs (see "Logs and debugging")                  |
+| `bun run smoke`              | Smoke-test the deployment's public routes                         |
+| `bun run errors`             | Production errors grouped into problems                           |
+| `bun run deploy`             | Build and deploy to Cloudflare                                    |
+| `bun run --filter <pkg> <s>` | Run a script in one workspace, e.g. `--filter @cot/server`        |
 
 Tests use Vitest and run as part of `bun run check`. Only `@cot/shared` has
 them so far (pure logic, e.g. `approval.test.ts`); add
@@ -146,6 +147,11 @@ gap, padding and margin is a step of the shared scale (`--space-*` in CSS,
 `Space` in Swift), chosen by its role there and never by eye, and icons are
 SF Symbols on iOS and `icons.tsx` on the web, never emoji. `bun run lint`
 checks the spacing, Swift included.
+
+Colours, contrast, touch targets and reduced motion follow
+[docs/design.md](docs/design.md), also checked by `bun run lint`: use the colour
+roles (`--accent-strong` / `Color.accentColor` for anything read), never a
+literal or a system red or green.
 
 ## Architecture rules
 

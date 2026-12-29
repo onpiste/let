@@ -73,7 +73,7 @@ struct FeedCard: View {
             Button(action: onLike) {
                 icon("More like this", item.liked ? "hand.thumbsup.fill" : "hand.thumbsup")
             }
-            .foregroundStyle(item.liked ? Color.orange : .secondary)
+            .foregroundStyle(item.liked ? Color.accentColor : .secondary)
             .accessibilityAddTraits(item.liked ? .isSelected : [])
             Button(action: onHide) {
                 icon("Not interested", "xmark")

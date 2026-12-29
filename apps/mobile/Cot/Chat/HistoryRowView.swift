@@ -34,7 +34,7 @@ struct HistoryRowView: View {
                     HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                         if unread {
                             Circle()
-                                .fill(Color.accentColor)
+                                .fill(Color.brand)
                                 .frame(width: 8, height: 8)
                                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
                                 .accessibilityLabel("Unread")
@@ -89,12 +89,12 @@ struct HistoryRowView: View {
                 Button(chat.archived ? "Unarchive" : "Archive", systemImage: "archivebox") {
                     onAction(.archive)
                 }
-                .tint(.indigo)
+                .tint(.indigo) // design-ok: a system swipe action, its label drawn white
             }
         }
         .swipeActions(edge: .leading) {
             if !chat.main, !chat.archived {
-                pinButton.tint(.orange)
+                pinButton.tint(.orange) // design-ok: as above
             }
         }
         .contextMenu {

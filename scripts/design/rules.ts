@@ -1,7 +1,7 @@
 /**
- * What `bun run lint:design` looks for. The scales are a draft: they are the
- * values most screens already use, and are up for review before they become
- * tokens (`--radius-*`, `Radius.*`) and part of `bun run lint`.
+ * What the design check looks for in one file at a time (docs/design.md).
+ * The radius, type, button and motion scales are a draft: they become tokens
+ * (`--radius-*`, `Radius.*`) before index.ts enforces them.
  */
 interface Finding {
   index: number;
@@ -29,6 +29,11 @@ const matches =
     [...source.matchAll(pattern)]
       .filter((m) => bad(m))
       .map((m) => ({ index: m.index, text: m[0].trim() }));
+
+const all =
+  (...finds: Find[]): Find =>
+  (source) =>
+    finds.flatMap((find) => find(source));
 
 /** Every px or rem length in a CSS value, in px. */
 const lengths = (value: string) =>
@@ -69,6 +74,11 @@ const swiftTarget: Find = (source) => {
       if (side < 20 || side >= MIN_TARGET) return false;
       const at = source.slice(0, index).split("\n").length - 1;
       let depth = indent(lines[at] ?? "");
+      // Grown by a later modifier of the same view.
+      const end = lines.findIndex((l, i) => i > at && indent(l) < depth);
+      if (lines.slice(at, end).some((l) => l.includes(".touchTarget("))) {
+        return false;
+      }
       // Up past the view being framed, to the block that holds it.
       for (let i = at - 1, level = 0; i >= 0 && level < 2; i--) {
         const line = lines[i] ?? "";
@@ -107,8 +117,13 @@ export const RULES: Rule[] = [
   {
     name: "colour",
     hint: "literal or system colour instead of a colour role",
-    css: matches(
-      /(?<=[\s{;])(?!mask)[a-z-]+:[^;}]*(?:#[\da-f]{3,8}\b|\brgba?\()[^;}]*/gi
+    css: all(
+      matches(
+        /(?<=[\s{;])(?!mask)[a-z-]+:[^;}]*(?:#[\da-f]{3,8}\b|\brgba?\()[^;}]*/gi
+      ),
+      // The brand orange doesn't read as text or under it.
+      matches(/(?<=[\s{;])color: var\(--accent\)/g),
+      matches(/background: var\(--accent\);\s*color: var\(--accent-text\)/g)
     ),
     swift: matches(
       /\b(?:UI)?Color\(red:|(?:\bColor|(?<=[(:] ?))\.(?:red|green|orange|yellow|blue|indigo|gray)\b/g
@@ -131,13 +146,13 @@ export const RULES: Rule[] = [
   },
   {
     name: "reduce-motion",
-    hint: "moves or scales without reading accessibilityReduceMotion (first use in the file)",
+    hint: "moves or scales whatever Reduce Motion says; wrap it in Motion.moving or Motion.enter",
     swift: (source) =>
       source.includes("accessibilityReduceMotion")
         ? []
         : matches(
-            /\.spring\(|\.snappy\b|\.move\(edge|\.scale(?:\.combined|\))/g
-          )(source).slice(0, 1)
+            /(?<!Motion\.(?:moving|enter)\()\.(?:spring\(|snappy\b|bouncy\b|move\(edge|scale(?:\.combined|\)))/g
+          )(source)
   },
   {
     name: "touch-target",

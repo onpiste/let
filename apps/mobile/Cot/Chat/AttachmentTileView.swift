@@ -39,6 +39,7 @@ struct AttachmentTileView: View {
                             .frame(width: 22, height: 22)
                             .background(Color.primary, in: Circle())
                             .overlay(Circle().strokeBorder(Color(.systemBackground), lineWidth: 2))
+                            .touchTarget(from: 22)
                     }
                     .buttonStyle(.plain)
                     .offset(x: 6, y: -6)
@@ -68,7 +69,7 @@ struct AttachmentTileView: View {
         HStack(spacing: Space.md) {
             Image(systemName: "doc")
                 .font(.symbol)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.onAccent)
                 .frame(width: 36, height: 36)
                 .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: Space.xxs) {
