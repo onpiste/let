@@ -15,7 +15,7 @@ struct CodeBlockView: View {
             HStack(spacing: Space.sm) {
                 Text(language?.isEmpty == false ? language ?? "" : "code")
                     .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                 Spacer()
                 Button(action: copy) {
                     Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
@@ -25,7 +25,7 @@ struct CodeBlockView: View {
                         .touchTarget(from: 28)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
                 .accessibilityLabel(copied ? "Copied" : "Copy code")
             }
             .padding(.leading, Space.md)

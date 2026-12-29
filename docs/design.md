@@ -12,7 +12,7 @@ Pick a colour by what it means, never by its value.
 
 | Role                                    | CSS (`tokens.css`)           | Swift (`Palette.swift`)       |
 | --------------------------------------- | ---------------------------- | ----------------------------- |
-| Text, quieter text                      | `--text`, `--muted`          | `.primary`, `.secondary`      |
+| Text, quieter text                      | `--text`, `--muted`          | `.primary`, `Color.muted`     |
 | Page, card                              | `--bg`, `--surface`          | `Color(.systemBackground)`, … |
 | The brand orange, for marks and borders | `--accent`                   | `Color.brand`                 |
 | Links, active icons, fills under text   | `--accent-strong`            | `Color.accentColor`           |
@@ -24,6 +24,8 @@ Pick a colour by what it means, never by its value.
 - A role has a light and a dark value, the same on both clients. Change it in
   `tokens.css`, `Palette.swift` (or the AccentColor asset) and the extension's
   `cot-theme.css` together.
+- iOS's own `.secondary` and `.tertiary` are too faint to read in light mode,
+  section headers and footers included; use `Color.muted`.
 - `--accent` is too light to read: no text in it, and none on it.
 - Colour is never the only sign: a status dot or a red line comes with words
   or an accessibility label.
@@ -41,8 +43,8 @@ smaller; what can be hit grows around it, without moving anything:
 - **Web**: an `::after` in the `(pointer: coarse)` block of `interaction.css`.
 - **iOS**: `.touchTarget(from: <drawn size>)`, last on the button's label.
 
-Neighbours need room for it, so give small icon buttons a 24 gap on iOS.
-Where there is none (the web's top bar) the targets meet halfway.
+Neighbours need room for it, so small icon buttons get a 24 gap on iOS, and 12
+on the web when the pointer is a finger.
 
 ## Corners
 

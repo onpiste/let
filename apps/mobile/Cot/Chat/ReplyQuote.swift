@@ -71,11 +71,11 @@ struct QuotedMessageView: View {
                 systemImage: "arrowshape.turn.up.left.fill"
             )
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
             Button(action: onTap) {
                 Text(quote.text)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
                     .padding(.horizontal, Space.lg)
@@ -110,14 +110,14 @@ struct ReplyPreview: View {
                     .foregroundStyle(Color.accentColor)
                 Text(quote.text)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .lineLimit(2)
             }
             Spacer(minLength: 0)
             Button(action: onCancel) {
                 Image(systemName: "xmark")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .frame(width: 28, height: 28)
                     .touchTarget(from: 28)
             }

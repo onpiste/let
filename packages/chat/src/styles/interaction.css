@@ -82,11 +82,23 @@
   .segmented button {
     position: relative;
   }
-  /* The top bar's icons are 4px apart, so sideways they only meet. */
+  /* An icon is 32 or 34 wide: 12 apart, neighbours' 44px targets meet
+     without overlapping. */
   .icon-btn::after {
     content: "";
     position: absolute;
-    inset: -5px -2px;
+    inset: -5px -6px;
+  }
+  .topbar-group,
+  .history-head,
+  .history-search-row,
+  .find-bar,
+  .artifact-head {
+    gap: var(--space-md);
+  }
+  /* The card clips what sticks out of it. */
+  .artifact-head {
+    min-height: 44px;
   }
   .attach-btn::after,
   .send-btn::after,
@@ -122,6 +134,18 @@
     content: "";
     position: absolute;
     inset: -12px 0;
+  }
+}
+
+/* Three icons a side still fit beside Chat / Feed on a 360px phone. */
+@media (pointer: coarse) and (max-width: 400px) {
+  .main-tabs button {
+    padding: var(--space-xs) var(--space-sm);
+  }
+}
+@media (pointer: coarse) and (max-width: 374px) {
+  .topbar {
+    padding-inline: var(--space-sm);
   }
 }
 

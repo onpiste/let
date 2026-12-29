@@ -27,7 +27,7 @@ struct HistoryRowView: View {
             HStack(spacing: Space.md) {
                 if let picked {
                     Image(systemName: picked ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(picked ? Color.accentColor : .secondary)
+                        .foregroundStyle(picked ? Color.accentColor : Color.muted)
                 }
                 // Title and time on one line, the title giving way.
                 VStack(alignment: .leading, spacing: Space.xxs) {
@@ -43,13 +43,13 @@ struct HistoryRowView: View {
                         if chat.tasks {
                             Image(systemName: "calendar")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.muted)
                                 .accessibilityLabel("Scheduled tasks")
                         }
                         if chat.main {
                             Image(systemName: "house")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.muted)
                                 .accessibilityHidden(true)
                         }
                         Text(chat.title)
@@ -61,13 +61,13 @@ struct HistoryRowView: View {
                             if chat.running {
                                 Text("Answering…").fontWeight(.semibold).foregroundStyle(.tint)
                             } else {
-                                Text(time).foregroundStyle(.secondary).monospacedDigit()
+                                Text(time).foregroundStyle(Color.muted).monospacedDigit()
                             }
                         }
                         .font(.caption)
                     }
                     if let snippet = chat.snippet, !snippet.isEmpty {
-                        Text(snippet).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                        Text(snippet).font(.footnote).foregroundStyle(Color.muted).lineLimit(2)
                     }
                 }
             }

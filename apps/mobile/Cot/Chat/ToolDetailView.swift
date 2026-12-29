@@ -47,7 +47,7 @@ struct ToolDetailView: View {
             let stderr = call.output?["stderr"]?.string ?? ""
             if stdout.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                stderr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                block(Text("(no output)").foregroundStyle(.secondary))
+                block(Text("(no output)").foregroundStyle(Color.muted))
             } else {
                 block(Text(verbatim: stdout) + Text(verbatim: stderr).foregroundStyle(Color.danger))
             }
@@ -59,20 +59,20 @@ struct ToolDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         if call.isRunning {
-            Text("Running…").foregroundStyle(.secondary)
+            Text("Running…").foregroundStyle(Color.muted)
         }
     }
 
     private func location(_ path: String) -> some View {
         Text(verbatim: path)
             .font(.caption.monospaced())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
     }
 
     @ViewBuilder private func textBlock(_ body: String, label: String? = nil) -> some View {
         if !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             if let label {
-                Text(label).foregroundStyle(.secondary)
+                Text(label).foregroundStyle(Color.muted)
             }
             block(Text(verbatim: body))
         }

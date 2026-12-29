@@ -63,7 +63,7 @@ struct EmptyStateView: View {
                     topic ? "A separate chat for one thing. What are we working on?"
                         : "I'm \(name), your personal assistant. What's on your mind?"
                 )
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .modifier(FocusIn(shown: shown, still: reduceMotion))
                     .animation(entrance(0.7, delay: 0.38), value: shown)
             }
@@ -75,7 +75,7 @@ struct EmptyStateView: View {
                     Button(action: item.action) {
                         HStack(spacing: Space.md) {
                             Image(systemName: item.icon)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.muted)
                                 .frame(width: 22)
                             Text(item.text)
                                 .lineLimit(item.oneLine ? 1 : nil)

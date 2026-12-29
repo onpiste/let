@@ -12,8 +12,8 @@ struct EmailDraftView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            (Text("To ").foregroundStyle(.secondary) + Text(verbatim: text("to")))
-            (Text("Subject ").foregroundStyle(.secondary) + Text(verbatim: text("subject")))
+            (Text("To ").foregroundStyle(Color.muted) + Text(verbatim: text("to")))
+            (Text("Subject ").foregroundStyle(Color.muted) + Text(verbatim: text("subject")))
             // Model output, shown as plain text.
             Text(verbatim: text("body"))
                 .padding(.top, Space.sm)

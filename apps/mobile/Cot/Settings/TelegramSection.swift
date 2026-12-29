@@ -9,7 +9,7 @@ struct TelegramSection: View {
     var body: some View {
         Section {
             if let status = model.telegram, status.configured {
-                LabeledContent("Bot", value: "@\(status.botUsername ?? "")")
+                LabeledContent("Bot") { Text("@\(status.botUsername ?? "")").foregroundStyle(Color.muted) }
                 if status.linked == true {
                     Text("Linked").foregroundStyle(Color.ok)
                 } else if let claim = status.claimUrl.flatMap(URL.init(string:)) {
@@ -18,7 +18,7 @@ struct TelegramSection: View {
                 }
                 if status.webhookSet == false {
                     Text("No webhook yet: connect the bot from the deployed Worker.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.muted)
                 }
                 Button("Disconnect", role: .destructive) {
                     Task { await model.disconnectTelegram() }
@@ -36,11 +36,12 @@ struct TelegramSection: View {
                 .disabled(token.isEmpty || model.busy)
             }
         } header: {
-            Text("Telegram")
+            Text("Telegram").foregroundStyle(Color.muted)
         } footer: {
             Text(
                 "Talk to your assistant from Telegram with your own bot. The Telegram account that presses Start becomes its owner."
             )
+            .foregroundStyle(Color.muted)
         }
     }
 }

@@ -104,7 +104,7 @@ struct QuietButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
                 .opacity(isEnabled && !configuration.isPressed ? 1 : 0.6)
                 .touchTarget(from: 20, .vertical)
         }

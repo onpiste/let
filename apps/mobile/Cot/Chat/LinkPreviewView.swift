@@ -83,7 +83,7 @@ private struct LinkPreviewCard: View {
                             .lineLimit(1)
                     }
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     Text(preview.title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
@@ -91,7 +91,7 @@ private struct LinkPreviewCard: View {
                     if let description = preview.description {
                         Text(description)
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.muted)
                             .lineLimit(2)
                     }
                 }

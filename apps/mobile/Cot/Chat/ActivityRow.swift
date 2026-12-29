@@ -41,15 +41,15 @@ struct ActivityRow: View {
                 HStack(spacing: Space.sm) {
                     VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(entry.title).font(.body.weight(.medium))
-                        Text(summary).font(.subheadline).foregroundStyle(.secondary)
-                        Text(meta).font(.caption).foregroundStyle(.tertiary)
+                        Text(summary).font(.subheadline).foregroundStyle(Color.muted)
+                        Text(meta).font(.caption).foregroundStyle(Color.muted)
                     }
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     Image(systemName: open ? "chevron.down" : "chevron.right")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
                 .padding(.vertical, Space.md)
                 .contentShape(Rectangle())

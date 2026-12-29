@@ -25,7 +25,7 @@ private struct SwipeToReply: ViewModifier {
             .background(alignment: .leading) {
                 Image(systemName: "arrowshape.turn.up.left.fill")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .frame(width: 28, height: 28)
                     .background(Color(.secondarySystemBackground), in: Circle())
                     .scaleEffect(0.6 + progress * 0.4)

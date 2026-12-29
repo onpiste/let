@@ -39,7 +39,7 @@ struct EmailView: View {
         Text(email.subject.isEmpty ? "(no subject)" : email.subject)
             .font(.title3.weight(.semibold))
         Text("\(email.senderText) · \(email.receivedText)")
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Color.muted)
         if !email.trusted {
             Text("Not from you or a trusted sender. Be careful with links and requests in it.")
                 .font(.footnote).foregroundStyle(Color.danger)
@@ -66,7 +66,7 @@ struct EmailView: View {
         .disabled(busy)
         if let attachments = email.attachments, !attachments.isEmpty {
             Text("Attachments (not kept): \(attachments.joined(separator: ", "))")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color.muted)
         }
         // Plain text from the server; Text never renders HTML or links in it.
         Text(verbatim: email.body ?? "")

@@ -22,7 +22,7 @@ struct AssistantSection: View {
             // Mirrors the Persona field in assistant-settings.tsx.
             VStack(alignment: .leading, spacing: Space.sm) {
                 HStack(spacing: Space.sm) {
-                    Text("Persona").font(.footnote).foregroundStyle(.secondary)
+                    Text("Persona").font(.footnote).foregroundStyle(Color.muted)
                     Spacer()
                     if persona.trimmingCharacters(in: .whitespacesAndNewlines) != Persona.defaultText {
                         Button("Reset to default") { persona = Persona.defaultText }
@@ -39,15 +39,16 @@ struct AssistantSection: View {
                     }
             }
             VStack(alignment: .leading, spacing: Space.sm) {
-                Text("Instructions").font(.footnote).foregroundStyle(.secondary)
+                Text("Instructions").font(.footnote).foregroundStyle(Color.muted)
                 TextEditor(text: $instructions).frame(minHeight: 90)
             }
         } header: {
-            Text("Assistant")
+            Text("Assistant").foregroundStyle(Color.muted)
         } footer: {
             Text(
                 "Its name, avatar, reply style and approvals are behind its avatar at the top of the chat. Persona: how the system prompt starts; {name} stands for the assistant's name, and tool and memory guidance always follows."
             )
+            .foregroundStyle(Color.muted)
         }
         Section {
             Picker("Provider", selection: $provider) {
@@ -88,12 +89,13 @@ struct AssistantSection: View {
             Button("Save") { Task { await save() } }
                 .disabled(model.busy)
         } header: {
-            Text("Model")
+            Text("Model").foregroundStyle(Color.muted)
         } footer: {
             // Mirrors the API keys note in assistant-settings.tsx.
             Text(
                 "Keys are stored in your assistant only. A Google key is also used for web search and Deep Research, without the daily limits of the shared access."
             )
+            .foregroundStyle(Color.muted)
         }
         .onAppear(perform: load)
     }

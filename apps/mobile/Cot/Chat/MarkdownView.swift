@@ -30,7 +30,7 @@ struct MarkdownView: View {
             list(items) { "\($0 + 1)." }
         case let .quote(text):
             Text(inline(text))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
                 .padding(.leading, Space.md)
                 .overlay(alignment: .leading) {
                     Rectangle().fill(Color(.separator)).frame(width: 3)
@@ -72,7 +72,7 @@ struct MarkdownView: View {
         VStack(alignment: .leading, spacing: Space.xs) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-                    Text(marker(index)).foregroundStyle(.secondary)
+                    Text(marker(index)).foregroundStyle(Color.muted)
                     Text(inline(item))
                 }
             }

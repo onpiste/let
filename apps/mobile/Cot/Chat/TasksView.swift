@@ -19,13 +19,13 @@ struct TasksView: View {
                     Text(error).font(.footnote).foregroundStyle(Color.danger)
                 }
                 if tasks?.isEmpty == true {
-                    Text("No tasks yet.").foregroundStyle(.secondary)
+                    Text("No tasks yet.").foregroundStyle(Color.muted)
                 }
                 ForEach(TaskDay.group(tasks ?? [])) { day in
                     Section {
                         ForEach(day.tasks) { row($0) }
                     } header: {
-                        Text(day.title).textCase(nil)
+                        Text(day.title).textCase(nil).foregroundStyle(Color.muted)
                     }
                 }
             }

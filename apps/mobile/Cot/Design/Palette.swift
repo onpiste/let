@@ -3,8 +3,8 @@ import UIKit
 
 /// The colour roles, the same names and values as `--*` in the web's
 /// `tokens.css`; `docs/design.md` says which one goes where and
-/// `bun run lint` compares the two files. Neutral text and surfaces stay
-/// the system's (`.secondary`, `Color(.systemBackground)`).
+/// `bun run lint` compares the two files. Plain text and surfaces stay the
+/// system's (`.primary`, `Color(.systemBackground)`).
 ///
 /// `Color.accentColor` (the asset, and every button's tint) is the web's
 /// `--accent-strong`: dark enough to read as text and under `onAccent`.
@@ -14,6 +14,9 @@ extension Color {
     static let brand = role(light: 0xD9774B, dark: 0xE08A5F)
     /// `--accent-text`: text and icons on a fill of `accentColor`.
     static let onAccent = role(light: 0xFFFFFF, dark: 0x1A1917)
+    /// `--muted`: quieter text and icons. The system's `.secondary` is too
+    /// faint to read in light mode (3.4:1 on white).
+    static let muted = role(light: 0x6B665E, dark: 0x9B958A)
     static let ok = role(light: 0x28734A, dark: 0x5CC08A)
     static let warn = role(light: 0x86590F, dark: 0xE5B25E)
     static let danger = role(light: 0xB03A2F, dark: 0xF07A6D)

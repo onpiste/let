@@ -79,7 +79,7 @@ struct AttachmentTileView: View {
                     .truncationMode(.middle)
                 Text(kindLine)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             }
         }
         .padding(.horizontal, Space.md)

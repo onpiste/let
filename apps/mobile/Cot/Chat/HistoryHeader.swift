@@ -86,7 +86,7 @@ struct HistoryHeader: View {
     private var field: some View {
         HStack(spacing: Space.md) {
             HStack(spacing: Space.sm) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Color.muted)
                 TextField("Search chats", text: $query)
                     .focused($focused)
                     .submitLabel(.search)

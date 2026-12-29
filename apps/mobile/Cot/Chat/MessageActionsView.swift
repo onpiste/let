@@ -75,7 +75,7 @@ struct MessageActions: View {
             .accessibilityLabel("Share")
         }
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color.muted)
         .buttonStyle(.plain)
     }
 

@@ -35,11 +35,11 @@ struct AssistantHeader: View {
                 Text(store.statusText)
             }
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
             if let browser = store.browser, browser.connected {
                 Label("Can use \(browser.name ?? "Chrome")", systemImage: "desktopcomputer")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             }
             if editing, let settings = store.settings {
                 IdentityForm(store: store, settings: settings) {
@@ -93,7 +93,7 @@ private struct IdentityForm: View {
                 }
                 .labelsHidden()
             }
-            Text(ReplyStyles.hint(style)).font(.footnote).foregroundStyle(.secondary)
+            Text(ReplyStyles.hint(style)).font(.footnote).foregroundStyle(Color.muted)
             if let error {
                 Text(error).font(.footnote).foregroundStyle(Color.danger)
             }
@@ -175,7 +175,7 @@ struct ApprovalModePicker: View {
             }
             Text(ApprovalModes.hint(mode.wrappedValue))
                 .font(.footnote)
-                .foregroundStyle(mode.wrappedValue == "yolo" ? Color.danger : .secondary)
+                .foregroundStyle(mode.wrappedValue == "yolo" ? Color.danger : Color.muted)
             if let error {
                 Text(error).font(.footnote).foregroundStyle(Color.danger)
             }

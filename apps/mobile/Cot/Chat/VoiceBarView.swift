@@ -41,11 +41,11 @@ struct VoiceBarView: View {
                     .animation(.linear(duration: 0.06), value: voice.levels)
                     Text(time)
                         .font(.footnote.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 } else {
                     ProgressView()
                     Text("Transcribing…")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
             }
             .frame(maxWidth: .infinity)

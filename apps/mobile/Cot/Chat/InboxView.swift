@@ -42,7 +42,7 @@ struct InboxView: View {
                 if emails?.isEmpty == true {
                     Text(archived ? "Nothing archived." :
                         "No mail yet. Your address is in Settings.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
                 ForEach(emails ?? []) { email in
                     NavigationLink(value: email.id) { EmailRow(email: email) }
@@ -117,15 +117,15 @@ private struct EmailRow: View {
             HStack(spacing: Space.sm) {
                 Text(email.senderText)
                     .font(.footnote)
-                    .foregroundStyle(email.read ? .secondary : .primary)
+                    .foregroundStyle(email.read ? Color.muted : .primary)
                     .lineLimit(1)
                 Spacer()
-                Text(email.receivedText).font(.caption).foregroundStyle(.secondary)
+                Text(email.receivedText).font(.caption).foregroundStyle(Color.muted)
             }
             Text(email.subject.isEmpty ? "(no subject)" : email.subject)
                 .fontWeight(email.read ? .regular : .semibold)
             if let summary = email.summary {
-                Text(summary).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                Text(summary).font(.footnote).foregroundStyle(Color.muted).lineLimit(2)
             }
             if let label = email.categoryLabel {
                 CategoryPill(label: label, action: email.category == "action")
@@ -145,7 +145,7 @@ struct CategoryPill: View {
             .font(.caption)
             .padding(.horizontal, Space.sm)
             .padding(.vertical, Space.xxs)
-            .foregroundStyle(action ? Color.accentColor : Color.secondary)
+            .foregroundStyle(action ? Color.accentColor : Color.muted)
             .background(
                 action ? Color.brand.opacity(0.15) : Color(.systemGray5),
                 in: Capsule()

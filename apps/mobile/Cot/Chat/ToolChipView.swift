@@ -109,20 +109,20 @@ struct ToolChipView: View {
                         .frame(width: 8, height: 8)
                     Text(call.title(labels))
                         .font(.footnote.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                         // The label never wraps; the detail truncates instead.
                         .lineLimit(1)
                         .fixedSize()
                     if !call.detail.isEmpty {
                         Text(call.detail)
                             .font(codeDetail.contains(call.name) ? .footnote.monospaced() : .footnote)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(Color.muted)
                             .lineLimit(1)
                     }
                     if expandable {
                         Image(systemName: shown ? "chevron.down" : "chevron.right")
                             .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.muted)
                     }
                 }
                 // A plain row, not a pill, as on the web (tool-chip.tsx).

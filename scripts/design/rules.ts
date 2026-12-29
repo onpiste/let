@@ -100,8 +100,14 @@ export const RULES: Rule[] = [
       matches(/(?<=[\s{;])color: var\(--accent\)/g),
       matches(/background: var\(--accent\);\s*color: var\(--accent-text\)/g)
     ),
-    swift: matches(
-      /\b(?:UI)?Color\(red:|(?:\bColor|(?<=[(:] ?))\.(?:red|green|orange|yellow|blue|indigo|gray)\b/g
+    swift: all(
+      matches(
+        /\b(?:UI)?Color\(red:|(?:\bColor|(?<=[(:] ?))\.(?:red|green|orange|yellow|blue|indigo|gray)\b/g
+      ),
+      // The system's quieter greys are too faint to read; Color.muted isn't.
+      matches(
+        /(?<!== |\.pill\()\.(?:secondary|tertiary|quaternary)\b|\.(?:secondary|tertiary)Label\b/g
+      )
     )
   },
   {

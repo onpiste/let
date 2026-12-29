@@ -44,7 +44,7 @@ struct FeedCard: View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             Text(item.byline)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
                 .lineLimit(1)
             Button(action: open) {
                 Text(item.title)
@@ -73,12 +73,12 @@ struct FeedCard: View {
             Button(action: onLike) {
                 icon("More like this", item.liked ? "hand.thumbsup.fill" : "hand.thumbsup")
             }
-            .foregroundStyle(item.liked ? Color.accentColor : .secondary)
+            .foregroundStyle(item.liked ? Color.accentColor : Color.muted)
             .accessibilityAddTraits(item.liked ? .isSelected : [])
             Button(action: onHide) {
                 icon("Not interested", "xmark")
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
         }
         .buttonStyle(.borderless)
         // The buttons' touch areas reach into the card's padding, so the
@@ -104,7 +104,7 @@ struct FeedTopic: View {
     var body: some View {
         Text(name)
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
             .lineLimit(1)
             .padding(.horizontal, Space.sm)
             .padding(.vertical, Space.xxs)
@@ -122,7 +122,7 @@ private struct FeedPicture: View {
             if let picture = phase.image {
                 picture.resizable().scaledToFill()
             } else {
-                Image(systemName: "newspaper").foregroundStyle(.secondary)
+                Image(systemName: "newspaper").foregroundStyle(Color.muted)
             }
         }
         .frame(width: 80, height: 80)

@@ -68,7 +68,7 @@ export function TopBar({
   ].join(", ");
   return (
     <header className="topbar">
-      <div className="flex items-center gap-1">
+      <div className="topbar-group">
         {icon(`History (${shortcutLabel("K")})`, <Clock />, onHistory)}
         {onMain && icon("Main chat", <Home />, onMain)}
         <button
@@ -85,7 +85,7 @@ export function TopBar({
         </button>
       </div>
       {onFeed && <MainTabs page="chat" unseen={feedUnseen} onSwitch={onFeed} />}
-      <div className="flex items-center gap-1">
+      <div className="topbar-group">
         {icon(`New chat (${shortcutLabel("O", true)})`, <Plus />, onNewChat)}
         {onSignOut && (
           <>

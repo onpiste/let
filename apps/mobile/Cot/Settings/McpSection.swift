@@ -15,15 +15,15 @@ struct McpSection: View {
                 .filter { $0.key != Self.appsServerId }
                 .sorted { $0.key < $1.key }
             if servers.isEmpty {
-                Text("No servers yet.").foregroundStyle(.secondary)
+                Text("No servers yet.").foregroundStyle(Color.muted)
             }
             ForEach(servers, id: \.key) { id, server in
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(server.name).font(.body.weight(.medium))
-                    Text(server.serverURL).font(.footnote).foregroundStyle(.secondary)
+                    Text(server.serverURL).font(.footnote).foregroundStyle(Color.muted)
                     Text(status(server, id: id))
                         .font(.footnote)
-                        .foregroundStyle(server.error == nil ? Color.secondary : Color.danger)
+                        .foregroundStyle(server.error == nil ? Color.muted : Color.danger)
                 }
                 .swipeActions {
                     Button("Remove", role: .destructive) { Task { await model.removeMcp(id) } }
@@ -52,11 +52,12 @@ struct McpSection: View {
             }
             .disabled(name.isEmpty || url.isEmpty || model.busy)
         } header: {
-            Text("Connectors (MCP servers)")
+            Text("Connectors (MCP servers)").foregroundStyle(Color.muted)
         } footer: {
             Text(
                 "Tools from connected servers are available to the Think assistant in every chat, including Telegram. Servers that need sign-in: authorize them once in the web app."
             )
+            .foregroundStyle(Color.muted)
         }
     }
 

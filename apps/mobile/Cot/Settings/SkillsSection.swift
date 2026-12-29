@@ -10,12 +10,12 @@ struct SkillsSection: View {
     var body: some View {
         Section {
             if model.skills.isEmpty {
-                Text("No skills yet.").foregroundStyle(.secondary)
+                Text("No skills yet.").foregroundStyle(Color.muted)
             }
             ForEach(model.skills) { skill in
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(skill.name).font(.body.weight(.medium))
-                    Text(skill.description).font(.footnote).foregroundStyle(.secondary)
+                    Text(skill.description).font(.footnote).foregroundStyle(Color.muted)
                 }
                 .contentShape(Rectangle())
                 .onTapGesture {
@@ -50,11 +50,12 @@ struct SkillsSection: View {
             }
             .disabled(name.isEmpty || description.isEmpty || instructions.isEmpty || model.busy)
         } header: {
-            Text("Skills")
+            Text("Skills").foregroundStyle(Color.muted)
         } footer: {
             Text(
                 "Reusable instructions. The assistant sees each name and description, and loads the full text only when a request fits. Tap a skill to edit it."
             )
+            .foregroundStyle(Color.muted)
         }
     }
 }

@@ -11,7 +11,7 @@ struct FindBarView: View {
 
     var body: some View {
         HStack(spacing: Space.md) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            Image(systemName: "magnifyingglass").foregroundStyle(Color.muted)
             TextField("Find in chat", text: $find.query)
                 .focused($focused)
                 .submitLabel(.search)
@@ -21,7 +21,7 @@ struct FindBarView: View {
                 Text("\(position)/\(count)")
                     .font(.caption)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             }
             // Wide enough apart for 44pt targets that hardly overlap.
             HStack(spacing: Space.xl) {

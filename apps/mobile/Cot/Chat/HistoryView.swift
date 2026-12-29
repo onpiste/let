@@ -131,7 +131,7 @@ struct HistoryView: View {
                     !needle.isEmpty ? "No matching chats."
                         : model.showingArchive ? "Nothing archived." : "No conversations yet."
                 )
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
             }
             if !needle.isEmpty || model.showingArchive {
                 // Search results stay in relevance order, without headers.
@@ -177,7 +177,7 @@ struct HistoryView: View {
                 } label: {
                     Label("Archived chats", systemImage: "archivebox")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
                 .listRowSeparator(.hidden)
             }
@@ -244,7 +244,7 @@ struct HistoryView: View {
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
     }
 
     /// The header while selecting (history-select-bar.tsx).

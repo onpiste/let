@@ -49,7 +49,7 @@ struct AskUserCardView: View {
             if !answer.isEmpty {
                 Text(verbatim: "↳ \(answer)")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             } else {
                 ForEach(question.options, id: \.label) { option in
                     optionButton(option)
@@ -80,7 +80,7 @@ struct AskUserCardView: View {
                 if let description = option.description {
                     Text(verbatim: description)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.muted)
                 }
             }
             .padding(.horizontal, Space.md)

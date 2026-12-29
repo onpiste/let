@@ -35,7 +35,7 @@ struct MainTabs: View {
     private func label(_ item: MainTab) -> some View {
         Text(item.label)
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(item == tab ? .primary : .secondary)
+            .foregroundStyle(item == tab ? .primary : Color.muted)
             .padding(.horizontal, Space.lg)
             .padding(.vertical, Space.xs)
             .background {

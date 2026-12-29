@@ -13,11 +13,12 @@ struct AppsSection: View {
                     AppRow(model: model, app: app)
                 }
             } header: {
-                Text("Apps")
+                Text("Apps").foregroundStyle(Color.muted)
             } footer: {
                 Text(
                     "Connect your accounts in one tap. The assistant can then read and act in them in every chat, including Telegram."
                 )
+                .foregroundStyle(Color.muted)
             }
         }
     }

@@ -35,7 +35,7 @@ struct TimeDivider: View {
     var body: some View {
         Text(text)
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
             .frame(maxWidth: .infinity)
     }
 }
@@ -46,7 +46,7 @@ struct TypingDots: View {
         HStack(spacing: Space.xs) {
             ForEach(0 ..< 3, id: \.self) { index in
                 Circle()
-                    .fill(.secondary)
+                    .fill(Color.muted)
                     .frame(width: 7, height: 7)
                     .phaseAnimator([0.3, 1.0]) { view, opacity in
                         view.opacity(opacity)
@@ -70,11 +70,11 @@ struct NoticeBanner: View {
         HStack(alignment: .top, spacing: Space.md) {
             Image(systemName: notice.kind.symbol)
                 .font(.subheadline)
-                .foregroundStyle(notice.kind == .warning ? Color.warn : .secondary)
+                .foregroundStyle(notice.kind == .warning ? Color.warn : Color.muted)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(notice.title).font(.subheadline.weight(.semibold))
-                Text(notice.text).font(.footnote).foregroundStyle(.secondary)
+                Text(notice.text).font(.footnote).foregroundStyle(Color.muted)
             }
             Spacer(minLength: 0)
         }
@@ -191,7 +191,7 @@ struct ReplyErrorView: View {
                 Image(systemName: "xmark").font(.footnote).touchTarget(from: 20)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
             .accessibilityLabel("Dismiss")
         }
         .padding(Space.md)

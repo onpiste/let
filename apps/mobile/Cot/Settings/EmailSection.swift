@@ -12,19 +12,19 @@ struct EmailSection: View {
         if let status = model.email, status.enabled {
             Section {
                 if let address = status.address {
-                    LabeledContent("Address", value: address)
+                    LabeledContent("Address") { Text(address).foregroundStyle(Color.muted) }
                 }
                 HStack(spacing: Space.sm) {
                     TextField("Address name", text: $alias)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    Text("@\(status.domain ?? "")").foregroundStyle(.secondary)
+                    Text("@\(status.domain ?? "")").foregroundStyle(Color.muted)
                     Button("Save") { Task { await model.setEmailAlias(alias) } }
                         .disabled(alias.isEmpty || alias == status.alias || model.busy)
                 }
                 Toggle("Accept mail from anyone", isOn: $acceptFromAnyone)
                 VStack(alignment: .leading, spacing: Space.sm) {
-                    Text("Trusted senders").font(.footnote).foregroundStyle(.secondary)
+                    Text("Trusted senders").font(.footnote).foregroundStyle(Color.muted)
                     TextEditor(text: $senders)
                         .frame(minHeight: 70)
                         .textInputAutocapitalization(.never)
@@ -41,11 +41,12 @@ struct EmailSection: View {
                 }
                 .disabled(model.busy)
             } header: {
-                Text("Email")
+                Text("Email").foregroundStyle(Color.muted)
             } footer: {
                 Text(acceptFromAnyone ?
                     "Strangers' mail is kept but marked as from an unknown sender." :
                     "Only you and your trusted senders can reach it; other mail bounces. One trusted address per line.")
+                    .foregroundStyle(Color.muted)
             }
             .onAppear { load(status) }
         }

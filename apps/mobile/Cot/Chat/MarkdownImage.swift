@@ -42,7 +42,7 @@ struct MarkdownImage: View {
         } else if failed {
             Label(alt.isEmpty ? "Image not available" : alt, systemImage: "photo")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
         } else {
             RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
                 .fill(Color(.secondarySystemBackground))

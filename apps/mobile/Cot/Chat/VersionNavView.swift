@@ -28,7 +28,7 @@ struct VersionNavView: View {
             .accessibilityLabel("Next version")
         }
         .font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color.muted)
         .buttonStyle(.plain)
     }
 }

@@ -93,7 +93,7 @@ struct ActivityView: View {
     @ViewBuilder private var links: some View {
         link("Scheduled tasks", icon: "calendar", to: .tasks) {
             if let tasks {
-                Text("\(tasks)").foregroundStyle(.secondary)
+                Text("\(tasks)").foregroundStyle(Color.muted)
             }
         }
         link("Inbox", icon: "envelope", to: .inbox) {
@@ -124,7 +124,7 @@ struct ActivityView: View {
                 HStack(spacing: Space.sm) {
                     Text("Show all activity")
                     Spacer(minLength: Space.sm)
-                    Text("\(entries.count)").foregroundStyle(.secondary)
+                    Text("\(entries.count)").foregroundStyle(Color.muted)
                 }
                 .padding(.vertical, Space.md)
                 .contentShape(Rectangle())
@@ -142,7 +142,7 @@ struct ActivityView: View {
             link(section.title, to: .settings(section)) {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             }
         }
     }
@@ -150,7 +150,7 @@ struct ActivityView: View {
     private func title(_ text: String) -> some View {
         Text(text)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
             .padding(.top, Space.md)
             .padding(.bottom, Space.xs)
             .accessibilityAddTraits(.isHeader)

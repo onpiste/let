@@ -35,7 +35,7 @@ struct ArtifactCardView: View {
             HStack(spacing: Space.xs) {
                 Text(current.kind.label)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .padding(.horizontal, Space.sm)
                     .padding(.vertical, Space.xxs)
                     .background(Color(.systemBackground), in: Capsule())

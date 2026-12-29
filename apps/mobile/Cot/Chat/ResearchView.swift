@@ -25,18 +25,18 @@ struct ResearchView: View {
                     .font(.footnote.weight(.medium))
                 Text("· \(job.topic)")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                     .lineLimit(1)
                 Spacer(minLength: Space.xs)
                 Text(job.elapsed(at: now))
                     .font(.footnote.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
             }
             if let problem = job.problem {
                 note("Can't reach the run right now, retrying: \(problem)")
                     .foregroundStyle(Color.warn)
             } else if let progress = job.progress {
-                note(progress).foregroundStyle(.secondary)
+                note(progress).foregroundStyle(Color.muted)
             }
         }
         .padding(.horizontal, Space.md)

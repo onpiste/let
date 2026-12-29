@@ -10,7 +10,7 @@ struct SignInView: View {
             Spacer()
             Text(greeting()).font(.largeTitle.bold())
             Text("I'm Cot, your personal assistant. Sign in to continue.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.muted)
             if let message {
                 Text(message).font(.footnote).foregroundStyle(Color.danger)
             }

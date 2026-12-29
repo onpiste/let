@@ -61,13 +61,13 @@ struct FeedView: View {
             }
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color.muted)
         if model.items?.isEmpty == true, !status.refreshing {
             Text(
                 "Nothing yet. Cot chooses what to explore from your chats and memories, and keeps looking. You can also tell it in a chat what to follow."
             )
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
         }
         ForEach(model.items ?? []) { item in
             FeedCard(

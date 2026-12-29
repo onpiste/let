@@ -75,7 +75,7 @@ struct SettingsView: View {
                         HStack(spacing: Space.sm) {
                             ProgressView()
                             Text(model.connected ? "Loading…" : "Connecting…")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.muted)
                         }
                     }
                 }

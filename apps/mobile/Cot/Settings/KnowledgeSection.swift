@@ -17,7 +17,7 @@ struct KnowledgeSection: View {
         Section {
             if let library = model.library {
                 if library.docs.isEmpty {
-                    Text("No documents yet.").foregroundStyle(.secondary)
+                    Text("No documents yet.").foregroundStyle(Color.muted)
                 }
                 ForEach(library.docs) { doc in
                     row(doc)
@@ -27,10 +27,10 @@ struct KnowledgeSection: View {
                         "The assistant also searches \(library.shared) shared documents from this deployment."
                     )
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.muted)
                 }
             } else {
-                Text("Loading…").foregroundStyle(.secondary)
+                Text("Loading…").foregroundStyle(Color.muted)
             }
             Button(model.uploading > 0 ? "Uploading \(model.uploading)…" : "Upload documents") {
                 picking = true
@@ -40,11 +40,12 @@ struct KnowledgeSection: View {
                 Text(error).foregroundStyle(Color.danger)
             }
         } header: {
-            Text("Knowledge base")
+            Text("Knowledge base").foregroundStyle(Color.muted)
         } footer: {
             Text(
                 "Documents the assistant searches before answering: manuals, price lists, policies, industry references. PDF, Word, Excel, text, Markdown, CSV, HTML and images, up to \(KnowledgeAPI.maxFileBytes / 1_000_000) MB each. A file with the same name replaces the old one."
             )
+            .foregroundStyle(Color.muted)
         }
         .fileImporter(
             isPresented: $picking,
@@ -79,7 +80,7 @@ struct KnowledgeSection: View {
                 }
             }
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.muted)
         }
         .swipeActions {
             Button("Delete", role: .destructive) {
@@ -102,7 +103,7 @@ private struct StatusPill: View {
         let (label, color): (String, Color) = switch status {
         case "ready": ("ready", Color.ok)
         case "failed": ("failed", Color.danger)
-        default: ("indexing…", .secondary)
+        default: ("indexing…", Color.muted)
         }
         Text(label)
             .font(.caption)

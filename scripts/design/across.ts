@@ -53,6 +53,12 @@ export function corners(files: Map<string, string>): Problem[] {
     : [["parity", RADIUS, `corners are ${ios}; tokens.css has ${web}`]];
 }
 
+/** iOS's own surfaces under `Color.muted`: page, grouped page, tag. */
+const IOS_SURFACES = {
+  light: ["#ffffff", "#f2f2f7", "#e5e5ea"],
+  dark: ["#000000", "#1c1c1e", "#2c2c2e"]
+};
+
 /** Text colour on the surfaces it is drawn on; WCAG AA wants 4.5. */
 const PAIRS = [
   ["text", "bg"],
@@ -91,16 +97,28 @@ function token(files: Map<string, string>, name: string) {
   return { light, dark };
 }
 
+function ratio(a: string, b: string): number {
+  const [x, y] = [luminance(a) + 0.05, luminance(b) + 0.05];
+  return Math.max(x, y) / Math.min(x, y);
+}
+
 export function contrast(files: Map<string, string>): Problem[] {
   return (["light", "dark"] as const).flatMap((mode) =>
-    PAIRS.flatMap(([on, under]): Problem[] => {
-      const [a, b] = [on, under].map((name) =>
-        luminance(token(files, name)[mode])
-      );
-      const [hi = 0, lo = 0] = [a ?? 0, b ?? 0].toSorted((x, y) => y - x);
-      const ratio = (hi + 0.05) / (lo + 0.05);
-      if (ratio >= 4.5) return [];
-      const text = `${mode}: ${on} on ${under} is ${ratio.toFixed(2)}:1`;
+    [
+      ...PAIRS.map(([on, under]) => ({
+        on,
+        under,
+        back: token(files, under)[mode]
+      })),
+      ...IOS_SURFACES[mode].map((back) => ({
+        on: "muted",
+        under: `iOS ${back}`,
+        back
+      }))
+    ].flatMap(({ on, under, back }): Problem[] => {
+      const found = ratio(token(files, on)[mode], back);
+      if (found >= 4.5) return [];
+      const text = `${mode}: ${on} on ${under} is ${found.toFixed(2)}:1`;
       return [["contrast", TOKENS, text]];
     })
   );
@@ -112,6 +130,7 @@ const ACCENT =
 /** Colour roles by their CSS and Swift names. */
 const ROLES = [
   ["accent", "brand"],
+  ["muted", "muted"],
   ["accent-text", "onAccent"],
   ["ok", "ok"],
   ["warn", "warn"],
@@ -163,13 +182,17 @@ export function webTargets(files: Map<string, string>): Problem[] {
     for (const m of plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const [, selectors = "", body = ""] = m;
       const width = /(?<![\w-])width: (\d+)px/.exec(body)?.[1];
-      const inset = /(?<![\w-])inset: -(\d+)px/.exec(body)?.[1];
+      // `-5px -6px` is up and down, then sideways; the smaller one counts.
+      const inset = /(?<![\w-])inset: -(\d+)px(?: -?(\d+))?/.exec(body);
       for (const selector of selectors.split(",")) {
         const [, name, after] =
           /^\s*(\.[\w-]*(?:btn|action|close))(::after)?\s*$/.exec(selector) ??
           [];
         if (!name) continue;
-        if (after && inset) grown.set(name, 2 * Number(inset));
+        if (after && inset) {
+          const [, y, x = y] = inset;
+          grown.set(name, 2 * Math.min(Number(y), Number(x)));
+        }
         const size = Number(width ?? 0);
         if (after || size <= (sizes.get(name)?.size ?? 0)) continue;
         const start = m.index + selectors.length - selectors.trimStart().length;

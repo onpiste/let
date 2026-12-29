@@ -16,10 +16,10 @@ struct AccountSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("Signed in as", value: user.email)
+            LabeledContent("Signed in as") { Text(user.email).foregroundStyle(Color.muted) }
             Button("Sign out", role: .destructive, action: onSignOut)
         } header: {
-            Text("Account")
+            Text("Account").foregroundStyle(Color.muted)
         }
         Section {
             exportButton("Export all chats", .chats)
@@ -30,11 +30,12 @@ struct AccountSection: View {
             Button("Delete account…", role: .destructive) { confirming = true }
                 .disabled(model.busy)
         } header: {
-            Text("Your data")
+            Text("Your data").foregroundStyle(Color.muted)
         } footer: {
             Text(
                 "Export: every chat, archived ones too, as one Markdown file. Download: chats, memories, skills and settings as one JSON file (API keys left out). Delete: erases every chat, memory, skill, setting, scheduled task, connector, Telegram bot, email address and uploaded document. It can't be undone."
             )
+            .foregroundStyle(Color.muted)
         }
         .sheet(item: $exported) { file in
             ShareSheet(items: [file.url])

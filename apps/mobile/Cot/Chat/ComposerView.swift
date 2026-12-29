@@ -89,9 +89,7 @@ struct ComposerView: View {
                     } label: {
                         Image(systemName: "plus")
                             .font(.symbol)
-                            // A plain grey: `.secondary` in a button derives
-                            // from the tint and came out blue.
-                            .foregroundStyle(Color.secondary)
+                            .foregroundStyle(Color.muted)
                             .frame(width: 32, height: 32)
                             .background(Color(.tertiarySystemFill), in: Circle())
                             .touchTarget(from: 32)
@@ -203,7 +201,7 @@ struct ComposerView: View {
             } label: {
                 Image(systemName: "mic")
                     .font(.symbol)
-                    .foregroundStyle(Color.secondary)
+                    .foregroundStyle(Color.muted)
                     .frame(width: 32, height: 32)
                     // Filled like the web's `.mic-btn`.
                     .background(Color(.tertiarySystemFill), in: Circle())
