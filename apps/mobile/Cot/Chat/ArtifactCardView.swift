@@ -65,8 +65,8 @@ struct ArtifactCardView: View {
                 .frame(height: 360)
         }
         .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.systemGray4), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.md))
+        .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Color(.systemGray4), lineWidth: 1))
         .fullScreenCover(isPresented: $showsViewer) {
             ArtifactViewer(artifact: current)
         }

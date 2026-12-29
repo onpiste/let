@@ -65,7 +65,7 @@ struct MarkdownView: View {
             }
             .padding(Space.md)
         }
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Radius.md))
     }
 
     private func list(_ items: [String], marker: @escaping (Int) -> String) -> some View {

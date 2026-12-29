@@ -59,9 +59,8 @@ struct AskUserCardView: View {
                         TextField(question.options.isEmpty ? "Your answer" : "Something else…", text: $other)
                             .textFieldStyle(.roundedBorder)
                             .onSubmit { if ready { send(picked, other) } }
-                        Button { send(picked, other) } label: { Text("Send").onAccent() }
-                            .buttonStyle(.borderedProminent)
-                            .controlSize(.small)
+                        Button("Send") { send(picked, other) }
+                            .buttonStyle(.pill(.primary, .small))
                             .disabled(!ready)
                     }
                 }
@@ -69,7 +68,7 @@ struct AskUserCardView: View {
         }
         .padding(Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.systemGray4), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Color(.systemGray4), lineWidth: 1))
     }
 
     private func optionButton(_ option: AskUserQuestion.Option) -> some View {
@@ -87,9 +86,9 @@ struct AskUserCardView: View {
             .padding(.horizontal, Space.md)
             .padding(.vertical, Space.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 10))
+            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: Radius.md))
             .overlay(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: Radius.md)
                     .strokeBorder(isPicked ? Color.accentColor : Color(.systemGray4), lineWidth: 1)
             )
         }

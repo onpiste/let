@@ -108,7 +108,7 @@ struct EmptyStateView: View {
                 .frame(width: 44, height: 44)
         } else {
             Text(avatar)
-                .font(.system(size: 28))
+                .font(.system(size: 28)) // design-ok: an emoji drawn as a picture
                 .frame(width: 56, height: 56)
                 .background(.regularMaterial, in: Circle())
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)

@@ -7,6 +7,7 @@
 .mic-btn,
 .attach-btn,
 .primary-btn,
+.secondary-btn,
 .signin-btn,
 .suggestion,
 .to-bottom-btn,
@@ -14,11 +15,11 @@
 .back-btn,
 .segmented button {
   transition:
-    transform 160ms var(--ease-out),
-    background-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease,
-    opacity 150ms ease;
+    transform var(--time-fast) var(--ease-out),
+    background-color var(--time-fast) ease,
+    color var(--time-fast) ease,
+    box-shadow var(--time-fast) ease,
+    opacity var(--time-fast) ease;
 }
 
 /* A slight press-in confirms the tap landed before anything else happens. */
@@ -29,6 +30,7 @@
     .mic-btn,
     .attach-btn,
     .primary-btn,
+    .secondary-btn,
     .signin-btn,
     .suggestion,
     .to-bottom-btn,
@@ -75,8 +77,8 @@
   .send-btn,
   .mic-btn,
   .primary-btn,
+  .secondary-btn,
   .link-btn,
-  .continue-btn,
   .segmented button {
     position: relative;
   }
@@ -98,10 +100,14 @@
   .history-menu-btn::after,
   .to-bottom-btn::after,
   .image-viewer-close::after,
-  .primary-btn::after {
+  .primary-btn::after,
+  .secondary-btn::after {
     content: "";
     position: absolute;
     inset: -4px;
+  }
+  .small-btn::after {
+    inset: -8px 0;
   }
   /* Its select takes the taps, so that grows instead. */
   .regen-menu::after {
@@ -112,7 +118,6 @@
   }
   /* Text buttons are wide enough; only their height grows. */
   .link-btn::after,
-  .continue-btn::after,
   .segmented button::after {
     content: "";
     position: absolute;
@@ -129,6 +134,7 @@
     .mic-btn,
     .attach-btn,
     .primary-btn,
+    .secondary-btn,
     .signin-btn,
     .suggestion,
     .to-bottom-btn,

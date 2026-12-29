@@ -38,7 +38,7 @@ struct CodeBlockView: View {
                     .padding(.top, Space.xxs)
             }
         }
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Radius.md))
         .sensoryFeedback(.success, trigger: copied) { _, now in now }
     }
 

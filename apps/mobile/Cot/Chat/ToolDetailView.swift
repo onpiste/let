@@ -20,7 +20,7 @@ struct ToolDetailView: View {
         .font(.caption)
         .padding(Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.systemGray4), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Color(.systemGray4), lineWidth: 1))
     }
 
     @ViewBuilder private var content: some View {
@@ -90,7 +90,7 @@ struct ToolDetailView: View {
         }
         .frame(maxHeight: 320)
         .fixedSize(horizontal: false, vertical: true)
-        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 8))
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: Radius.sm))
     }
 
     /// A sandbox path as the shell sees it: relative ones resolve in /workspace.

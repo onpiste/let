@@ -84,7 +84,7 @@ struct QuotedMessageView: View {
                     .padding(.bottom, Space.xl)
                     .background(
                         Color(.secondarySystemBackground).opacity(0.6),
-                        in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        in: RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
                     )
             }
             .buttonStyle(.plain)
@@ -101,7 +101,7 @@ struct ReplyPreview: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Space.sm) {
-            RoundedRectangle(cornerRadius: 1.5)
+            Capsule()
                 .fill(Color.brand)
                 .frame(width: 3)
             VStack(alignment: .leading, spacing: Space.xxs) {
@@ -128,7 +128,7 @@ struct ReplyPreview: View {
         .padding(Space.sm)
         .background(
             Color(.secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
         )
     }
 }

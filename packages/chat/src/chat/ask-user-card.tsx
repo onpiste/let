@@ -87,7 +87,11 @@ export function AskUserCard({
                 }
                 onChange={(e) => setOther(e.target.value)}
               />
-              <button type="submit" className="primary-btn" disabled={!ready}>
+              <button
+                type="submit"
+                className="primary-btn small-btn"
+                disabled={!ready}
+              >
                 Send
               </button>
             </form>

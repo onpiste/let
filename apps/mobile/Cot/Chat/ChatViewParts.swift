@@ -79,7 +79,7 @@ struct NoticeBanner: View {
             Spacer(minLength: 0)
         }
         .padding(Space.md)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
         .padding(.horizontal, Space.page)
         .padding(.top, Space.xs)
         .transition(Motion.enter(.move(edge: .top)))
@@ -141,7 +141,7 @@ extension View {
             onChange(of: request) {
                 DispatchQueue.main.async {
                     if request.animated {
-                        withAnimation(Motion.moving(.easeOut(duration: 0.15))) {
+                        withAnimation(Motion.moving(.quick)) {
                             proxy.scrollTo("end", anchor: .bottom)
                         }
                     } else {
@@ -163,7 +163,7 @@ private struct EdgeScroll: ViewModifier {
             .scrollPosition($position)
             .onChange(of: request) {
                 if request.animated {
-                    withAnimation(Motion.moving(.easeOut(duration: 0.15))) { position.scrollTo(edge: .bottom) }
+                    withAnimation(Motion.moving(.quick)) { position.scrollTo(edge: .bottom) }
                 } else {
                     position.scrollTo(edge: .bottom)
                 }
@@ -185,10 +185,8 @@ struct ReplyErrorView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onRetry) {
                 Label("Retry", systemImage: "arrow.counterclockwise")
-                    .font(.footnote.weight(.medium))
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
+            .buttonStyle(.pill(.secondary, .small))
             Button(action: onDismiss) {
                 Image(systemName: "xmark").font(.footnote).touchTarget(from: 20)
             }
@@ -197,9 +195,9 @@ struct ReplyErrorView: View {
             .accessibilityLabel("Dismiss")
         }
         .padding(Space.md)
-        .background(Color.danger.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.danger.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                 .strokeBorder(Color.danger.opacity(0.3), lineWidth: 1)
         )
     }

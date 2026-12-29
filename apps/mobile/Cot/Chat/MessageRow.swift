@@ -53,7 +53,7 @@ struct MessageRow: View {
             .padding(found ? Space.sm : 0)
             .overlay {
                 if found {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
                         .strokeBorder(Color.brand.opacity(0.5), lineWidth: 2)
                 }
             }
@@ -98,7 +98,14 @@ struct MessageRow: View {
                         .foregroundStyle(.primary)
                         .background(
                             Color.userBubble,
-                            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            // The tight corner points at who said it.
+                            in: UnevenRoundedRectangle(
+                                topLeadingRadius: Radius.xl,
+                                bottomLeadingRadius: Radius.xl,
+                                bottomTrailingRadius: Radius.xs,
+                                topTrailingRadius: Radius.xl,
+                                style: .continuous
+                            )
                         )
                         // No `.textSelection`: its long press competed with the
                         // menu's (which has Copy and Select Text) and held up
@@ -155,12 +162,8 @@ struct MessageRow: View {
                     Button(action: onContinue) {
                         Label("Continue", systemImage: "chevron.right")
                             .labelStyle(.titleAndIcon)
-                            .font(.footnote.weight(.medium))
-                            .padding(.horizontal, Space.md)
-                            .padding(.vertical, Space.xs)
-                            .overlay(Capsule().strokeBorder(Color(.systemGray4), lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pill(.secondary, .small))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -257,13 +260,11 @@ private struct MessageEditView: View {
                 .lineLimit(2 ... 8)
                 .focused($focused)
             HStack(spacing: Space.md) {
-                Button("Cancel", action: onCancel)
-                Button {
+                Button("Cancel", action: onCancel).buttonStyle(.quiet)
+                Button("Send") {
                     onSave(value, kept.count == files.count ? nil : kept)
-                } label: {
-                    Text("Send").onAccent()
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.pill(.primary))
                 .disabled(!canSave)
             }
             .font(.subheadline)
@@ -271,7 +272,7 @@ private struct MessageEditView: View {
         .padding(Space.md)
         .background(
             Color(.secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+            in: RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
         )
         .onAppear { focused = true }
     }

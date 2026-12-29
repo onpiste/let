@@ -6,7 +6,7 @@
   max-width: 100%;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   background: var(--surface);
 }
 
@@ -17,15 +17,15 @@
   min-height: 40px;
   padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-md);
   border-bottom: 1px solid var(--line);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .artifact-kind {
   flex: none;
   padding: var(--space-2xs) var(--space-sm);
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--bg);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .artifact-title {
   min-width: 0;

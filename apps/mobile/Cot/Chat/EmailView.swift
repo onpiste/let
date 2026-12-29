@@ -53,16 +53,15 @@ struct EmailView: View {
             }
             .padding(Space.md)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Radius.md))
         }
         HStack(spacing: Space.lg) {
             Button(email.archived ? "Move to inbox" : "Archive") {
                 Task { await archive(email) }
             }
-            .foregroundStyle(.secondary)
-            Button { Task { await ask(email) } } label: { Text("Ask Cot").onAccent() }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
+            .buttonStyle(.quiet)
+            Button("Ask Cot") { Task { await ask(email) } }
+                .buttonStyle(.pill(.primary))
         }
         .disabled(busy)
         if let attachments = email.attachments, !attachments.isEmpty {

@@ -104,9 +104,9 @@
   gap: var(--space-md);
   padding: var(--space-md);
   border: none;
-  border-radius: 14px;
+  border-radius: var(--corner-lg);
   background: transparent;
-  font-size: 15px;
+  font-size: var(--type-body);
   text-align: left;
 }
 .home-suggestions .suggestion svg {
@@ -170,6 +170,6 @@
   border-radius: 50%;
   background: color-mix(in srgb, var(--surface) 80%, transparent);
   box-shadow: var(--shadow);
-  font-size: 28px;
+  font-size: var(--type-display);
   line-height: 1;
 }

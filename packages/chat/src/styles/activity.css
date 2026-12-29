@@ -11,13 +11,13 @@
   border-radius: 50%;
   background: var(--surface);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--type-footnote);
   line-height: 1;
 }
 .avatar.large {
   width: 88px;
   height: 88px;
-  font-size: 40px;
+  font-size: 40px; /* design-ok: an emoji drawn as a picture */
 }
 /* A soft ring breathes while the assistant works. */
 .avatar.busy {
@@ -55,10 +55,10 @@
   min-width: 18px;
   height: 18px;
   padding: 0 var(--space-xs);
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--accent-strong);
   color: var(--accent-text);
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 600;
   line-height: 18px;
   text-align: center;
@@ -77,14 +77,14 @@
 }
 .activity-head strong {
   margin-top: var(--space-md);
-  font-size: 20px;
+  font-size: var(--type-title);
 }
 .activity-status {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .activity-list {
   flex: 1;
@@ -99,7 +99,7 @@
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-md);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   text-align: left;
 }
 .activity-row > svg {
@@ -131,11 +131,11 @@
 }
 .activity-summary {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .activity-meta {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .activity-steps {
   display: flex;
@@ -167,17 +167,17 @@
   flex-direction: column;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .activity :is(input, select) {
   width: 100%;
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   background: var(--bg);
   color: var(--text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 /* The avatar with the pencil on its edge. */
 .avatar-edit {

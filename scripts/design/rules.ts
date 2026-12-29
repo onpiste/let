@@ -1,8 +1,4 @@
-/**
- * What the design check looks for in one file at a time (docs/design.md).
- * The radius, type, button and motion scales are a draft: they become tokens
- * (`--radius-*`, `Radius.*`) before index.ts enforces them.
- */
+/** What the design check looks for in one file at a time (docs/design.md). */
 interface Finding {
   index: number;
   text: string;
@@ -15,9 +11,6 @@ export interface Rule {
   swift?: Find;
 }
 
-const RADII = new Set([0, 8, 12, 16, 20, 28, 999]);
-const FONT_SIZES = new Set([12, 13, 14, 16, 20, 28]);
-const DURATIONS = new Set([150, 200, 300]);
 /** From here on it is a set piece (the home screen's entrance), not feedback. */
 const SET_PIECE = 400;
 /** Apple's minimum touch target, in points. */
@@ -35,16 +28,6 @@ const all =
   (source) =>
     finds.flatMap((find) => find(source));
 
-/** Every px or rem length in a CSS value, in px. */
-const lengths = (value: string) =>
-  [...value.matchAll(/([\d.]+)(px|rem)/g)].map(
-    ([, n, unit]) => Number(n) * (unit === "rem" ? 16 : 1)
-  );
-const offScale =
-  (scale: Set<number>) =>
-  ([, value = ""]: RegExpMatchArray) =>
-    lengths(value).some((n) => !scale.has(n));
-
 const cssDuration = matches(
   /(?<=[\s{;])(?:animation|transition)(?:-duration)?:\s*([^;}]+)/g,
   ([, value = ""]) =>
@@ -58,7 +41,7 @@ const cssDuration = matches(
         const time = /([\d.]+)(m?s)\b/.exec(part);
         if (time === null) return false;
         const ms = Math.round(Number(time[1]) * (time[2] === "s" ? 1e3 : 1));
-        return ms < SET_PIECE && !DURATIONS.has(ms);
+        return ms < SET_PIECE;
       })
 );
 
@@ -95,23 +78,15 @@ const swiftTarget: Find = (source) => {
 export const RULES: Rule[] = [
   {
     name: "radius",
-    hint: "corner radius off 8 / 12 / 16 / 20 / 28 / pill",
-    css: matches(
-      /(?<=[\s{;])border(?:-[a-z]+)*-radius:\s*([^;}]+)/g,
-      offScale(RADII)
-    ),
-    swift: matches(
-      /cornerRadius: ([\d.]+)/g,
-      ([, value]) => !RADII.has(Number(value))
-    )
+    hint: "a corner that isn't --corner-* or Radius.*",
+    css: matches(/(?<=[\s{;])border(?:-[a-z]+)*-radius:[^;}]*\d(?:px|rem)/g),
+    swift: matches(/\b(?:cornerRadius|\w+(?:Leading|Trailing)Radius): [\d.]+/g)
   },
   {
     name: "type",
-    hint: "font size off 12 / 13 / 14 / 16 / 20 / 28, or fixed on iOS (ignores the user's text size)",
-    css: matches(
-      /(?<=[\s{;])font-size:(?!\s*clamp)([^;}]+)/g,
-      offScale(FONT_SIZES)
-    ),
+    hint: "a size that isn't --type-*, or one fixed on iOS (ignores the user's text size)",
+    // clamp() is a page title, sized by the window.
+    css: matches(/(?<=[\s{;])font-size:(?!\s*clamp)[^;}]*\d(?:px|rem)/g),
     swift: matches(/\.system\(size: [^)]+\)/g)
   },
   {
@@ -131,12 +106,12 @@ export const RULES: Rule[] = [
   },
   {
     name: "button",
-    hint: "system button style, so its shape differs from the web's pill",
+    hint: "a system button style; use .pill(…) or .quiet, the web's shapes",
     swift: matches(/\.buttonStyle\(\.bordered(?:Prominent)?\)/g)
   },
   {
     name: "motion",
-    hint: "duration off 150 / 200 / 300 ms, or a curve written inline on iOS",
+    hint: "a time that isn't --time-*, or a curve written inline on iOS",
     css: cssDuration,
     swift: matches(
       /\.(?:spring|easeOut|easeIn|easeInOut)\([^)]*?([\d.]+)[^)]*\)/g,
@@ -151,7 +126,7 @@ export const RULES: Rule[] = [
       source.includes("accessibilityReduceMotion")
         ? []
         : matches(
-            /(?<!Motion\.(?:moving|enter)\()\.(?:spring\(|snappy\b|bouncy\b|move\(edge|scale(?:\.combined|\)))/g
+            /(?<!Motion\.(?:moving|enter)\()\.(?:spring\(|(?:snappy|bouncy|settle|morph)\b|move\(edge|scale(?:\.combined|\)))/g
           )(source)
   },
   {

@@ -18,7 +18,7 @@
 .hero {
   padding-top: 18vh;
   text-align: center;
-  animation: rise 0.3s var(--ease-out);
+  animation: rise var(--time-slow) var(--ease-out);
 }
 .hero-title {
   font-family: "Fraunces", Georgia, "Songti SC", serif;
@@ -34,7 +34,7 @@
   display: inline-block;
   margin-top: var(--space-xl);
   padding: var(--space-md) var(--space-xl);
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--accent-strong);
   color: var(--accent-text);
   font-weight: 500;
@@ -53,11 +53,11 @@
 }
 .suggestion {
   padding: var(--space-md) var(--space-lg);
-  border-radius: 14px;
+  border-radius: var(--corner-lg);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 @media (hover: hover) and (pointer: fine) {
   .suggestion:hover {
@@ -76,7 +76,8 @@
 .bubble-user {
   max-width: 80%;
   padding: var(--space-sm) var(--space-lg);
-  border-radius: 20px 20px 6px 20px;
+  border-radius: var(--corner-xl) var(--corner-xl) var(--corner-xs)
+    var(--corner-xl);
   background: var(--user-bubble);
   white-space: pre-wrap;
   word-break: break-word;
@@ -96,21 +97,21 @@
 }
 .assistant {
   line-height: 1.75;
-  font-size: 15.5px;
+  font-size: var(--type-body);
 }
 
 /* Only the newest exchange rises in (the last two children, counting the
    typing dots), so opening a long chat shows its history at once. */
 .message:nth-last-child(-n + 2) :is(.bubble-user, .reply-quote-wrap),
 .message.assistant:nth-last-child(-n + 2) {
-  animation: rise 0.25s var(--ease-out);
+  animation: rise var(--time-base) var(--ease-out);
 }
 
 .msg-actions {
   display: flex;
   gap: var(--space-2xs);
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--time-fast);
 }
 /* The buttons' own padding already adds to the gap above the icons. */
 .assistant > .msg-actions {
@@ -132,7 +133,7 @@
   height: 28px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   color: var(--muted);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -176,7 +177,7 @@
 .prose-cot code:not(pre code) {
   background: var(--user-bubble);
   padding: 0.1em 0.35em;
-  border-radius: 6px;
+  border-radius: var(--corner-xs);
   font-size: 0.9em;
 }
 
@@ -189,14 +190,14 @@
   /* A plain row, not a pill: tool calls stay quiet next to the reply
      (ToolChipView.swift). */
   padding: var(--space-2xs) 0;
-  font-size: 13px;
+  font-size: var(--type-footnote);
   color: var(--muted);
 }
 .tool-chip .dot,
 .research .dot {
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   flex-shrink: 0;
 }
 .tool-chip .dot.done {
@@ -224,7 +225,7 @@
 }
 .tool-screenshot {
   max-width: min(100%, 360px);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   border: 1px solid var(--line);
 }
 button.tool-chip {
@@ -244,7 +245,7 @@ button.tool-chip:disabled {
 }
 .tool-chip-code {
   /* Monospace runs wide; one size down keeps it level with the label. */
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .tool-chip-code,
 .tool-detail-pre,
@@ -261,10 +262,10 @@ button.tool-chip:disabled {
   width: 100%;
   padding: var(--space-md);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   background: var(--surface);
-  font-size: 12px;
-  animation: fade-in 0.12s ease;
+  font-size: var(--type-caption);
+  animation: fade-in var(--time-fast) ease;
 }
 .tool-detail-where,
 .tool-detail-label {
@@ -275,7 +276,7 @@ button.tool-chip:disabled {
   margin: 0;
   padding: var(--space-sm) var(--space-md);
   overflow: auto;
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   background: var(--bg);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -307,16 +308,12 @@ button.tool-chip:disabled {
   gap: var(--space-md);
   padding-left: var(--space-md);
 }
-.approval-actions .primary-btn {
-  padding: var(--space-xs) var(--space-md);
-  font-size: 13px;
-}
 
 /* Reasoning sits in the same column as the tool chips: its label lines up
    with theirs (past the 6px dot and 8px gap) and its chevron trails, as on
    a chip (thinking.tsx ↔ ReasoningView in MessageRow.swift). */
 .thinking {
-  font-size: 13px;
+  font-size: var(--type-footnote);
   color: var(--muted);
 }
 .thinking summary {
@@ -333,7 +330,7 @@ button.tool-chip:disabled {
 }
 .thinking summary svg {
   flex-shrink: 0;
-  transition: transform 150ms ease-out;
+  transition: transform var(--time-fast) ease-out;
 }
 .thinking[open] summary svg {
   transform: rotate(90deg);
@@ -359,7 +356,7 @@ button.tool-chip:disabled {
 .typing span {
   width: 7px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--muted);
   animation: bounce 1.2s infinite;
 }
@@ -391,7 +388,7 @@ button.tool-chip:disabled {
   align-items: flex-end;
   gap: var(--space-sm);
   padding: var(--space-md);
-  border-radius: 29px;
+  border-radius: var(--corner-field);
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -405,7 +402,7 @@ button.tool-chip:disabled {
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 15.5px;
+  font-size: var(--type-body);
   /* 24 + 8 padding = 32, the buttons' height, so one line sits centred. */
   line-height: 24px;
   padding: var(--space-xs) 0;
@@ -421,7 +418,7 @@ button.tool-chip:disabled {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
 }
 .send-btn {
   background: var(--accent-strong);
@@ -443,7 +440,7 @@ button.tool-chip:disabled {
 .voice-bar {
   align-items: center;
   padding: var(--space-md);
-  border-radius: 29px;
+  border-radius: var(--corner-field);
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -460,13 +457,13 @@ button.tool-chip:disabled {
   flex: 1;
   max-width: 4px;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--accent);
   transform: scaleY(0.08);
-  transition: transform 0.08s linear;
+  transition: transform 0.08s linear; /* design-ok: follows the voice */
 }
 .voice-time {
-  font-size: 13px;
+  font-size: var(--type-footnote);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
   min-width: 32px;
@@ -478,7 +475,7 @@ button.tool-chip:disabled {
   align-items: center;
   justify-content: center;
   gap: var(--space-md);
-  font-size: 14px;
+  font-size: var(--type-callout);
   color: var(--muted);
   animation: pulse 1.4s ease-in-out infinite;
 }
@@ -521,12 +518,12 @@ button.tool-chip:disabled {
   gap: var(--space-md);
   align-items: center;
   padding: var(--space-md) var(--space-lg);
-  border-radius: 16px;
+  border-radius: var(--corner-lg);
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
   cursor: pointer;
-  animation: drop 0.3s var(--ease-out);
+  animation: drop var(--time-slow) var(--ease-out);
   max-width: calc(100vw - 32px);
 }
 .toast-icon {
@@ -579,7 +576,7 @@ button.tool-chip:disabled {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--user-bubble);
   color: var(--muted);
 }
@@ -602,12 +599,12 @@ button.tool-chip:disabled {
   flex-direction: column;
   padding: var(--space-xs);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   background: var(--surface);
   box-shadow: var(--shadow);
   /* Opens out of the attach button below-left of it. */
   transform-origin: bottom left;
-  animation: pop-in 0.15s var(--ease-out);
+  animation: pop-in var(--time-fast) var(--ease-out);
 }
 @keyframes pop-in {
   from {
@@ -620,7 +617,7 @@ button.tool-chip:disabled {
   align-items: center;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   color: var(--text);
   text-align: left;
 }
@@ -643,9 +640,9 @@ button.tool-chip:disabled {
   gap: var(--space-sm);
   max-width: 220px;
   padding: var(--space-xs) var(--space-md);
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--user-bubble);
-  font-size: 13px;
+  font-size: var(--type-footnote);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -672,7 +669,7 @@ button.tool-chip:disabled {
 .tile {
   position: relative;
   flex-shrink: 0;
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   background: var(--user-bubble);
 }
 .tile-image {
@@ -724,7 +721,7 @@ button.tile-card {
   width: 36px;
   height: 36px;
   flex-shrink: 0;
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   background: var(--accent-strong);
   color: var(--accent-text);
 }
@@ -734,13 +731,13 @@ button.tile-card {
   min-width: 0;
 }
 .tile-name {
-  font-size: 13px;
+  font-size: var(--type-footnote);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .tile-kind {
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 /* The icon is 12px; padding grows the target to 22px, and the negative
@@ -753,7 +750,7 @@ button.tile-card {
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   border: 2px solid var(--bg);
   background: var(--text);
   color: var(--bg);
@@ -782,7 +779,7 @@ button.tile-card {
 .image-viewer img {
   max-width: 100%;
   max-height: 100%;
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   object-fit: contain;
 }
 .image-viewer-close {
@@ -793,7 +790,7 @@ button.tile-card {
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: rgba(255, 255, 255, 0.15); /* design-ok: on black */
   color: #fff; /* design-ok: on black */
 }
@@ -818,8 +815,8 @@ button.tile-card {
 }
 .research-job {
   padding: var(--space-sm) var(--space-md);
-  border-radius: 14px;
-  font-size: 12px;
+  border-radius: var(--corner-lg);
+  font-size: var(--type-caption);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
@@ -851,7 +848,7 @@ button.tile-card {
   /* Closer to the message it dates than to the one before. */
   margin-bottom: calc(var(--space-lg) - var(--space-turn));
   text-align: center;
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 
@@ -863,16 +860,16 @@ button.tile-card {
   max-width: 100%;
   padding: var(--space-md);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   background: var(--surface);
-  font-size: 14px;
+  font-size: var(--type-callout);
   overflow-wrap: anywhere;
 }
 /* break-spaces keeps trailing spaces in the box, and the shading shows
    where the subject starts and ends. */
 .email-draft-subject {
   padding: 0 var(--space-2xs);
-  border-radius: 4px;
+  border-radius: var(--corner-xs);
   background: var(--bg);
   white-space: break-spaces;
 }
@@ -890,9 +887,9 @@ button.tile-card {
   width: min(100%, 560px);
   padding: var(--space-md);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   background: var(--surface);
-  font-size: 14px;
+  font-size: var(--type-callout);
   overflow-wrap: anywhere;
 }
 .ask-user-question {
@@ -917,13 +914,13 @@ button.tile-card {
   gap: var(--space-2xs);
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   background: var(--bg);
   text-align: left;
   cursor: pointer;
 }
 .ask-user-option .muted {
-  font-size: 13px;
+  font-size: var(--type-footnote);
 }
 .ask-user-option.picked {
   border-color: var(--accent);
@@ -947,12 +944,8 @@ button.tile-card {
   min-width: 0;
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--bg);
-}
-.ask-user-other .primary-btn {
-  padding: var(--space-xs) var(--space-md);
-  font-size: 13px;
 }
 
 /* A user message being edited (message-edit.tsx ↔ MessageEditView). */
@@ -962,7 +955,7 @@ button.tile-card {
   flex-direction: column;
   gap: var(--space-sm);
   padding: var(--space-md);
-  border-radius: 20px;
+  border-radius: var(--corner-xl);
   background: var(--user-bubble);
 }
 .msg-edit textarea {
@@ -991,7 +984,7 @@ button.tile-card {
   max-height: 240px;
   overflow-y: auto;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   background: var(--surface);
   box-shadow: var(--shadow);
   padding: var(--space-xs);
@@ -1001,7 +994,7 @@ button.tile-card {
   align-items: baseline;
   gap: var(--space-md);
   padding: var(--space-sm) var(--space-md);
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   text-align: left;
   color: var(--text);
 }
@@ -1015,11 +1008,11 @@ button.tile-card {
 }
 .slash-name {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--type-callout);
   white-space: nowrap;
 }
 .slash-desc {
-  font-size: 13px;
+  font-size: var(--type-footnote);
   opacity: 0.65;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1039,11 +1032,11 @@ button.tile-card {
   width: min(320px, 75vw);
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--corner-lg);
   background: var(--surface);
   color: inherit;
   text-decoration: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--time-fast);
 }
 .link-card:hover {
   border-color: var(--muted);
@@ -1065,13 +1058,13 @@ button.tile-card {
   align-items: center;
   gap: var(--space-sm);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .link-card-site img {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
-  border-radius: 3px;
+  border-radius: var(--corner-xs);
 }
 .link-card-title,
 .link-card-desc {
@@ -1082,12 +1075,12 @@ button.tile-card {
 }
 .link-card-title {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--type-callout);
   line-height: 1.35;
 }
 .link-card-desc {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-footnote);
   line-height: 1.4;
 }
 
@@ -1101,5 +1094,5 @@ button.tile-card {
 .markdown-image img {
   display: block;
   max-width: 100%;
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
 }

@@ -69,8 +69,7 @@ private struct AppRow: View {
             ProgressView().frame(minWidth: 44)
         } else if app.connected {
             Button("Disconnect") { confirmingDisconnect = true }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
+                .buttonStyle(.quiet)
         } else {
             Button("Connect") {
                 Task {
@@ -79,10 +78,7 @@ private struct AppRow: View {
                     }
                 }
             }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .controlSize(.small)
-            .tint(.accentColor)
+            .buttonStyle(.pill(.primary, .small))
         }
     }
 }

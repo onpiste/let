@@ -43,27 +43,48 @@ body {
 /* Text and buttons every page uses, the panel behind the avatar included. */
 .muted {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .error {
   color: var(--danger);
-  font-size: 14px;
+  font-size: var(--type-callout);
+}
+/* The text buttons (Buttons.swift): one primary in a group, secondary for what
+   is beside it, link for a way out; small in a card in the chat. */
+.primary-btn,
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg);
+  /* Both kinds have the edge, so side by side they are as tall. */
+  border: 1px solid transparent;
+  border-radius: var(--corner-pill);
+  font-weight: 500;
+  font-size: var(--type-callout);
 }
 .primary-btn {
-  padding: var(--space-sm) var(--space-lg);
-  border-radius: 999px;
   background: var(--accent-strong);
   color: var(--accent-text);
-  font-weight: 500;
-  font-size: 14px;
 }
-.primary-btn:disabled {
+.secondary-btn {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+.small-btn {
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--type-footnote);
+}
+.primary-btn:disabled,
+.secondary-btn:disabled {
   opacity: 0.6;
   cursor: default;
 }
 .link-btn {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-callout);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

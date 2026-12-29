@@ -137,14 +137,14 @@ export function ToolChip({
         <div className="approval-actions">
           <button
             type="button"
-            className="primary-btn"
+            className="primary-btn small-btn"
             onClick={() => onApproval(approval.id, true)}
           >
             Approve
           </button>
           <button
             type="button"
-            className="link-btn"
+            className="secondary-btn small-btn"
             onClick={() => onApproval(approval.id, false)}
           >
             Reject

@@ -120,10 +120,10 @@ struct ComposerView: View {
                 // Filled with a hairline outline, as in iMessage.
                 .background(
                     Color(.secondarySystemBackground),
-                    in: RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.field, style: .continuous)
                         .strokeBorder(Color(.systemGray4), lineWidth: 1)
                 )
             }

@@ -8,7 +8,7 @@ struct WaitingBadge: View {
     var body: some View {
         if count > 0 {
             Text(count > 99 ? "99+" : "\(count)")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(Color.onAccent)
                 .padding(.horizontal, Space.xs)
                 .frame(minWidth: 16, minHeight: 16)

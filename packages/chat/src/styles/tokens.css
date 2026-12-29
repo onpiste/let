@@ -45,6 +45,26 @@
   --space-page: var(--space-lg);
   --space-turn: var(--space-2xl);
   --space-block: var(--space-md);
+  /* Corners, type and timing: the only values a style may use (docs/design.md
+     says which goes where). Not --radius-* or --text-*: those are
+     Tailwind's, and Streamdown's own classes read them. Radius.swift holds
+     the same corners. */
+  --corner-xs: 4px;
+  --corner-sm: 8px;
+  --corner-md: 12px;
+  --corner-lg: 16px;
+  --corner-xl: 20px;
+  --corner-field: 28px;
+  --corner-pill: 999px;
+  --type-caption: 12px;
+  --type-footnote: 13px;
+  --type-callout: 14px;
+  --type-body: 16px;
+  --type-title: 20px;
+  --type-display: 28px;
+  --time-fast: 150ms;
+  --time-base: 200ms;
+  --time-slow: 300ms;
   /* Strong ease-out: motion starts at once, so presses feel immediate. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   /* iOS-like sheet curve for drawers that slide across the screen. */

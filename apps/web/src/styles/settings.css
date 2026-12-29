@@ -6,7 +6,7 @@
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-sm) var(--space-md);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   color: var(--muted);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -27,12 +27,12 @@
   gap: var(--space-md);
   padding: var(--space-lg);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--corner-lg);
   background: var(--surface);
 }
 .card h2 {
   font-family: "Fraunces", Georgia, serif;
-  font-size: 1.25rem;
+  font-size: var(--type-title);
   font-weight: 500;
 }
 /* A second heading starts a new section of the card: rule it off. */
@@ -44,13 +44,13 @@
 .card h3 {
   margin-top: var(--space-xs);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .card label {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .card label > span,
 .key-label {
@@ -63,24 +63,24 @@
   width: 100%;
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   background: var(--bg);
   color: var(--text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .card textarea {
   resize: vertical;
 }
 .small {
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .key-row {
   display: grid;
   grid-template-columns: 96px 1fr auto;
   align-items: center;
   gap: var(--space-md);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .key-row input {
   grid-column: 2 / 4;
@@ -121,10 +121,10 @@
 .pill {
   display: inline-block;
   padding: var(--space-2xs) var(--space-sm);
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--user-bubble);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .pill.ready {
   background: color-mix(in srgb, var(--ok) 15%, transparent);
@@ -171,7 +171,7 @@
 .task-group h2 {
   font-family: inherit;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-footnote);
   font-weight: 600;
 }
 /* A task folds to its title and time (task-card.tsx). No gap from the card:
@@ -193,7 +193,7 @@
 .task > summary svg {
   flex-shrink: 0;
   color: var(--muted);
-  transition: transform 150ms ease-out;
+  transition: transform var(--time-fast) ease-out;
 }
 .task[open] > summary svg {
   transform: rotate(90deg);
@@ -233,8 +233,8 @@
 /* A highlighted note inside a card, e.g. an email from an unknown sender. */
 .callout {
   padding: var(--space-md);
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: var(--corner-md);
+  font-size: var(--type-callout);
 }
 .callout.warn {
   background: color-mix(in srgb, var(--warn) 14%, transparent);

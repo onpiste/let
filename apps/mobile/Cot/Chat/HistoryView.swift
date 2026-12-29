@@ -78,7 +78,7 @@ struct HistoryView: View {
                 .font(.subheadline)
                 .padding(.horizontal, Space.page)
                 .padding(.vertical, Space.md)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
                 .padding(Space.md)
                 .transition(Motion.enter(.move(edge: .bottom)))
             }
@@ -271,7 +271,7 @@ struct HistoryView: View {
     }
 
     private func openSearch() {
-        withAnimation(Motion.moving(.spring(response: 0.4, dampingFraction: 0.82))) { searching = true }
+        withAnimation(Motion.moving(.morph)) { searching = true }
     }
 
     private func row(_ chat: ChatSummary, time: String) -> some View {

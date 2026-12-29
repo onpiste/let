@@ -6,7 +6,7 @@
   display: inline-flex;
   align-items: center;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
   font-variant-numeric: tabular-nums;
 }
 .version-nav .msg-action {
@@ -30,9 +30,9 @@
   gap: var(--space-xs);
   padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-md);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--surface);
-  animation: fade-in 0.15s ease;
+  animation: fade-in var(--time-fast) ease;
 }
 .find-bar input {
   min-width: 0;
@@ -40,7 +40,7 @@
   border: 0;
   background: transparent;
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .find-bar input:focus-visible {
   outline: none;
@@ -60,7 +60,7 @@
 }
 /* The current match. */
 .message.found {
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
@@ -72,18 +72,18 @@
   display: grid;
   place-items: center;
   border: 2px dashed var(--accent);
-  border-radius: 20px;
+  border-radius: var(--corner-xl);
   background: color-mix(in srgb, var(--bg) 85%, transparent);
   color: var(--accent-strong);
   font-weight: 600;
   pointer-events: none;
-  animation: fade-in 0.12s ease;
+  animation: fade-in var(--time-fast) ease;
 }
 
 /* History drawer: rename in place, select, pins, the archive, undo. */
 .history .link-btn {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .history .link-btn:disabled {
   opacity: 0.4;
@@ -100,10 +100,10 @@
   width: 100%;
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--accent);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   background: var(--surface);
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .history-check {
   margin-right: var(--space-sm);
@@ -124,9 +124,9 @@
   gap: var(--space-sm);
   margin-top: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 @media (hover: hover) and (pointer: fine) {
   .history-archive-link:hover {
@@ -148,9 +148,9 @@
   gap: var(--space-sm);
   width: 100%;
   padding: var(--space-sm) var(--space-md);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 @media (hover: hover) and (pointer: fine) {
   .history-nav:hover {
@@ -166,11 +166,11 @@
   gap: var(--space-md);
   margin-top: var(--space-sm);
   padding: var(--space-sm) var(--space-lg);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   background: var(--text);
   color: var(--bg);
-  font-size: 14px;
-  animation: fade-in 0.15s ease;
+  font-size: var(--type-callout);
+  animation: fade-in var(--time-fast) ease;
 }
 /* On the inverted bar no accent reads in both themes. */
 .history-undo .link-btn {
@@ -186,27 +186,10 @@
   margin-top: var(--space-turn);
   padding: var(--space-md);
   border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   background: color-mix(in srgb, var(--danger) 8%, transparent);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
-.reply-error-retry,
-.continue-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-md);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
-}
-.continue-btn {
-  align-self: flex-start;
-}
-
 /* A native select laid over the chevron, so the menu is the system's. */
 .regen-menu {
   position: relative;

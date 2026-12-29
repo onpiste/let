@@ -20,7 +20,7 @@ struct AttachmentTileView: View {
     /// A temporary copy of the file while Quick Look shows it.
     @State private var previewURL: URL?
 
-    private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+    private let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
 
     var body: some View {
         tile
@@ -71,7 +71,7 @@ struct AttachmentTileView: View {
                 .font(.symbol)
                 .foregroundStyle(Color.onAccent)
                 .frame(width: 36, height: 36)
-                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
             VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(name)
                     .font(.footnote)

@@ -22,7 +22,7 @@ struct AssistantAvatar: View {
                     .frame(width: large ? 40 : 16, height: large ? 40 : 16)
             } else {
                 Text(avatar)
-                    .font(.system(size: large ? 40 : 13))
+                    .font(.system(size: large ? 40 : 13)) // design-ok: drawn as a picture
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             }

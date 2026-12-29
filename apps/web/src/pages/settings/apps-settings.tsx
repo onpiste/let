@@ -116,7 +116,7 @@ export function AppsSettings({
             ) : (
               <button
                 type="button"
-                className="primary-btn"
+                className="primary-btn small-btn"
                 disabled={busy.has(app.slug)}
                 onClick={() => void connect(app.slug)}
               >

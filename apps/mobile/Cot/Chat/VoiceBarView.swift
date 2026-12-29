@@ -53,7 +53,7 @@ struct VoiceBarView: View {
             .frame(minHeight: 40)
             .background(
                 Color(.secondarySystemBackground),
-                in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+                in: RoundedRectangle(cornerRadius: Radius.field, style: .continuous)
             )
 
             Button(action: onConfirm) {

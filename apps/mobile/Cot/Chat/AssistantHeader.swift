@@ -99,9 +99,9 @@ private struct IdentityForm: View {
             }
             HStack(spacing: Space.md) {
                 Spacer()
-                Button("Cancel", action: onDone)
-                Button { Task { await save() } } label: { Text("Save").onAccent() }
-                    .buttonStyle(.borderedProminent)
+                Button("Cancel", action: onDone).buttonStyle(.quiet)
+                Button("Save") { Task { await save() } }
+                    .buttonStyle(.pill(.primary))
                     .disabled(saving)
             }
             .font(.subheadline)
@@ -115,7 +115,7 @@ private struct IdentityForm: View {
             input()
                 .padding(.horizontal, Space.md)
                 .padding(.vertical, Space.sm)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Radius.md))
         }
     }
 

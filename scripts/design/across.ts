@@ -5,6 +5,7 @@ import { MIN_TARGET } from "./rules.ts";
 export type Problem = [rule: string, where: string, text: string];
 
 const CHAT = "packages/chat/src/styles";
+const TOKENS = `${CHAT}/tokens.css`;
 const IOS = "apps/mobile/Cot/Chat";
 /** The same component on both clients; its radius should be the same. */
 const COUNTERPARTS = [
@@ -20,10 +21,10 @@ const COUNTERPARTS = [
 export function parity(files: Map<string, string>): Problem[] {
   return COUNTERPARTS.flatMap(([selector, css, swift]): Problem[] => {
     const rule = files.get(css)?.split(`\n${selector} {`)[1]?.split("}")[0];
-    const web = /border-radius: ([\d.]+)px/.exec(rule ?? "")?.[1];
-    const ios = [
-      ...(files.get(swift) ?? "").matchAll(/cornerRadius: ([\d.]+)/g)
-    ].map((m) => m[1]);
+    const web = /border-radius: var\(--corner-(\w+)\)/.exec(rule ?? "")?.[1];
+    const ios = [...(files.get(swift) ?? "").matchAll(/\bRadius\.(\w+)/g)].map(
+      (m) => m[1]
+    );
     // A renamed selector or file must not pass as "no difference".
     if (web === undefined || ios.length === 0) {
       return [
@@ -32,8 +33,24 @@ export function parity(files: Map<string, string>): Problem[] {
     }
     if (ios.includes(web)) return [];
     const seen = [...new Set(ios)].join(", ");
-    return [["parity", css, `${selector} radius ${web}, ${swift} has ${seen}`]];
+    return [["parity", css, `${selector} corner ${web}, ${swift} has ${seen}`]];
   });
+}
+
+const RADIUS = "apps/mobile/Cot/Design/Radius.swift";
+
+/** Both clients list the same corners; a pill is a Capsule on iOS. */
+export function corners(files: Map<string, string>): Problem[] {
+  const list = (path: string, pattern: RegExp) =>
+    [...(files.get(path) ?? "").matchAll(pattern)]
+      .map(([, name, value]) => `${name} ${value}`)
+      .filter((step) => !step.startsWith("pill "))
+      .join(", ");
+  const web = list(TOKENS, /--corner-(\w+): (\d+)px/g);
+  const ios = list(RADIUS, /let (\w+): CGFloat = (\d+)/g);
+  return web === ios && web !== ""
+    ? []
+    : [["parity", RADIUS, `corners are ${ios}; tokens.css has ${web}`]];
 }
 
 /** Text colour on the surfaces it is drawn on; WCAG AA wants 4.5. */
@@ -62,8 +79,6 @@ function luminance(hex: string): number {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
-
-const TOKENS = `${CHAT}/tokens.css`;
 
 /** A role's hex colour in light and dark mode. */
 function token(files: Map<string, string>, name: string) {
