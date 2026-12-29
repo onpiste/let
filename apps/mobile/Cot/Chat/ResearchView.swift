@@ -1,22 +1,17 @@
 import SwiftUI
 
-/// Deep Research runs still going, above the composer, so a run that takes
+/// Deep Research runs still going, in the sheet behind the avatar, so a run that takes
 /// minutes doesn't look stuck. Mirrors research-list.tsx.
 struct ResearchView: View {
     let jobs: [ResearchJob]
 
     var body: some View {
-        if !jobs.isEmpty {
-            TimelineView(.periodic(from: .now, by: 15)) { context in
-                VStack(spacing: Space.sm) {
-                    ForEach(jobs) { job in
-                        row(job, now: context.date)
-                    }
+        TimelineView(.periodic(from: .now, by: 15)) { context in
+            VStack(spacing: Space.sm) {
+                ForEach(jobs) { job in
+                    row(job, now: context.date)
                 }
-                .padding(.horizontal, Space.page)
-                .padding(.top, Space.sm)
             }
-            .background(.bar)
         }
     }
 

@@ -12,9 +12,6 @@ import {
   type PublicSettings
 } from "@cot/shared";
 
-import { ApprovalSettings } from "./approval-settings";
-import { PersonaFields } from "./persona-fields";
-
 const LANGUAGES = [
   "English",
   "中文",
@@ -27,7 +24,7 @@ const KEYED_PROVIDERS = Object.keys(PROVIDERS).filter(
   (p) => p !== "workers-ai"
 ) as KeyedProvider[];
 
-/** Persona (name, avatar, reply style), reply language, model provider and API keys. */
+/** Reply language, persona, instructions, model provider and API keys. */
 export function AssistantSettings({ agent }: { agent: AgentHandle }) {
   const [saved, setSaved] = useState<PublicSettings | null>(null);
   const [draft, setDraft] = useState<PublicSettings | null>(null);
@@ -94,7 +91,10 @@ export function AssistantSettings({ agent }: { agent: AgentHandle }) {
   return (
     <form className="card" onSubmit={(e) => void save(e)}>
       <h2>Assistant</h2>
-      <PersonaFields draft={draft} set={set} />
+      <p className="muted">
+        Its name, avatar, reply style and approvals are behind its avatar at the
+        top of the chat.
+      </p>
       <label>
         <span>Reply language</span>
         <input
@@ -145,17 +145,6 @@ export function AssistantSettings({ agent }: { agent: AgentHandle }) {
           onChange={(e) => set("instructions", e.target.value)}
         />
       </label>
-
-      <ApprovalSettings
-        agent={agent}
-        saved={saved.approvalMode}
-        onSaved={(next) => {
-          // Only the mode: edits to the rest of the form stay unsaved.
-          const { approvalMode } = next;
-          setSaved((s) => s && { ...s, approvalMode });
-          setDraft((d) => d && { ...d, approvalMode });
-        }}
-      />
 
       <h2>Model</h2>
       <p className="muted">

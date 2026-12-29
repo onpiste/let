@@ -5,7 +5,7 @@ import { ThemeToggle } from "@cot/chat/components/theme-toggle";
 import { greeting } from "@cot/chat/lib/greeting";
 import type { ChatHost } from "@cot/chat/lib/host";
 import { API_URL, extensionAuthStore } from "@cot/extension-storage";
-import { inboxPath, type User } from "@cot/shared";
+import { inboxPath, settingsPath, type User } from "@cot/shared";
 
 import { slashCommands } from "./commands";
 import { fetchCotUser } from "./cot-connection";
@@ -116,7 +116,7 @@ export function App() {
       host={host}
       onSignOut={() => void signOut()}
       onAuthCheck={refresh}
-      onOpenSettings={() => openInCot("/settings")}
+      onOpenSettings={(section) => openInCot(settingsPath(section))}
       onOpenTasks={() => openInCot("/tasks")}
       onOpenEmail={(id) => openInCot(inboxPath(id ?? undefined))}
     />

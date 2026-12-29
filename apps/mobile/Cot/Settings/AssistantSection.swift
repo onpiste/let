@@ -1,46 +1,22 @@
 import SwiftUI
 
-/// Name, avatar, reply style, language, persona, instructions, model provider and API keys.
+/// Reply language, persona, instructions, model provider and API keys.
 struct AssistantSection: View {
     let model: SettingsModel
     let settings: PublicSettings
 
-    @State private var name = ""
-    @State private var avatar = ""
-    @State private var replyStyle = "balanced"
     @State private var language = ""
     @State private var persona = Persona.defaultText
     @State private var instructions = ""
     @State private var provider = "workers-ai"
     @State private var modelName = ""
-    /// The approval mode on its way to the server; nil shows the saved one.
-    @State private var pendingApproval: String?
     /// The fields as loaded or last saved, to tell which ones were edited.
     @State private var savedFields: [String: JSONValue] = [:]
     @State private var keys: [String: String] = [:]
     @State private var loaded = false
 
     var body: some View {
-        // The same rows, in the same order, as persona-fields.tsx.
         Section {
-            HStack(spacing: Space.md) {
-                TextField("✦", text: $avatar)
-                    .font(.title2)
-                    .multilineTextAlignment(.center)
-                    .frame(width: 44)
-                    .accessibilityLabel("Avatar")
-                    .onChange(of: avatar) {
-                        // AVATAR_MAX in persona.ts counts UTF-16 units.
-                        while avatar.utf16.count > 16 {
-                            avatar.removeLast()
-                        }
-                    }
-                Divider()
-                TextField("Name", text: $name)
-            }
-            Picker("Reply style", selection: $replyStyle) {
-                ForEach(ReplyStyles.all, id: \.id) { Text($0.label).tag($0.id) }
-            }
             TextField("Language (auto mirrors yours)", text: $language)
                 .textInputAutocapitalization(.never)
             // Mirrors the Persona field in assistant-settings.tsx.
@@ -70,20 +46,8 @@ struct AssistantSection: View {
             Text("Assistant")
         } footer: {
             Text(
-                "Avatar: an emoji or a couple of letters; leave it empty for the spark. \(ReplyStyles.hint(replyStyle)) Persona: how the system prompt starts; {name} stands for the assistant's name, and tool and memory guidance always follows."
+                "Its name, avatar, reply style and approvals are behind its avatar at the top of the chat. Persona: how the system prompt starts; {name} stands for the assistant's name, and tool and memory guidance always follows."
             )
-        }
-        Section {
-            Picker("Commands and file writes", selection: approvalMode) {
-                Text("Ask every time").tag("ask")
-                Text("Auto").tag("auto")
-                Text("Never ask").tag("yolo")
-            }
-            .disabled(pendingApproval != nil)
-        } header: {
-            Text("Approvals")
-        } footer: {
-            Text(Self.approvalHint(approvalMode.wrappedValue))
         }
         Section {
             Picker("Provider", selection: $provider) {
@@ -134,30 +98,6 @@ struct AssistantSection: View {
         .onAppear(perform: load)
     }
 
-    /// Saved as soon as it is picked, not with the Save button further down,
-    /// which was easy to miss. Mirrors approval-settings.tsx.
-    private var approvalMode: Binding<String> {
-        Binding(
-            get: { pendingApproval ?? settings.approvalMode },
-            set: { mode in
-                pendingApproval = mode
-                Task {
-                    _ = await model.save(.object(["approvalMode": .string(mode)]))
-                    pendingApproval = nil
-                }
-            }
-        )
-    }
-
-    /// Mirrors APPROVAL_MODES in @cot/shared.
-    private static func approvalHint(_ mode: String) -> String {
-        switch mode {
-        case "auto": "Routine sandbox work runs on its own; risky commands still ask."
-        case "yolo": "Everything runs without approval. Prompt injection from web pages or email could drive commands."
-        default: "Approve each command and file write."
-        }
-    }
-
     private func binding(for provider: String) -> Binding<String> {
         Binding(get: { keys[provider] ?? "" }, set: { keys[provider] = $0 })
     }
@@ -165,9 +105,6 @@ struct AssistantSection: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
-        name = settings.assistantName
-        avatar = settings.assistantAvatar ?? ""
-        replyStyle = settings.replyStyle ?? "balanced"
         language = settings.language
         persona = settings.persona.flatMap { $0.isEmpty ? nil : $0 } ?? Persona.defaultText
         instructions = settings.instructions
@@ -179,9 +116,6 @@ struct AssistantSection: View {
     /// What the Save button covers, as `updateSettings` takes it.
     private var fields: [String: JSONValue] {
         [
-            "assistantName": .string(name),
-            "assistantAvatar": .string(avatar),
-            "replyStyle": .string(replyStyle),
             "persona": .string(persona),
             "instructions": .string(instructions),
             "language": .string(language),

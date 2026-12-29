@@ -3,9 +3,15 @@ import { useAgent } from "agents/react";
 import { useCallback, useState } from "react";
 
 import { ChevronLeft } from "@cot/chat/components/icons";
-import { ASSISTANT, type User } from "@cot/shared";
+import {
+  ASSISTANT,
+  SETTINGS_SECTIONS,
+  type SettingsSection,
+  type User
+} from "@cot/shared";
 
 import { AccountSettings } from "./account-settings";
+import { AppearanceSettings } from "./appearance-settings";
 import { AppsSettings } from "./apps-settings";
 import { AssistantSettings } from "./assistant-settings";
 import { EmailSettings } from "./email-settings";
@@ -20,10 +26,13 @@ import { SkillsSettings } from "./skills-settings";
  */
 export function SettingsPage({
   user,
+  section,
   onBack,
   onSignOut
 }: {
   user: User;
+  /** Show only this one (opened from the panel behind the avatar). */
+  section: SettingsSection | null;
   onBack: () => void;
   onSignOut: () => void;
 }) {
@@ -36,6 +45,8 @@ export function SettingsPage({
     onMcpUpdate: useCallback((state: MCPServersState) => setMcp(state), [])
   });
 
+  const shows = (name: SettingsSection) => !section || section === name;
+
   return (
     <div className="app">
       <header className="topbar">
@@ -43,19 +54,34 @@ export function SettingsPage({
           <button className="back-btn" onClick={onBack}>
             <ChevronLeft /> Back
           </button>
-          <span className="font-semibold tracking-tight">Settings</span>
+          <span className="font-semibold tracking-tight">
+            {section ? SETTINGS_SECTIONS[section] : "Settings"}
+          </span>
         </div>
       </header>
       <main className="scroll">
         <div className="column settings">
-          <AccountSettings user={user} agent={agent} onSignOut={onSignOut} />
-          <AssistantSettings agent={agent} />
-          <SkillsSettings agent={agent} epoch={epoch} />
-          <KnowledgeSettings />
-          <AppsSettings agent={agent} epoch={epoch} />
-          <McpSettings agent={agent} state={mcp} />
-          <IntegrationSettings user={user} agent={agent} epoch={epoch} />
-          <EmailSettings agent={agent} epoch={epoch} />
+          {!section && (
+            <>
+              <AccountSettings
+                user={user}
+                agent={agent}
+                onSignOut={onSignOut}
+              />
+              <AppearanceSettings />
+              <AssistantSettings agent={agent} />
+            </>
+          )}
+          {shows("skills") && <SkillsSettings agent={agent} epoch={epoch} />}
+          {shows("knowledge") && <KnowledgeSettings />}
+          {shows("apps") && <AppsSettings agent={agent} epoch={epoch} />}
+          {shows("mcp") && <McpSettings agent={agent} state={mcp} />}
+          {!section && (
+            <>
+              <IntegrationSettings user={user} agent={agent} epoch={epoch} />
+              <EmailSettings agent={agent} epoch={epoch} />
+            </>
+          )}
         </div>
       </main>
     </div>

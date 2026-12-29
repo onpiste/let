@@ -1,24 +1,4 @@
-/* Inbox page (pages/inbox) and the unread badge on the top bar's inbox
-   button. Layout mirrors InboxView.swift / EmailView.swift. */
-
-.badge-host {
-  position: relative;
-}
-.badge {
-  position: absolute;
-  top: 0;
-  right: -2px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 var(--space-xs);
-  border-radius: 999px;
-  background: var(--accent-strong);
-  color: var(--accent-text);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 18px;
-  text-align: center;
-}
+/* Inbox page (pages/inbox). Layout mirrors InboxView.swift / EmailView.swift. */
 
 /* The Inbox / Archived switch, with "Mark all read" at the trailing end. */
 .inbox-bar {

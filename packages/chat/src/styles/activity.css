@@ -47,6 +47,22 @@
   height: 9px;
   border: 1.5px solid var(--bg);
 }
+/* What waits behind it: unread mail and approvals. */
+.badge {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--space-xs);
+  border-radius: 999px;
+  background: var(--accent-strong);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
 
 .activity {
   width: min(420px, 92vw);
@@ -56,7 +72,8 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-2xs);
-  padding-bottom: var(--space-lg);
+  /* Room above for the ring around a working avatar. */
+  padding: var(--space-sm) 0 var(--space-lg);
 }
 .activity-head strong {
   margin-top: var(--space-md);
@@ -126,4 +143,67 @@
   flex-direction: column;
   gap: var(--space-block);
   padding: var(--space-xs) var(--space-md) var(--space-md);
+}
+
+/* Sections of the panel: approvals, destinations, permissions. */
+.activity-section {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--space-sm);
+}
+.activity-section > .tool-chip-group {
+  padding: var(--space-sm) var(--space-md);
+}
+.activity-value {
+  margin-left: auto;
+  color: var(--muted);
+}
+.activity-value.attention {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.activity-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  font-size: 14px;
+}
+.activity :is(input, select) {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+/* The avatar with the pencil on its edge. */
+.avatar-edit {
+  position: relative;
+  border-radius: 50%;
+}
+.avatar-edit > :last-child {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--user-bubble);
+}
+.identity-form {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+}
+.identity-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
 }

@@ -54,9 +54,20 @@ struct AssistantAvatar: View {
 }
 
 extension ChatStore {
+    /// On a reply in the open chat, or on Deep Research, which goes on
+    /// between replies.
+    var working: Bool {
+        busy || !researchJobs.isEmpty
+    }
+
+    /// What waits behind the avatar: unread mail and approvals.
+    var waitingCount: Int {
+        unreadEmails + messages.pendingApprovals.count
+    }
+
     /// The line under the avatar, and its button's label (`assistantStatus`).
     var statusText: String {
         if !connected { return "Reconnecting…" }
-        return busy ? "Working…" : "Connected"
+        return working ? "Working…" : "Connected"
     }
 }

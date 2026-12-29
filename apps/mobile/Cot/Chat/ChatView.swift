@@ -14,7 +14,6 @@ struct ChatView: View {
     @State private var replyTo: ReplyQuote?
     @State private var showSettings = false
     @State private var showHistory = false
-    @State private var showTasks = false
     @State private var showInbox = false
     /// The sheet behind the assistant's avatar.
     @State private var showActivity = false
@@ -66,7 +65,6 @@ struct ChatView: View {
             .safeAreaInset(edge: .top) { chatBar }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 0) {
-                    ResearchView(jobs: store.researchJobs)
                     QueuedView(queue: store.queue, onRemove: store.removeQueued)
                     ComposerView(
                         text: $input, attachments: $attachments, busy: store.busy,
@@ -134,10 +132,6 @@ struct ChatView: View {
                     }
                     store.openChat(id)
                 },
-                onTasks: {
-                    showHistory = false
-                    showTasks = true
-                },
                 onSettings: {
                     showHistory = false
                     showSettings = true
@@ -149,10 +143,7 @@ struct ChatView: View {
             InboxView(store: store, openID: inboxEmail) {}
         }
         .sheet(isPresented: $showActivity) {
-            ActivityView(store: store)
-        }
-        .sheet(isPresented: $showTasks) {
-            TasksView(store: store) { input = $0 }
+            ActivityView(store: store, user: user, auth: auth) { input = $0 }
         }
         .sheet(isPresented: $showSettings) {
             SettingsView(user: user, auth: auth)
@@ -391,7 +382,10 @@ struct ChatView: View {
                 }
                 // What it did behind the replies (topbar.tsx `onActivity`).
                 Button { showActivity = true } label: {
-                    AssistantAvatar(avatar: store.settings?.assistantAvatar ?? "", busy: store.busy)
+                    AssistantAvatar(avatar: store.settings?.assistantAvatar ?? "", busy: store.working)
+                        .overlay(alignment: .topTrailing) {
+                            WaitingBadge(count: store.waitingCount)
+                        }
                         .overlay(alignment: .bottomTrailing) {
                             Circle()
                                 .fill(store.connected ? Color.ok : Color.warn)
@@ -399,22 +393,14 @@ struct ChatView: View {
                         }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(store.settings?.assistantName ?? "Cot")'s activity, \(store.statusText)")
-                // The linked browser, shown only while the extension is
-                // connected; topbar.tsx's `browser-linked` on the web.
-                if let browser = store.browser, browser.connected {
-                    Image(systemName: "desktopcomputer")
-                        .font(.caption)
-                        .foregroundStyle(Color.ok)
-                        .accessibilityLabel("Browser linked: \(browser.name ?? "Chrome")")
-                }
+                .accessibilityLabel("\(store.settings?.assistantName ?? "Cot"), \(store.statusText)")
+                .accessibilityValue(store.waitingCount > 0 ? "\(store.waitingCount) waiting for you" : "")
             }
         }
         ToolbarItem(placement: .principal) {
             MainTabs(tab: $tab, unseen: store.feed?.unseen ?? 0)
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
-            InboxButton(unread: store.unreadEmails) { openInbox(at: nil) }
             Button("New chat", systemImage: "square.and.pencil", action: store.startNewChat)
                 .keyboardShortcut("o", modifiers: [.command, .shift])
         }
@@ -433,6 +419,7 @@ struct ChatView: View {
         tab = .chat
         // Reopen so the sheet starts on this email even if it was showing.
         showInbox = false
+        showActivity = false
         Task { @MainActor in
             openInbox(at: id)
         }
@@ -445,7 +432,6 @@ struct ChatView: View {
         Push.pendingChat = nil
         tab = .chat
         showInbox = false
-        showTasks = false
         showHistory = false
         showSettings = false
         showActivity = false

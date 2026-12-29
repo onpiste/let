@@ -95,6 +95,22 @@ enum ReplyStyles {
     }
 }
 
+/// When commands and file writes ask first (APPROVAL_MODES in approval.ts).
+enum ApprovalModes {
+    static let all: [(id: String, label: String, hint: String)] = [
+        ("ask", "Ask every time", "Approve each command and file write."),
+        ("auto", "Auto", "Routine sandbox work runs on its own; risky commands still ask."),
+        (
+            "yolo", "Never ask",
+            "Everything runs without approval. Prompt injection from web pages or email could drive commands."
+        )
+    ]
+
+    static func hint(_ id: String) -> String {
+        all.first { $0.id == id }?.hint ?? all[0].hint
+    }
+}
+
 struct TelegramStatus: Decodable, Equatable {
     let configured: Bool
     let botUsername: String?

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   activityEntries,
   partPlace,
+  pendingApprovals,
   shownInChat,
   workingUnseen
 } from "./activity";
@@ -68,6 +69,17 @@ describe("workingUnseen", () => {
       false
     );
     expect(workingUnseen([tool("createArtifact")])).toBe(true);
+  });
+});
+
+describe("pendingApprovals", () => {
+  it("lists what the latest reply waits for", () => {
+    const ask = tool("runCommand", "approval-requested");
+    const reply = { id: "a", role: "assistant", parts: [thought, ask] };
+    expect(pendingApprovals([reply])).toEqual([ask]);
+    // Passed by: the user went on without answering.
+    const next = { id: "u", role: "user", parts: [text("Never mind")] };
+    expect(pendingApprovals([reply, next])).toEqual([]);
   });
 });
 

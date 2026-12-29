@@ -15,8 +15,8 @@ chat tool ──DO RPC──► BrowserLink (one per user) ══WebSocket══
   `BrowserCall`s and resolves them with the extension's `BrowserResult`s.
   A newer connection replaces the old one. When the browser links or
   unlinks it broadcasts a `browser` event (`ServerEvent`) through the
-  owner's Assistant, so the web and iOS top bars show a linked-browser
-  icon; clients read the state on connect with `getBrowserStatus`.
+  owner's Assistant, so the panel behind the assistant's avatar (web and iOS)
+  says which browser is linked; clients read the state on connect with `getBrowserStatus`.
 - `tools.ts`: the chat tools, added by `chat.ts` while a browser is
   connected. Reads run freely; `BROWSER_ACTION_TOOLS` wait for approval
   unless the approval mode is "Never ask", and are withheld from Telegram

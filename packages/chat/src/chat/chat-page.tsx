@@ -5,8 +5,8 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   ASSISTANT,
   type ChatTarget,
-  type PublicSettings,
   type ServerEvent,
+  type SettingsSection,
   type User
 } from "@cot/shared";
 
@@ -32,8 +32,10 @@ import { useHostChat } from "./use-host-chat";
 import { useRecentChat } from "./use-recent-chat";
 import { useReconnectOnResume } from "./use-reconnect";
 import { useResearchJobs } from "./use-research-jobs";
+import { useSettings } from "./use-settings";
 import { useShortcuts } from "./use-shortcuts";
 import { useUnreadEmails } from "./use-unread-emails";
+import { NO_WORK } from "./use-working";
 
 export function ChatPage({
   user,
@@ -61,7 +63,8 @@ export function ChatPage({
    */
   onSignOut?: () => void;
   onAuthCheck: () => void;
-  onOpenSettings: () => void;
+  /** The settings page, or one section of it on its own. */
+  onOpenSettings: (section?: SettingsSection) => void;
   onOpenTasks: () => void;
   /** The inbox, with one email open or (null) the list. */
   onOpenEmail: (id: number | null) => void;
@@ -84,9 +87,8 @@ export function ChatPage({
   } | null>(null);
   /** The panel behind the assistant's avatar. */
   const [activityOpen, setActivityOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [work, setWork] = useState(NO_WORK);
   const findInChat = () => setFindRequest({ chatId, query: "" });
-  const [settings, setSettings] = useState<PublicSettings | null>(null);
   const [toast, setToast] = useState<Notice | null>(null);
   // Every warning the user sees is also a log line, so a report like "it
   // said X" can be found later.
@@ -155,6 +157,7 @@ export function ChatPage({
   });
 
   useReconnectOnResume(agent);
+  const [settings, setSettings] = useSettings(agent, connected);
 
   const setUpPush = useCallback(() => {
     setUpWebPush(api(agent)).catch((error: unknown) =>
@@ -170,12 +173,6 @@ export function ChatPage({
     loadUnread(api(agent));
     loadBrowser(api(agent));
     loadFeed(api(agent));
-    api(agent)
-      .getSettings()
-      .then(setSettings)
-      .catch((e: unknown) =>
-        devLog.warn("chat", "Loading settings failed", { error: String(e) })
-      );
   }, [
     connected,
     setUpPush,
@@ -263,11 +260,12 @@ export function ChatPage({
     <div className="app">
       <TopBar
         connected={connected}
-        busy={busy}
+        // Deep Research goes on between replies.
+        busy={work.busy || research.jobs.length > 0}
+        approvals={work.approvals}
         name={settings?.assistantName ?? "Cot"}
         avatar={settings?.assistantAvatar ?? ""}
         onActivity={() => setActivityOpen(true)}
-        browser={browser.browser}
         unread={emails.unread}
         feedUnseen={feed.unseen}
         signOutLabel={`Sign out ${user.email}`}
@@ -281,7 +279,6 @@ export function ChatPage({
             : undefined
         }
         onNewChat={startNewChat}
-        onInbox={() => onOpenEmail(null)}
         onFeed={onOpenFeed}
         onSignOut={onSignOut}
       />
@@ -292,8 +289,7 @@ export function ChatPage({
           currentId={chatId}
           startSearching={historyOpen === "search"}
           onOpen={openChat}
-          onTasks={onOpenTasks}
-          onSettings={onOpenSettings}
+          onSettings={() => onOpenSettings()}
           onClose={() => setHistoryOpen(false)}
         />
       )}
@@ -314,14 +310,25 @@ export function ChatPage({
             // Only for the chat it was asked in.
             findRequest={findRequest?.chatId === chatId ? findRequest : null}
             jumpTo={jump?.chatId === chatId ? jump : null}
-            research={research.jobs}
             toolLabels={mcpLabels}
             activity={
               activityOpen
-                ? { connected, onClose: () => setActivityOpen(false) }
+                ? {
+                    agent,
+                    settings,
+                    connected,
+                    browser: browser.browser,
+                    research: research.jobs,
+                    unread: emails.unread,
+                    onSettings: setSettings,
+                    onTasks: onOpenTasks,
+                    onInbox: () => onOpenEmail(null),
+                    onSection: onOpenSettings,
+                    onClose: () => setActivityOpen(false)
+                  }
                 : null
             }
-            onBusy={setBusy}
+            onWork={setWork}
             onNotice={setToast}
             onFirstSend={askForNotifications}
             onMissing={openCurrent}

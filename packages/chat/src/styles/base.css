@@ -39,3 +39,38 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
+
+/* Text and buttons every page uses, the panel behind the avatar included. */
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+.error {
+  color: var(--danger);
+  font-size: 14px;
+}
+.primary-btn {
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: 999px;
+  background: var(--accent-strong);
+  color: var(--accent-text);
+  font-weight: 500;
+  font-size: 14px;
+}
+.primary-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.link-btn {
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-btn:hover {
+  color: var(--text);
+}
+.link-btn.danger,
+.link-btn.danger:hover {
+  color: var(--danger);
+}

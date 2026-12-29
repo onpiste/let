@@ -8,7 +8,7 @@ function elapsed(startedAt: number, now: number) {
 }
 
 /**
- * Deep Research runs still going, above the composer, so a run that takes
+ * Deep Research runs still going, in the panel behind the avatar, so a run that takes
  * minutes doesn't look stuck. Mirrors ResearchView.swift.
  */
 export function ResearchList({ jobs }: { jobs: ResearchJob[] }) {

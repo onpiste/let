@@ -8,14 +8,7 @@ import {
   type ChatSummary
 } from "@cot/shared";
 
-import {
-  Archive,
-  Calendar,
-  ChevronLeft,
-  Gear,
-  Search,
-  X
-} from "../components/icons";
+import { Archive, ChevronLeft, Gear, Search, X } from "../components/icons";
 import { api, type AgentHandle } from "../lib/assistant-rpc";
 import { HistoryMore } from "./history-more";
 import { HistoryRow } from "./history-row";
@@ -29,8 +22,8 @@ import { useHistoryActions } from "./use-history-actions";
  * rename, archive, export or delete it (several at once in Select).
  * New chat lives in the top bar only. The main chat leads the list, then
  * pinned chats; archived ones wait in the archive at the bottom. A chat
- * whose reply is still running says so; switching away never stops it. Scheduled tasks open from a row above the
- * chats, like the ChatGPT app's drawer; Settings sits at the foot.
+ * whose reply is still running says so; switching away never stops it.
+ * Settings sits at the foot.
  * Mirrors `HistoryView.swift`.
  */
 export function HistoryPanel({
@@ -38,7 +31,6 @@ export function HistoryPanel({
   currentId,
   startSearching,
   onOpen,
-  onTasks,
   onSettings,
   onClose
 }: {
@@ -49,7 +41,6 @@ export function HistoryPanel({
   startSearching: boolean;
   /** `query`: the search that found it, to find again in the chat. */
   onOpen: (id: string, query?: string) => void;
-  onTasks: () => void;
   onSettings: () => void;
   onClose: () => void;
 }) {
@@ -237,17 +228,6 @@ export function HistoryPanel({
               <X />
             </button>
           </div>
-        )}
-        {!archive && !searching && !picked && (
-          <button
-            className="history-nav"
-            onClick={() => {
-              onTasks();
-              close();
-            }}
-          >
-            <Calendar /> Scheduled tasks
-          </button>
         )}
         {error && <p className="error">{error}</p>}
         {chats?.length === 0 && pinned.length === 0 && (

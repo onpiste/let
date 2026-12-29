@@ -808,11 +808,10 @@ button.tile-card {
   opacity: 0.75;
 }
 
-/* Deep Research runs still going, above the composer (ResearchView.swift). */
+/* Deep Research runs still going, in the panel behind the avatar
+   (ResearchView.swift). */
 .research {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 0 var(--space-page) var(--space-sm);
+  padding: 0 var(--space-md);
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
