@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// A light pull to the right on a message quotes it in the composer: the
 /// message follows the finger, a reply arrow fades in behind it, a tick of
@@ -35,7 +34,17 @@ private struct SwipeToReply: ViewModifier {
                     .accessibilityHidden(true)
             }
             .sensoryFeedback(.impact(weight: .light), trigger: progress >= 1) { _, armed in armed }
-            .modifier(ReplyGesture(enabled: onReply != nil, onChange: follow, onEnd: release))
+            .sidePan(shouldBegin: isReply, onChange: follow) { release(finished: $0 != nil) }
+    }
+
+    /// Only a pull to the right. One from the screen's edge opens the
+    /// history drawer instead, and one that starts on a wide table or code
+    /// block is its sideways scroll.
+    private func isReply(_ start: SidePanStart) -> Bool {
+        onReply != nil
+            && start.direction == .right
+            && start.point.x >= sideDrawerEdge
+            && !start.isInSideScroller
     }
 
     /// Moves the message with a pull of `x` points, rubber-banding past the
@@ -55,140 +64,6 @@ private struct SwipeToReply: ViewModifier {
             onReply?()
         }
         withAnimation(.spring(duration: 0.3)) { offset = 0 }
-    }
-}
-
-/// The pull itself. From iOS 18 it is a UIKit pan that only begins for a
-/// rightward, mostly horizontal move, so a vertical drag never reaches it
-/// and the chat scrolls from any point on a message. A SwiftUI
-/// `DragGesture` claimed every drag past a few points, whatever its
-/// direction, and held the scroll view up: the list often wouldn't move
-/// when a drag started on a message, mostly the user's own on the right.
-private struct ReplyGesture: ViewModifier {
-    let enabled: Bool
-    let onChange: (CGFloat) -> Void
-    let onEnd: (Bool) -> Void
-
-    func body(content: Content) -> some View {
-        if !enabled {
-            content
-        } else if #available(iOS 18.0, *) {
-            content.gesture(ReplyPan(onChange: onChange, onEnd: onEnd))
-        } else {
-            content.modifier(ReplyDrag(onChange: onChange, onEnd: onEnd))
-        }
-    }
-}
-
-@available(iOS 18.0, *)
-private struct ReplyPan: UIGestureRecognizerRepresentable {
-    let onChange: (CGFloat) -> Void
-    let onEnd: (Bool) -> Void
-
-    func makeCoordinator(converter _: CoordinateSpaceConverter) -> Coordinator {
-        Coordinator()
-    }
-
-    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let pan = UIPanGestureRecognizer()
-        pan.delegate = context.coordinator
-        return pan
-    }
-
-    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context _: Context) {
-        switch pan.state {
-        case .began, .changed:
-            onChange(pan.translation(in: pan.view).x)
-        case .ended:
-            onEnd(true)
-        case .cancelled, .failed:
-            onEnd(false)
-        default:
-            break
-        }
-    }
-
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        /// Only a pull to the right: anything else fails at once and is
-        /// left to the scroll view. A pull from the screen's edge opens the
-        /// history drawer instead, and one that starts on a wide table or
-        /// code block is its sideways scroll; neither is a reply.
-        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
-            guard let pan = recognizer as? UIPanGestureRecognizer,
-                  let window = pan.view?.window else { return false }
-            let velocity = pan.velocity(in: pan.view)
-            let start = startPoint(pan, in: window)
-            return velocity.x > abs(velocity.y) * 1.5
-                && start.x >= sideDrawerEdge
-                && !startsInSideScroller(pan, at: start, in: window)
-        }
-
-        /// Where the touch went down, in window coordinates.
-        private func startPoint(_ pan: UIPanGestureRecognizer, in window: UIWindow) -> CGPoint {
-            let now = pan.location(in: window)
-            let moved = pan.translation(in: window)
-            return CGPoint(x: now.x - moved.x, y: now.y - moved.y)
-        }
-
-        /// Whether the touch began in a scroll view wider than its frame,
-        /// between the touched view and the message.
-        private func startsInSideScroller(
-            _ pan: UIPanGestureRecognizer, at start: CGPoint, in window: UIWindow
-        ) -> Bool {
-            var view = window.hitTest(start, with: nil)
-            while let current = view, current !== pan.view {
-                if let scroll = current as? UIScrollView,
-                   scroll.contentSize.width > scroll.bounds.width + 1 {
-                    return true
-                }
-                view = current.superview
-            }
-            return false
-        }
-
-        /// The long-press menu and the drawer keep working alongside it.
-        func gestureRecognizer(
-            _: UIGestureRecognizer,
-            shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer
-        ) -> Bool {
-            true
-        }
-    }
-}
-
-/// iOS 17: a SwiftUI drag that settles its direction on the first points.
-/// A drag from the screen's edge is the history drawer's, never a reply.
-private struct ReplyDrag: ViewModifier {
-    let onChange: (CGFloat) -> Void
-    let onEnd: (Bool) -> Void
-
-    /// Decided on the first few points: a vertical move is a scroll and
-    /// leaves the message alone for the rest of that drag.
-    @State private var horizontal: Bool?
-
-    func body(content: Content) -> some View {
-        content.simultaneousGesture(drag)
-    }
-
-    private var drag: some Gesture {
-        DragGesture(minimumDistance: 12, coordinateSpace: .global)
-            .onChanged { value in
-                let x = value.translation.width
-                let y = value.translation.height
-                if horizontal == nil {
-                    horizontal = x > abs(y) * 1.5
-                        && value.startLocation.x >= sideDrawerEdge
-                }
-                if horizontal == true {
-                    onChange(x)
-                }
-            }
-            .onEnded { _ in
-                if horizontal == true {
-                    onEnd(true)
-                }
-                horizontal = nil
-            }
     }
 }
 

@@ -15,7 +15,7 @@ swiftlint`). Run `swiftformat .` then `swiftlint lint --strict` in this
   style rules out of SwiftLint.
 - **The Xcode project is generated.** `project.yml` (XcodeGen) is the source;
   `Cot.xcodeproj` and `Cot/Info.plist` are gitignored outputs. A new Swift
-  file under `Cot/` or `CotTests/` needs no project edit.
+  file under `Cot/`, `CotTests/` or `CotUITests/` needs no project edit.
 - **Deployment values live in `project.yml`** (`CotServerURL`,
   `CotRedirectURI`, bundle id), read through `Cot/Core/Config.swift`. Never
   hard-code a domain in Swift.
@@ -28,3 +28,12 @@ swiftlint`). Run `swiftformat .` then `swiftlint lint --strict` in this
   thin: protocol and state logic goes in a store/model that tests can drive.
 - **Chat messages stay raw JSON** (`JSONValue`) so the whole history can be
   sent back unchanged; read them through the accessors on `ChatMessage`.
+- **One touch, one gesture.** A custom horizontal swipe always goes through
+  `.sidePan` (`Cot/Chat/SidePan.swift`), never a `DragGesture` or a
+  `simultaneousGesture` of its own: it settles the direction once and never
+  runs alongside a scroll or a row's swipe actions. Before adding a gesture,
+  list the ones already on that part of the screen (scroll, `swipeActions`,
+  the drawer's edge, swipe to reply, long-press menus) and decide in
+  `shouldBegin` which one owns the touch. Destructive `swipeActions` in the
+  drawer set `allowsFullSwipe: false`. Cover the overlap with a test in
+  `CotUITests/SwipeTests.swift`, which drives `Cot/Chat/GestureFixture.swift`.

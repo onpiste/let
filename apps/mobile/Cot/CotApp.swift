@@ -10,7 +10,15 @@ struct CotApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            #if DEBUG
+                if GestureFixture.isRequested {
+                    GestureFixture()
+                } else {
+                    RootView()
+                }
+            #else
+                RootView()
+            #endif
         }
     }
 }
