@@ -50,12 +50,9 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
                 .background(Color(.systemBackground).ignoresSafeArea())
                 .offset(x: (reveal - 1) * width)
                 .allowsHitTesting(isOpen)
-                // A pull that starts on a button isn't a press of it.
-                .disabled(drag != 0)
-                .sidePan(
-                    overButtons: true, shouldBegin: isDrawerSwipe,
-                    onChange: { drag = $0 }, onEnd: settle
-                )
+                .environment(\.drawerPull, DrawerPull(
+                    isPulled: drag != 0, onChange: { drag = $0 }, onEnd: settle
+                ))
                 .accessibilityHidden(!isOpen)
         }
         .sidePan(shouldBegin: isChatSwipe, onChange: { drag = $0 }, onEnd: settle)
@@ -69,17 +66,11 @@ private struct SideDrawer<Drawer: View>: ViewModifier {
     }
 
     /// Opens from the screen's edge, and closes from the dimmed chat; a
-    /// touch on the drawer is for `isDrawerSwipe`.
+    /// touch on the drawer is for its `drawerHandle`s or its list.
     private func isChatSwipe(_ start: SidePanStart) -> Bool {
         isOpen
             ? start.direction == .left && start.point.x > width
             : start.direction == .right && start.point.x < sideDrawerEdge
-    }
-
-    /// Closes from the header and footer. On the list a swipe belongs to the
-    /// row under it (Archive, Delete, Pin).
-    private func isDrawerSwipe(_ start: SidePanStart) -> Bool {
-        isOpen && start.direction == .left && start.point.x <= width && !start.isInScrollView
     }
 
     private func settle(_ end: SidePanEnd?) {

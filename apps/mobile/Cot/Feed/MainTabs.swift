@@ -20,18 +20,9 @@ struct MainTabs: View {
     let unseen: Int
 
     var body: some View {
-        // Tighter where the bar is full: a small iPhone away from the main
-        // chat has three buttons beside it.
-        ViewThatFits(in: .horizontal) {
-            tabs(padding: Space.lg)
-            tabs(padding: Space.sm)
-        }
-    }
-
-    private func tabs(padding: CGFloat) -> some View {
         HStack(spacing: 0) {
             ForEach(MainTab.allCases, id: \.self) { item in
-                Button { show(item) } label: { label(item, padding: padding) }
+                Button { show(item) } label: { label(item) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(hasDot(item) ? "Feed, \(unseen) new" : item.label)
                     .accessibilityAddTraits(item == tab ? .isSelected : [])
@@ -41,14 +32,13 @@ struct MainTabs: View {
         .background(Color(.systemGray5), in: Capsule())
     }
 
-    private func label(_ item: MainTab, padding: CGFloat) -> some View {
+    private func label(_ item: MainTab) -> some View {
         Text(item.label)
             .font(.subheadline.weight(.medium))
             // Whole words: a full bar would cut them to "…".
             .fixedSize()
             .foregroundStyle(item == tab ? .primary : Color.muted)
-            .lineLimit(1)
-            .padding(.horizontal, padding)
+            .padding(.horizontal, Space.lg)
             .padding(.vertical, Space.xs)
             .background {
                 if item == tab {

@@ -49,6 +49,7 @@
                     query: .constant(""), searching: .constant(false), pull: 0,
                     onClose: { isOpen = false }
                 )
+                .drawerHandle()
                 List(chats) { chat in
                     HistoryRowView(
                         chat: chat, time: "9:41", current: false, picked: nil,
@@ -64,6 +65,7 @@
                         .contentShape(Rectangle())
                 }
                 .padding(Space.lg)
+                .drawerHandle()
             }
         }
 

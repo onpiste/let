@@ -57,17 +57,20 @@ struct HistoryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let picked = model.picked {
-                selectBar(picked)
-            } else {
-                HistoryHeader(
-                    query: $query, searching: $searching, pull: pull,
-                    title: model.showingArchive ? "Archive" : "History",
-                    onBack: model.showingArchive ? { model.showingArchive = false } : nil,
-                    onSelect: model.all.isEmpty ? nil : { model.picked = [] },
-                    onClose: onClose
-                )
+            Group {
+                if let picked = model.picked {
+                    selectBar(picked)
+                } else {
+                    HistoryHeader(
+                        query: $query, searching: $searching, pull: pull,
+                        title: model.showingArchive ? "Archive" : "History",
+                        onBack: model.showingArchive ? { model.showingArchive = false } : nil,
+                        onSelect: model.all.isEmpty ? nil : { model.picked = [] },
+                        onClose: onClose
+                    )
+                }
             }
+            .drawerHandle()
             list
             if let text = model.undoText {
                 HStack(spacing: Space.sm) {
@@ -82,7 +85,7 @@ struct HistoryView: View {
                 .padding(Space.md)
                 .transition(Motion.enter(.move(edge: .bottom)))
             }
-            footer
+            footer.drawerHandle()
         }
         .animation(.default, value: model.undoText)
         .task(id: Load(isOpen: isOpen, query: needle, archive: model.showingArchive)) {

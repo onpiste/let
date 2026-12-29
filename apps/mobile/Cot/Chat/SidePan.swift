@@ -21,11 +21,6 @@ struct SidePanStart {
     let direction: SidePanDirection
     let window: UIWindow?
 
-    /// Whether it began in a list or any other scroll view.
-    var isInScrollView: Bool {
-        !scrollViews.isEmpty
-    }
-
     /// Whether it began in something that scrolls sideways itself, such as
     /// a wide table or code block.
     var isInSideScroller: Bool {
@@ -62,7 +57,7 @@ extension View {
     /// `overButtons` is for a view full of buttons, which from iOS 26 hold a
     /// touch that a UIKit pan above them wants: a SwiftUI drag runs beside
     /// them instead. The owner disables its buttons while it is pulled, so
-    /// none is pressed on release, and leaves its scroll views' touches alone.
+    /// none is pressed on release.
     func sidePan(
         overButtons: Bool = false,
         shouldBegin: @escaping @MainActor (SidePanStart) -> Bool,
@@ -180,8 +175,8 @@ private struct SidePanGesture: UIGestureRecognizerRepresentable {
 }
 
 /// For iOS 17, which can't put a UIKit recognizer on a SwiftUI view, and for
-/// pulls over buttons (`overButtons`): a drag that
-/// settles its direction and owner on the first points. It can't hold the
+/// pulls over buttons (`overButtons`): a drag that settles its direction and
+/// owner on the first points. It can't hold the
 /// scroll view still, but never acts on a touch it refused.
 private struct SidePanDrag: ViewModifier {
     let shouldBegin: @MainActor (SidePanStart) -> Bool
