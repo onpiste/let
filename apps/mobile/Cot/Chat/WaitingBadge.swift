@@ -14,7 +14,6 @@ struct WaitingBadge: View {
                 .frame(minWidth: 16, minHeight: 16)
                 .background(Color.accentColor, in: Capsule())
                 .fixedSize()
-                .offset(x: 8, y: -6)
         }
     }
 }
