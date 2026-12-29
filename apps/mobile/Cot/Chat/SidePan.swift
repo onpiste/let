@@ -59,35 +59,25 @@ extension View {
     /// refuses is left to the scroll view or row for the rest of the touch,
     /// and once the pull begins nothing scrolls underneath it.
     /// `onEnd` gets nil when the system took the touch away.
-    /// `overButtons` also takes a pull that starts on a button: iOS 26 lets
-    /// the button hold the touch otherwise. The owner then disables its
-    /// buttons while it is pulled, so none is pressed on release.
     func sidePan(
-        overButtons: Bool = false,
         shouldBegin: @escaping @MainActor (SidePanStart) -> Bool,
         onChange: @escaping (CGFloat) -> Void,
         onEnd: @escaping (SidePanEnd?) -> Void
     ) -> some View {
-        modifier(SidePan(
-            overButtons: overButtons, shouldBegin: shouldBegin, onChange: onChange, onEnd: onEnd
-        ))
+        modifier(SidePan(shouldBegin: shouldBegin, onChange: onChange, onEnd: onEnd))
     }
 }
 
 private struct SidePan: ViewModifier {
-    let overButtons: Bool
     let shouldBegin: @MainActor (SidePanStart) -> Bool
     let onChange: (CGFloat) -> Void
     let onEnd: (SidePanEnd?) -> Void
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
-            let pan = SidePanGesture(shouldBegin: shouldBegin, onChange: onChange, onEnd: onEnd)
-            if overButtons {
-                content.simultaneousGesture(pan)
-            } else {
-                content.gesture(pan)
-            }
+            content.gesture(
+                SidePanGesture(shouldBegin: shouldBegin, onChange: onChange, onEnd: onEnd)
+            )
         } else {
             content.modifier(
                 SidePanDrag(shouldBegin: shouldBegin, onChange: onChange, onEnd: onEnd)
