@@ -138,6 +138,18 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: runlet.GoodMenu.tests
+  # Swipes in the running app, against Cot/Chat/GestureFixture.swift.
+  CotUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: CotUITests
+    dependencies:
+      - target: Cot
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: runlet.GoodMenu.uitests
 schemes:
   Cot:
     build:
@@ -146,3 +158,4 @@ schemes:
     test:
       targets:
         - CotTests
+        - CotUITests

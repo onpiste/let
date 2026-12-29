@@ -1,7 +1,7 @@
 name: iOS
 
 # Builds the native iOS app for the simulator (unsigned) and runs its
-# unit tests. Swift can't be built on the Linux runners CI uses for everything
+# unit and UI tests. Swift can't be built on the Linux runners CI uses for everything
 # else. macOS minutes are expensive, so this runs on pull requests only; pushes
 # to main are covered by scripts/nightly.sh on a Mac. SwiftFormat/SwiftLint
 # are not run here; they are run by hand on a Mac before committing.
