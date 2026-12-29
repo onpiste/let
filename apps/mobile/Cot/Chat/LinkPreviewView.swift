@@ -77,7 +77,7 @@ private struct LinkPreviewCard: View {
                                 phase.image?.resizable().scaledToFit()
                             }
                             .frame(width: 14, height: 14)
-                            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: Radius.xs, style: .continuous))
                         }
                         Text(preview.siteName ?? host)
                             .lineLimit(1)
@@ -101,9 +101,9 @@ private struct LinkPreviewCard: View {
             }
             .frame(maxWidth: 320)
             .background(Color(.systemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
                     .strokeBorder(Color(.systemGray5), lineWidth: 1)
             )
         }

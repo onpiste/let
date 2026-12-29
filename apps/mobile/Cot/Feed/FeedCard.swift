@@ -127,7 +127,7 @@ private struct FeedPicture: View {
         }
         .frame(width: 80, height: 80)
         .background(Color(.systemGray6))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
         // The clip hides a wide picture's overflow but leaves it tappable.
         .contentShape(Rectangle())
         .task(id: item.id) {
@@ -144,10 +144,10 @@ extension View {
         padding(Space.lg)
             .background(
                 Color(.secondarySystemGroupedBackground),
-                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                in: RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
                     .strokeBorder(Color(.systemGray5), lineWidth: 1)
             )
     }

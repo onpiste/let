@@ -19,7 +19,11 @@ export function ReplyError({
       <span className="grow">
         <strong>The reply failed.</strong> {text}
       </span>
-      <button type="button" className="reply-error-retry" onClick={onRetry}>
+      <button
+        type="button"
+        className="secondary-btn small-btn"
+        onClick={onRetry}
+      >
         <Retry size={16} /> Retry
       </button>
       <button

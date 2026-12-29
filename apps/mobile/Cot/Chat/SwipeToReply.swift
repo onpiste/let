@@ -63,7 +63,7 @@ private struct SwipeToReply: ViewModifier {
         if finished, offset >= Self.threshold {
             onReply?()
         }
-        withAnimation(Motion.moving(.spring(duration: 0.3))) { offset = 0 }
+        withAnimation(Motion.moving(.settle)) { offset = 0 }
     }
 }
 

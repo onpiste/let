@@ -42,12 +42,12 @@
 .email-from {
   overflow: hidden;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-footnote);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .email-subject {
-  font-size: 15px;
+  font-size: var(--type-body);
 }
 .email-row.unread .email-from,
 .email-row.unread .email-subject {
@@ -70,15 +70,15 @@
 }
 .email-summary-box {
   padding: var(--space-md);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   background: var(--user-bubble);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .email-actions {
   justify-content: flex-start;
 }
 .email-body {
-  font-size: 14px;
+  font-size: var(--type-callout);
   line-height: 1.55;
   white-space: pre-wrap;
 }

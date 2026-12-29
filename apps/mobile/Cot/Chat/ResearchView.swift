@@ -42,7 +42,7 @@ struct ResearchView: View {
         .padding(.horizontal, Space.md)
         .padding(.vertical, Space.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Radius.lg))
         .accessibilityElement(children: .combine)
     }
 

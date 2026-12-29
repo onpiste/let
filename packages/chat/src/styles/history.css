@@ -5,10 +5,10 @@
   inset: 0;
   z-index: 30;
   background: var(--scrim);
-  animation: fade-in 0.26s var(--ease-drawer);
+  animation: fade-in var(--time-slow) var(--ease-drawer);
 }
 .history-backdrop.closing {
-  animation: fade-out 0.2s var(--ease-drawer) forwards;
+  animation: fade-out var(--time-base) var(--ease-drawer) forwards;
 }
 .history {
   position: fixed;
@@ -23,11 +23,11 @@
   border-right: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow);
-  animation: slide-in 0.26s var(--ease-drawer);
+  animation: slide-in var(--time-slow) var(--ease-drawer);
 }
 /* Leaving is a little faster than arriving. */
 .history.closing {
-  animation: slide-out 0.2s var(--ease-drawer) forwards;
+  animation: slide-out var(--time-base) var(--ease-drawer) forwards;
 }
 @keyframes slide-in {
   from {
@@ -68,7 +68,7 @@
   align-items: center;
   gap: var(--space-sm);
   margin-bottom: var(--space-sm);
-  animation: history-search-in 0.2s var(--ease-out);
+  animation: history-search-in var(--time-base) var(--ease-out);
 }
 @keyframes history-search-in {
   from {
@@ -80,7 +80,7 @@
   flex: 1;
   min-width: 0;
   padding: var(--space-sm) var(--space-md);
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   border: 1px solid var(--line);
   background: var(--bg);
   color: inherit;
@@ -108,7 +108,7 @@
   padding: var(--space-md) var(--space-md) var(--space-xs);
   background: var(--surface);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
   font-weight: 600;
 }
 .history-group:first-child {
@@ -119,7 +119,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: 10px;
+  border-radius: var(--corner-md);
 }
 @media (hover: hover) and (pointer: fine) {
   .history li:not(.history-group, .history-more, .on):hover {
@@ -162,21 +162,21 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 14px;
+  font-size: var(--type-callout);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .history-time {
   flex-shrink: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
   font-variant-numeric: tabular-nums;
 }
 .history-item em {
   max-width: 100%;
   overflow: hidden;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-footnote);
   font-style: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -232,11 +232,11 @@
   flex-direction: column;
   padding: var(--space-xs);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--corner-md);
   background: var(--surface);
   box-shadow: var(--shadow);
   transform-origin: top right;
-  animation: pop-in 0.15s var(--ease-out);
+  animation: pop-in var(--time-fast) var(--ease-out);
 }
 .history-menu.above {
   transform-origin: bottom right;
@@ -246,9 +246,9 @@
   align-items: center;
   gap: var(--space-md);
   padding: var(--space-sm) var(--space-md);
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--type-callout);
   text-align: left;
 }
 .history-menu button.danger {

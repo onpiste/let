@@ -44,19 +44,3 @@ enum Glow {
         colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing
     )
 }
-
-extension View {
-    /// For the label of a `.borderedProminent` button, which iOS always
-    /// draws white: too faint on the dark theme's lighter accent.
-    func onAccent() -> some View {
-        modifier(OnAccent())
-    }
-}
-
-private struct OnAccent: ViewModifier {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func body(content: Content) -> some View {
-        content.foregroundStyle(isEnabled ? Color.onAccent : Color.secondary)
-    }
-}

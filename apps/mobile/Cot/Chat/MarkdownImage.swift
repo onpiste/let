@@ -34,7 +34,7 @@ struct MarkdownImage: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: image.size.width)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(alt.isEmpty ? "Image" : alt)
@@ -44,7 +44,7 @@ struct MarkdownImage: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         } else {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)
                 .fill(Color(.secondarySystemBackground))
                 .frame(height: 160)
         }

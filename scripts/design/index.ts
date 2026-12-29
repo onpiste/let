@@ -1,11 +1,10 @@
 #!/usr/bin/env bun
 /**
  * Checks the web and iOS styles against docs/design.md and each other.
- * `bun run lint:design` lists everything and never fails; add rule names
- * (`bun run lint:design radius motion`) to see only those. `--strict`, part
- * of `bun run lint`, checks the ENFORCED rules and fails on any finding; a
- * rule joins them once its scale is agreed and its list is empty. A line that
- * needs its value says why in a `design-ok: <reason>` comment.
+ * `bun run lint:design` lists the findings by rule and never fails; add rule
+ * names (`bun run lint:design radius motion`) to see only those. `--strict`,
+ * part of `bun run lint`, fails on any finding. A line that needs its value
+ * says why in a `design-ok: <reason>` comment.
  */
 import { readFileSync } from "node:fs";
 
@@ -13,6 +12,7 @@ import { Glob } from "bun";
 
 import {
   contrast,
+  corners,
   palette,
   parity,
   type Problem,
@@ -27,13 +27,6 @@ const GLOBS = [
   "apps/mobile/{Cot,Share}/**/*.swift",
   "apps/mobile/Cot/Assets.xcassets/AccentColor.colorset/Contents.json"
 ];
-const ENFORCED = [
-  "colour",
-  "palette",
-  "contrast",
-  "touch-target",
-  "reduce-motion"
-];
 // Where the shared values themselves are defined.
 const DEFINITIONS = /\/tokens\.css$|\/Cot\/Design\/|\.json$/;
 
@@ -47,6 +40,7 @@ for (const glob of GLOBS) {
 
 const problems: Problem[] = [
   ...parity(files),
+  ...corners(files),
   ...palette(files),
   ...contrast(files),
   ...webTargets(files)
@@ -78,7 +72,7 @@ const hints = new Map([
   ["contrast", "text below WCAG AA (4.5:1)"] as const
 ]);
 const strict = process.argv.includes("--strict");
-const wanted = strict ? ENFORCED : process.argv.slice(2);
+const wanted = strict ? [] : process.argv.slice(2);
 const unknown = wanted.filter((name) => !hints.has(name));
 if (unknown.length > 0) {
   console.error(
@@ -88,14 +82,15 @@ if (unknown.length > 0) {
 }
 
 if (strict) {
-  const found = problems.filter(([rule]) => ENFORCED.includes(rule));
-  for (const [rule, where, text] of found) {
+  for (const [rule, where, text] of problems) {
     console.error(`${where}  ${rule}: ${text}`);
   }
-  if (found.length > 0) {
-    console.error(`\n${found.length} design problem(s); see docs/design.md.`);
+  if (problems.length > 0) {
+    console.error(
+      `\n${problems.length} design problem(s); see docs/design.md.`
+    );
   }
-  process.exit(found.length > 0 ? 1 : 0);
+  process.exit(problems.length > 0 ? 1 : 0);
 }
 
 const print = (line: string) => process.stdout.write(`${line}\n`);

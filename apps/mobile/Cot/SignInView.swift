@@ -25,12 +25,11 @@ struct SignInView: View {
                     if working {
                         ProgressView().tint(Color.onAccent)
                     }
-                    Text("Sign in with Google").onAccent()
+                    Text("Sign in with Google")
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(.pill(.primary, .large))
             .disabled(working)
             .padding(.top, Space.md)
             Spacer()

@@ -186,7 +186,11 @@ export function Message({
         />
       )}
       {isLast && idle && replyTruncated(m) && (
-        <button type="button" className="continue-btn" onClick={ops.onContinue}>
+        <button
+          type="button"
+          className="secondary-btn small-btn self-start"
+          onClick={ops.onContinue}
+        >
           Continue <ChevronRight size={16} />
         </button>
       )}

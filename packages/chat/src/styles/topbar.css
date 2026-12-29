@@ -10,7 +10,7 @@
 .logo {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -22,7 +22,7 @@
 .status {
   width: 7px;
   height: 7px;
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
 }
 .status.on {
   background: var(--ok);
@@ -45,7 +45,7 @@
   height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--corner-md);
   color: var(--muted);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -60,14 +60,14 @@
   display: inline-flex;
   align-self: flex-start;
   padding: var(--space-2xs);
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--user-bubble);
 }
 .segmented button {
   padding: var(--space-xs) var(--space-lg);
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-callout);
 }
 .segmented button.on {
   background: var(--surface);
@@ -94,7 +94,7 @@
   right: 6px;
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   background: var(--accent);
 }
 @media (max-width: 400px) {

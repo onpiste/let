@@ -27,11 +27,11 @@
   gap: var(--space-xs);
   white-space: nowrap;
   padding: var(--space-xs) var(--space-md);
-  border-radius: 999px;
+  border-radius: var(--corner-pill);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--type-footnote);
   cursor: pointer;
 }
 .quick-action:hover:not(:disabled) {
@@ -55,7 +55,7 @@
 }
 .page-bar-note {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .page-bar-error {
@@ -63,10 +63,10 @@
   justify-content: space-between;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
-  border-radius: 8px;
+  border-radius: var(--corner-sm);
   background: var(--surface);
   border: 1px solid var(--line);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .page-bar-error button {
   border: 0;

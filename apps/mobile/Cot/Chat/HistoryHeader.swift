@@ -34,7 +34,7 @@ struct HistoryHeader: View {
         }
         .padding(.horizontal, Space.page)
         .padding(.vertical, Space.sm)
-        .animation(Motion.moving(.spring(response: 0.3, dampingFraction: 0.7)), value: armed)
+        .animation(Motion.moving(.settle), value: armed)
         .sensoryFeedback(.impact(weight: .light), trigger: armed) { _, new in new }
     }
 
@@ -122,12 +122,12 @@ struct HistoryHeader: View {
     }
 
     private func open() {
-        withAnimation(Motion.moving(.spring(response: 0.4, dampingFraction: 0.82))) { searching = true }
+        withAnimation(Motion.moving(.morph)) { searching = true }
     }
 
     private func cancel() {
         query = ""
         focused = false
-        withAnimation(Motion.moving(.spring(response: 0.4, dampingFraction: 0.82))) { searching = false }
+        withAnimation(Motion.moving(.morph)) { searching = false }
     }
 }

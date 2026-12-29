@@ -101,7 +101,7 @@ struct ToolChipView: View {
     private var chip: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Button {
-                withAnimation(Motion.moving(.easeOut(duration: 0.15))) { open = !shown }
+                withAnimation(Motion.moving(.quick)) { open = !shown }
             } label: {
                 HStack(spacing: Space.sm) {
                     Circle()
@@ -146,19 +146,18 @@ struct ToolChipView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: 360, alignment: .leading)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.separator)))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.md))
+                    .overlay(RoundedRectangle(cornerRadius: Radius.md).stroke(Color(.separator)))
                     .accessibilityLabel("Screenshot of the browser tab")
             }
 
             if call.awaitsApproval, let id = call.approvalID {
                 HStack(spacing: Space.md) {
-                    Button { onApproval(id, true) } label: { Text("Approve").onAccent() }
-                        .buttonStyle(.borderedProminent)
+                    Button("Approve") { onApproval(id, true) }
+                        .buttonStyle(.pill(.primary, .small))
                     Button("Reject", role: .destructive) { onApproval(id, false) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.pill(.secondary, .small))
                 }
-                .controlSize(.small)
             }
         }
     }

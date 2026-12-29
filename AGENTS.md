@@ -57,7 +57,7 @@ packages/
   tsconfig/   @cot/tsconfig Strict TypeScript presets (base / react / worker / extension)
 docs/
   architecture.md          Layers, boundaries, how to add a client (extension, iOS, …)
-  design.md                Colour roles, contrast, touch targets, reduced motion
+  design.md                Colours, corners, buttons, type, motion, touch targets
   spacing.md               Spacing scale and icon rules for web and iOS
   adr/                     Architecture decision records
 ```
@@ -76,7 +76,7 @@ Run from the repository root.
 | `bun run check`              | Format, lint, typecheck and dead-code check (what CI runs)        |
 | `bun run format`             | Format everything with oxfmt                                      |
 | `bun run lint`               | oxlint (type-aware), spacing and design checks; any warning fails |
-| `bun run lint:design`        | List all design drift between web and iOS (never fails)           |
+| `bun run lint:design`        | List design findings by rule (never fails)                        |
 | `bun run lint:fix`           | Apply safe lint fixes                                             |
 | `bun run typecheck`          | `tsc` in every workspace                                          |
 | `bun run knip`               | Find unused files, exports and dependencies                       |
@@ -148,10 +148,11 @@ gap, padding and margin is a step of the shared scale (`--space-*` in CSS,
 SF Symbols on iOS and `icons.tsx` on the web, never emoji. `bun run lint`
 checks the spacing, Swift included.
 
-Colours, contrast, touch targets and reduced motion follow
+Colours, corners, type, buttons, motion and touch targets follow
 [docs/design.md](docs/design.md), also checked by `bun run lint`: use the colour
 roles (`--accent-strong` / `Color.accentColor` for anything read), never a
-literal or a system red or green.
+literal or a system red or green, and take corners, sizes and times from the
+tokens there.
 
 ## Architecture rules
 
