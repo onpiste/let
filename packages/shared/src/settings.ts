@@ -124,6 +124,30 @@ export function toPublicSettings(settings: Settings): PublicSettings {
   return { ...settings, apiKeys };
 }
 
+/**
+ * What was edited in a settings form since it loaded. Sending only this
+ * keeps a page left open from putting back old values over a choice made
+ * meanwhile elsewhere. API keys go separately: a form never holds them in
+ * full. Provider and model go together, as one means nothing without the
+ * other. Mirrored by `save()` in AssistantSection.swift.
+ */
+export function settingsChanges(
+  loaded: PublicSettings,
+  edited: PublicSettings
+): SettingsPatch {
+  const { apiKeys: _keys, ...fields } = edited;
+  const patch: SettingsPatch = Object.fromEntries(
+    Object.entries(fields).filter(
+      ([key, value]) => loaded[key as keyof PublicSettings] !== value
+    )
+  );
+  if (patch.provider !== undefined || patch.model !== undefined) {
+    patch.provider = edited.provider;
+    patch.model = edited.model;
+  }
+  return patch;
+}
+
 const LIMITS = {
   assistantName: 40,
   assistantAvatar: AVATAR_MAX,

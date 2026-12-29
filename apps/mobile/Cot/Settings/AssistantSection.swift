@@ -13,7 +13,10 @@ struct AssistantSection: View {
     @State private var instructions = ""
     @State private var provider = "workers-ai"
     @State private var modelName = ""
-    @State private var approvalMode = "auto"
+    /// The approval mode on its way to the server; nil shows the saved one.
+    @State private var pendingApproval: String?
+    /// The fields as loaded or last saved, to tell which ones were edited.
+    @State private var savedFields: [String: JSONValue] = [:]
     @State private var keys: [String: String] = [:]
     @State private var loaded = false
 
@@ -71,15 +74,16 @@ struct AssistantSection: View {
             )
         }
         Section {
-            Picker("Commands and file writes", selection: $approvalMode) {
+            Picker("Commands and file writes", selection: approvalMode) {
                 Text("Ask every time").tag("ask")
                 Text("Auto").tag("auto")
                 Text("Never ask").tag("yolo")
             }
+            .disabled(pendingApproval != nil)
         } header: {
             Text("Approvals")
         } footer: {
-            Text(Self.approvalHint(approvalMode))
+            Text(Self.approvalHint(approvalMode.wrappedValue))
         }
         Section {
             Picker("Provider", selection: $provider) {
@@ -130,6 +134,21 @@ struct AssistantSection: View {
         .onAppear(perform: load)
     }
 
+    /// Saved as soon as it is picked, not with the Save button further down,
+    /// which was easy to miss. Mirrors approval-settings.tsx.
+    private var approvalMode: Binding<String> {
+        Binding(
+            get: { pendingApproval ?? settings.approvalMode },
+            set: { mode in
+                pendingApproval = mode
+                Task {
+                    _ = await model.save(.object(["approvalMode": .string(mode)]))
+                    pendingApproval = nil
+                }
+            }
+        )
+    }
+
     /// Mirrors APPROVAL_MODES in @cot/shared.
     private static func approvalHint(_ mode: String) -> String {
         switch mode {
@@ -154,12 +173,12 @@ struct AssistantSection: View {
         instructions = settings.instructions
         provider = settings.provider
         modelName = settings.model
-        approvalMode = settings.approvalMode
+        savedFields = fields
     }
 
-    /// Only changed fields are sent; a typed key replaces the stored one.
-    private func save() async {
-        var patch: [String: JSONValue] = [
+    /// What the Save button covers, as `updateSettings` takes it.
+    private var fields: [String: JSONValue] {
+        [
             "assistantName": .string(name),
             "assistantAvatar": .string(avatar),
             "replyStyle": .string(replyStyle),
@@ -167,15 +186,27 @@ struct AssistantSection: View {
             "instructions": .string(instructions),
             "language": .string(language),
             "provider": .string(provider),
-            "model": .string(modelName),
-            "approvalMode": .string(approvalMode)
+            "model": .string(modelName)
         ]
+    }
+
+    /// Only edited fields are sent, so a form left open doesn't put back old
+    /// values (settingsChanges in @cot/shared); a typed key replaces the
+    /// stored one.
+    private func save() async {
+        let current = fields
+        var patch = current.filter { savedFields[$0.key] != $0.value }
+        if patch["provider"] != nil || patch["model"] != nil {
+            patch["provider"] = current["provider"]
+            patch["model"] = current["model"]
+        }
         let typed = keys.filter { !$0.value.isEmpty }
         if !typed.isEmpty {
             patch["apiKeys"] = .object(typed.mapValues(JSONValue.string))
         }
         if await model.save(.object(patch)) {
             keys = [:]
+            savedFields = current
         }
     }
 }

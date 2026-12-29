@@ -138,7 +138,8 @@ KEENABLE_API_KEY` from `apps/server`. When Keenable fails or finds
    **Approvals.** Each user picks, in **Settings → Approvals**, whether
    sandbox commands and file writes wait for a click: _Ask every time_,
    _Auto_ (the default: routine work runs by itself; destructive, privileged
-   or out-of-workspace calls still ask) or _Never ask_. The default is
+   or out-of-workspace calls still ask) or _Never ask_. The choice is saved as
+   soon as it is picked. The default is
    `approvalMode` in `DEFAULT_SETTINGS` (`packages/shared/src/settings.ts`). The rules live in
    `packages/shared/src/approval.ts`; tune them there for your deployment.
    Telegram never runs these tools, since it has no approve button.

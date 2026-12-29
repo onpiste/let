@@ -3,17 +3,16 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api, type AgentHandle } from "@cot/chat/lib/assistant-rpc";
 import { errorText } from "@cot/chat/lib/errors";
 import {
-  APPROVAL_MODES,
   DEFAULT_PERSONA,
   PERSONA_MAX,
   PROVIDERS,
-  type ApprovalMode,
   type KeyedProvider,
   type ProviderId,
-  type PublicSettings,
-  type SettingsPatch
+  settingsChanges,
+  type PublicSettings
 } from "@cot/shared";
 
+import { ApprovalSettings } from "./approval-settings";
 import { PersonaFields } from "./persona-fields";
 
 const LANGUAGES = [
@@ -78,18 +77,7 @@ export function AssistantSettings({ agent }: { agent: AgentHandle }) {
   const save = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    const patch: SettingsPatch = {
-      assistantName: draft.assistantName,
-      assistantAvatar: draft.assistantAvatar,
-      replyStyle: draft.replyStyle,
-      persona: draft.persona,
-      instructions: draft.instructions,
-      language: draft.language,
-      provider: draft.provider,
-      model: draft.model,
-      approvalMode: draft.approvalMode,
-      apiKeys: newKeys
-    };
+    const patch = { ...settingsChanges(saved, draft), apiKeys: newKeys };
     try {
       const next = await api(agent).updateSettings(patch);
       setSaved(next);
@@ -158,23 +146,16 @@ export function AssistantSettings({ agent }: { agent: AgentHandle }) {
         />
       </label>
 
-      <h2>Approvals</h2>
-      <label>
-        <span>Commands and file writes</span>
-        <select
-          value={draft.approvalMode}
-          onChange={(e) => set("approvalMode", e.target.value as ApprovalMode)}
-        >
-          {(Object.keys(APPROVAL_MODES) as ApprovalMode[]).map((m) => (
-            <option key={m} value={m}>
-              {APPROVAL_MODES[m].label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p className={draft.approvalMode === "yolo" ? "error" : "muted"}>
-        {APPROVAL_MODES[draft.approvalMode].hint}
-      </p>
+      <ApprovalSettings
+        agent={agent}
+        saved={saved.approvalMode}
+        onSaved={(next) => {
+          // Only the mode: edits to the rest of the form stay unsaved.
+          const { approvalMode } = next;
+          setSaved((s) => s && { ...s, approvalMode });
+          setDraft((d) => d && { ...d, approvalMode });
+        }}
+      />
 
       <h2>Model</h2>
       <p className="muted">
