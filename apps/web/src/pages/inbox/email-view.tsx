@@ -62,7 +62,11 @@ export function EmailView({
         </p>
       )}
       {/* Plain text from the server, rendered as text: never as HTML. */}
-      <div className="email-body">{email.body}</div>
+      {email.body ? (
+        <div className="email-body">{email.body}</div>
+      ) : (
+        <p className="muted">This email has no text.</p>
+      )}
     </article>
   );
 }

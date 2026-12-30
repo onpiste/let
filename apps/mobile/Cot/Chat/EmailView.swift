@@ -69,9 +69,14 @@ struct EmailView: View {
                 .font(.caption).foregroundStyle(Color.muted)
         }
         // Plain text from the server; Text never renders HTML or links in it.
-        Text(verbatim: email.body ?? "")
-            .font(.subheadline)
-            .textSelection(.enabled)
+        if let body = email.body, !body.isEmpty {
+            Text(verbatim: body)
+                .font(.subheadline)
+                .textSelection(.enabled)
+        } else {
+            Text("This email has no text.")
+                .font(.subheadline).foregroundStyle(Color.muted)
+        }
     }
 
     private func load() async {

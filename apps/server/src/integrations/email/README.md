@@ -90,6 +90,7 @@ with the owner as envelope sender, so it passes the gate.
 | `addresses.ts` | `EmailAddresses` DO: alias → account                              |
 | `handler.ts`   | The Worker's `email` handler                                      |
 | `parse.ts`     | MIME → text (postal-mime)                                         |
+| `html-text.ts` | Readable text and numbered links of an HTML email                 |
 | `gate.ts`      | Who may reach the assistant by email                              |
 | `inbox.ts`     | The `emails` table                                                |
 | `channel.ts`   | Address lifecycle and receiving for one assistant                 |

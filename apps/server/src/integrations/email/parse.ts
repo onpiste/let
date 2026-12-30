@@ -1,5 +1,7 @@
 import PostalMime from "postal-mime";
 
+import { htmlToText } from "./html-text";
+
 export type ParsedEmail = {
   /** The From header, as `Name <address>`. */
   from: string;
@@ -11,27 +13,27 @@ export type ParsedEmail = {
   attachments: string[];
 };
 
-/** Rough text of an HTML-only email; good enough for a model to read. */
-function htmlToText(html: string) {
-  return html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
-    .replace(/<br\s*\/?>|<\/(p|div|li|tr|h\d)>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+/** A plain part this many times shorter than the HTML's text is a stub. */
+const STUB_RATIO = 4;
+
+/**
+ * The sender's own plain text, unless it is missing or only a stub such as
+ * "View this email in your browser"; then the text of the HTML.
+ */
+function bodyText(plain: string, html: string) {
+  if (!html) return plain;
+  const { text, links } = htmlToText(html);
+  if (plain && plain.length * STUB_RATIO >= text.length) return plain;
+  if (!text || links.length === 0) return text || plain;
+  const list = links.map((url, i) => `[${i + 1}] ${url}`).join("\n");
+  return `${text}\n\nLinks:\n${list}`;
 }
 
 export async function parseEmail(raw: Uint8Array): Promise<ParsedEmail> {
   const email = await PostalMime.parse(raw);
   const from = email.from;
   const fromAddress = from?.address ?? null;
-  const body = email.text?.trim() || htmlToText(email.html ?? "");
+  const body = bodyText(email.text?.trim() ?? "", email.html ?? "");
   return {
     from: from
       ? from.name
