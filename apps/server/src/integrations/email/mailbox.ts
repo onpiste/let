@@ -8,6 +8,7 @@ import {
 } from "@cot/shared";
 
 import type { Inbox } from "./inbox";
+import { emailPage } from "./page";
 
 /** Ids and offsets come from the network; reject anything but a count. */
 function checkCount(value: unknown, name: string): number {
@@ -71,7 +72,7 @@ export class Mailbox {
     };
   }
 
-  open(id: unknown): EmailDetail | null {
+  open(id: unknown, remoteImages: unknown): EmailDetail | null {
     const inbox = this.options.inbox();
     const email = inbox.get(checkCount(id, "id"));
     if (!email) return null;
@@ -79,7 +80,13 @@ export class Mailbox {
       inbox.markRead(email.id);
       this.changed(inbox);
     }
-    return { ...email, read: true };
+    const html = inbox.html(email.id);
+    return {
+      ...email,
+      read: true,
+      // Only a plain `true` loads images; the value comes from the network.
+      page: html === null ? null : emailPage(html, remoteImages === true)
+    };
   }
 
   archive(id: unknown, archived: unknown) {
@@ -98,10 +105,14 @@ export class Mailbox {
   }
 
   async ask(id: unknown) {
-    const email = this.options.inbox().get(checkCount(id, "id"));
+    const inbox = this.options.inbox();
+    const email = inbox.get(checkCount(id, "id"));
     if (!email) throw new Error("That email is no longer in the inbox.");
     // Asking about it counts as reading it.
-    this.open(email.id);
+    if (!email.read) {
+      inbox.markRead(email.id);
+      this.changed(inbox);
+    }
     return this.options.startChat(askMessage(email.id));
   }
 

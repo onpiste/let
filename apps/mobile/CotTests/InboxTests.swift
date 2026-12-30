@@ -17,6 +17,14 @@ final class InboxTests: XCTestCase {
         XCTAssertEqual(email.senderText, "a@b.c · unknown sender")
     }
 
+    func testDecodesAnOpenedEmailsPage() throws {
+        let json = JSONValue.parse(
+            #"{"id":3,"receivedAt":"2026-11-03 18:02:43","from":"a@b.c","trusted":true,"subject":"Hi","category":null,"summary":null,"read":true,"archived":false,"date":null,"body":"Hi","attachments":[],"page":{"html":"<p>Hi</p>","imagesBlocked":true}}"#
+        ) ?? .null
+        let email = try json.decoded(as: InboxEmail.self)
+        XCTAssertEqual(email.page, EmailPage(html: "<p>Hi</p>", imagesBlocked: true))
+    }
+
     func testEmailEventsUpdateTheBadge() {
         let store = ChatStore(token: { nil })
         store.handleNotice(JSONValue.parse(#"{"type":"inbox","unread":4}"#) ?? .null)

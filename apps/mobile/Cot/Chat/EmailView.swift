@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// One email: the assistant's summary, what to do with it, and the
-/// plain-text body. Opening it marks it read. Mirrors email-view.tsx.
+/// One email: the assistant's summary, what to do with it, and the email
+/// itself, as the sender laid it out or else as plain text. Opening it marks it read. Mirrors email-view.tsx.
 struct EmailView: View {
     let store: ChatStore
     let id: Int
@@ -68,8 +68,17 @@ struct EmailView: View {
             Text("Attachments (not kept): \(attachments.joined(separator: ", "))")
                 .font(.caption).foregroundStyle(Color.muted)
         }
-        // Plain text from the server; Text never renders HTML or links in it.
-        if let body = email.body, !body.isEmpty {
+        if let page = email.page {
+            if page.imagesBlocked {
+                HStack(spacing: Space.sm) {
+                    Text("Images are hidden so the sender can’t tell you opened this.")
+                        .font(.caption).foregroundStyle(Color.muted)
+                    Button("Show images") { Task { await load(remoteImages: true) } }
+                        .buttonStyle(.quiet)
+                }
+            }
+            EmailPageView(html: page.html, trusted: email.trusted)
+        } else if let body = email.body, !body.isEmpty {
             Text(verbatim: body)
                 .font(.subheadline)
                 .textSelection(.enabled)
@@ -79,9 +88,9 @@ struct EmailView: View {
         }
     }
 
-    private func load() async {
+    private func load(remoteImages: Bool = false) async {
         do {
-            email = try await store.openEmail(id)
+            email = try await store.openEmail(id, remoteImages: remoteImages)
             if email == nil {
                 error = "That email is no longer in the inbox."
             }

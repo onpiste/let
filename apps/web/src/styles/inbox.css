@@ -77,6 +77,19 @@
 .email-actions {
   justify-content: flex-start;
 }
+.email-images {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+/* Emails are designed on white, so the frame stays white in dark mode. */
+.email-frame {
+  width: 100%;
+  border: 0;
+  border-radius: var(--corner-md);
+  background: #fff; /* design-ok: the email's own page, not Cot's */
+}
 .email-body {
   font-size: var(--type-callout);
   line-height: 1.55;

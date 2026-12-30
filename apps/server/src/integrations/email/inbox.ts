@@ -5,7 +5,8 @@ import type { EmailCategory, EmailDetail, EmailSummary } from "@cot/shared";
 import type { ParsedEmail } from "./parse";
 
 export type InboxSummary = EmailSummary;
-export type InboxEmail = EmailDetail;
+/** One email without its HTML, which only the clients show. */
+export type InboxEmail = Omit<EmailDetail, "page">;
 
 /** SQLite has no booleans; flags come back as 0 or 1. */
 type SummaryRow = Omit<EmailSummary, "trusted" | "read" | "archived"> & {
@@ -61,6 +62,10 @@ export class Inbox {
       this.db.sql`ALTER TABLE emails
         ADD COLUMN archived INTEGER NOT NULL DEFAULT 0`;
     }
+    // Mail filed before HTML was kept has none and is shown as text.
+    if (!columns.has("html")) {
+      this.db.sql`ALTER TABLE emails ADD COLUMN html TEXT`;
+    }
     this.db.sql`CREATE INDEX IF NOT EXISTS emails_by_trust_and_time
       ON emails (trusted, received_at)`;
   }
@@ -68,9 +73,9 @@ export class Inbox {
   /** Returns the new email's id. */
   add(email: ParsedEmail, trusted: boolean) {
     const [row] = this.db.sql<{ id: number }>`INSERT INTO emails
-        (sender, trusted, subject, sent_at, body, attachments, message_id)
+        (sender, trusted, subject, sent_at, body, html, attachments, message_id)
       VALUES (${email.from}, ${trusted ? 1 : 0}, ${email.subject},
-        ${email.date}, ${email.body}, ${JSON.stringify(email.attachments)},
+        ${email.date}, ${email.body}, ${email.html}, ${JSON.stringify(email.attachments)},
         ${email.messageId})
       RETURNING id`;
     if (!row) throw new Error("Could not file the email.");
@@ -151,7 +156,14 @@ export class Inbox {
     return rows.map(toSummary);
   }
 
-  get(id: number): EmailDetail | null {
+  /** The sender's HTML, unsanitized; null for plain or older mail. */
+  html(id: number) {
+    const [row] = this.db.sql<{ html: string | null }>`
+      SELECT html FROM emails WHERE id = ${id}`;
+    return row?.html ?? null;
+  }
+
+  get(id: number): InboxEmail | null {
     const [row] = this.db.sql<
       SummaryRow & Pick<EmailDetail, "date" | "body"> & { attachments: string }
     >`

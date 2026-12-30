@@ -11,9 +11,10 @@ extension ChatStore {
         return page
     }
 
-    /// The email, marked read; nil if it is gone.
-    func openEmail(_ id: Int) async throws -> InboxEmail? {
-        try await socket.call("openEmail", [.number(Double(id))])
+    /// The email, marked read; nil if it is gone. Its page loads images from
+    /// the web only with `remoteImages`.
+    func openEmail(_ id: Int, remoteImages: Bool = false) async throws -> InboxEmail? {
+        try await socket.call("openEmail", [.number(Double(id)), .bool(remoteImages)])
             .decoded(as: InboxEmail?.self)
     }
 

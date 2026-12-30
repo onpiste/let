@@ -1,5 +1,6 @@
 import PostalMime from "postal-mime";
 
+import { htmlSource } from "./html-source";
 import { htmlToText } from "./html-text";
 
 export type ParsedEmail = {
@@ -10,6 +11,8 @@ export type ParsedEmail = {
   date: string | null;
   messageId: string | null;
   body: string;
+  /** The sender's HTML, unsanitized; null for plain mail. */
+  html: string | null;
   attachments: string[];
 };
 
@@ -45,6 +48,7 @@ export async function parseEmail(raw: Uint8Array): Promise<ParsedEmail> {
     date: email.date ?? null,
     messageId: email.messageId ?? null,
     body,
+    html: htmlSource(email.html, email.attachments),
     attachments: email.attachments.map(
       (a) => a.filename ?? `(unnamed ${a.mimeType})`
     )
