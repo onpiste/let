@@ -1,4 +1,3 @@
-/** Who may email the assistant. */
 /**
  * How the assistant sorted a new email: `action` needs the owner to do
  * something, `notify` is worth knowing about, `ignore` is spam or bulk mail.
@@ -21,11 +20,25 @@ export type EmailSummary = {
   archived: boolean;
 };
 
-/** One email as the owner reads it. The body is plain text. */
+/**
+ * An email's HTML, cleaned by the server and wrapped in a whole document
+ * with a content policy. Show it only in a frame that runs no scripts.
+ */
+export type EmailPage = {
+  html: string;
+  /** It has images from the web, left out because loading them tells the
+   * sender the email was opened. */
+  imagesBlocked: boolean;
+};
+
+/** One email as the owner reads it. */
 export type EmailDetail = EmailSummary & {
   /** The Date header, if the sender set one. */
   date: string | null;
+  /** Plain text, shown when there is no page. */
   body: string;
+  /** Null for plain mail, and mail received before HTML was kept. */
+  page: EmailPage | null;
   /** File names; the files themselves aren't kept. */
   attachments: string[];
 };

@@ -339,8 +339,8 @@ export class Assistant extends AssistantFeed implements AssistantRpc {
   }
 
   @callable()
-  async openEmail(id: number) {
-    return this.email.mailbox.open(id);
+  async openEmail(id: number, remoteImages = false) {
+    return this.email.mailbox.open(id, remoteImages);
   }
 
   @callable()

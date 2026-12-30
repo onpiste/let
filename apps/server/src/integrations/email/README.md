@@ -46,6 +46,25 @@ SDK `routeAgentEmail` with `createAddressBasedEmailResolver` is deliberately
 not used: it takes the instance name from the address, which would expose
 `google:<sub>` and let anyone mail any assistant.
 
+## Showing an email
+
+An HTML email is shown as its sender laid it out, and nothing in it is
+trusted. The HTML is stored as received, with the pictures sent inside the
+email (`cid:`) written into it, up to 1.5 MB (`html-source.ts`); larger mail,
+plain mail and mail from before HTML was kept show the text body.
+`openEmail` cleans it on every read, so a stricter rule covers old mail too:
+
+1. `page.ts` keeps an allow-list of tags, attributes and URL schemes and
+   drops tracking pixels.
+2. The document carries a content policy: no scripts, forms, frames or
+   fonts, and no images from the web until the owner taps **Show images**,
+   because loading one tells the sender the email was opened.
+3. The clients show it in a frame that runs no scripts (`email-frame.tsx`,
+   `EmailWebView.swift`). A link from an unknown sender shows its real
+   address before it opens.
+
+The model never sees the HTML, only the text body.
+
 ## Setup
 
 - `EMAIL_DOMAIN` in `wrangler.jsonc` vars (empty disables the feature).
@@ -84,19 +103,21 @@ sent to the owner, so they can click the link. Then add a filter that
 forwards the mail you want the assistant to see. Forwarded mail arrives
 with the owner as envelope sender, so it passes the gate.
 
-| File           | What it holds                                                     |
-| -------------- | ----------------------------------------------------------------- |
-| `config.ts`    | `EmailConfig` (stored in the user's agent), alias helpers         |
-| `addresses.ts` | `EmailAddresses` DO: alias → account                              |
-| `handler.ts`   | The Worker's `email` handler                                      |
-| `parse.ts`     | MIME → text (postal-mime)                                         |
-| `html-text.ts` | Readable text and numbered links of an HTML email                 |
-| `gate.ts`      | Who may reach the assistant by email                              |
-| `inbox.ts`     | The `emails` table                                                |
-| `channel.ts`   | Address lifecycle and receiving for one assistant                 |
-| `triage.ts`    | One tool-less model call: category and summary                    |
-| `notice.ts`    | The web event and Telegram text for a new email                   |
-| `mailbox.ts`   | The owner's inbox actions: list, open, read all, archive, Ask Cot |
-| `feature.ts`   | Puts the parts together for the assistant; sending                |
-| `send.ts`      | One outgoing email through the `EMAIL` binding                    |
-| `outbox.ts`    | The `sent_emails` table, for the daily cap                        |
+| File             | What it holds                                                     |
+| ---------------- | ----------------------------------------------------------------- |
+| `config.ts`      | `EmailConfig` (stored in the user's agent), alias helpers         |
+| `addresses.ts`   | `EmailAddresses` DO: alias → account                              |
+| `handler.ts`     | The Worker's `email` handler                                      |
+| `parse.ts`       | MIME → text (postal-mime)                                         |
+| `html-text.ts`   | Readable text and numbered links of an HTML email                 |
+| `html-source.ts` | The HTML kept per email, with its inline pictures                 |
+| `page.ts`        | Stored HTML → a safe document for the clients                     |
+| `gate.ts`        | Who may reach the assistant by email                              |
+| `inbox.ts`       | The `emails` table                                                |
+| `channel.ts`     | Address lifecycle and receiving for one assistant                 |
+| `triage.ts`      | One tool-less model call: category and summary                    |
+| `notice.ts`      | The web event and Telegram text for a new email                   |
+| `mailbox.ts`     | The owner's inbox actions: list, open, read all, archive, Ask Cot |
+| `feature.ts`     | Puts the parts together for the assistant; sending                |
+| `send.ts`        | One outgoing email through the `EMAIL` binding                    |
+| `outbox.ts`      | The `sent_emails` table, for the daily cap                        |

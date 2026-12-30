@@ -1,21 +1,26 @@
 import { categoryLabel, receivedText, senderText } from "@cot/chat/lib/inbox";
 import type { EmailDetail } from "@cot/shared";
 
+import { EmailFrame } from "./email-frame";
+
 /**
- * One email: the assistant's summary, the plain-text body, and what to do
- * with it. Mirrors `EmailView.swift`.
+ * One email: the assistant's summary, what to do with it, and the email
+ * itself, as the sender laid it out or else as plain text. Mirrors `EmailView.swift`.
  */
 export function EmailView({
   email,
   busy,
   onAsk,
-  onArchive
+  onArchive,
+  onShowImages
 }: {
   email: EmailDetail;
   busy: boolean;
   /** Starts a chat in which the assistant reads it. */
   onAsk: () => void;
   onArchive: () => void;
+  /** Loads the images the email links to on the web. */
+  onShowImages: () => void;
 }) {
   const label = categoryLabel(email.category);
   return (
@@ -61,8 +66,23 @@ export function EmailView({
           Attachments (not kept): {email.attachments.join(", ")}
         </p>
       )}
-      {/* Plain text from the server, rendered as text: never as HTML. */}
-      {email.body ? (
+      {email.page?.imagesBlocked && (
+        <p className="email-images muted small">
+          Images are hidden so the sender can’t tell you opened this.
+          <button type="button" className="link-btn" onClick={onShowImages}>
+            Show images
+          </button>
+        </p>
+      )}
+      {email.page ? (
+        <EmailFrame
+          // New content loads a fresh frame, measured from scratch.
+          key={email.page.html}
+          html={email.page.html}
+          title={email.subject}
+          trusted={email.trusted}
+        />
+      ) : email.body ? (
         <div className="email-body">{email.body}</div>
       ) : (
         <p className="muted">This email has no text.</p>

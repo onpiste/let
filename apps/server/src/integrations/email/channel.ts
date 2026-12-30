@@ -147,7 +147,11 @@ export class EmailChannel {
           return "rate-limited";
         }
         const id = this.options.inbox().add(email, decision.trusted);
-        log.info("email", "Received", { id, trusted: decision.trusted });
+        log.info("email", "Received", {
+          id,
+          trusted: decision.trusted,
+          html: email.html !== null
+        });
         await this.options.onEmail(id, email, decision.trusted, null);
         return "accepted";
       }

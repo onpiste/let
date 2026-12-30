@@ -37,6 +37,8 @@ export function InboxPage({
   const [more, setMore] = useState(false);
   const { counts, onEvent, load: loadCounts } = useTabCounts();
   const [email, setEmail] = useState<EmailDetail | null>(null);
+  // The email whose images from the web the owner asked to see.
+  const [imagesFor, setImagesFor] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [epoch, setEpoch] = useState(0);
@@ -77,14 +79,14 @@ export function InboxPage({
   useEffect(() => {
     if (epoch === 0 || emailId === null) return;
     api(agent)
-      .openEmail(emailId)
+      .openEmail(emailId, imagesFor === emailId)
       .then((found) => {
         if (found) setEmail(found);
         else setError("That email is no longer in the inbox.");
       })
       .catch(fail);
     // Reopening on every reconnect is what keeps it current; epoch says so.
-  }, [agent, epoch, emailId]);
+  }, [agent, epoch, emailId, imagesFor]);
 
   const loadMore = () =>
     void api(agent)
@@ -146,6 +148,7 @@ export function InboxPage({
               <EmailView
                 email={shown}
                 busy={busy}
+                onShowImages={() => setImagesFor(shown.id)}
                 onAsk={() => void ask(shown.id)}
                 onArchive={() => void archive(shown)}
               />

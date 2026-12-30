@@ -125,8 +125,11 @@ export interface AssistantRpc {
    * unread count for the badge.
    */
   listInbox(archived: boolean, offset: number): Promise<InboxPage>;
-  /** One email, marked read; null if it was never there. */
-  openEmail(id: number): Promise<EmailDetail | null>;
+  /**
+   * One email, marked read; null if it was never there. Its page loads
+   * images from the web only with `remoteImages`.
+   */
+  openEmail(id: number, remoteImages?: boolean): Promise<EmailDetail | null>;
   archiveEmail(id: number, archived: boolean): Promise<void>;
   /** Marks every email read, archived ones too, clearing the badge. */
   markAllEmailsRead(): Promise<void>;

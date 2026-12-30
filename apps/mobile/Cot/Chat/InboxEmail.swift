@@ -1,7 +1,15 @@
 import Foundation
 
+/// An email's HTML, cleaned by the server and wrapped in a document with a
+/// content policy (EmailPage in @cot/shared).
+struct EmailPage: Decodable, Equatable {
+    let html: String
+    /// It has images from the web, left out until the owner asks for them.
+    let imagesBlocked: Bool
+}
+
 /// One email in the inbox (EmailSummary in @cot/shared email.ts); `body`,
-/// `date` and `attachments` are only there once opened (EmailDetail).
+/// `page`, `date` and `attachments` are only there once opened (EmailDetail).
 struct InboxEmail: Decodable, Identifiable, Equatable {
     let id: Int
     let receivedAt: String
@@ -16,6 +24,8 @@ struct InboxEmail: Decodable, Identifiable, Equatable {
     let archived: Bool
     let body: String?
     let attachments: [String]?
+    /// nil for plain mail, and mail received before HTML was kept.
+    let page: EmailPage?
 
     var categoryLabel: String? {
         switch category {
