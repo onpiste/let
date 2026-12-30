@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tahoe Ski Conditions</title>
+    <meta
+      name="claude:search"
+      content="Ski conditions and mountain road page for Northstar, Heavenly and Kirkwood at Lake Tahoe. Pick a day, a pass and a driving route to compare snow, summit wind, pass blackout dates, chain controls, closures and road cameras. Three resort cards on top, then a forecast grid, hourly charts, a route strip and a map. English and Chinese."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Snow, summit wind, pass blackouts, chain controls and road cameras for Northstar, Heavenly and Kirkwood."
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"
+      integrity="sha512-Zcn6bjR/8RZbLEpLIeOwNtzREBAJnUKESxces60Mpoj+2okopSAcSUIUOseddDm0cxnGQzxIR7vJgsLZbdLE3w=="
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script
+      defer
+      src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"
+      integrity="sha512-BwHfrr4c9kmRkLw6iXFdzcdWV/PGkVgiIyIWLLlTSXzWQzxuSg4DiQUCpauz/EWjgk5TYQqX/kvn9pG1NpYfqg=="
+      crossorigin="anonymous"
+    ></script>
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <h1 data-t="Tahoe Ski Conditions"></h1>
+        <div class="tools">
+          <span id="updated" class="note"></span>
+          <button id="refresh" data-t="Refresh"></button>
+          <div class="langs">
+            <button data-lang="en">EN</button
+            ><button data-lang="zh">中文</button>
+          </div>
+        </div>
+      </div>
+      <p
+        data-t="Northstar, Heavenly and Kirkwood: snow, summit wind, pass blackouts, chain controls and road cameras for the drive up from the Bay Area."
+      ></p>
+      <p id="banner" role="status" hidden></p>
+    </header>
+    <main>
+      <section>
+        <div class="passes">
+          <label for="pass" data-t="Your pass"></label
+          ><select id="pass"></select>
+          <details>
+            <summary data-t="Blackout dates 2026–27"></summary>
+            <p
+              data-t="Epic Local, Tahoe Local, Tahoe Value and restricted Epic Day passes: Nov 27–28, Dec 26–31, Jan 16, Feb 13–14. Tahoe Value is also blocked on Saturdays at Northstar and Kirkwood. Epic Pass and Epic Military Pass have none."
+            ></p>
+          </details>
+        </div>
+        <div id="days" class="days"></div>
+        <div id="cards" class="cards"></div>
+      </section>
+      <section>
+        <h2 data-t="Coming days"></h2>
+        <p
+          class="note"
+          data-t="Snowfall and strongest lift-hours gust at the summit, with the day's high and low."
+        ></p>
+        <div id="grid" class="scroll"></div>
+      </section>
+      <section>
+        <h2 data-t="Hourly snow and summit wind"></h2>
+        <p class="key note">
+          <span class="k-snow" data-t="Snowfall, inches per hour"></span
+          ><span class="k-gust" data-t="Gust, mph"></span
+          ><span
+            class="k-hold"
+            data-t="Dashed line: gusts that often stop lifts"
+          ></span
+          ><span data-t="Point at a chart to read an hour."></span>
+        </p>
+        <div id="hours"></div>
+      </section>
+      <section>
+        <h2 data-t="Roads and chain controls"></h2>
+        <p
+          class="note"
+          data-t="From Caltrans, refreshed every 5 minutes. Pick a route."
+        ></p>
+        <div id="routes" class="routes"></div>
+        <ul id="legend"></ul>
+        <div class="split">
+          <div>
+            <div id="strips"></div>
+            <h3 data-t="Closures and lane work now"></h3>
+            <div id="closures"></div>
+          </div>
+          <div id="map" aria-label="Route map"></div>
+        </div>
+        <h3 data-t="Message signs, going up"></h3>
+        <div id="signs"></div>
+      </section>
+      <section>
+        <h2 data-t="Road cameras"></h2>
+        <p
+          class="note"
+          data-t="In driving order. Open one for a larger view and the last few hours."
+        ></p>
+        <div id="cameras"></div>
+      </section>
+      <section>
+        <h2 data-t="Closures and storms on X"></h2>
+        <ul id="accounts"></ul>
+      </section>
+    </main>
+    <footer>
+      <div id="notes"></div>
+      <p>
+        <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) ·
+        <a href="https://www.weather.gov/">National Weather Service</a> ·
+        <a href="https://www.nrcs.usda.gov/">USDA NRCS</a> ·
+        <a href="https://cwwp2.dot.ca.gov/">Caltrans</a> ·
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ·
+        <a href="https://www.brownrice.com/">Brown Rice Internet</a>
+      </p>
+      <p>
+        <span
+          data-t="Unofficial. Not affiliated with Vail Resorts, Epic Pass or Caltrans. Always check QuickMap and the resort before you drive."
+        ></span>
+        <a href="https://quickmap.dot.ca.gov/">QuickMap</a>
+      </p>
+    </footer>
+    <dialog id="viewer" aria-labelledby="shotName">
+      <div class="bar">
+        <h3 id="shotName"></h3>
+        <button id="closeViewer" data-t="Close"></button>
+      </div>
+      <img id="shot" alt="" />
+      <label
+        ><span id="ago"></span
+        ><input id="when" type="range" min="0" step="1" aria-label="Time"
+      /></label>
+    </dialog>
+  </body>
+</html>

@@ -16,7 +16,8 @@
       // in apps/web.
       "ignoreUnresolved": ["vite/client"],
       // Agent skills' helper scripts are run by the agent, never imported.
-      "ignore": [".agents/skills/**"]
+      // apps/tahoe is a static page: its HTML loads the scripts.
+      "ignore": [".agents/skills/**", "apps/tahoe/**"]
     },
     "apps/server": {
       "ignoreDependencies": [
